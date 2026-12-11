@@ -1,0 +1,99 @@
+# Pixel Pals – TODO
+
+Legend: [x] done · [ ] to do · (P) placeholder that must not become permanent
+
+## Phase 1 – Foundation ✅ (2026-12-10)
+- [x] Vite + Phaser 3 project, modular structure, data-driven content
+- [x] Pixel-perfect 480×270 rendering, device-pixel integer scaling, fullscreen
+- [x] Main menu (Continue / New Pet / Fullscreen, keyboard + touch)
+- [x] Full-screen bedroom with furniture, real-clock lighting, lamp
+- [x] Animated creature from a sprite sheet (idle, blink, walk, happy, sleep, look, sad)
+- [x] Idle behaviour + personality-weighted autonomous AI
+- [x] Basic movement (tap-to-walk, keyboard), petting, furniture interactions
+- [x] HUD with name, age and all six needs
+- [x] Needs decay + offline progression, saving/loading with backup and versioning
+- [x] Unit tests (18) and browser test pass
+
+## Phase 2 – Creature system ✅ (2026-12-10)
+- [x] Egg selection screen (4 egg types, 4 rarity tiers, creature pools in data)
+- [x] Hatching countdown (real time, persists offline), warming, crack stages
+- [x] Hatching animation and creature reveal
+- [x] Weighted random creature selection (pool weight × rarity weight), rolled at egg choice
+- [x] Naming screen (on-screen pixel keyboard + physical keyboard), replaces random starter name
+- [x] 8 placeholder creatures, one per category, on a shared body plan
+- [x] Animation state machine on Pet (base/one-shot states, priorities, fallbacks)
+- [x] Egg phase in GameState/HUD/Home; save v2 + migration from v1
+- [x] Unit tests (32) and browser test pass
+
+## Phase 2 follow-ups (small, pick up when convenient)
+- [ ] Odds disclosure screen ("possible creatures" list with silhouettes) on egg selection
+- [ ] Keep the same egg offer until one is chosen (store it in the save)
+- [ ] Digits row / page on the on-screen keyboard
+- [ ] Re-check rapid keyboard input on real devices (see DEVELOPMENT.md known issues)
+
+## Phase 3 – Home environments ✅ (2026-12-10)
+- [x] Bathroom, kitchen, living room: data, surfaces, furniture, lighting presets, ambience
+- [x] Doors + room navigation (tap a door, room picker, 1-4); multi-room routes (BFS)
+- [x] Walk-to-door → open → fade → RoomSystem.build(next) → out of the matching door; one Pet instance
+- [x] Contextual activity menu per room (+ browse other rooms' activities)
+- [x] Interactive furniture with gameplay: bath, sink, bowl, fridge, sofa, TV, scratching post, toys
+- [x] Data-driven timed activities (performActivity), creature-category restrictions
+- [x] `eat` animation row for all creatures
+- [x] Unit tests (47) and browser test pass
+
+## Phase 3 follow-ups
+- [ ] Garden and Playroom (rooms.json + doors; brief lists them for later)
+- [ ] Autonomous room changes (hungry → kitchen, sleepy → bedroom) once needs drive behaviour (Phase 4/5)
+- [ ] Bathroom/kitchen-specific idle behaviours (splashing the duck, sniffing the fridge)
+- [ ] Shower and outfit-changing (wardrobe) interactions (Phase 4 / Phase 7)
+- [ ] Door SFX and footstep sounds (Phase 8)
+
+## Phase 4 – Gameplay systems
+- [ ] Feeding flow: food selection UI and inventory on top of the Phase 3 bowl/eat activity
+- [ ] Bathing flow: soap/shower options, dirtiness visuals (tub, bubbles and steam exist)
+- [ ] Sleeping flow from the UI (lights out, bedtime), wake-up routine
+- [ ] Play activities beyond the ball; happiness tuning
+- [ ] Sickness states and recovery (medicine), health effects
+- [ ] Need-driven emotes/requests ("I'm hungry" bubble)
+
+## Phase 5 – Advanced creature systems
+- [ ] Personality discovery (traits revealed by observed behaviour; journal hints)
+- [ ] Aging through growth stages using `growthStages.minAgeHours`
+- [ ] Rename pet (reuse NamingScene) and a "family tree / origin" entry in the journal
+- [ ] Branching evolution (`evolution.json`) driven by care stats
+- [ ] Food and activity preferences, discovery events
+- [ ] More autonomous behaviours (cupboard snooping for curious, knocking things over, etc.)
+
+## Phase 6 – Progression
+- [ ] Inventory UI, food items data (`food.json`)
+- [ ] Currency earning/spending (CurrencySystem), shop
+- [ ] Mini-game scene + first mini-games (memory match, catch)
+- [ ] Achievements, daily activities
+
+## Phase 7 – Customization
+- [ ] Furniture placement mode with drag-and-drop, move/remove, save layouts
+- [ ] Wallpaper/flooring swapping (surfaces are already tile textures)
+- [ ] Grid/A* path-finding to replace the simple detour in RoomSystem.findPath
+- [ ] Decorations, lighting options, themed sets
+
+## Phase 8 – Polish
+- [ ] Pet journal UI (memories are already recorded in GameState)
+- [ ] Sound effects and music, volume settings (settings already in the save)
+- [ ] Settings screen; export/import save UI (SaveSystem already supports strings)
+- [ ] Mobile: rotate-device prompt for portrait, larger touch targets review
+- [ ] Performance pass on low-end phones
+
+## Placeholders to replace (P)
+- (P) All art in `public/assets/` is procedurally generated placeholder art (see DEVELOPMENT.md)
+- (P) Child/teen/adult/elder stages reuse the baby sprite sheet
+- (P) All 8 creatures are procedural placeholders sharing one body plan (tools/art/creatures.mjs)
+- (P) Egg designs, nest, cushion and reveal rays are procedural placeholders (tools/art/eggs.mjs)
+- (P) Hatch times are short prototype values (eggs.json)
+- (P) Name tooltip shows "Personality: ???" (until Phase 5 discovery)
+- (P) Bathroom, kitchen, living-room furniture, doors and surfaces are procedural (tools/art/home.mjs, room.mjs)
+- (P) The `eat` animation is a simple head-down chomp on the shared body plan
+
+## Known bugs / tech debt
+- Feeding/bathing are basic Phase 3 versions (no food choice or cost) until Phase 4.
+- `findPath` only detours around furniture against the back wall (see Phase 7).
+- Portrait phones are letterboxed (see Phase 8).

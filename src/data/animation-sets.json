@@ -1,0 +1,61 @@
+{
+  "standard_32": {
+    "idle": {
+      "row": 0,
+      "frames": 6,
+      "frameRate": 5,
+      "repeat": -1
+    },
+    "blink": {
+      "row": 1,
+      "frames": 3,
+      "frameRate": 16,
+      "repeat": 0
+    },
+    "walk": {
+      "row": 2,
+      "frames": 4,
+      "frameRate": 8,
+      "repeat": -1
+    },
+    "happy": {
+      "row": 3,
+      "frames": 6,
+      "frameRate": 12,
+      "repeat": 0
+    },
+    "sleep": {
+      "row": 4,
+      "frames": 2,
+      "frameRate": 1.2,
+      "repeat": -1
+    },
+    "look": {
+      "row": 5,
+      "frames": 4,
+      "frameRate": 2.5,
+      "repeat": 0,
+      "sequence": [
+        0,
+        1,
+        0,
+        2,
+        3,
+        3,
+        2
+      ]
+    },
+    "sad": {
+      "row": 6,
+      "frames": 2,
+      "frameRate": 1.5,
+      "repeat": -1
+    },
+    "eat": {
+      "row": 7,
+      "frames": 4,
+      "frameRate": 7,
+      "repeat": -1
+    }
+  }
+}

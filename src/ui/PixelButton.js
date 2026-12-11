@@ -1,0 +1,142 @@
+import Phaser from 'phaser';
+import { NineSlice } from './NineSlice.js';
+import { PixelText } from './PixelText.js';
+
+const FRAME = { normal: 0, hover: 1, pressed: 2, disabled: 3 };
+
+/** Chunky pixel button. Works with mouse, touch and keyboard focus (see MenuList). */
+export class PixelButton extends Phaser.GameObjects.Container {
+  constructor(scene, x, y, width, height, label, onClick, { icon = null } = {}) {
+    super(scene, Math.round(x - width / 2), Math.round(y - height / 2));
+    this.onClick = onClick;
+    this.enabled = true;
+    this.focused = false;
+    this.pressed = false;
+    this.bg = new NineSlice(scene, 0, 0, width, height, 'buttons', FRAME.normal);
+    this.add(this.bg);
+    this.content = scene.add.container(0, 0);
+    this.add(this.content);
+    if (icon !== null) {
+      this.icon = scene.make.image({ x: 0, y: 0, key: 'icons', frame: icon }, false).setOrigin(0.5);
+      this.content.add(this.icon);
+    }
+    if (label) {
+      this.label = new PixelText(scene, 0, 0, label, { ink: true, origin: [0.5, 0.5] });
+      this.content.add(this.label);
+    }
+    this.layoutContent(width, height);
+
+    this.hit = scene.add.zone(0, 0, width, height).setOrigin(0, 0).setInteractive({ useHandCursor: true });
+    this.add(this.hit);
+    this.hit.on('pointerover', () => this.refresh(true));
+    this.hit.on('pointerout', () => { this.pressed = false; this.refresh(false); });
+    this.hit.on('pointerdown', () => { if (this.enabled) { this.pressed = true; this.refresh(true); } });
+    this.hit.on('pointerup', () => {
+      if (!this.enabled || !this.pressed) return;
+      this.pressed = false;
+      this.refresh(true);
+      this.activate();
+    });
+    scene.add.existing(this);
+  }
+
+  layoutContent(width, height) {
+    const cy = Math.floor(height / 2) - 1;
+    if (this.icon && this.label) {
+      const total = 10 + 3 + this.label.textWidth;
+      const x0 = Math.round(width / 2 - total / 2);
+      this.icon.setPosition(x0 + 5, cy);
+      this.label.setPosition(x0 + 13, cy).setOriginXY(0, 0.5);
+    } else if (this.icon) {
+      this.icon.setPosition(Math.floor(width / 2), cy);
+    } else if (this.label) {
+      this.label.setPosition(Math.floor(width / 2), cy);
+    }
+  }
+
+  activate() {
+    if (!this.enabled) return;
+    this.onClick?.(this);
+  }
+
+  setEnabled(enabled) {
+    this.enabled = enabled;
+    this.hit.input.cursor = enabled ? 'pointer' : 'default';
+    return this.refresh(false);
+  }
+
+  setFocused(focused) {
+    this.focused = focused;
+    return this.refresh(false);
+  }
+
+  setLabel(text) {
+    this.label?.setText(text);
+    this.layoutContent(this.bg.panelWidth, this.bg.panelHeight);
+    return this;
+  }
+
+  refresh(hovering) {
+    let frame = FRAME.normal;
+    if (!this.enabled) frame = FRAME.disabled;
+    else if (this.pressed) frame = FRAME.pressed;
+    else if (hovering || this.focused) frame = FRAME.hover;
+    this.bg.setFrameIndex(frame);
+    this.content.y = frame === FRAME.pressed ? 1 : 0;
+    this.setAlpha(this.enabled ? 1 : 0.7);
+    return this;
+  }
+}
+
+/** Keyboard navigation (arrows/WASD + Enter/Space) over a vertical list of buttons. */
+export class MenuList {
+  constructor(scene, buttons, { pointer = true } = {}) {
+    this.scene = scene;
+    this.buttons = buttons;
+    this.index = buttons.findIndex((b) => b.enabled);
+    this.pointer = pointer ? scene.add.image(0, 0, 'pointer').setOrigin(0.5).setAngle(-90).setDepth(5000) : null;
+    this.keys = scene.input.keyboard.addKeys('UP,DOWN,W,S,ENTER,SPACE');
+    this.handlers = [
+      ['UP', -1], ['W', -1], ['DOWN', 1], ['S', 1],
+    ].map(([k, d]) => {
+      const fn = () => this.move(d);
+      this.keys[k].on('down', fn);
+      return [k, fn];
+    });
+    this.confirm = () => this.buttons[this.index]?.activate();
+    this.keys.ENTER.on('down', this.confirm);
+    this.keys.SPACE.on('down', this.confirm);
+    for (const [i, b] of buttons.entries()) b.hit.on('pointerover', () => this.focus(i));
+    this.focus(this.index);
+    this.tween = this.pointer && scene.tweens.add({ targets: this.pointer, x: '-=2', duration: 400, yoyo: true, repeat: -1 });
+  }
+
+  move(dir) {
+    let i = this.index;
+    for (let n = 0; n < this.buttons.length; n++) {
+      i = (i + dir + this.buttons.length) % this.buttons.length;
+      if (this.buttons[i].enabled && this.buttons[i].visible) break;
+    }
+    this.focus(i);
+  }
+
+  focus(i) {
+    if (i < 0) return;
+    this.buttons.forEach((b, k) => b.setFocused(k === i));
+    this.index = i;
+    const b = this.buttons[i];
+    if (this.pointer) {
+      this.tween?.stop();
+      this.pointer.setPosition(b.x - 8, b.y + Math.floor(b.bg.panelHeight / 2) - 1).setVisible(b.visible);
+      this.tween = this.scene.tweens.add({ targets: this.pointer, x: this.pointer.x - 2, duration: 400, yoyo: true, repeat: -1 });
+    }
+  }
+
+  destroy() {
+    for (const [k, fn] of this.handlers) this.keys[k].off('down', fn);
+    this.keys.ENTER.off('down', this.confirm);
+    this.keys.SPACE.off('down', this.confirm);
+    this.tween?.stop();
+    this.pointer?.destroy();
+  }
+}

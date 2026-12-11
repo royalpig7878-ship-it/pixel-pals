@@ -1,0 +1,1039 @@
+{
+  "bed_cozy": {
+    "name": "Cozy Bed",
+    "category": "bed",
+    "layer": "floor",
+    "texture": {
+      "key": "furn_bed_cozy",
+      "url": "assets/furniture/bed_cozy.png"
+    },
+    "footprint": {
+      "w": 76,
+      "h": 18
+    },
+    "approach": [
+      -10,
+      4
+    ],
+    "actions": {
+      "primary": "nap",
+      "nap": {
+        "spot": [
+          6,
+          -19
+        ],
+        "emote": "sleep"
+      },
+      "inspect": {
+        "emotes": [
+          "sleep",
+          "heart"
+        ]
+      }
+    },
+    "tags": [
+      "sleep",
+      "rest",
+      "soft"
+    ]
+  },
+  "window_curtained": {
+    "name": "Curtained Window",
+    "category": "window",
+    "layer": "wall",
+    "texture": {
+      "key": "furn_window_curtained",
+      "url": "assets/furniture/window_curtained.png",
+      "frameWidth": 72,
+      "frameHeight": 56
+    },
+    "frames": {
+      "day": 0,
+      "sunset": 1,
+      "night": 2
+    },
+    "approachFloorY": 182,
+    "actions": {
+      "primary": "gaze",
+      "gaze": {
+        "emotes": [
+          "sparkle",
+          "note",
+          "heart"
+        ]
+      }
+    },
+    "tags": [
+      "view",
+      "light"
+    ]
+  },
+  "bookshelf_oak": {
+    "name": "Oak Bookshelf",
+    "category": "storage",
+    "layer": "floor",
+    "texture": {
+      "key": "furn_bookshelf_oak",
+      "url": "assets/furniture/bookshelf_oak.png"
+    },
+    "footprint": {
+      "w": 40,
+      "h": 6
+    },
+    "approach": [
+      0,
+      10
+    ],
+    "actions": {
+      "primary": "inspect",
+      "inspect": {
+        "emotes": [
+          "question",
+          "exclaim",
+          "dots"
+        ]
+      }
+    },
+    "tags": [
+      "books"
+    ]
+  },
+  "wardrobe_oak": {
+    "name": "Oak Wardrobe",
+    "category": "storage",
+    "layer": "floor",
+    "texture": {
+      "key": "furn_wardrobe_oak",
+      "url": "assets/furniture/wardrobe_oak.png"
+    },
+    "footprint": {
+      "w": 48,
+      "h": 6
+    },
+    "approach": [
+      0,
+      10
+    ],
+    "actions": {
+      "primary": "inspect",
+      "inspect": {
+        "emotes": [
+          "question",
+          "sparkle"
+        ]
+      }
+    },
+    "tags": [
+      "outfits"
+    ]
+  },
+  "nightstand_lamp": {
+    "name": "Nightstand Lamp",
+    "category": "light",
+    "layer": "floor",
+    "texture": {
+      "key": "furn_nightstand_lamp",
+      "url": "assets/furniture/nightstand_lamp.png",
+      "frameWidth": 28,
+      "frameHeight": 50
+    },
+    "frames": {
+      "on": 0,
+      "off": 1
+    },
+    "footprint": {
+      "w": 28,
+      "h": 6
+    },
+    "approach": [
+      0,
+      10
+    ],
+    "light": {
+      "offset": [
+        0,
+        -40
+      ],
+      "radius": 50
+    },
+    "actions": {
+      "primary": "toggleLight",
+      "inspect": {
+        "emotes": [
+          "question"
+        ]
+      }
+    },
+    "tags": [
+      "light"
+    ]
+  },
+  "plant_monstera": {
+    "name": "Monstera Plant",
+    "category": "plant",
+    "layer": "floor",
+    "texture": {
+      "key": "furn_plant_monstera",
+      "url": "assets/furniture/plant_monstera.png"
+    },
+    "footprint": {
+      "w": 20,
+      "h": 6
+    },
+    "approach": [
+      -14,
+      6
+    ],
+    "actions": {
+      "primary": "inspect",
+      "inspect": {
+        "emotes": [
+          "question",
+          "sparkle"
+        ]
+      },
+      "nudge": {
+        "emotes": [
+          "exclaim",
+          "note"
+        ]
+      }
+    },
+    "tags": [
+      "plant",
+      "nature"
+    ]
+  },
+  "rug_oval_rose": {
+    "name": "Rose Oval Rug",
+    "category": "rug",
+    "layer": "decal",
+    "texture": {
+      "key": "furn_rug_oval_rose",
+      "url": "assets/furniture/rug_oval_rose.png"
+    },
+    "actions": {},
+    "tags": [
+      "soft"
+    ]
+  },
+  "picture_landscape": {
+    "name": "Landscape Painting",
+    "category": "decoration",
+    "layer": "wall",
+    "texture": {
+      "key": "furn_picture_landscape",
+      "url": "assets/furniture/picture_landscape.png"
+    },
+    "approachFloorY": 180,
+    "actions": {
+      "primary": "inspect",
+      "inspect": {
+        "emotes": [
+          "heart",
+          "question"
+        ]
+      }
+    },
+    "tags": [
+      "art"
+    ]
+  },
+  "toy_ball": {
+    "name": "Bouncy Ball",
+    "category": "toy",
+    "layer": "floor",
+    "movable": true,
+    "texture": {
+      "key": "furn_toy_ball",
+      "url": "assets/furniture/toy_ball.png",
+      "frameWidth": 12,
+      "frameHeight": 12
+    },
+    "approach": [
+      -12,
+      0
+    ],
+    "actions": {
+      "primary": "play",
+      "play": {
+        "emotes": [
+          "note",
+          "heart"
+        ],
+        "happiness": 4
+      }
+    },
+    "tags": [
+      "toy",
+      "ball"
+    ]
+  },
+  "door_wood": {
+    "name": "Wooden Door",
+    "category": "door",
+    "layer": "wall",
+    "texture": {
+      "key": "furn_door_wood",
+      "url": "assets/furniture/door_wood.png",
+      "frameWidth": 38,
+      "frameHeight": 60
+    },
+    "frames": {
+      "closed": 0,
+      "open": 1
+    },
+    "approachFloorY": 180,
+    "actions": {
+      "primary": "enter"
+    },
+    "tags": [
+      "door"
+    ]
+  },
+  "door_white": {
+    "name": "Painted Door",
+    "category": "door",
+    "layer": "wall",
+    "texture": {
+      "key": "furn_door_white",
+      "url": "assets/furniture/door_white.png",
+      "frameWidth": 38,
+      "frameHeight": 60
+    },
+    "frames": {
+      "closed": 0,
+      "open": 1
+    },
+    "approachFloorY": 180,
+    "actions": {
+      "primary": "enter"
+    },
+    "tags": [
+      "door"
+    ]
+  },
+  "bathtub_claw": {
+    "name": "Clawfoot Bathtub",
+    "category": "bath",
+    "layer": "floor",
+    "texture": {
+      "key": "furn_bathtub",
+      "url": "assets/furniture/bathtub.png",
+      "frameWidth": 84,
+      "frameHeight": 44
+    },
+    "frames": {
+      "empty": 0,
+      "bubbles": 1
+    },
+    "footprint": {
+      "w": 80,
+      "h": 16
+    },
+    "approach": [
+      -48,
+      4
+    ],
+    "actions": {
+      "primary": "bathe",
+      "bathe": {
+        "spot": [
+          4,
+          -27
+        ],
+        "inside": true,
+        "anim": "idle",
+        "state": "bubbles",
+        "after": "empty",
+        "duration": [
+          5000,
+          6500
+        ],
+        "fx": "bubble",
+        "fxEvery": 500,
+        "needs": {
+          "hygiene": 45,
+          "happiness": 3
+        },
+        "emoteStart": "note",
+        "emoteEnd": "sparkle",
+        "memory": {
+          "type": "first_bath",
+          "text": "{name} had a bubbly bath for the first time."
+        }
+      },
+      "inspect": {
+        "emotes": [
+          "question",
+          "sparkle"
+        ]
+      }
+    },
+    "tags": [
+      "hygiene",
+      "water"
+    ]
+  },
+  "sink_mirror": {
+    "name": "Sink & Mirror",
+    "category": "sink",
+    "layer": "floor",
+    "texture": {
+      "key": "furn_sink_mirror",
+      "url": "assets/furniture/sink_mirror.png"
+    },
+    "footprint": {
+      "w": 18,
+      "h": 6
+    },
+    "approach": [
+      -18,
+      6
+    ],
+    "actions": {
+      "primary": "brush",
+      "brush": {
+        "anim": "idle",
+        "face": "furniture",
+        "duration": [
+          3000,
+          4000
+        ],
+        "fx": "bubble",
+        "fxEvery": 450,
+        "hopEvery": 1400,
+        "needs": {
+          "hygiene": 12,
+          "health": 1
+        },
+        "emoteStart": "sparkle",
+        "emoteEnd": "sparkle",
+        "memory": {
+          "type": "first_brush",
+          "text": "{name} brushed their teeth. So minty!"
+        }
+      },
+      "inspect": {
+        "emotes": [
+          "question",
+          "heart"
+        ]
+      }
+    },
+    "tags": [
+      "hygiene"
+    ]
+  },
+  "towel_rack": {
+    "name": "Towel Rack",
+    "category": "decoration",
+    "layer": "wall",
+    "texture": {
+      "key": "furn_towel_rack",
+      "url": "assets/furniture/towel_rack.png"
+    },
+    "approachFloorY": 180,
+    "actions": {
+      "primary": "inspect",
+      "inspect": {
+        "emotes": [
+          "heart",
+          "dots"
+        ]
+      }
+    },
+    "tags": [
+      "hygiene",
+      "soft"
+    ]
+  },
+  "bath_shelf": {
+    "name": "Bath Shelf",
+    "category": "decoration",
+    "layer": "wall",
+    "texture": {
+      "key": "furn_bath_shelf",
+      "url": "assets/furniture/bath_shelf.png"
+    },
+    "approachFloorY": 180,
+    "actions": {
+      "primary": "inspect",
+      "inspect": {
+        "emotes": [
+          "question",
+          "sparkle"
+        ]
+      }
+    },
+    "tags": [
+      "hygiene"
+    ]
+  },
+  "bath_mat": {
+    "name": "Bath Mat",
+    "category": "rug",
+    "layer": "decal",
+    "texture": {
+      "key": "furn_bath_mat",
+      "url": "assets/furniture/bath_mat.png"
+    },
+    "actions": {},
+    "tags": [
+      "soft"
+    ]
+  },
+  "toy_duck": {
+    "name": "Rubber Duck",
+    "category": "toy",
+    "layer": "floor",
+    "movable": true,
+    "texture": {
+      "key": "furn_toy_duck",
+      "url": "assets/furniture/toy_duck.png",
+      "frameWidth": 12,
+      "frameHeight": 12
+    },
+    "approach": [
+      -12,
+      0
+    ],
+    "actions": {
+      "primary": "play",
+      "play": {
+        "emotes": [
+          "note",
+          "heart"
+        ],
+        "happiness": 4
+      }
+    },
+    "tags": [
+      "toy",
+      "water"
+    ]
+  },
+  "wall_sconce": {
+    "name": "Wall Sconce",
+    "category": "light",
+    "layer": "wall",
+    "texture": {
+      "key": "furn_wall_sconce",
+      "url": "assets/furniture/wall_sconce.png",
+      "frameWidth": 16,
+      "frameHeight": 22
+    },
+    "frames": {
+      "on": 0,
+      "off": 1
+    },
+    "approachFloorY": 180,
+    "light": {
+      "offset": [
+        0,
+        -14
+      ],
+      "radius": 30
+    },
+    "actions": {
+      "primary": "toggleLight"
+    },
+    "tags": [
+      "light"
+    ]
+  },
+  "fridge_mint": {
+    "name": "Fridge",
+    "category": "fridge",
+    "layer": "floor",
+    "texture": {
+      "key": "furn_fridge",
+      "url": "assets/furniture/fridge.png",
+      "frameWidth": 36,
+      "frameHeight": 68
+    },
+    "frames": {
+      "closed": 0,
+      "open": 1
+    },
+    "footprint": {
+      "w": 34,
+      "h": 6
+    },
+    "approach": [
+      0,
+      10
+    ],
+    "actions": {
+      "primary": "peek",
+      "peek": {
+        "anim": "idle",
+        "face": "furniture",
+        "state": "open",
+        "after": "closed",
+        "duration": [
+          2200,
+          2800
+        ],
+        "lookFirst": true,
+        "needs": {
+          "happiness": 2,
+          "hunger": 4
+        },
+        "emoteStart": "exclaim",
+        "emoteEnd": "heart",
+        "memory": {
+          "type": "first_fridge",
+          "text": "{name} discovered the fridge. Snacks live in there!"
+        }
+      }
+    },
+    "tags": [
+      "food",
+      "storage"
+    ]
+  },
+  "counter_stove": {
+    "name": "Counter & Stove",
+    "category": "counter",
+    "layer": "floor",
+    "texture": {
+      "key": "furn_counter_stove",
+      "url": "assets/furniture/counter_stove.png"
+    },
+    "footprint": {
+      "w": 76,
+      "h": 6
+    },
+    "approach": [
+      0,
+      10
+    ],
+    "actions": {
+      "primary": "inspect",
+      "inspect": {
+        "emotes": [
+          "question",
+          "heart",
+          "exclaim"
+        ]
+      }
+    },
+    "tags": [
+      "food",
+      "cooking"
+    ]
+  },
+  "wall_cabinet": {
+    "name": "Wall Cabinet",
+    "category": "storage",
+    "layer": "wall",
+    "texture": {
+      "key": "furn_wall_cabinet",
+      "url": "assets/furniture/wall_cabinet.png"
+    },
+    "actions": {},
+    "tags": [
+      "storage"
+    ]
+  },
+  "food_bowl": {
+    "name": "Food Bowl",
+    "category": "bowl",
+    "layer": "floor",
+    "texture": {
+      "key": "furn_food_bowl",
+      "url": "assets/furniture/food_bowl.png",
+      "frameWidth": 22,
+      "frameHeight": 12
+    },
+    "frames": {
+      "empty": 0,
+      "full": 1
+    },
+    "approach": [
+      -18,
+      1
+    ],
+    "actions": {
+      "primary": "eat",
+      "eat": {
+        "anim": "eat",
+        "face": "furniture",
+        "state": "full",
+        "after": "empty",
+        "duration": [
+          3800,
+          4600
+        ],
+        "fx": "crumb",
+        "fxEvery": 600,
+        "needs": {
+          "hunger": 30,
+          "happiness": 2
+        },
+        "emoteStart": "exclaim",
+        "emoteEnd": "heart",
+        "memory": {
+          "type": "first_meal",
+          "text": "{name} ate their first meal at home."
+        }
+      }
+    },
+    "tags": [
+      "food"
+    ]
+  },
+  "table_chairs": {
+    "name": "Dining Table",
+    "category": "table",
+    "layer": "floor",
+    "texture": {
+      "key": "furn_table_chairs",
+      "url": "assets/furniture/table_chairs.png"
+    },
+    "footprint": {
+      "w": 60,
+      "h": 8
+    },
+    "approach": [
+      0,
+      8
+    ],
+    "actions": {
+      "primary": "inspect",
+      "inspect": {
+        "emotes": [
+          "question",
+          "heart"
+        ]
+      }
+    },
+    "tags": [
+      "food"
+    ]
+  },
+  "pendant_lamp": {
+    "name": "Pendant Lamp",
+    "category": "light",
+    "layer": "wall",
+    "texture": {
+      "key": "furn_pendant_lamp",
+      "url": "assets/furniture/pendant_lamp.png",
+      "frameWidth": 26,
+      "frameHeight": 46
+    },
+    "frames": {
+      "on": 0,
+      "off": 1
+    },
+    "approachFloorY": 200,
+    "light": {
+      "offset": [
+        0,
+        -2
+      ],
+      "radius": 40
+    },
+    "actions": {
+      "primary": "toggleLight"
+    },
+    "tags": [
+      "light"
+    ]
+  },
+  "kitchen_mat": {
+    "name": "Gingham Mat",
+    "category": "rug",
+    "layer": "decal",
+    "texture": {
+      "key": "furn_kitchen_mat",
+      "url": "assets/furniture/kitchen_mat.png"
+    },
+    "actions": {},
+    "tags": []
+  },
+  "sofa_peach": {
+    "name": "Peach Sofa",
+    "category": "sofa",
+    "layer": "floor",
+    "texture": {
+      "key": "furn_sofa",
+      "url": "assets/furniture/sofa.png"
+    },
+    "footprint": {
+      "w": 94,
+      "h": 14
+    },
+    "approach": [
+      0,
+      6
+    ],
+    "actions": {
+      "primary": "rest",
+      "rest": {
+        "spot": [
+          8,
+          -17
+        ],
+        "anim": "idle",
+        "duration": [
+          6000,
+          8000
+        ],
+        "fx": "heart",
+        "fxEvery": 2600,
+        "settle": "sleep",
+        "needs": {
+          "energy": 10,
+          "happiness": 3
+        },
+        "emoteStart": "heart",
+        "emoteEnd": "sparkle",
+        "memory": {
+          "type": "first_sofa",
+          "text": "{name} curled up on the sofa."
+        }
+      },
+      "inspect": {
+        "emotes": [
+          "heart"
+        ]
+      }
+    },
+    "tags": [
+      "rest",
+      "soft"
+    ]
+  },
+  "tv_retro": {
+    "name": "Retro TV",
+    "category": "tv",
+    "layer": "floor",
+    "texture": {
+      "key": "furn_tv_stand",
+      "url": "assets/furniture/tv_stand.png",
+      "frameWidth": 54,
+      "frameHeight": 56
+    },
+    "frames": {
+      "off": 0,
+      "on": 1
+    },
+    "animations": {
+      "on": {
+        "frames": [
+          1,
+          2
+        ],
+        "frameRate": 3
+      }
+    },
+    "footprint": {
+      "w": 50,
+      "h": 6
+    },
+    "approach": [
+      -34,
+      30
+    ],
+    "light": {
+      "offset": [
+        -3,
+        -34
+      ],
+      "radius": 44,
+      "texture": "glow_cool",
+      "whenActive": true
+    },
+    "actions": {
+      "primary": "watch",
+      "watch": {
+        "anim": "idle",
+        "face": "furniture",
+        "state": "on",
+        "after": "off",
+        "duration": [
+          6000,
+          8000
+        ],
+        "fx": "note",
+        "fxEvery": 1800,
+        "hopEvery": 2600,
+        "needs": {
+          "happiness": 12,
+          "energy": -1
+        },
+        "emoteStart": "sparkle",
+        "emoteEnd": "heart",
+        "turnAround": true,
+        "memory": {
+          "type": "first_tv",
+          "text": "{name} watched cartoons for the first time."
+        }
+      }
+    },
+    "tags": [
+      "fun",
+      "screen"
+    ]
+  },
+  "floor_lamp": {
+    "name": "Floor Lamp",
+    "category": "light",
+    "layer": "floor",
+    "texture": {
+      "key": "furn_floor_lamp",
+      "url": "assets/furniture/floor_lamp.png",
+      "frameWidth": 22,
+      "frameHeight": 64
+    },
+    "frames": {
+      "on": 0,
+      "off": 1
+    },
+    "footprint": {
+      "w": 14,
+      "h": 5
+    },
+    "approach": [
+      0,
+      10
+    ],
+    "light": {
+      "offset": [
+        0,
+        -54
+      ],
+      "radius": 52
+    },
+    "actions": {
+      "primary": "toggleLight"
+    },
+    "tags": [
+      "light"
+    ]
+  },
+  "toy_yarn": {
+    "name": "Yarn Ball",
+    "category": "toy",
+    "layer": "floor",
+    "movable": true,
+    "texture": {
+      "key": "furn_toy_yarn",
+      "url": "assets/furniture/toy_yarn.png",
+      "frameWidth": 12,
+      "frameHeight": 12
+    },
+    "approach": [
+      -12,
+      0
+    ],
+    "actions": {
+      "primary": "play",
+      "play": {
+        "emotes": [
+          "note",
+          "heart",
+          "sparkle"
+        ],
+        "happiness": 5
+      }
+    },
+    "tags": [
+      "toy",
+      "yarn"
+    ]
+  },
+  "scratch_post": {
+    "name": "Scratching Post",
+    "category": "scratcher",
+    "layer": "floor",
+    "texture": {
+      "key": "furn_scratch_post",
+      "url": "assets/furniture/scratch_post.png"
+    },
+    "footprint": {
+      "w": 26,
+      "h": 6
+    },
+    "approach": [
+      -20,
+      4
+    ],
+    "actions": {
+      "primary": "scratch",
+      "scratch": {
+        "anim": "walk",
+        "face": "furniture",
+        "duration": [
+          2400,
+          3200
+        ],
+        "wobbleFurniture": true,
+        "fx": "dust",
+        "fxEvery": 500,
+        "needs": {
+          "happiness": 8,
+          "energy": -2
+        },
+        "emoteStart": "exclaim",
+        "emoteEnd": "note",
+        "requires": {
+          "categories": [
+            "cats",
+            "foxes",
+            "monsters"
+          ],
+          "refuseEmotes": [
+            "question",
+            "dots"
+          ]
+        },
+        "memory": {
+          "type": "first_scratch",
+          "text": "{name} sharpened their claws on the scratching post."
+        }
+      }
+    },
+    "tags": [
+      "toy",
+      "claws"
+    ]
+  },
+  "rug_rect_sage": {
+    "name": "Sage Rug",
+    "category": "rug",
+    "layer": "decal",
+    "texture": {
+      "key": "furn_rug_rect_sage",
+      "url": "assets/furniture/rug_rect_sage.png"
+    },
+    "actions": {},
+    "tags": [
+      "soft"
+    ]
+  },
+  "picture_portrait": {
+    "name": "Pet Portrait",
+    "category": "decoration",
+    "layer": "wall",
+    "texture": {
+      "key": "furn_picture_portrait",
+      "url": "assets/furniture/picture_portrait.png"
+    },
+    "approachFloorY": 180,
+    "actions": {
+      "primary": "inspect",
+      "inspect": {
+        "emotes": [
+          "heart",
+          "sparkle"
+        ]
+      }
+    },
+    "tags": [
+      "art"
+    ]
+  }
+}

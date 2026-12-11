@@ -1,0 +1,207 @@
+{
+  "fonts": [
+    {
+      "key": "pixel",
+      "png": "assets/fonts/pixel.png",
+      "xml": "assets/fonts/pixel.xml"
+    },
+    {
+      "key": "pixel_ink",
+      "png": "assets/fonts/pixel_ink.png",
+      "xml": "assets/fonts/pixel.xml"
+    }
+  ],
+  "images": [
+    {
+      "key": "wallpaper_rose_stripes",
+      "url": "assets/rooms/wallpaper_rose_stripes.png"
+    },
+    {
+      "key": "wainscot_cream",
+      "url": "assets/rooms/wainscot_cream.png"
+    },
+    {
+      "key": "trim_baseboard",
+      "url": "assets/rooms/trim_baseboard.png"
+    },
+    {
+      "key": "trim_molding",
+      "url": "assets/rooms/trim_molding.png"
+    },
+    {
+      "key": "floor_oak",
+      "url": "assets/rooms/floor_oak.png"
+    },
+    {
+      "key": "shading_default",
+      "url": "assets/rooms/shading_default.png"
+    },
+    {
+      "key": "light_beam",
+      "url": "assets/rooms/light_beam.png"
+    },
+    {
+      "key": "glow_warm",
+      "url": "assets/rooms/glow_warm.png"
+    },
+    {
+      "key": "shadow_small",
+      "url": "assets/rooms/shadow_small.png"
+    },
+    {
+      "key": "menu_dusk",
+      "url": "assets/backgrounds/menu_dusk.png"
+    },
+    {
+      "key": "cloud",
+      "url": "assets/backgrounds/cloud.png"
+    },
+    {
+      "key": "mote",
+      "url": "assets/backgrounds/mote.png"
+    },
+    {
+      "key": "pointer",
+      "url": "assets/ui/pointer.png"
+    },
+    {
+      "key": "logo",
+      "url": "assets/ui/logo.png"
+    },
+    {
+      "key": "heart_small",
+      "url": "assets/ui/heart_small.png"
+    },
+    {
+      "key": "nest",
+      "url": "assets/eggs/nest.png"
+    },
+    {
+      "key": "cushion",
+      "url": "assets/eggs/cushion.png"
+    },
+    {
+      "key": "wallpaper_mint",
+      "url": "assets/rooms/wallpaper_mint.png"
+    },
+    {
+      "key": "wainscot_tiles",
+      "url": "assets/rooms/wainscot_tiles.png"
+    },
+    {
+      "key": "floor_checker_mint",
+      "url": "assets/rooms/floor_checker_mint.png"
+    },
+    {
+      "key": "wallpaper_lemon",
+      "url": "assets/rooms/wallpaper_lemon.png"
+    },
+    {
+      "key": "floor_terracotta",
+      "url": "assets/rooms/floor_terracotta.png"
+    },
+    {
+      "key": "wallpaper_sage",
+      "url": "assets/rooms/wallpaper_sage.png"
+    },
+    {
+      "key": "wainscot_walnut",
+      "url": "assets/rooms/wainscot_walnut.png"
+    },
+    {
+      "key": "floor_walnut",
+      "url": "assets/rooms/floor_walnut.png"
+    },
+    {
+      "key": "glow_cool",
+      "url": "assets/rooms/glow_cool.png"
+    }
+  ],
+  "spritesheets": [
+    {
+      "key": "icons",
+      "url": "assets/ui/icons.png",
+      "frameWidth": 10,
+      "frameHeight": 10
+    },
+    {
+      "key": "emotes",
+      "url": "assets/ui/emotes.png",
+      "frameWidth": 16,
+      "frameHeight": 16
+    },
+    {
+      "key": "fx",
+      "url": "assets/ui/fx.png",
+      "frameWidth": 8,
+      "frameHeight": 8
+    },
+    {
+      "key": "panels",
+      "url": "assets/ui/panels.png",
+      "frameWidth": 16,
+      "frameHeight": 16
+    },
+    {
+      "key": "buttons",
+      "url": "assets/ui/buttons.png",
+      "frameWidth": 16,
+      "frameHeight": 16
+    },
+    {
+      "key": "reveal_rays",
+      "url": "assets/eggs/reveal_rays.png",
+      "frameWidth": 160,
+      "frameHeight": 160
+    }
+  ],
+  "frameNames": {
+    "icons": [
+      "hunger",
+      "happiness",
+      "energy",
+      "hygiene",
+      "health",
+      "affection",
+      "menu",
+      "coin",
+      "star",
+      "home",
+      "paw"
+    ],
+    "emotes": [
+      "heart",
+      "sleep",
+      "exclaim",
+      "question",
+      "note",
+      "dots",
+      "sparkle",
+      "sad"
+    ],
+    "fx": [
+      "heart",
+      "sparkle",
+      "star",
+      "dust",
+      "zed",
+      "note",
+      "shell",
+      "bubble",
+      "drop",
+      "steam",
+      "crumb"
+    ],
+    "panels": [
+      "light",
+      "dark",
+      "inset"
+    ],
+    "buttons": [
+      "normal",
+      "hover",
+      "pressed",
+      "disabled"
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "order": ["hunger", "happiness", "energy", "hygiene", "health", "affection"],
+  "needs": {
+    "hunger": { "label": "Hunger", "icon": 0, "color": "#ef8f4f", "start": 80, "decayPerHour": 6 },
+    "happiness": { "label": "Happiness", "icon": 1, "color": "#ffd23f", "start": 75, "decayPerHour": 5, "sleepDecayMultiplier": 0.2 },
+    "energy": { "label": "Energy", "icon": 2, "color": "#94a9ee", "start": 90, "decayPerHour": 5, "sleepRegenPerHour": 40 },
+    "hygiene": { "label": "Hygiene", "icon": 3, "color": "#8fd3ff", "start": 85, "decayPerHour": 3, "sleepDecayMultiplier": 0.5 },
+    "health": { "label": "Health", "icon": 4, "color": "#7ed6a0", "start": 100, "decayPerHour": 0 },
+    "affection": { "label": "Affection", "icon": 5, "color": "#ff8fa3", "start": 30, "decayPerHour": 0.75, "sleepDecayMultiplier": 0 }
+  },
+  "health": {
+    "neglectThreshold": 20,
+    "neglectNeeds": ["hunger", "energy", "hygiene", "happiness"],
+    "penaltyPerLowNeedPerHour": 2,
+    "recoverThreshold": 50,
+    "recoverPerHour": 1.5
+  },
+  "sleep": { "autoSleepBelow": 20, "wakeAbove": 95 },
+  "offline": {
+    "rateMultiplier": 0.5,
+    "maxHours": 72,
+    "floor": 10,
+    "healthFloor": 35,
+    "stepMinutes": 5,
+    "thresholdSeconds": 300
+  },
+  "lowWarning": 25
+}

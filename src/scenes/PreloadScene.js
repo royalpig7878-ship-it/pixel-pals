@@ -1,0 +1,58 @@
+import Phaser from 'phaser';
+import { SCENES, GAME_WIDTH, GAME_HEIGHT, COLORS } from '../config/constants.js';
+import { Data } from '../data/index.js';
+import { registerCreatureAnimations, registerEggAnimations } from '../systems/AnimationSystem.js';
+import { PixelText } from '../ui/PixelText.js';
+
+/** Loads every asset listed by the data files, then registers data-driven animations. */
+export class PreloadScene extends Phaser.Scene {
+  constructor() {
+    super(SCENES.PRELOAD);
+  }
+
+  preload() {
+    const cx = GAME_WIDTH / 2;
+    const cy = GAME_HEIGHT / 2;
+    new PixelText(this, cx, cy - 14, 'Loading...', { origin: [0.5, 0.5], color: COLORS.cream });
+    const frame = this.add.rectangle(cx, cy + 4, 122, 8, COLORS.ink).setStrokeStyle(1, COLORS.muted);
+    const bar = this.add.rectangle(cx - 59, cy + 4, 0, 4, COLORS.rose).setOrigin(0, 0.5);
+    frame.setOrigin(0.5);
+    this.load.on('progress', (p) => bar.setSize(Math.round(118 * p), 4));
+
+    this.failed = [];
+    this.load.on('loaderror', (file) => this.failed.push(file.src));
+
+    const A = Data.assets;
+    for (const img of A.images) this.load.image(img.key, img.url);
+    for (const s of A.spritesheets) this.load.spritesheet(s.key, s.url, { frameWidth: s.frameWidth, frameHeight: s.frameHeight });
+
+    for (const creature of Object.values(Data.creatures)) {
+      for (const sprite of Object.values(creature.sprites)) {
+        this.load.spritesheet(sprite.key, sprite.url, { frameWidth: sprite.frameWidth, frameHeight: sprite.frameHeight });
+      }
+    }
+    for (const egg of Object.values(Data.eggs.eggs)) {
+      this.load.spritesheet(egg.sprite.key, egg.sprite.url, { frameWidth: 32, frameHeight: 32 });
+    }
+    for (const def of Object.values(Data.furniture)) {
+      const t = def.texture;
+      if (this.textures.exists(t.key)) continue;
+      if (t.frameWidth) this.load.spritesheet(t.key, t.url, { frameWidth: t.frameWidth, frameHeight: t.frameHeight });
+      else this.load.image(t.key, t.url);
+    }
+  }
+
+  create() {
+    if (this.failed.length) {
+      new PixelText(this, 8, 8, `Missing assets:\n${this.failed.join('\n')}\n\nRun: npm run assets`, {
+        color: COLORS.danger, maxWidth: GAME_WIDTH - 16,
+      });
+      console.error('[Preload] failed to load', this.failed);
+      return;
+    }
+    for (const creature of Object.values(Data.creatures)) registerCreatureAnimations(this, creature);
+    for (const egg of Object.values(Data.eggs.eggs)) registerEggAnimations(this, egg.sprite.key);
+    this.anims.create({ key: 'reveal_rays:spin', frames: this.anims.generateFrameNumbers('reveal_rays', { start: 0, end: 1 }), frameRate: 4, repeat: -1 });
+    this.scene.start(SCENES.MENU);
+  }
+}

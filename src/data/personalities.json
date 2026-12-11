@@ -1,0 +1,66 @@
+{
+  "playful": {
+    "name": "Playful",
+    "hint": "Can't resist a rolling ball.",
+    "behaviorWeights": { "idle": 2, "wander": 3, "look": 1, "investigate": 1.5, "play": 5, "nap": 0.6, "window": 1, "mischief": 1, "seekAttention": 1.5 },
+    "walkSpeedMultiplier": 1.1,
+    "idleDuration": [2000, 4500],
+    "petReaction": "happy"
+  },
+  "lazy": {
+    "name": "Lazy",
+    "hint": "Every soft surface is a bed.",
+    "behaviorWeights": { "idle": 5, "wander": 1.2, "look": 1.5, "investigate": 0.6, "play": 0.8, "nap": 4, "window": 1.5, "mischief": 0.3, "seekAttention": 0.8 },
+    "walkSpeedMultiplier": 0.75,
+    "idleDuration": [4000, 9000],
+    "petReaction": "content"
+  },
+  "curious": {
+    "name": "Curious",
+    "hint": "Has to inspect everything twice.",
+    "behaviorWeights": { "idle": 1.5, "wander": 2.5, "look": 3, "investigate": 5, "play": 1.5, "nap": 0.6, "window": 3, "mischief": 0.8, "seekAttention": 1 },
+    "walkSpeedMultiplier": 1.0,
+    "idleDuration": [1500, 4000],
+    "petReaction": "happy"
+  },
+  "affectionate": {
+    "name": "Affectionate",
+    "hint": "Always wants to be near you.",
+    "behaviorWeights": { "idle": 2, "wander": 1.5, "look": 1, "investigate": 1, "play": 2, "nap": 1, "window": 0.8, "mischief": 0.3, "seekAttention": 5 },
+    "walkSpeedMultiplier": 1.0,
+    "idleDuration": [2500, 5000],
+    "petReaction": "love"
+  },
+  "mischievous": {
+    "name": "Mischievous",
+    "hint": "That plant didn't fall over by itself.",
+    "behaviorWeights": { "idle": 1.5, "wander": 2.5, "look": 1.5, "investigate": 2.5, "play": 2.5, "nap": 0.7, "window": 1, "mischief": 5, "seekAttention": 1 },
+    "walkSpeedMultiplier": 1.15,
+    "idleDuration": [1500, 3500],
+    "petReaction": "happy"
+  },
+  "independent": {
+    "name": "Independent",
+    "hint": "Enjoys its own company.",
+    "behaviorWeights": { "idle": 3, "wander": 3, "look": 2, "investigate": 2, "play": 1.5, "nap": 1.2, "window": 3, "mischief": 0.8, "seekAttention": 0.3 },
+    "walkSpeedMultiplier": 1.0,
+    "idleDuration": [3000, 6000],
+    "petReaction": "content"
+  },
+  "shy": {
+    "name": "Shy",
+    "hint": "Warms up slowly, but loves deeply.",
+    "behaviorWeights": { "idle": 4, "wander": 1.2, "look": 3, "investigate": 1, "play": 1, "nap": 1.5, "window": 2, "mischief": 0.2, "seekAttention": 0.6 },
+    "walkSpeedMultiplier": 0.85,
+    "idleDuration": [3000, 7000],
+    "petReaction": "shy"
+  },
+  "energetic": {
+    "name": "Energetic",
+    "hint": "Zooms. Constantly.",
+    "behaviorWeights": { "idle": 0.8, "wander": 5, "look": 1, "investigate": 1.5, "play": 4, "nap": 0.4, "window": 0.8, "mischief": 1.5, "seekAttention": 1.5 },
+    "walkSpeedMultiplier": 1.4,
+    "idleDuration": [1000, 2500],
+    "petReaction": "happy"
+  }
+}

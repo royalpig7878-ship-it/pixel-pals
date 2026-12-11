@@ -1,0 +1,667 @@
+{
+  "bedroom": {
+    "name": "Bedroom",
+    "unlocked": true,
+    "surfaces": {
+      "wallpaper": {
+        "texture": "wallpaper_rose_stripes",
+        "top": 0,
+        "bottom": 112
+      },
+      "wainscot": {
+        "texture": "wainscot_cream",
+        "top": 112,
+        "bottom": 148
+      },
+      "molding": {
+        "texture": "trim_molding",
+        "top": 0
+      },
+      "baseboard": {
+        "texture": "trim_baseboard",
+        "top": 148
+      },
+      "floor": {
+        "texture": "floor_oak",
+        "top": 158,
+        "bottom": 270
+      },
+      "shading": "shading_default"
+    },
+    "walkable": {
+      "x1": 18,
+      "y1": 178,
+      "x2": 462,
+      "y2": 258
+    },
+    "spawn": [
+      250,
+      222
+    ],
+    "lighting": {
+      "lightBeam": {
+        "x": 228,
+        "y": 116,
+        "phases": [
+          "morning",
+          "day"
+        ]
+      },
+      "overlay": {
+        "morning": {
+          "color": "#ffd9a0",
+          "alpha": 0.06
+        },
+        "day": {
+          "color": "#ffffff",
+          "alpha": 0
+        },
+        "evening": {
+          "color": "#ff7a5a",
+          "alpha": 0.14
+        },
+        "night": {
+          "color": "#161238",
+          "alpha": 0.46
+        }
+      }
+    },
+    "furniture": [
+      {
+        "uid": "bedroom_window",
+        "id": "window_curtained",
+        "x": 262,
+        "y": 112
+      },
+      {
+        "uid": "bedroom_picture",
+        "id": "picture_landscape",
+        "x": 176,
+        "y": 82
+      },
+      {
+        "uid": "bedroom_rug",
+        "id": "rug_oval_rose",
+        "x": 250,
+        "y": 238
+      },
+      {
+        "uid": "bedroom_bookshelf",
+        "id": "bookshelf_oak",
+        "x": 32,
+        "y": 172
+      },
+      {
+        "uid": "bedroom_wardrobe",
+        "id": "wardrobe_oak",
+        "x": 86,
+        "y": 172
+      },
+      {
+        "uid": "bedroom_door_bath",
+        "id": "door_white",
+        "x": 136,
+        "y": 158,
+        "door": {
+          "to": "bathroom",
+          "arrive": "bathroom_door_bedroom"
+        }
+      },
+      {
+        "uid": "bedroom_plant",
+        "id": "plant_monstera",
+        "x": 196,
+        "y": 176
+      },
+      {
+        "uid": "bedroom_nightstand",
+        "id": "nightstand_lamp",
+        "x": 326,
+        "y": 174
+      },
+      {
+        "uid": "bedroom_bed",
+        "id": "bed_cozy",
+        "x": 394,
+        "y": 192
+      },
+      {
+        "uid": "bedroom_door_living",
+        "id": "door_wood",
+        "x": 454,
+        "y": 158,
+        "door": {
+          "to": "living_room",
+          "arrive": "living_door_bedroom"
+        }
+      },
+      {
+        "uid": "bedroom_ball",
+        "id": "toy_ball",
+        "x": 196,
+        "y": 226
+      }
+    ],
+    "ambient": {
+      "dustMotes": true
+    },
+    "eggSpot": [
+      250,
+      228
+    ],
+    "order": 1,
+    "description": "Sleep, rest and outfits.",
+    "activities": [
+      {
+        "id": "sleep",
+        "label": "Sleep",
+        "furniture": "bedroom_bed",
+        "action": "nap"
+      },
+      {
+        "id": "window",
+        "label": "Look outside",
+        "furniture": "bedroom_window",
+        "action": "gaze"
+      },
+      {
+        "id": "wardrobe",
+        "label": "Wardrobe",
+        "furniture": "bedroom_wardrobe",
+        "action": "inspect"
+      },
+      {
+        "id": "ball",
+        "label": "Play ball",
+        "furniture": "bedroom_ball",
+        "action": "play"
+      }
+    ]
+  },
+  "bathroom": {
+    "name": "Bathroom",
+    "order": 2,
+    "description": "Baths, brushing and hygiene.",
+    "unlocked": true,
+    "surfaces": {
+      "wallpaper": {
+        "texture": "wallpaper_mint",
+        "top": 0,
+        "bottom": 112
+      },
+      "wainscot": {
+        "texture": "wainscot_tiles",
+        "top": 112,
+        "bottom": 148
+      },
+      "molding": {
+        "texture": "trim_molding",
+        "top": 0
+      },
+      "baseboard": {
+        "texture": "trim_baseboard",
+        "top": 148
+      },
+      "floor": {
+        "texture": "floor_checker_mint",
+        "top": 158,
+        "bottom": 270
+      },
+      "shading": "shading_default"
+    },
+    "walkable": {
+      "x1": 18,
+      "y1": 178,
+      "x2": 462,
+      "y2": 258
+    },
+    "spawn": [
+      240,
+      222
+    ],
+    "lighting": {
+      "overlay": {
+        "morning": {
+          "color": "#dff6ff",
+          "alpha": 0.05
+        },
+        "day": {
+          "color": "#ffffff",
+          "alpha": 0
+        },
+        "evening": {
+          "color": "#ff9a7a",
+          "alpha": 0.12
+        },
+        "night": {
+          "color": "#141a3a",
+          "alpha": 0.48
+        }
+      }
+    },
+    "furniture": [
+      {
+        "uid": "bathroom_door_bedroom",
+        "id": "door_white",
+        "x": 44,
+        "y": 158,
+        "door": {
+          "to": "bedroom",
+          "arrive": "bedroom_door_bath"
+        }
+      },
+      {
+        "uid": "bathroom_towels",
+        "id": "towel_rack",
+        "x": 104,
+        "y": 104
+      },
+      {
+        "uid": "bathroom_sink",
+        "id": "sink_mirror",
+        "x": 160,
+        "y": 176
+      },
+      {
+        "uid": "bathroom_sconce",
+        "id": "wall_sconce",
+        "x": 214,
+        "y": 74
+      },
+      {
+        "uid": "bathroom_shelf",
+        "id": "bath_shelf",
+        "x": 300,
+        "y": 82
+      },
+      {
+        "uid": "bathroom_window",
+        "id": "window_curtained",
+        "x": 420,
+        "y": 104
+      },
+      {
+        "uid": "bathroom_tub",
+        "id": "bathtub_claw",
+        "x": 340,
+        "y": 194
+      },
+      {
+        "uid": "bathroom_mat",
+        "id": "bath_mat",
+        "x": 250,
+        "y": 232
+      },
+      {
+        "uid": "bathroom_duck",
+        "id": "toy_duck",
+        "x": 226,
+        "y": 240
+      }
+    ],
+    "ambient": {
+      "steam": {
+        "furniture": "bathroom_tub",
+        "whileActive": true
+      }
+    },
+    "activities": [
+      {
+        "id": "bath",
+        "label": "Take a bath",
+        "furniture": "bathroom_tub",
+        "action": "bathe"
+      },
+      {
+        "id": "brush",
+        "label": "Brush teeth",
+        "furniture": "bathroom_sink",
+        "action": "brush"
+      },
+      {
+        "id": "duck",
+        "label": "Play with duck",
+        "furniture": "bathroom_duck",
+        "action": "play"
+      }
+    ]
+  },
+  "living_room": {
+    "name": "Living Room",
+    "order": 3,
+    "description": "Play, TV and relaxing together.",
+    "unlocked": true,
+    "surfaces": {
+      "wallpaper": {
+        "texture": "wallpaper_sage",
+        "top": 0,
+        "bottom": 112
+      },
+      "wainscot": {
+        "texture": "wainscot_walnut",
+        "top": 112,
+        "bottom": 148
+      },
+      "molding": {
+        "texture": "trim_molding",
+        "top": 0
+      },
+      "baseboard": {
+        "texture": "trim_baseboard",
+        "top": 148
+      },
+      "floor": {
+        "texture": "floor_walnut",
+        "top": 158,
+        "bottom": 270
+      },
+      "shading": "shading_default"
+    },
+    "walkable": {
+      "x1": 18,
+      "y1": 178,
+      "x2": 462,
+      "y2": 258
+    },
+    "spawn": [
+      240,
+      222
+    ],
+    "lighting": {
+      "lightBeam": {
+        "x": 136,
+        "y": 116,
+        "phases": [
+          "morning",
+          "day"
+        ]
+      },
+      "overlay": {
+        "morning": {
+          "color": "#ffd9a0",
+          "alpha": 0.06
+        },
+        "day": {
+          "color": "#ffffff",
+          "alpha": 0
+        },
+        "evening": {
+          "color": "#ff7a5a",
+          "alpha": 0.16
+        },
+        "night": {
+          "color": "#161238",
+          "alpha": 0.42
+        }
+      }
+    },
+    "furniture": [
+      {
+        "uid": "living_door_bedroom",
+        "id": "door_wood",
+        "x": 30,
+        "y": 158,
+        "door": {
+          "to": "bedroom",
+          "arrive": "bedroom_door_living"
+        }
+      },
+      {
+        "uid": "living_lamp",
+        "id": "floor_lamp",
+        "x": 72,
+        "y": 178
+      },
+      {
+        "uid": "living_window",
+        "id": "window_curtained",
+        "x": 170,
+        "y": 104
+      },
+      {
+        "uid": "living_sofa",
+        "id": "sofa_peach",
+        "x": 160,
+        "y": 186
+      },
+      {
+        "uid": "living_picture",
+        "id": "picture_portrait",
+        "x": 262,
+        "y": 78
+      },
+      {
+        "uid": "living_tv",
+        "id": "tv_retro",
+        "x": 304,
+        "y": 180
+      },
+      {
+        "uid": "living_bookshelf",
+        "id": "bookshelf_oak",
+        "x": 364,
+        "y": 172
+      },
+      {
+        "uid": "living_scratch",
+        "id": "scratch_post",
+        "x": 408,
+        "y": 178
+      },
+      {
+        "uid": "living_door_kitchen",
+        "id": "door_white",
+        "x": 452,
+        "y": 158,
+        "door": {
+          "to": "kitchen",
+          "arrive": "kitchen_door_living"
+        }
+      },
+      {
+        "uid": "living_rug",
+        "id": "rug_rect_sage",
+        "x": 220,
+        "y": 236
+      },
+      {
+        "uid": "living_yarn",
+        "id": "toy_yarn",
+        "x": 250,
+        "y": 230
+      }
+    ],
+    "ambient": {
+      "dustMotes": true
+    },
+    "activities": [
+      {
+        "id": "tv",
+        "label": "Watch TV",
+        "furniture": "living_tv",
+        "action": "watch"
+      },
+      {
+        "id": "rest",
+        "label": "Rest on sofa",
+        "furniture": "living_sofa",
+        "action": "rest"
+      },
+      {
+        "id": "yarn",
+        "label": "Play with yarn",
+        "furniture": "living_yarn",
+        "action": "play"
+      },
+      {
+        "id": "scratch",
+        "label": "Scratching post",
+        "furniture": "living_scratch",
+        "action": "scratch"
+      }
+    ]
+  },
+  "kitchen": {
+    "name": "Kitchen",
+    "order": 4,
+    "description": "Meals, treats and snacks.",
+    "unlocked": true,
+    "surfaces": {
+      "wallpaper": {
+        "texture": "wallpaper_lemon",
+        "top": 0,
+        "bottom": 112
+      },
+      "wainscot": {
+        "texture": "wainscot_cream",
+        "top": 112,
+        "bottom": 148
+      },
+      "molding": {
+        "texture": "trim_molding",
+        "top": 0
+      },
+      "baseboard": {
+        "texture": "trim_baseboard",
+        "top": 148
+      },
+      "floor": {
+        "texture": "floor_terracotta",
+        "top": 158,
+        "bottom": 270
+      },
+      "shading": "shading_default"
+    },
+    "walkable": {
+      "x1": 18,
+      "y1": 178,
+      "x2": 462,
+      "y2": 258
+    },
+    "spawn": [
+      240,
+      222
+    ],
+    "lighting": {
+      "lightBeam": {
+        "x": 228,
+        "y": 116,
+        "phases": [
+          "morning",
+          "day"
+        ]
+      },
+      "overlay": {
+        "morning": {
+          "color": "#ffd9a0",
+          "alpha": 0.06
+        },
+        "day": {
+          "color": "#ffffff",
+          "alpha": 0
+        },
+        "evening": {
+          "color": "#ff7a5a",
+          "alpha": 0.14
+        },
+        "night": {
+          "color": "#161238",
+          "alpha": 0.44
+        }
+      }
+    },
+    "furniture": [
+      {
+        "uid": "kitchen_door_living",
+        "id": "door_white",
+        "x": 44,
+        "y": 158,
+        "door": {
+          "to": "living_room",
+          "arrive": "living_door_kitchen"
+        }
+      },
+      {
+        "uid": "kitchen_fridge",
+        "id": "fridge_mint",
+        "x": 98,
+        "y": 176
+      },
+      {
+        "uid": "kitchen_cabinet",
+        "id": "wall_cabinet",
+        "x": 166,
+        "y": 96
+      },
+      {
+        "uid": "kitchen_counter",
+        "id": "counter_stove",
+        "x": 166,
+        "y": 176
+      },
+      {
+        "uid": "kitchen_window",
+        "id": "window_curtained",
+        "x": 262,
+        "y": 112
+      },
+      {
+        "uid": "kitchen_mat",
+        "id": "kitchen_mat",
+        "x": 262,
+        "y": 208
+      },
+      {
+        "uid": "kitchen_bowl",
+        "id": "food_bowl",
+        "x": 262,
+        "y": 204
+      },
+      {
+        "uid": "kitchen_pendant",
+        "id": "pendant_lamp",
+        "x": 382,
+        "y": 46
+      },
+      {
+        "uid": "kitchen_table",
+        "id": "table_chairs",
+        "x": 382,
+        "y": 206
+      },
+      {
+        "uid": "kitchen_plant",
+        "id": "plant_monstera",
+        "x": 446,
+        "y": 176
+      }
+    ],
+    "ambient": {
+      "dustMotes": true,
+      "steam": {
+        "x": 182,
+        "y": 128
+      }
+    },
+    "activities": [
+      {
+        "id": "feed",
+        "label": "Feed",
+        "furniture": "kitchen_bowl",
+        "action": "eat"
+      },
+      {
+        "id": "fridge",
+        "label": "Open fridge",
+        "furniture": "kitchen_fridge",
+        "action": "peek"
+      },
+      {
+        "id": "window",
+        "label": "Look outside",
+        "furniture": "kitchen_window",
+        "action": "gaze"
+      }
+    ]
+  }
+}

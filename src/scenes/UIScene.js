@@ -1,0 +1,290 @@
+import Phaser from 'phaser';
+import { SCENES, EVENTS, GAME_WIDTH, GAME_HEIGHT, COLORS } from '../config/constants.js';
+import { DEBUG } from '../config/debug.js';
+import { Data, frameIndex } from '../data/index.js';
+import { gameState } from '../core/GameState.js';
+import { formatAge } from '../systems/TimeSystem.js';
+import { NineSlice } from '../ui/NineSlice.js';
+import { PixelText } from '../ui/PixelText.js';
+import { PixelButton, MenuList } from '../ui/PixelButton.js';
+import { NeedsHud } from '../ui/NeedsHud.js';
+import { IncubationHud } from '../ui/IncubationHud.js';
+import { HomeMenus } from '../ui/HomeMenus.js';
+
+const STAGE_LABEL = { egg: 'Egg', baby: 'Baby', child: 'Child', teen: 'Teen', adult: 'Adult', elder: 'Elder' };
+
+/** HUD overlay that runs on top of HomeScene. Reads GameState; never owns game data. */
+export class UIScene extends Phaser.Scene {
+  constructor() {
+    super(SCENES.UI);
+  }
+
+  create() {
+    this.leaving = false;
+    // Scene instances are reused by Phaser: clear references left by a previous run.
+    this.homeMenus = null;
+    this.navButtons = null;
+    this.banner = null;
+    this.toastQueue = [];
+    this.toastActive = false;
+    this.paused = false;
+
+    this.createNamePanel();
+    this.createTooltip();
+    if (gameState.hasEgg) this.createIncubationHud();
+    else {
+      this.needsHud = new NeedsHud(this, GAME_WIDTH - 4, 4, Data.needs, (m, hud, tap) => this.showNeedTooltip(m, hud, tap));
+      this.needsHud.update(gameState.pet.needs);
+    }
+
+    this.menuButton = new PixelButton(this, GAME_WIDTH - 15, GAME_HEIGHT - 15, 22, 20, null, () => this.togglePause(), {
+      icon: frameIndex('icons', 'menu'),
+    });
+
+    if (!gameState.hasEgg) this.createNavButtons();
+    this.showRoomBanner(Data.rooms[gameState.data.home.currentRoom].name);
+
+    const ev = gameState.events;
+    ev.on(EVENTS.NEEDS_CHANGED, (needs) => this.needsHud?.update(needs), this);
+    ev.on(EVENTS.EGG_CHANGED, () => this.incubationHud?.update(gameState.eggStatus()), this);
+    ev.on(EVENTS.TOAST, (text, ms) => this.toast(text, ms), this);
+    ev.on(EVENTS.PAUSE_TOGGLE, () => this.togglePause(), this);
+    ev.on(EVENTS.PET_SLEEP_CHANGED, () => this.refreshNamePanel(), this);
+    ev.on(EVENTS.ROOM_CHANGED, (roomId) => {
+      this.showRoomBanner(Data.rooms[roomId].name);
+      this.homeMenus?.onRoomChanged(roomId);
+    }, this);
+    ev.on(EVENTS.MEMORY_ADDED, (mem) => mem.type !== 'adopted' && this.toast(`${'♥'} ${mem.text}`, 3200), this);
+
+    const keys = this.input.keyboard.addKeys('ESC,P,Q,M');
+    keys.ESC.on('down', () => (this.homeMenus?.isOpen ? this.homeMenus.close() : this.togglePause()));
+    keys.Q.on('down', () => !this.paused && this.homeMenus?.toggle('actions'));
+    keys.M.on('down', () => !this.paused && this.homeMenus?.toggle('rooms'));
+    keys.P.on('down', () => this.togglePause());
+
+    this.time.addEvent({ delay: 10_000, loop: true, callback: () => this.refreshNamePanel() });
+    if (DEBUG) this.createDebugOverlay();
+
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      gameState.events.offContext(this);
+      this.pauseMenu?.destroy();
+      this.homeMenus?.destroy();
+      this.homeMenus = null;
+    });
+  }
+
+  // ------------------------------------------------------------------ room navigation & activities
+  createNavButtons() {
+    this.homeMenus = new HomeMenus(this);
+    const y = GAME_HEIGHT - 15;
+    const nav = [
+      ['home', 15, 'Rooms (M, 1-4)', () => this.homeMenus.toggle('rooms')],
+      ['paw', 40, 'Activities (Q)', () => this.homeMenus.toggle('actions')],
+    ];
+    this.navButtons = nav.map(([icon, x, tip, fn]) => {
+      const b = new PixelButton(this, x, y, 22, 20, null, fn, { icon: frameIndex('icons', icon) });
+      b.hit.on('pointerover', () => !this.homeMenus.isOpen && this.showTooltip(tip, 4, y - 26, { align: 'left' }));
+      b.hit.on('pointerout', () => this.hideTooltip());
+      b.hit.on('pointerdown', () => this.hideTooltip());
+      return b;
+    });
+  }
+
+  // ------------------------------------------------------------------ name / age
+  createNamePanel() {
+    this.namePanel = new NineSlice(this, 4, 4, 80, 20, 'panels', 1);
+    this.nameText = new PixelText(this, 11, 10, '', { color: COLORS.white });
+    this.ageText = new PixelText(this, 0, 10, '', { color: COLORS.muted });
+    this.namePanel.setInteractive(new Phaser.Geom.Rectangle(0, 0, 200, 20), Phaser.Geom.Rectangle.Contains);
+    this.namePanel.on('pointerover', () => this.showNameTooltip());
+    this.namePanel.on('pointerdown', () => this.showNameTooltip(true));
+    this.namePanel.on('pointerout', () => this.hideTooltip());
+    this.refreshNamePanel();
+  }
+
+  refreshNamePanel() {
+    const pet = gameState.pet;
+    if (gameState.hasEgg) {
+      const def = gameState.eggDef;
+      this.nameText.setText(def.name);
+      this.ageText.setText(`${'•'} ${Data.eggs.rarities[def.rarity].label}`);
+      this.ageText.x = this.nameText.x + this.nameText.textWidth + 5;
+      this.namePanel.resize(this.ageText.x + this.ageText.textWidth - 4 + 8, 20);
+      return;
+    }
+    if (!pet) return;
+    this.nameText.setText(pet.name);
+    const age = formatAge(Date.now() - pet.bornAt);
+    const sleeping = pet.sleeping ? ' zZ' : '';
+    this.ageText.setText(`${'•'} ${STAGE_LABEL[pet.stage]} ${age}${sleeping}`);
+    this.ageText.x = this.nameText.x + this.nameText.textWidth + 5;
+    this.namePanel.resize(this.ageText.x + this.ageText.textWidth - 4 + 8, 20);
+  }
+
+  // ------------------------------------------------------------------ tooltips
+  createTooltip() {
+    this.tooltip = this.add.container(0, 0).setDepth(50).setVisible(false);
+    this.tooltipBg = new NineSlice(this, 0, 0, 60, 16, 'panels', 0);
+    this.tooltipText = new PixelText(this, 5, 4, '', { ink: true });
+    this.tooltip.add([this.tooltipBg, this.tooltipText]);
+  }
+
+  showTooltip(text, x, y, { align = 'center', autoHide = false } = {}) {
+    this.tooltipText.setText(text);
+    const w = this.tooltipText.textWidth + 10;
+    const h = this.tooltipText.textHeight + 8;
+    this.tooltipBg.resize(w, h);
+    let tx = align === 'center' ? Math.round(x - w / 2) : Math.round(x);
+    tx = Phaser.Math.Clamp(tx, 2, GAME_WIDTH - w - 2);
+    this.tooltip.setPosition(tx, Math.round(y)).setVisible(true);
+    this.tooltipTimer?.remove(false);
+    if (autoHide) this.tooltipTimer = this.time.delayedCall(1800, () => this.hideTooltip());
+  }
+
+  hideTooltip() {
+    this.tooltip.setVisible(false);
+  }
+
+  showNeedTooltip(meter, hud, tap = false) {
+    if (!meter) return this.hideTooltip();
+    const v = Math.round(gameState.pet.needs[meter.key]);
+    const p = hud.anchorFor(meter);
+    this.showTooltip(`${meter.def.label} ${v}%`, p.x, p.y, { autoHide: tap });
+  }
+
+  createIncubationHud() {
+    this.incubationHud = new IncubationHud(this, GAME_WIDTH - 4, 4);
+    const show = (tap) => {
+      const s = gameState.eggStatus();
+      const text = s.ready ? 'Ready! Tap the egg to hatch it.' : 'Incubating. Tap the egg to warm it.';
+      this.showTooltip(text, this.incubationHud.x + 64, 28, { autoHide: tap });
+    };
+    this.incubationHud.zone.on('pointerover', () => show(false));
+    this.incubationHud.zone.on('pointerdown', () => show(true));
+    this.incubationHud.zone.on('pointerout', () => this.hideTooltip());
+    this.incubationHud.update(gameState.eggStatus());
+    this.time.addEvent({ delay: 250, loop: true, callback: () => this.incubationHud.update(gameState.eggStatus()) });
+  }
+
+  showNameTooltip(tap = false) {
+    if (gameState.hasEgg) {
+      this.showTooltip(gameState.eggDef.description, 4, 28, { align: 'left', autoHide: tap });
+      return;
+    }
+    const pet = gameState.pet;
+    const creature = gameState.creature;
+    // Personality is deliberately hidden until discovered (Phase 5).
+    this.showTooltip(`${creature.species} ${'•'} Personality: ???`, 4, 28, { align: 'left', autoHide: tap });
+    void pet;
+  }
+
+  // ------------------------------------------------------------------ banners & toasts
+  showRoomBanner(name) {
+    const t = new PixelText(this, GAME_WIDTH / 2, 34, name, { origin: [0.5, 0], color: COLORS.cream });
+    const w = t.textWidth + 20;
+    const bg = new NineSlice(this, GAME_WIDTH / 2 - w / 2, 29, w, 18, 'panels', 1);
+    this.banner?.destroy();
+    const banner = (this.banner = this.add.container(0, -8, [bg, t]).setAlpha(0));
+    this.tweens.add({ targets: banner, alpha: 1, y: 0, duration: 300, ease: 'Back.Out' });
+    this.tweens.add({ targets: banner, alpha: 0, y: -6, delay: 2200, duration: 400, onComplete: () => banner.destroy() });
+  }
+
+  toast(text, duration = 3000) {
+    this.toastQueue.push({ text, duration });
+    if (!this.toastActive) this.nextToast();
+  }
+
+  nextToast() {
+    const item = this.toastQueue.shift();
+    if (!item) {
+      this.toastActive = false;
+      return;
+    }
+    this.toastActive = true;
+    const maxW = 300;
+    const t = new PixelText(this, 0, 0, item.text, { ink: true, maxWidth: maxW, align: 'center', origin: [0.5, 0] });
+    const w = Math.min(maxW, t.textWidth) + 16;
+    const h = t.textHeight + 10;
+    const bg = new NineSlice(this, -Math.round(w / 2), -5, w, h, 'panels', 0);
+    const c = this.add.container(GAME_WIDTH / 2, GAME_HEIGHT + 4, [bg, t]).setDepth(40);
+    const restY = GAME_HEIGHT - h - 4;
+    this.tweens.add({ targets: c, y: restY, duration: 260, ease: 'Back.Out' });
+    this.tweens.add({
+      targets: c, y: GAME_HEIGHT + 4, delay: item.duration, duration: 240, ease: 'Quad.In',
+      onComplete: () => { c.destroy(); this.nextToast(); },
+    });
+  }
+
+  // ------------------------------------------------------------------ pause menu
+  togglePause() {
+    if (this.paused) this.resumeGame();
+    else this.pauseGame();
+  }
+
+  pauseGame() {
+    if (this.paused) return;
+    this.homeMenus?.close();
+    this.paused = true;
+    this.scene.pause(SCENES.HOME);
+    this.hideTooltip();
+    const cx = GAME_WIDTH / 2;
+    const layer = this.add.container(0, 0).setDepth(100);
+    const dim = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, COLORS.night, 0.55).setOrigin(0).setInteractive();
+    const panel = new NineSlice(this, cx - 70, 70, 140, 122, 'panels', 0);
+    const title = new PixelText(this, cx, 80, 'Paused', { ink: true, origin: [0.5, 0] });
+    const resume = new PixelButton(this, cx, 108, 112, 20, 'Resume', () => this.resumeGame());
+    const full = new PixelButton(this, cx, 134, 112, 20, 'Fullscreen', () => {
+      if (this.scale.isFullscreen) this.scale.stopFullscreen();
+      else this.scale.startFullscreen();
+    });
+    const quit = new PixelButton(this, cx, 160, 112, 20, 'Save & Quit', () => this.quitToMenu());
+    layer.add([dim, panel, title, resume, full, quit]);
+    const menu = new MenuList(this, [resume, full, quit]);
+    this.pauseMenu = { destroy: () => { menu.destroy(); layer.destroy(); } };
+  }
+
+  resumeGame() {
+    if (!this.paused) return;
+    this.paused = false;
+    this.pauseMenu?.destroy();
+    this.pauseMenu = null;
+    this.scene.resume(SCENES.HOME);
+  }
+
+  quitToMenu() {
+    if (this.leaving) return;
+    this.leaving = true;
+    this.pauseMenu?.destroy();
+    this.pauseMenu = null;
+    this.paused = false;
+    this.scene.stop(SCENES.HOME); // HomeScene saves on shutdown
+    this.scene.start(SCENES.MENU);
+  }
+
+  // ------------------------------------------------------------------ debug
+  createDebugOverlay() {
+    const text = new PixelText(this, 6, 30, '', { color: 0x9cf0ff }).setDepth(60);
+    this.time.addEvent({
+      delay: 250, loop: true, callback: () => {
+        const home = this.scene.get(SCENES.HOME);
+        if (gameState.hasEgg) {
+          const st = gameState.eggStatus();
+          text.setText([
+            `fps ${Math.round(this.game.loop.actualFps)}  phase ${home.phase}`,
+            `egg ${gameState.egg.type}  ${(st.progress * 100).toFixed(1)}%  crack ${st.crack}  warmth ${gameState.egg.warmth}s`,
+            'H hatch now  T time',
+          ].join('\n'));
+          return;
+        }
+        const n = gameState.pet.needs;
+        text.setText([
+          `fps ${Math.round(this.game.loop.actualFps)}  phase ${home.phase}  x${gameState.timeScale}`,
+          `ai ${home.behavior?.current ?? '-'}  anim ${home.pet?.anim.history.slice(-3).join(' ') ?? '-'}`,
+          `${gameState.pet.creatureId}  ${gameState.pet.personality.primary}`,
+          `H${n.hunger.toFixed(0)} J${n.happiness.toFixed(0)} E${n.energy.toFixed(0)} C${n.hygiene.toFixed(0)} L${n.health.toFixed(0)} A${n.affection.toFixed(0)}`,
+          'T time  L lower  R refill  F speed',
+        ].join('\n'));
+      },
+    });
+  }
+}

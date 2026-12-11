@@ -1,0 +1,78 @@
+{
+  "rarities": {
+    "common": { "label": "Common", "stars": 1, "weight": 60, "color": "#c9b6cf" },
+    "uncommon": { "label": "Uncommon", "stars": 2, "weight": 28, "color": "#7ed6a0" },
+    "rare": { "label": "Rare", "stars": 3, "weight": 10, "color": "#8fd3ff" },
+    "legendary": { "label": "Legendary", "stars": 4, "weight": 2, "color": "#ffd23f" }
+  },
+  "offer": { "count": 3, "always": ["meadow_egg"] },
+  "eggs": {
+    "meadow_egg": {
+      "name": "Meadow Egg",
+      "rarity": "common",
+      "offerWeight": 0,
+      "description": "Warm and speckled. Smells faintly of fresh grass.",
+      "hatchMinutes": 3,
+      "warmSecondsPerPat": 4,
+      "maxWarmSeconds": 60,
+      "sprite": { "key": "egg_meadow", "url": "assets/eggs/egg_meadow.png" },
+      "shellColor": "#fff4e0",
+      "pool": [
+        { "creature": "mochi_kit" },
+        { "creature": "puddle_pup" },
+        { "creature": "clover_bun" },
+        { "creature": "jelly_slime" }
+      ]
+    },
+    "forest_egg": {
+      "name": "Forest Egg",
+      "rarity": "uncommon",
+      "offerWeight": 60,
+      "description": "Mossy and mysterious. Something rustles inside.",
+      "hatchMinutes": 4,
+      "warmSecondsPerPat": 4,
+      "maxWarmSeconds": 75,
+      "sprite": { "key": "egg_forest", "url": "assets/eggs/egg_forest.png" },
+      "shellColor": "#c9b27a",
+      "pool": [
+        { "creature": "maple_fox" },
+        { "creature": "clover_bun" },
+        { "creature": "gloomling" },
+        { "creature": "mochi_kit", "weight": 0.5 }
+      ]
+    },
+    "ember_egg": {
+      "name": "Ember Egg",
+      "rarity": "rare",
+      "offerWeight": 30,
+      "description": "Toasty to the touch. Please do not use as a hand warmer.",
+      "hatchMinutes": 6,
+      "warmSecondsPerPat": 5,
+      "maxWarmSeconds": 90,
+      "sprite": { "key": "egg_ember", "url": "assets/eggs/egg_ember.png" },
+      "shellColor": "#ff9a5a",
+      "pool": [
+        { "creature": "sprout_drake", "weight": 3 },
+        { "creature": "maple_fox" },
+        { "creature": "puddle_pup", "weight": 0.5 }
+      ]
+    },
+    "cosmic_egg": {
+      "name": "Cosmic Egg",
+      "rarity": "legendary",
+      "offerWeight": 10,
+      "description": "It fell from the sky last night. It hums when nobody is looking.",
+      "hatchMinutes": 8,
+      "warmSecondsPerPat": 5,
+      "maxWarmSeconds": 120,
+      "sprite": { "key": "egg_cosmic", "url": "assets/eggs/egg_cosmic.png" },
+      "shellColor": "#4a3a8a",
+      "pool": [
+        { "creature": "zibbit", "weight": 3 },
+        { "creature": "jelly_slime" },
+        { "creature": "gloomling" },
+        { "creature": "sprout_drake" }
+      ]
+    }
+  }
+}

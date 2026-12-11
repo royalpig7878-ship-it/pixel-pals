@@ -1,0 +1,211 @@
+import Phaser from 'phaser';
+import { DEPTH } from '../config/constants.js';
+import { animKey } from '../systems/AnimationSystem.js';
+import { AnimationStateMachine, ANIM_STATES } from '../systems/AnimationStateMachine.js';
+import { frameIndex } from '../data/index.js';
+
+/**
+ * The on-screen VIEW of the player's pet. It owns sprites and movement only; identity,
+ * needs and personality live in GameState. Exactly one Pet exists in the HomeScene and it
+ * is carried between rooms rather than recreated per room.
+ */
+export class Pet {
+  constructor(scene, { creature, stage, speed, x, y, facing = 1 }) {
+    this.scene = scene;
+    this.creature = creature;
+    this.spriteDef = creature.sprites[creature.growthStages.find((s) => s.stage === stage)?.sprite ?? 'baby'];
+    this.speed = speed;
+    this.x = x;
+    this.y = y;
+    this.facing = facing;
+    this.motion = null;
+    this.manual = null; // {vx, vy} while driven by keyboard
+    this.depthOverride = null;
+    this.alpha = 1;
+
+    this.shadow = scene.add.image(x, y, 'shadow_small').setOrigin(0.5, 0.5);
+    this.sprite = scene.add.sprite(x, y, this.spriteDef.key, 0).setOrigin(0.5, 1);
+    // Generous hit box (frame-local coords) so the pet is easy to tap on phones.
+    this.sprite.setInteractive(new Phaser.Geom.Rectangle(3, 4, 26, 28), Phaser.Geom.Rectangle.Contains);
+    this.sprite.input.cursor = 'pointer';
+    this.sprite.setData('kind', 'pet');
+    // Phaser destroys scene objects on shutdown before our own cleanup runs; after that,
+    // late callbacks (e.g. a cancelled walk) must not touch the sprite.
+    this.destroyed = false;
+    this.sprite.once(Phaser.GameObjects.Events.DESTROY, () => { this.destroyed = true; });
+    this.emote = scene.add.image(x, y, 'emotes', 0).setOrigin(0.5, 1).setDepth(DEPTH.EMOTE).setVisible(false);
+
+    // All animation changes go through the state machine; nothing else calls sprite.play().
+    const prefix = `${this.spriteDef.key}:`;
+    this.anim = new AnimationStateMachine(
+      { play: (name, loop) => !this.destroyed && this.sprite.play(animKey(this.spriteDef.key, name), loop) },
+      Object.keys(creature.animations),
+    );
+    this.sprite.on(Phaser.Animations.Events.ANIMATION_COMPLETE, (a) => {
+      if (a.key.startsWith(prefix)) this.anim.handleComplete(a.key.slice(prefix.length));
+    });
+    this.face(facing);
+    this.anim.set('idle');
+    this.sync();
+  }
+
+  get isMoving() { return !!this.motion || !!this.manual; }
+  get currentAnim() { return this.anim.state; }
+  get animName() { return this.anim.state; }
+
+  /** Looping states become the new base; one-shots play over it (fire-and-forget). */
+  play(name) {
+    if (this.destroyed) return this;
+    if (ANIM_STATES[name]?.loop) this.anim.set(name);
+    else this.anim.trigger(name);
+    return this;
+  }
+
+  /** Play a one-shot; resolves true when done, false if refused, interrupted or cancelled. */
+  playOnce(name, token) {
+    if (this.destroyed) return Promise.resolve(false);
+    const p = this.anim.trigger(name);
+    if (!token) return p;
+    const off = token.onCancel(() => this.anim.interrupt());
+    return p.finally(off);
+  }
+
+  face(dir) {
+    if (!dir) return;
+    this.facing = dir > 0 ? 1 : -1;
+    const nativeRight = this.spriteDef.facing !== 'left';
+    this.sprite.setFlipX(nativeRight ? this.facing < 0 : this.facing > 0);
+  }
+
+  faceTowards(x) {
+    if (Math.abs(x - this.x) > 1) this.face(Math.sign(x - this.x));
+  }
+
+  /** Walk along waypoints. Resolves true on arrival, false if interrupted. */
+  walkTo(points, token) {
+    const path = (Array.isArray(points) ? points : [points]).map((p) => ({ x: p.x, y: p.y }));
+    this.stopMotion(false);
+    return new Promise((resolve) => {
+      if (!path.length) return resolve(true);
+      this.motion = { path, resolve };
+      this.anim.set('walk');
+      if (token) {
+        const off = token.onCancel(() => this.stopMotion(false));
+        this.motion.off = off;
+      }
+    });
+  }
+
+  stopMotion(arrived) {
+    const m = this.motion;
+    if (!m) return;
+    this.motion = null;
+    m.off?.();
+    if (this.anim.base === 'walk') this.anim.set('idle');
+    m.resolve(arrived);
+  }
+
+  /** Teleport (used for hopping onto furniture and restoring saves). */
+  setPosition(x, y) {
+    this.x = x;
+    this.y = y;
+    this.sync();
+  }
+
+  update(delta) {
+    const dt = delta / 1000;
+    if (this.manual) {
+      const { vx, vy, bounds, blocked } = this.manual;
+      if (vx || vy) {
+        const len = Math.hypot(vx, vy);
+        const nx = Phaser.Math.Clamp(this.x + (vx / len) * this.speed * 1.25 * dt, bounds.x1, bounds.x2);
+        const ny = Phaser.Math.Clamp(this.y + (vy / len) * this.speed * 1.25 * dt, bounds.y1, bounds.y2);
+        // slide along furniture instead of walking through it
+        if (!blocked?.(nx, ny)) { this.x = nx; this.y = ny; }
+        else if (!blocked?.(nx, this.y)) this.x = nx;
+        else if (!blocked?.(this.x, ny)) this.y = ny;
+        if (vx) this.face(vx);
+        this.anim.set('walk');
+      } else if (this.anim.base === 'walk') {
+        this.anim.set('idle');
+      }
+    } else if (this.motion) {
+      const target = this.motion.path[0];
+      const dx = target.x - this.x;
+      const dy = target.y - this.y;
+      const dist = Math.hypot(dx, dy);
+      const step = this.speed * dt;
+      if (Math.abs(dx) > 0.5) this.face(dx);
+      if (dist <= step) {
+        this.x = target.x;
+        this.y = target.y;
+        this.motion.path.shift();
+        if (!this.motion.path.length) this.stopMotion(true);
+      } else {
+        this.x += (dx / dist) * step;
+        this.y += (dy / dist) * step;
+      }
+    }
+
+    this.anim.update(delta);
+    this.sync();
+  }
+
+  sync() {
+    if (this.destroyed) return;
+    const x = Math.round(this.x);
+    const y = Math.round(this.y);
+    const depth = this.depthOverride ?? DEPTH.WORLD + y;
+    this.sprite.setPosition(x, y).setDepth(depth + 0.5);
+    this.shadow.setPosition(x, y - 1).setDepth(depth + 0.4);
+    this.emote.setPosition(x + this.facing * 6, y - 27);
+  }
+
+  /** Fade the whole pet (sprite + shadow), e.g. when stepping through a doorway. */
+  setAlpha(a) {
+    if (this.destroyed) return this;
+    this.alpha = a;
+    this.sprite.setAlpha(a);
+    this.shadow.setAlpha(a);
+    return this;
+  }
+
+  showEmote(name, duration = 1600) {
+    if (this.destroyed) return;
+    const e = this.emote;
+    this.scene.tweens.killTweensOf(e);
+    e.setFrame(frameIndex('emotes', name)).setVisible(true).setAlpha(0);
+    const baseY = Math.round(this.y) - 27;
+    e.y = baseY + 4;
+    this.scene.tweens.add({ targets: e, alpha: 1, y: baseY, duration: 160, ease: 'Back.Out' });
+    this.scene.tweens.add({ targets: e, alpha: 0, delay: duration, duration: 220, onComplete: () => e.setVisible(false) });
+  }
+
+  /** Floating particles (hearts, sparkles, notes, z's) that drift up and fade. */
+  burst(fx, count = 3, { spread = 10, rise = 18, delayStep = 120 } = {}) {
+    if (this.destroyed) return;
+    for (let i = 0; i < count; i++) {
+      const px = Math.round(this.x + (Math.random() - 0.5) * spread * 2);
+      const py = Math.round(this.y - 20 - Math.random() * 4);
+      const img = this.scene.add.image(px, py, 'fx', frameIndex('fx', fx)).setDepth(DEPTH.FX).setAlpha(0);
+      this.scene.tweens.add({
+        targets: img,
+        alpha: { from: 1, to: 0 },
+        y: py - rise,
+        x: px + (Math.random() - 0.5) * 8,
+        delay: i * delayStep,
+        duration: 900 + Math.random() * 300,
+        ease: 'Sine.Out',
+        onComplete: () => img.destroy(),
+      });
+    }
+  }
+
+  destroy() {
+    this.destroyed = true;
+    this.stopMotion(false);
+    this.sprite.destroy();
+    this.shadow.destroy();
+    this.emote.destroy();
+  }
+}

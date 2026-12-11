@@ -1,0 +1,476 @@
+# Pixel Pals – Development Guide
+
+A pixel-art virtual pet simulator built with **Phaser 3.90**, **Vite 8** and plain JavaScript (ES modules).
+Internal resolution **480×270**, scaled by whole numbers where possible.
+
+Current status: **Phase 2 (Creature system) complete.** See `TODO.md` for what comes next.
+
+---
+
+## Running the game
+
+Requires Node.js 20+ (developed on Node 24).
+
+```bash
+npm install          # once
+npm run dev          # dev server -> http://localhost:5173
+npm run build        # production build -> dist/
+npm run preview      # serve the production build
+npm test             # unit tests (node:test, no extra dependencies)
+npm run assets       # regenerate all placeholder art into public/assets/
+npm run assets:preview   # writes asset-preview.png: an enlarged contact sheet of the art
+```
+
+Add `?debug` to the URL for the debug overlay and keys (see below).
+
+### Controls
+
+| Action | Mouse / touch | Keyboard |
+| --- | --- | --- |
+| Choose an egg | Tap an egg (tap again or Choose to confirm) | Left/Right + Enter, Esc = back |
+| Warm the egg / hatch it when ready | Tap the egg | Space or E |
+| Name your pet | On-screen keyboard | Type; Backspace; Esc clears; arrows + Enter drive the on-screen keys |
+| Walk somewhere | Tap the floor | Arrows / WASD (direct control) |
+| Pet your creature | Tap the creature | Space |
+| Use furniture | Tap it (a pointer appears on hover) | E (nearest object) |
+| Go to another room | Tap a door, or the house button (bottom left) | 1–4, or M for the room menu |
+| Activities menu | Paw button (bottom left); `<` `>` browse other rooms | Q; Left/Right browse rooms; Esc closes |
+| Pause menu | Menu button (bottom right) | Esc or P |
+| Menus | Tap buttons | Arrows + Enter/Space |
+
+Furniture actions: **bed** = nap, **bathtub** = bath (+hygiene), **sink** = brush teeth,
+**food bowl** = eat (+hunger), **fridge** = peek for a nibble, **sofa** = rest (+energy), **TV** = watch
+(+happiness), **scratching post** = scratch (cats, foxes and monsters only), **ball / duck / yarn** = play,
+**lamps / sconce / pendant** = light switch, **window** = gaze outside, **doors** = go to the next room,
+everything else = investigate. Tapping a sleeping pet wakes it (it is grumpy about it).
+
+Rooms: Bedroom ↔ Bathroom, Bedroom ↔ Living Room ↔ Kitchen. Choosing a room or an activity in
+another room makes the pet walk there door by door.
+
+### Debug mode (`?debug`)
+
+Overlay with FPS, time-of-day phase, current AI behaviour, recent animation-state transitions,
+species, hidden personality and raw need values (egg phase: incubation %, crack stage, warmth).
+`T` cycles time of day · `L` lowers needs · `R` refills needs · `F` speeds up need simulation (×1 / ×60 / ×600)
+· `H` makes the egg ready to hatch now.
+`window.game` and `window.gameState` are exposed in the console.
+
+---
+
+## Project structure
+
+```
+index.html                  Page shell (#game-root > #game-container)
+vite.config.js              base './' so dist/ works from any path; Phaser in its own chunk
+public/assets/              Served as-is. GENERATED placeholder art (see "Assets")
+  ASSETS.md                 Frame layouts artists must keep when replacing art
+tools/
+  generate-assets.mjs       Generates every placeholder PNG + bitmap font
+  preview-assets.mjs        Contact sheet of the art for visual review
+  lib/png.mjs, canvas.mjs   Dependency-free PNG encoder and pixel canvas
+  art/*.mjs                 Procedural pixel art: palette, font, creatures, eggs, furniture, home (Phase 3 furniture), rooms, UI
+tests/                      node:test unit tests for the Phaser-free systems
+src/
+  main.js                   Boots GameState + Phaser, installs scaling, save-on-hide
+  style.css
+  config/
+    constants.js            Resolution, depth layers, scene keys, event names, colours
+    gameConfig.js           Phaser config (pixelArt, roundPixels, FIT into integer container)
+    scaling.js              Integer / device-pixel-aware scaling
+    debug.js                ?debug flag
+  core/
+    GameState.js            THE single source of truth (pet, needs, rooms, memories, settings)
+    EventBus.js             Tiny emitter used by GameState (Phaser-free)
+    Cancel.js               CancelToken + wait() + random helpers for async behaviours
+  data/                     ALL content is data
+    creatures.json          8 species: category, rarity, stats, personality pool, names, stages, sprites
+    animation-sets.json     Shared animation row layouts (creatures reference one by name)
+    eggs.json               Rarity tiers, egg offer rules, egg types (hatch time, warmth, creature pools)
+    resolve.js              Pure content resolution (attaches animation sets), shared with tests
+    personalities.json      8 personalities: behaviour weights, speed, idle timing, reactions
+    needs.json              Need rates, colours, icons, health/sleep/offline rules
+    furniture.json          Furniture: texture, frames/animations, layer, footprint, approach, actions + activity configs
+    rooms.json              4 rooms: surfaces, walkable area, lighting, ambience, furniture + doors, activities
+    assets.json             Shared asset manifest + named frame indices
+    index.js                Data export + frameIndex(sheet, name)
+  systems/
+    NeedsSystem.js          Pure needs simulation incl. offline progression (tested)
+    SaveSystem.js           Versioned saves, backup slot, migrations, export/import (tested)
+    TimeSystem.js           Day phases, duration/age formatting
+    AnimationSystem.js      Builds Phaser animations from creature/egg data
+    AnimationStateMachine.js  Base/one-shot animation states with priorities (tested)
+    EggSystem.js            Egg offer, creature odds/rolls, incubation, warming, name rules (tested)
+    RoomSystem.js           Builds rooms from data; lighting, glows, steam; walkable area; paths; active furniture
+    HomeNavigation.js       Door graph, routes (BFS), activity menu, creature restrictions (tested)
+    BehaviorSystem.js       Autonomous pet AI, player commands, data-driven activities, travel between rooms
+  entities/
+    Pet.js                  On-screen view of the pet (sprite, shadow, emotes, movement)
+    EggView.js              On-screen egg in its nest (cracks, wobbles, warming, ready state)
+    Furniture.js            Placed furniture (hit areas, approach points, states/animations, doors, toy rolling)
+  scenes/
+    BootScene.js            Loads the font
+    PreloadScene.js         Loads everything the data files reference; registers animations
+    MainMenuScene.js        Title screen, Continue / Get an Egg / Fullscreen
+    EggSelectScene.js       Pick one of the offered eggs (rarity, description, hatch time)
+    HomeScene.js            The home: egg phase OR one pet, room + door transitions, AI, input, lighting, autosave
+    UIScene.js              HUD overlay: name/age, needs or incubation, room/activity buttons, banners, toasts, pause
+    HatchScene.js           Hatching cutscene + creature reveal over the paused home
+    NamingScene.js          Name entry (on-screen + physical keyboard); performs the hatch
+  ui/
+    PixelText.js            Crisp bitmap text with drop shadow, whole-pixel alignment
+    NineSlice.js            Renderer-agnostic 9-slice panels
+    PixelButton.js          Buttons + MenuList keyboard navigation
+    NeedsHud.js             Need meters
+    IncubationHud.js        Incubation progress bar + countdown
+    RarityStars.js          1-4 star rarity display
+    HomeMenus.js            Room picker + contextual activity menu popups
+```
+
+---
+
+## Architecture decisions
+
+### ADR-1: One HomeScene with a RoomSystem instead of one Scene per room
+The brief suggested `BedroomScene`, `BathroomScene`, ... Each Phaser scene owns its own display list,
+so per-room scenes would push us to create a pet per room or to move a sprite between scenes.
+Instead, **HomeScene owns exactly one `Pet`** and `RoomSystem.build(roomId)` tears down and rebuilds
+only the room (surfaces, furniture, lighting) around it. Room transitions in Phase 3 become:
+walk to the door → fade → `rooms.build(next)` → place the same pet at the entrance.
+Room-specific behaviour will live in small per-room modules/data, not in separate scenes.
+`MiniGameScene` will still be a separate scene (it really is a different mode).
+
+### ADR-2: GameState is the single source of truth; entities are views
+`core/GameState.js` holds all persistent data (pet identity, needs, personality, position, room state,
+memories, settings, timestamps). `Pet.js` only renders and moves. Systems write through GameState
+methods (`adjustNeeds`, `setSleeping`, `roomState`, `addMemory`), which emit events the HUD listens to.
+This is what guarantees the pet is never duplicated between rooms or scene restarts.
+
+### ADR-3: Core simulation is Phaser-free and unit-tested
+`NeedsSystem`, `SaveSystem`, `TimeSystem`, `GameState`, `EventBus` and `scaling.computeScale` do not
+import Phaser, so `npm test` runs them in plain Node with no test framework dependency.
+
+### ADR-4: Content is data
+Creatures, personalities, needs, furniture, rooms and the asset manifest are JSON in `src/data/`.
+Adding a creature or a piece of furniture needs no code changes (see recipes below).
+Animations are generated from creature data: key format `"<spriteKey>:<anim>"`.
+
+### ADR-5: Needs model
+- Every need is **0–100 satisfaction, higher is better** (a full Hunger bar = well fed).
+- Decay is per real-time hour (`needs.json`), scaled per creature (`baseStats.needRates`).
+- Energy regenerates while asleep; happiness/hygiene/affection decay slower while asleep.
+- Health only changes when other needs are neglected (< 20) or all comfortably met (≥ 50).
+- Needs tick from **wall-clock time** (`Date.now()`), not frame deltas, so background tabs catch up.
+- **Offline progression**: on load, time away is simulated in 5-minute steps at **half rate**, capped
+  at 72 h, and needs never drop below a floor (10, health 35) while away. The pet naps by itself
+  when exhausted and wakes when rested. Gaps > 5 minutes during play use the same path.
+- Rates are deliberately gentle: from full, Hunger empties in ~16 h of play (~33 h away).
+
+### ADR-6: Autonomous behaviour as cancellable async functions
+`BehaviorSystem` runs a loop: pick a behaviour by weighted random (personality weights × need and
+time-of-day modifiers, with a repetition penalty), then `await` it. Every behaviour receives a
+`CancelToken`; `command(fn)` cancels the current one and runs a player-requested action next.
+This keeps behaviours readable (walk → wait → emote) while staying instantly interruptible.
+
+### ADR-7: Pixel-perfect rendering
+`pixelArt: true` + `roundPixels: true`, internal 480×270. `scaling.js` sizes the container to the
+largest whole multiple **in device pixels** (correct on 125%/150% Windows scaling), falling back to
+fill-the-screen when a whole multiple would waste > 25% of the space (phones in portrait).
+Text is a generated bitmap font (5×7 glyphs); UI panels use a custom 9-slice built from plain
+Images so it also works with the Canvas renderer.
+
+### ADR-8: Saves
+`SaveSystem` stores `{version, savedAt, data}` in localStorage under `pixelpals.save`, keeps the
+previous save in `pixelpals.save.backup` (used automatically if the primary is corrupted),
+supports per-version migrations, and has `exportString()/importString()` ready for an
+export/import screen. Autosave every 20 s, on tab hide/close, and on leaving the home.
+Falls back to in-memory storage if localStorage is unavailable (private mode).
+
+### ADR-9: Assets live in `public/assets` and are generated
+Phaser loads by URL, so assets sit in Vite's `public/` (copied verbatim to `dist/`) rather than
+`src/assets`. All current art is produced by `tools/generate-assets.mjs` (no image tools or
+dependencies needed). Real art replaces these files one-for-one; layouts are documented in
+`public/assets/ASSETS.md`.
+
+### ADR-10: Eggs, rarity and odds
+- `eggs.json` defines **rarity tiers** (label, stars, weight), the **offer** (how many eggs the
+  selection screen shows; `always` eggs first, the rest drawn by `offerWeight` without repeats) and
+  **egg types** (hatch minutes, warming rules, sprite, creature pool).
+- Creature chance inside an egg = `poolEntry.weight (default 1) × rarities[creature.rarity].weight`,
+  normalised. A creature's global rarity therefore always matters, and each egg can still bias its
+  pool. `creatureOdds()` returns exact chances (tested against 20 000 rolls per egg).
+- **The creature is rolled when the egg is chosen** and stored hidden in the save
+  (`egg.creatureId`). Rolling at hatch time would let a player reload to re-roll.
+- Incubation is timestamp-based (`laidAt`, `hatchAt`, `warmth`), so it advances while the game is
+  closed with no catch-up code. Warming (tapping the egg) shaves `warmSecondsPerPat` off, capped at
+  `maxWarmSeconds`. Crack stages appear at 66 % / 85 % / 95 %.
+- Hatch times are short (3–8 min) for the prototype; they are pure data.
+
+### ADR-11: Animation state machine
+`AnimationStateMachine` (engine-agnostic, unit-tested) owns every animation change on a pet.
+**Base states** loop (`idle, walk, sad, sleep`); **one-shots** (`happy, look, blink`) play over
+the base and return to it. `set(base)` always wins and interrupts one-shots, so movement never
+waits for a reaction. One-shots interrupt equal or lower priority ones and are refused otherwise;
+`blink` only plays during idle; nothing plays over `sleep`. Missing clips fall back
+(`sad → idle`) or are skipped, so a future creature can ship with fewer animations. `Pet.play()` /
+`Pet.playOnce()` keep their old signatures and route through it, so BehaviorSystem didn't change.
+
+### ADR-12: The egg phase has no pet record
+While incubating, the save holds `data.egg` and `data.pet === null`. Nothing pretends an egg has
+needs. HomeScene shows an `EggView` instead of a `Pet`, and UIScene shows the incubation HUD
+instead of needs. `gameState.hatch({name})` is the single moment the egg becomes a pet: it
+creates the pet record (born **now**, when the player watches it hatch, not when the timer ran
+out), clears the egg, logs a `hatched` memory and saves. HatchScene and NamingScene change no game
+state before that, so closing the tab mid-hatch simply replays the hatch with the same creature.
+
+### ADR-13: Shared creature body plan
+All 8 placeholder species are drawn by one parametric renderer (`tools/art/creatures.mjs`) from
+a small spec (palette, ears, tail, eye style, markings, wings…). That keeps proportions, outline
+weight and animation timing identical across species, which makes them easy to swap for hand-drawn
+sheets later: a replacement only has to keep the `standard_32` row layout.
+
+### ADR-14: Doors and travel between rooms (Phase 3)
+Rooms are joined by **doors**: ordinary wall furniture (`door_wood`, `door_white`) whose
+*placement* in `rooms.json` carries `"door": {"to": roomId, "arrive": uid of the matching door}`.
+`systems/HomeNavigation.js` is Phaser-free: `findRoute` (BFS over doors), `validateDoors` (every door
+leads back through its partner; every room reachable), `activityMenu`, `canPerform`.
+Travel is a behaviour (`BehaviorSystem.travelTo`): walk to the door → `HomeScene.passThroughDoor`
+(door opens, pet steps in and fades, camera fades, `rooms.build(next)` around the **same Pet
+instance**, pet fades in at the partner door and steps out, door closes) → next hop.
+- The view always shows the pet's room: `GameState.setCurrentRoom` updates `home.currentRoom` and
+  `pet.position.room` together and emits `ROOM_CHANGED` (HUD banner).
+- A doorway is never interrupted half-way (`BehaviorSystem.uninterruptible`): a new command waits for
+  the hop to finish, then the journey yields to it. World input is ignored while a transition runs.
+- On load the pet's room is used; a pet that is asleep is put in a room with a bed (`roomWithAction`).
+- No autonomous room changes yet: the pet only travels when the player asks (Phase 4/5: needs-driven).
+
+### ADR-15: Data-driven activities and contextual menus (Phase 3)
+Furniture actions with a `duration` are run by one generic routine, `BehaviorSystem.performActivity`:
+walk to the approach point, optionally hop onto/into a `spot` (`inside` draws the pet behind the
+furniture, e.g. sitting in the tub), set the furniture `state` (frame or animation), loop a creature
+`anim` (optionally `settle` into another), emit `fx` / hops / wobbles, then apply `needs` and restore
+`after`. Interrupted activities apply needs proportionally. `requires.categories` limits who can use
+it (the pet sniffs and refuses otherwise). Bathing, brushing, eating, fridge, sofa, TV and scratching
+are all just JSON in `furniture.json` - new ones need no code.
+Each room lists `activities` (label → furniture uid + action). The paw button shows the **current
+room's** activities first and lets the player browse other rooms (`<` `>`), labelled "walks to the
+...". Choosing one sends `DO_ACTIVITY`; the home turns it into travel + `useFurniture`. Menus
+(`ui/HomeMenus.js`) only emit requests and set `UI_MODAL` so the home ignores taps meanwhile.
+Room ambience is data too: `lighting.overlay` per phase, `lightBeam`, `ambient.dustMotes`,
+`ambient.steam` (fixed point, or tied to a furniture uid while it is active); `light.whenActive`
+glows (the TV) only show while in use. `eat` was added to the shared animation set (row 7).
+
+### ADR-8b: Save version 2
+`SAVE_VERSION` is 2. `MIGRATIONS[1]` (in `GameState.js`) upgrades Phase 1 saves: adds `egg: null`
+and `pet.origin: null`. Phase 1 saves load straight into the home with their existing pet.
+
+---
+
+## Recipes
+
+**Add a creature:** add an entry to `creatures.json` (id, category, rarity, `baseStats`,
+`personalityPool`, `nameSuggestions`, `growthStages`, `sprites`) with `"animationSet": "standard_32"`
+(or its own `animations` block), drop the sheet into `public/assets/pets/`, and add it to at least
+one egg pool in `eggs.json`. A data-integrity test fails if a creature cannot hatch from any egg.
+For a placeholder, add a spec to `SPECIES` in `tools/art/creatures.mjs` and run `npm run assets`.
+
+**Add an egg type:** add an entry to `eggs.json` `eggs` (name, rarity, `offerWeight`,
+`hatchMinutes`, warming rules, sprite, `shellColor`, `pool`). Placeholder art: add a design to
+`EGG_DESIGNS` in `tools/art/eggs.mjs`.
+
+**Add furniture:** add an entry to `furniture.json` (texture, `layer`: wall/floor/decal,
+`footprint` for floor items, `approach` offset, `actions` with a `primary`), then place it in a
+room's `furniture` list in `rooms.json`. Built-in actions: `inspect, nap, play, gaze, nudge,
+toggleLight, enter`; any other action is a timed activity configured in JSON (ADR-15, see
+`bathtub_claw` for a full example). Multi-frame items declare `frames` (and optional `animations`).
+
+**Add a room:** add an entry to `rooms.json` with `name`, `order`, `surfaces` (tile textures),
+`walkable`, `spawn`, `lighting`, `furniture` and `activities`. Connect it by placing a door in it
+and in a neighbouring room, each pointing at the other (`door.to` / `door.arrive`).
+`tests/home.test.js` fails if a door has no partner, a room is unreachable, or an activity points
+at missing furniture. Number keys follow the `order` field.
+
+---
+
+## Assets that are placeholders (to be replaced by final art)
+
+Everything in `public/assets/` is generated placeholder pixel art:
+
+| File | What it is |
+| --- | --- |
+| `pets/<creature>_baby.png` | 8 creature sheets (32×32 frames, 8 animation rows incl. `eat`, shared body plan). Child/teen/adult/elder reuse the baby sheet. |
+| `eggs/egg_<type>.png` | 4 egg designs: wobble frames, 3 crack stages, shell halves |
+| `eggs/nest.png`, `cushion.png`, `reveal_rays.png` | Egg nest, selection cushion, reveal sunburst |
+| `furniture/*.png` | Bed, curtained window (3 time-of-day frames), bookshelf, wardrobe, nightstand lamp (on/off), plant, rug, painting, ball (4-frame roll) |
+| `furniture/*.png` (Phase 3, `tools/art/home.mjs`) | Doors (closed/open), clawfoot bathtub (empty/bubbles), sink & mirror, towel rack, bath shelf, bath mat, rubber duck, wall sconce, fridge (closed/open), counter & stove, wall cabinet, food bowl (empty/full), dining table, pendant lamp, gingham mat, sofa, retro TV (off + 2 picture frames), floor lamp, yarn ball, scratching post, sage rug, pet portrait |
+| `rooms/*.png` | Wallpapers (rose, mint, lemon, sage), wainscots (cream, tiles, walnut), trims, floors (oak, mint checker, terracotta, walnut); shading overlay; sunbeam; warm and cool glows; drop shadow |
+| `backgrounds/*.png` | Main-menu dusk scene, cloud, firefly mote |
+| `ui/*.png` | Need icons, emote bubbles, particles, 9-slice panels and buttons, pointer, logo, favicon |
+| `fonts/pixel*.png/.xml` | 5×7 bitmap font (generated) |
+
+No emojis or vector art are used in game; all visuals are PNG pixel art on one shared palette
+(`tools/art/palette.mjs`).
+
+---
+
+## Phase 1 – completed features
+
+- Vite + Phaser 3.90 project, modular architecture, data-driven content.
+- Pixel-perfect rendering at 480×270 with device-pixel-aware integer scaling; fullscreen toggle.
+- Main menu: animated dusk scene, drifting clouds, fireflies, bobbing logo, wandering mascot,
+  Continue / New Pet (with overwrite confirmation) / Fullscreen, keyboard + touch navigation.
+- Full-screen bedroom: tiled wallpaper, wainscot, trims, wooden floor, shading, 9 furniture pieces.
+- Real-clock lighting: morning / day / evening / night (window art changes, sunbeam with dust motes
+  by day, dark overlay at night), switchable lamp with warm glow.
+- One animated creature (Mochi Kit) with idle, blink, walk, happy hop, sleep, look-around and sad
+  animations from a real sprite sheet; drop shadow; y-sorted depth against furniture.
+- Autonomous, personality-driven behaviour: idling, wandering, looking around, investigating
+  furniture, playing with the ball (which rolls and stays where it lands), napping on the bed,
+  gazing out of the window, mischief (nudging the plant), seeking attention, sulking when unhappy.
+- Player interaction: tap-to-walk (with simple obstacle detour), keyboard driving, petting,
+  furniture use, waking a sleeping pet.
+- Needs system for all six needs with gentle decay, sleep regeneration, health-from-neglect and
+  offline progression; HUD meters with low-need warnings and tooltips.
+- HUD: name, life stage and age, needs, menu button, room banner, toasts, pause menu.
+- Saving: autosave, save on hide/close/quit, backup slot, versioning; restores pet, needs,
+  sleep state, position, toy position, lamp state and memories. First pet / first play /
+  first mischief recorded as memories (journal UI is Phase 8).
+- 18 unit tests (needs, offline progression, saves, migrations, game state, data integrity, scaling).
+
+### Phase 1 test log (2026-12-10)
+
+Verified in the browser (desktop pane, 1280×720 at 125% DPI, phone landscape 812×375, phone portrait 375×812):
+- Game boots to the menu with no console errors; menu buttons work by mouse and keyboard.
+- New Pet → bedroom with welcome toast; pet wanders and investigates autonomously.
+- Petting (+2 affection), ball play (ball rolls, position saved, memory added), bed nap
+  (pet lies on the bed, `sleeping` true, zZ in HUD), waking, lamp toggle, keyboard movement.
+- Night / day / evening lighting.
+- Save → reload with 5 h rewound → same pet, hunger −15 (6/h × 0.5 × 5 h), toy position restored,
+  "You were away 5h 0m" toast.
+- Repeated Save & Quit / Continue (including double-clicks, quitting mid-walk and mid-sleep):
+  clean transitions, no listener leaks, sleep state preserved.
+- Integer scaling: exactly 3× device pixels at 1280×720 @125%.
+
+Bug found and fixed during testing: on scene shutdown, cancelling the pet's current walk tried to
+play an animation on an already-destroyed sprite, aborting the transition (Save & Quit broke if the
+pet was walking). `Pet` now tracks its sprite's DESTROY event and ignores late calls; the menu and
+pause menu also ignore repeated activation during transitions.
+
+---
+
+## Phase 2 – completed features
+
+- **8 placeholder creatures**, one per category: Mochi Kit (cats), Puddle Pup (dogs), Clover Bun
+  (rabbits), Maple Fox (foxes), Sprout Drake (dragons), Jelly Slime (slimes), Zibbit (aliens),
+  Gloomling (monsters). Each has its own sheet, rarity, need-rate profile, walk speed, personality
+  pool, favourite foods/activities and name suggestions.
+- **4 egg types** (Meadow / Forest / Ember / Cosmic) across 4 rarity tiers, each with its own
+  design, hatch time, warming rules and weighted creature pool.
+- **Egg selection screen**: three offered eggs on cushions (Meadow always, two drawn by weight),
+  rarity stars, description, hatch time, number of possible creatures; mouse, touch, keyboard.
+- **Incubation in the home**: egg in a nest, real-time countdown HUD that keeps running while the
+  game is closed, more frequent wobbles as hatching nears, 3 crack stages with shell bits,
+  tap/Space to warm it (hearts, capped bonus), glow and "!" when ready.
+- **Hatching animation**: room dims, egg lifts to centre stage at 3×, wobbles and cracks harder,
+  camera shake, light leaks, flash, shell halves fly off, fragments, sunburst.
+- **Creature reveal**: the creature pops in with a happy hop and hearts; card with name, rarity
+  stars and description.
+- **Naming screen**: pixel on-screen keyboard (letters, `- ' .`, case toggle, space, delete,
+  random name from the species' suggestions), physical keyboard typing, arrow-key navigation,
+  10-character limit, input restricted to characters the pixel font can draw.
+- **Basic pet movement and animation states**: animation state machine (ADR-11) now drives every
+  creature; all 8 species walk, idle, blink, hop, look, sulk and sleep in the home.
+- Main menu mascot shows a random species each visit; "New Pet" is now "Get an Egg" / "New Egg".
+- Save v2 with migration from Phase 1 saves; memories `egg_chosen` and `hatched`; pet `origin`.
+- 32 unit tests (+14): egg offer, odds vs. observed rolls, incubation/cracks/warming, names,
+  egg lifecycle incl. reload and offline, save migration, animation state machine rules,
+  data integrity (every creature hatchable, every sheet exists).
+
+### Phase 2 test log (2026-12-10)
+
+Verified in the browser pane:
+- A Phase 1 (v1) save migrated to v2 and loaded straight into the home with its pet.
+- Menu → New Egg (confirmation) → egg selection; Back leaves the old save untouched.
+- Choosing an egg saves it; home shows the egg in the nest, incubation HUD and welcome toast.
+- Warming by click and Space (+4 s each), capped at the egg's maximum, with a one-time hint.
+- Crack stages and the natural timer reaching "Ready!" (glow, "!", toast).
+- Hatch cutscene → reveal → naming. Reloading mid-naming replays the same hatch, same creature.
+- Physical typing (`<` and `!` rejected, first letter capitalised), on-screen key clicks,
+  arrow navigation, Random, Done → pet appears at the nest with a happy hop and welcome toast;
+  origin, memories and save all correct.
+- All 8 species loaded into the home in turn: they walk, play and switch states with no errors.
+
+Bugs found and fixed during testing:
+- `scene.make.rectangle` does not exist in Phaser 3 (rectangles are factory-only), which crashed
+  the incubation HUD. It now builds the Rectangles with their constructors.
+- During the egg phase, `HomeScene.saveNow()` returned early because there was no pet, so autosave
+  and Save & Quit did not save egg warming (closing the tab still saved). It now always saves.
+- Rapid tapping stacked dozens of warming particles into a dark blob; particles are now rate-limited.
+- The caret overlapped the name placeholder; lower-case physical typing did not capitalise the first letter.
+
+## Phase 3 – completed features
+
+- **Four rooms** sharing one wall/floor structure (one shading overlay fits all), each with its
+  own wallpaper, wainscot, floor, lighting presets, furniture and atmosphere:
+  - **Bedroom** (sleep, look outside, wardrobe, ball) - re-laid out to fit two doors.
+  - **Bathroom** (mint tiles): clawfoot tub with bubbles and steam, sink & mirror (brushing),
+    towel rack, bath shelf, sconce, rubber duck, window.
+  - **Kitchen** (lemon gingham, terracotta): fridge that opens, counter & stove with a steaming pot,
+    wall cabinet, food bowl (fills, empties), dining table, pendant lamp, sunbeam.
+  - **Living room** (sage, walnut): sofa, retro TV that switches on with a flickering picture and
+    a cool glow, floor lamp, scratching post, yarn ball, bookshelf, plant, window and portrait.
+- **Room transitions**: the pet walks to the door, the door opens, it steps through, the camera
+  fades, and it comes out of the matching door in the next room - over several rooms if needed.
+  One Pet instance throughout; position, room and lamp switches persist per room.
+- **Navigation UI**: tap a door; house button / M / 1-4 for a room picker.
+- **Contextual activity menu** (paw button / Q): this room's activities first, browse the others.
+- **Interactive furniture with gameplay**: bath (+45 hygiene), brushing (+12 hygiene), eating
+  (+30 hunger, new `eat` animation), fridge peek, sofa rest (+10 energy, dozes off), TV (+12
+  happiness), scratching post (cats/foxes/monsters only; others sniff and decline), toys.
+  New memories: first bath, brush, meal, fridge, sofa, TV, scratch.
+- Nav buttons are hidden and doors stay shut during the egg phase.
+- 47 unit tests (+15): door graph, routes, data integrity of rooms/furniture/actions/activities,
+  contextual menu, creature restrictions, sleeping-room choice, room persistence, frame names.
+
+### Phase 3 test log (2026-12-10)
+
+Verified in the browser pane (the pane was throttled to ~2 fps while not in view, so the game loop
+was stepped from a script with a matching fake clock; Phaser 3.60+ tweens run on `Date.now()`):
+- Bedroom → kitchen (2 hops), kitchen → bathroom (3 hops), door taps, number keys, room picker,
+  activity menu incl. browsing to another room and choosing an activity there.
+- Each activity: eat, fridge, bath, brush, TV, sofa, scratch, yarn - needs change, furniture states
+  switch and reset, memories recorded, toy position saved per room.
+- A floor tap during a doorway: the hop finishes, then the pet obeys the tap in the new room.
+- A sleeping pet asked to go elsewhere gets off the bed first; a pet saved asleep in the bathroom
+  reloads asleep on the bedroom bed.
+- Scratching post refused by a dog (disabled in the menu; tapping the post: sniff + toast).
+- Egg phase: no nav buttons, doors show a hint; egg → hatch → naming → home with navigation.
+- Day and night look of all four rooms; reload restores the pet in the room it was in.
+
+Bugs found and fixed during testing:
+- UIScene is reused by Phaser between runs, so a pet-phase menu reference survived into a later egg
+  phase (Q would have opened an activity menu without a pet). Scene references are now reset in
+  `create()` and cleared on shutdown (also HomeScene's `behavior` and `rooms`).
+- Stove steam used the beige dust particle and was invisible on the lemon wall: new white `steam` fx.
+- The pet sat too deep in the tub, the TV was approached head-on, and pendant/sconce glows were too
+  large - tuned in data.
+
+---
+
+## Known issues / limitations
+
+- Feeding is one basic meal (no food choice, no stock) and baths are unlimited; Phase 4 adds food
+  selection, inventory and fuller flows. The pet never changes room on its own yet.
+- When the Browser pane / tab is hidden the game runs at a few fps (browser throttling); timers are
+  wall-clock based so the simulation stays correct.
+- Growth stages are defined but aging/evolution is not active; the pet stays a Baby (age is shown).
+- Path-finding is a simple "detour in front of furniture" rule, fine for furniture against the
+  back wall; a proper grid/A* planner is needed once furniture can be placed freely (Phase 7).
+- Phones in portrait get a small letterboxed view; a rotate-device prompt is planned (Phase 8).
+- Synthetic key presses from the browser-automation tool were sometimes dropped or doubled when
+  sent in quick bursts. Single presses and real typing behaved correctly, and the logic was verified
+  step by step, so this looks like a test-harness timing artifact. Worth a re-check on real devices.
+- Hatch times (3–8 min) are prototype values; tune in `eggs.json` before release.
+- The egg selection offer is re-drawn every time the screen opens.
+- The on-screen keyboard has no digits (the name rules allow them; physical keyboards can type them).
+- No audio yet (Phase 8).
+- Phaser is ~1.2 MB minified (318 KB gzipped) in its own cacheable chunk.

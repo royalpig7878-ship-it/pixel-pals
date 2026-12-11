@@ -1,0 +1,690 @@
+{
+  "mochi_kit": {
+    "id": "mochi_kit",
+    "name": "Mochi Kit",
+    "species": "Mochi Kit",
+    "category": "cats",
+    "rarity": "common",
+    "description": "A round, calico kitten that loves sunny windows and rolling toys.",
+    "placeholderArt": true,
+    "baseStats": {
+      "needRates": {
+        "hunger": 1,
+        "happiness": 1,
+        "energy": 1,
+        "hygiene": 0.9,
+        "affection": 1
+      },
+      "walkSpeed": 38
+    },
+    "personalityPool": [
+      "playful",
+      "lazy",
+      "curious",
+      "affectionate",
+      "mischievous",
+      "independent",
+      "shy",
+      "energetic"
+    ],
+    "favoriteFoods": [
+      "fish_bites",
+      "warm_milk"
+    ],
+    "favoriteActivities": [
+      "play_ball",
+      "window_watch"
+    ],
+    "nameSuggestions": [
+      "Pip",
+      "Mochi",
+      "Tofu",
+      "Nori",
+      "Sesame",
+      "Biscuit",
+      "Miso",
+      "Pudding"
+    ],
+    "growthStages": [
+      {
+        "stage": "baby",
+        "minAgeHours": 0,
+        "sprite": "baby"
+      },
+      {
+        "stage": "child",
+        "minAgeHours": 24,
+        "sprite": "baby"
+      },
+      {
+        "stage": "teen",
+        "minAgeHours": 72,
+        "sprite": "baby"
+      },
+      {
+        "stage": "adult",
+        "minAgeHours": 168,
+        "sprite": "baby"
+      },
+      {
+        "stage": "elder",
+        "minAgeHours": 720,
+        "sprite": "baby"
+      }
+    ],
+    "evolutionPaths": [],
+    "sprites": {
+      "baby": {
+        "key": "pet_mochi_kit_baby",
+        "url": "assets/pets/mochi_kit_baby.png",
+        "frameWidth": 32,
+        "frameHeight": 32,
+        "columns": 8,
+        "facing": "right"
+      }
+    },
+    "animationSet": "standard_32"
+  },
+  "puddle_pup": {
+    "id": "puddle_pup",
+    "name": "Puddle Pup",
+    "species": "Puddle Pup",
+    "category": "dogs",
+    "rarity": "common",
+    "description": "A floppy-eared puppy who thinks every puddle is a gift.",
+    "placeholderArt": true,
+    "baseStats": {
+      "needRates": {
+        "hunger": 1.1,
+        "happiness": 1.1,
+        "energy": 1,
+        "hygiene": 1.2,
+        "affection": 1.1
+      },
+      "walkSpeed": 40
+    },
+    "personalityPool": [
+      "playful",
+      "affectionate",
+      "energetic",
+      "curious",
+      "lazy",
+      "mischievous",
+      "shy",
+      "independent"
+    ],
+    "favoriteFoods": [
+      "meat_patty",
+      "crunchy_biscuit"
+    ],
+    "favoriteActivities": [
+      "play_ball",
+      "seek_attention"
+    ],
+    "nameSuggestions": [
+      "Biscuit",
+      "Waffles",
+      "Pickles",
+      "Bean",
+      "Scout",
+      "Muffin",
+      "Peanut",
+      "Toast"
+    ],
+    "growthStages": [
+      {
+        "stage": "baby",
+        "minAgeHours": 0,
+        "sprite": "baby"
+      },
+      {
+        "stage": "child",
+        "minAgeHours": 24,
+        "sprite": "baby"
+      },
+      {
+        "stage": "teen",
+        "minAgeHours": 72,
+        "sprite": "baby"
+      },
+      {
+        "stage": "adult",
+        "minAgeHours": 168,
+        "sprite": "baby"
+      },
+      {
+        "stage": "elder",
+        "minAgeHours": 720,
+        "sprite": "baby"
+      }
+    ],
+    "evolutionPaths": [],
+    "sprites": {
+      "baby": {
+        "key": "pet_puddle_pup_baby",
+        "url": "assets/pets/puddle_pup_baby.png",
+        "frameWidth": 32,
+        "frameHeight": 32,
+        "columns": 8,
+        "facing": "right"
+      }
+    },
+    "animationSet": "standard_32"
+  },
+  "clover_bun": {
+    "id": "clover_bun",
+    "name": "Clover Bun",
+    "species": "Clover Bun",
+    "category": "rabbits",
+    "rarity": "common",
+    "description": "A soft bunny with a lucky clover mark. Startles easily, forgives quickly.",
+    "placeholderArt": true,
+    "baseStats": {
+      "needRates": {
+        "hunger": 1,
+        "happiness": 0.9,
+        "energy": 0.9,
+        "hygiene": 0.8,
+        "affection": 1
+      },
+      "walkSpeed": 42
+    },
+    "personalityPool": [
+      "shy",
+      "affectionate",
+      "curious",
+      "lazy",
+      "playful",
+      "energetic",
+      "independent",
+      "mischievous"
+    ],
+    "favoriteFoods": [
+      "carrot",
+      "clover_salad"
+    ],
+    "favoriteActivities": [
+      "window_watch",
+      "nap"
+    ],
+    "nameSuggestions": [
+      "Clover",
+      "Dandelion",
+      "Pip",
+      "Cotton",
+      "Mallow",
+      "Thistle",
+      "Hazel",
+      "Poppy"
+    ],
+    "growthStages": [
+      {
+        "stage": "baby",
+        "minAgeHours": 0,
+        "sprite": "baby"
+      },
+      {
+        "stage": "child",
+        "minAgeHours": 24,
+        "sprite": "baby"
+      },
+      {
+        "stage": "teen",
+        "minAgeHours": 72,
+        "sprite": "baby"
+      },
+      {
+        "stage": "adult",
+        "minAgeHours": 168,
+        "sprite": "baby"
+      },
+      {
+        "stage": "elder",
+        "minAgeHours": 720,
+        "sprite": "baby"
+      }
+    ],
+    "evolutionPaths": [],
+    "sprites": {
+      "baby": {
+        "key": "pet_clover_bun_baby",
+        "url": "assets/pets/clover_bun_baby.png",
+        "frameWidth": 32,
+        "frameHeight": 32,
+        "columns": 8,
+        "facing": "right"
+      }
+    },
+    "animationSet": "standard_32"
+  },
+  "maple_fox": {
+    "id": "maple_fox",
+    "name": "Maple Fox",
+    "species": "Maple Fox",
+    "category": "foxes",
+    "rarity": "uncommon",
+    "description": "A clever little fox with a tail like an autumn leaf pile.",
+    "placeholderArt": true,
+    "baseStats": {
+      "needRates": {
+        "hunger": 1,
+        "happiness": 1,
+        "energy": 1.1,
+        "hygiene": 1,
+        "affection": 0.9
+      },
+      "walkSpeed": 44
+    },
+    "personalityPool": [
+      "curious",
+      "mischievous",
+      "independent",
+      "playful",
+      "energetic",
+      "shy",
+      "affectionate",
+      "lazy"
+    ],
+    "favoriteFoods": [
+      "berry_tart",
+      "fish_bites"
+    ],
+    "favoriteActivities": [
+      "investigate",
+      "mischief"
+    ],
+    "nameSuggestions": [
+      "Maple",
+      "Ember",
+      "Rusty",
+      "Cinder",
+      "Amber",
+      "Russet",
+      "Saffron",
+      "Fennec"
+    ],
+    "growthStages": [
+      {
+        "stage": "baby",
+        "minAgeHours": 0,
+        "sprite": "baby"
+      },
+      {
+        "stage": "child",
+        "minAgeHours": 24,
+        "sprite": "baby"
+      },
+      {
+        "stage": "teen",
+        "minAgeHours": 72,
+        "sprite": "baby"
+      },
+      {
+        "stage": "adult",
+        "minAgeHours": 168,
+        "sprite": "baby"
+      },
+      {
+        "stage": "elder",
+        "minAgeHours": 720,
+        "sprite": "baby"
+      }
+    ],
+    "evolutionPaths": [],
+    "sprites": {
+      "baby": {
+        "key": "pet_maple_fox_baby",
+        "url": "assets/pets/maple_fox_baby.png",
+        "frameWidth": 32,
+        "frameHeight": 32,
+        "columns": 8,
+        "facing": "right"
+      }
+    },
+    "animationSet": "standard_32"
+  },
+  "sprout_drake": {
+    "id": "sprout_drake",
+    "name": "Sprout Drake",
+    "species": "Sprout Drake",
+    "category": "dragons",
+    "rarity": "rare",
+    "description": "A tiny dragon that sneezes sparks. Its wings are mostly decorative. For now.",
+    "placeholderArt": true,
+    "baseStats": {
+      "needRates": {
+        "hunger": 1.25,
+        "happiness": 1,
+        "energy": 1.1,
+        "hygiene": 1,
+        "affection": 1
+      },
+      "walkSpeed": 36
+    },
+    "personalityPool": [
+      "energetic",
+      "mischievous",
+      "curious",
+      "playful",
+      "independent",
+      "affectionate",
+      "lazy",
+      "shy"
+    ],
+    "favoriteFoods": [
+      "spicy_pepper",
+      "roast_veggies"
+    ],
+    "favoriteActivities": [
+      "play_ball",
+      "mischief"
+    ],
+    "nameSuggestions": [
+      "Sprout",
+      "Basil",
+      "Fern",
+      "Pistachio",
+      "Kale",
+      "Jade",
+      "Wasabi",
+      "Clover"
+    ],
+    "growthStages": [
+      {
+        "stage": "baby",
+        "minAgeHours": 0,
+        "sprite": "baby"
+      },
+      {
+        "stage": "child",
+        "minAgeHours": 24,
+        "sprite": "baby"
+      },
+      {
+        "stage": "teen",
+        "minAgeHours": 72,
+        "sprite": "baby"
+      },
+      {
+        "stage": "adult",
+        "minAgeHours": 168,
+        "sprite": "baby"
+      },
+      {
+        "stage": "elder",
+        "minAgeHours": 720,
+        "sprite": "baby"
+      }
+    ],
+    "evolutionPaths": [],
+    "sprites": {
+      "baby": {
+        "key": "pet_sprout_drake_baby",
+        "url": "assets/pets/sprout_drake_baby.png",
+        "frameWidth": 32,
+        "frameHeight": 32,
+        "columns": 8,
+        "facing": "right"
+      }
+    },
+    "animationSet": "standard_32"
+  },
+  "jelly_slime": {
+    "id": "jelly_slime",
+    "name": "Jelly Slime",
+    "species": "Jelly Slime",
+    "category": "slimes",
+    "rarity": "uncommon",
+    "description": "A wobbly, cheerful blob. Mostly water, entirely love.",
+    "placeholderArt": true,
+    "baseStats": {
+      "needRates": {
+        "hunger": 0.9,
+        "happiness": 1,
+        "energy": 0.9,
+        "hygiene": 0.5,
+        "affection": 1
+      },
+      "walkSpeed": 28
+    },
+    "personalityPool": [
+      "lazy",
+      "playful",
+      "affectionate",
+      "curious",
+      "shy",
+      "energetic",
+      "independent",
+      "mischievous"
+    ],
+    "favoriteFoods": [
+      "jelly_cube",
+      "sweet_syrup"
+    ],
+    "favoriteActivities": [
+      "nap",
+      "seek_attention"
+    ],
+    "nameSuggestions": [
+      "Gloop",
+      "Wobble",
+      "Jelly",
+      "Bubbles",
+      "Drip",
+      "Mochi",
+      "Splash",
+      "Gel"
+    ],
+    "growthStages": [
+      {
+        "stage": "baby",
+        "minAgeHours": 0,
+        "sprite": "baby"
+      },
+      {
+        "stage": "child",
+        "minAgeHours": 24,
+        "sprite": "baby"
+      },
+      {
+        "stage": "teen",
+        "minAgeHours": 72,
+        "sprite": "baby"
+      },
+      {
+        "stage": "adult",
+        "minAgeHours": 168,
+        "sprite": "baby"
+      },
+      {
+        "stage": "elder",
+        "minAgeHours": 720,
+        "sprite": "baby"
+      }
+    ],
+    "evolutionPaths": [],
+    "sprites": {
+      "baby": {
+        "key": "pet_jelly_slime_baby",
+        "url": "assets/pets/jelly_slime_baby.png",
+        "frameWidth": 32,
+        "frameHeight": 32,
+        "columns": 8,
+        "facing": "right"
+      }
+    },
+    "animationSet": "standard_32"
+  },
+  "zibbit": {
+    "id": "zibbit",
+    "name": "Zibbit",
+    "species": "Zibbit",
+    "category": "aliens",
+    "rarity": "rare",
+    "description": "A visitor from a very small planet. Communicates in beeps and blinks.",
+    "placeholderArt": true,
+    "baseStats": {
+      "needRates": {
+        "hunger": 0.9,
+        "happiness": 1.1,
+        "energy": 1,
+        "hygiene": 0.9,
+        "affection": 1.1
+      },
+      "walkSpeed": 34
+    },
+    "personalityPool": [
+      "curious",
+      "independent",
+      "shy",
+      "energetic",
+      "playful",
+      "affectionate",
+      "mischievous",
+      "lazy"
+    ],
+    "favoriteFoods": [
+      "star_candy",
+      "moon_cheese"
+    ],
+    "favoriteActivities": [
+      "window_watch",
+      "investigate"
+    ],
+    "nameSuggestions": [
+      "Zib",
+      "Blip",
+      "Quark",
+      "Nova",
+      "Zorp",
+      "Pixel",
+      "Glim",
+      "Beep"
+    ],
+    "growthStages": [
+      {
+        "stage": "baby",
+        "minAgeHours": 0,
+        "sprite": "baby"
+      },
+      {
+        "stage": "child",
+        "minAgeHours": 24,
+        "sprite": "baby"
+      },
+      {
+        "stage": "teen",
+        "minAgeHours": 72,
+        "sprite": "baby"
+      },
+      {
+        "stage": "adult",
+        "minAgeHours": 168,
+        "sprite": "baby"
+      },
+      {
+        "stage": "elder",
+        "minAgeHours": 720,
+        "sprite": "baby"
+      }
+    ],
+    "evolutionPaths": [],
+    "sprites": {
+      "baby": {
+        "key": "pet_zibbit_baby",
+        "url": "assets/pets/zibbit_baby.png",
+        "frameWidth": 32,
+        "frameHeight": 32,
+        "columns": 8,
+        "facing": "right"
+      }
+    },
+    "animationSet": "standard_32"
+  },
+  "gloomling": {
+    "id": "gloomling",
+    "name": "Gloomling",
+    "species": "Gloomling",
+    "category": "monsters",
+    "rarity": "uncommon",
+    "description": "A one-eyed moss monster. Looks spooky, is actually very ticklish.",
+    "placeholderArt": true,
+    "baseStats": {
+      "needRates": {
+        "hunger": 1.1,
+        "happiness": 1,
+        "energy": 0.9,
+        "hygiene": 1.1,
+        "affection": 1
+      },
+      "walkSpeed": 32
+    },
+    "personalityPool": [
+      "mischievous",
+      "shy",
+      "lazy",
+      "independent",
+      "affectionate",
+      "curious",
+      "playful",
+      "energetic"
+    ],
+    "favoriteFoods": [
+      "mushroom_stew",
+      "mud_pie"
+    ],
+    "favoriteActivities": [
+      "mischief",
+      "nap"
+    ],
+    "nameSuggestions": [
+      "Moss",
+      "Grub",
+      "Bog",
+      "Lichen",
+      "Murk",
+      "Spud",
+      "Fungus",
+      "Pebble"
+    ],
+    "growthStages": [
+      {
+        "stage": "baby",
+        "minAgeHours": 0,
+        "sprite": "baby"
+      },
+      {
+        "stage": "child",
+        "minAgeHours": 24,
+        "sprite": "baby"
+      },
+      {
+        "stage": "teen",
+        "minAgeHours": 72,
+        "sprite": "baby"
+      },
+      {
+        "stage": "adult",
+        "minAgeHours": 168,
+        "sprite": "baby"
+      },
+      {
+        "stage": "elder",
+        "minAgeHours": 720,
+        "sprite": "baby"
+      }
+    ],
+    "evolutionPaths": [],
+    "sprites": {
+      "baby": {
+        "key": "pet_gloomling_baby",
+        "url": "assets/pets/gloomling_baby.png",
+        "frameWidth": 32,
+        "frameHeight": 32,
+        "columns": 8,
+        "facing": "right"
+      }
+    },
+    "animationSet": "standard_32"
+  }
+}
