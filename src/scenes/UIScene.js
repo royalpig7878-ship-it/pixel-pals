@@ -10,6 +10,10 @@ import { PixelButton, MenuList } from '../ui/PixelButton.js';
 import { NeedsHud } from '../ui/NeedsHud.js';
 import { IncubationHud } from '../ui/IncubationHud.js';
 import { HomeMenus } from '../ui/HomeMenus.js';
+import { FoodMenu } from '../ui/FoodMenu.js';
+import { moodOf } from '../systems/NeedsSystem.js';
+
+const MOOD_LABEL = { unwell: 'unwell', exhausted: 'exhausted', starving: 'starving', sad: 'sad', happy: 'happy', content: 'content' };
 
 const STAGE_LABEL = { egg: 'Egg', baby: 'Baby', child: 'Child', teen: 'Teen', adult: 'Adult', elder: 'Elder' };
 
@@ -23,6 +27,7 @@ export class UIScene extends Phaser.Scene {
     this.leaving = false;
     // Scene instances are reused by Phaser: clear references left by a previous run.
     this.homeMenus = null;
+    this.foodMenu = null;
     this.navButtons = null;
     this.banner = null;
     this.toastQueue = [];
@@ -50,16 +55,39 @@ export class UIScene extends Phaser.Scene {
     ev.on(EVENTS.TOAST, (text, ms) => this.toast(text, ms), this);
     ev.on(EVENTS.PAUSE_TOGGLE, () => this.togglePause(), this);
     ev.on(EVENTS.PET_SLEEP_CHANGED, () => this.refreshNamePanel(), this);
+    ev.on(EVENTS.PET_CONDITION_CHANGED, (_, change) => {
+      this.refreshNamePanel();
+      const name = gameState.pet.name;
+      if (change.event === 'sick') this.toast(`${name} is sick (${gameState.sickness.label.toLowerCase()}). Medicine is in the bathroom.`, 4200);
+    }, this);
+    // feeding: the pet is at the bowl, open the food picker (null = close it)
+    ev.on(EVENTS.FOOD_MENU, (req) => {
+      this.foodMenu?.finish(null);
+      this.foodMenu = null;
+      if (!req) return;
+      this.homeMenus?.close();
+      this.hideTooltip();
+      this.foodMenu = new FoodMenu(this, (id) => {
+        this.foodMenu = null;
+        req.resolve(id);
+      });
+    }, this);
+    ev.on(EVENTS.WAND_MODE, (on) => on && this.toast('Move the feather (drag / arrow keys)! Space to stop.', 3600), this);
     ev.on(EVENTS.ROOM_CHANGED, (roomId) => {
       this.showRoomBanner(Data.rooms[roomId].name);
       this.homeMenus?.onRoomChanged(roomId);
     }, this);
-    ev.on(EVENTS.MEMORY_ADDED, (mem) => mem.type !== 'adopted' && this.toast(`${'♥'} ${mem.text}`, 3200), this);
+    // (illness has its own toast with advice, see PET_CONDITION_CHANGED)
+    ev.on(EVENTS.MEMORY_ADDED, (mem) => !['adopted', 'illness'].includes(mem.type) && this.toast(`${'♥'} ${mem.text}`, 3200), this);
 
     const keys = this.input.keyboard.addKeys('ESC,P,Q,M');
-    keys.ESC.on('down', () => (this.homeMenus?.isOpen ? this.homeMenus.close() : this.togglePause()));
-    keys.Q.on('down', () => !this.paused && this.homeMenus?.toggle('actions'));
-    keys.M.on('down', () => !this.paused && this.homeMenus?.toggle('rooms'));
+    keys.ESC.on('down', () => {
+      if (this.foodMenu) this.foodMenu.finish(null);
+      else if (this.homeMenus?.isOpen) this.homeMenus.close();
+      else this.togglePause();
+    });
+    keys.Q.on('down', () => !this.paused && !this.foodMenu && this.homeMenus?.toggle('actions'));
+    keys.M.on('down', () => !this.paused && !this.foodMenu && this.homeMenus?.toggle('rooms'));
     keys.P.on('down', () => this.togglePause());
 
     this.time.addEvent({ delay: 10_000, loop: true, callback: () => this.refreshNamePanel() });
@@ -70,6 +98,8 @@ export class UIScene extends Phaser.Scene {
       this.pauseMenu?.destroy();
       this.homeMenus?.destroy();
       this.homeMenus = null;
+      this.foodMenu?.destroy();
+      this.foodMenu = null;
     });
   }
 
@@ -115,8 +145,8 @@ export class UIScene extends Phaser.Scene {
     if (!pet) return;
     this.nameText.setText(pet.name);
     const age = formatAge(Date.now() - pet.bornAt);
-    const sleeping = pet.sleeping ? ' zZ' : '';
-    this.ageText.setText(`${'•'} ${STAGE_LABEL[pet.stage]} ${age}${sleeping}`);
+    const status = pet.sleeping ? ' zZ' : gameState.isSick ? ' (sick)' : '';
+    this.ageText.setText(`${'•'} ${STAGE_LABEL[pet.stage]} ${age}${status}`);
     this.ageText.x = this.nameText.x + this.nameText.textWidth + 5;
     this.namePanel.resize(this.ageText.x + this.ageText.textWidth - 4 + 8, 20);
   }
@@ -174,8 +204,9 @@ export class UIScene extends Phaser.Scene {
     const pet = gameState.pet;
     const creature = gameState.creature;
     // Personality is deliberately hidden until discovered (Phase 5).
-    this.showTooltip(`${creature.species} ${'•'} Personality: ???`, 4, 28, { align: 'left', autoHide: tap });
-    void pet;
+    const sick = gameState.sickness;
+    const feeling = sick ? `Sick: ${sick.label}` : `Feeling ${MOOD_LABEL[moodOf(pet.needs)] ?? 'fine'}`;
+    this.showTooltip(`${creature.species} ${'•'} Personality: ??? ${'•'} ${feeling}`, 4, 28, { align: 'left', autoHide: tap });
   }
 
   // ------------------------------------------------------------------ banners & toasts

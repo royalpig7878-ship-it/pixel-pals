@@ -9,6 +9,7 @@ import { dayPhaseFor, DAY_PHASES, formatDuration } from '../systems/TimeSystem.j
 import { Pet } from '../entities/Pet.js';
 import { EggView } from '../entities/EggView.js';
 import { roomList, roomWithAction } from '../systems/HomeNavigation.js';
+import { dirtLevel, isTired } from '../systems/CareSystem.js';
 
 /**
  * The player's home. Owns the ONE Pet instance and swaps rooms around it (RoomSystem),
@@ -30,6 +31,8 @@ export class HomeScene extends Phaser.Scene {
     this.lastPetTap = 0;
     this.transitioning = false;
     this.modal = false;
+    this.wand = null;
+    this.bowlFood = null;
 
     // --- room: the view always shows the room the pet is in (ADR-14)
     this.rooms = new RoomSystem(this, Data);
@@ -87,10 +90,22 @@ export class HomeScene extends Phaser.Scene {
         toggleLight: (f) => this.toggleLamp(f),
         passThroughDoor: (door, hop) => this.passThroughDoor(door, hop),
         toast: (text) => gameState.events.emit(EVENTS.TOAST, text, 2600),
+        setLights: (on) => this.setLights(on),
+        chooseFood: (t) => this.chooseFood(t),
+        showBowlFood: (bowl, foodId) => this.showBowlFood(bowl, foodId),
+        startWand: () => this.startWand(),
+        stopWand: () => this.stopWand(),
+        wandPoint: () => (this.wand ? { x: this.wand.x, y: this.wand.y } : null),
+        wandDone: () => !this.wand || this.wand.getData('done'),
       },
     });
 
     const ev = gameState.events;
+    // the pet's look follows its care state (dirt, sickness, tiredness)
+    const refreshCare = () => this.refreshCareVisuals();
+    ev.on(EVENTS.NEEDS_CHANGED, refreshCare, this);
+    ev.on(EVENTS.PET_CONDITION_CHANGED, refreshCare, this);
+    refreshCare();
     ev.on(EVENTS.GO_TO_ROOM, (id) => this.requestRoom(id), this);
     ev.on(EVENTS.DO_ACTIVITY, (activity) => this.requestActivity(activity), this);
 
@@ -236,6 +251,83 @@ export class HomeScene extends Phaser.Scene {
     this.rooms.applyLighting(this.phase, { lampOn });
   }
 
+  /** Turn the current room's lights on/off. Returns true if it changed anything. */
+  setLights(on) {
+    const state = gameState.roomState(this.rooms.current.id);
+    const was = state.lampOn !== false;
+    if (was === on) return false;
+    state.lampOn = on;
+    this.applyTimeOfDay();
+    return true;
+  }
+
+  // ------------------------------------------------------------------ care (Phase 4)
+  refreshCareVisuals() {
+    if (!this.pet || !gameState.pet) return;
+    const cfg = gameState.content.needs;
+    const needs = gameState.pet.needs;
+    const sick = gameState.isSick;
+    this.pet.setCareState({
+      dirt: dirtLevel(needs.hygiene, cfg),
+      sick,
+      tired: isTired(needs, cfg),
+      speedMultiplier: (sick ? cfg.sickness.walkSpeedMultiplier : 1) * (isTired(needs, cfg) ? 0.85 : 1),
+    });
+  }
+
+  /** Ask the UI for a food; resolves with a food id or null (also null if the pet is interrupted). */
+  chooseFood(token) {
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = (id) => {
+        if (done) return;
+        done = true;
+        off();
+        resolve(id);
+      };
+      const off = token.onCancel(() => {
+        gameState.events.emit(EVENTS.FOOD_MENU, null);
+        finish(null);
+      });
+      gameState.events.emit(EVENTS.FOOD_MENU, { resolve: finish });
+    });
+  }
+
+  /** Show (or clear) the chosen food in the bowl. */
+  showBowlFood(bowl, foodId) {
+    this.bowlFood?.destroy();
+    this.bowlFood = null;
+    if (!foodId || !bowl) return;
+    const def = gameState.itemDef(foodId);
+    this.bowlFood = this.add.image(Math.round(bowl.x), Math.round(bowl.y) - 7, 'food', def.icon)
+      .setOrigin(0.5, 1).setScale(0.75).setDepth(bowl.sprite.depth + 0.5);
+  }
+
+  /** Play-together: a feather wand that follows the pointer / arrow keys (see BehaviorSystem.playTogether). */
+  startWand() {
+    this.stopWand();
+    const p = this.pet;
+    this.wand = this.add.image(Math.round(p.x + p.facing * 40), Math.round(p.y - 30), 'feather_wand')
+      .setOrigin(0.3, 0.35).setDepth(DEPTH.FX);
+    this.wandWiggle = this.tweens.add({ targets: this.wand, angle: { from: -8, to: 8 }, duration: 260, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+    this.setHover(null);
+    gameState.events.emit(EVENTS.WAND_MODE, true);
+  }
+
+  stopWand() {
+    if (!this.wand) return;
+    this.wandWiggle?.stop();
+    this.wand.destroy();
+    this.wand = null;
+    gameState.events.emit(EVENTS.WAND_MODE, false);
+  }
+
+  moveWand(x, y) {
+    if (!this.wand) return;
+    const b = this.rooms.walkable;
+    this.wand.setPosition(Phaser.Math.Clamp(Math.round(x), b.x1, b.x2), Phaser.Math.Clamp(Math.round(y), 60, b.y2 - 6));
+  }
+
   toggleLamp() {
     if (this.transitioning) return;
     const state = gameState.roomState(this.rooms.current.id);
@@ -272,8 +364,15 @@ export class HomeScene extends Phaser.Scene {
   // ------------------------------------------------------------------ input
   setupInput() {
     const floorTop = this.rooms.current.def.surfaces.floor.top;
+    this.input.on(Phaser.Input.Events.POINTER_MOVE, (pointer) => {
+      if (this.wand && !this.blocked) this.moveWand(pointer.worldX, pointer.worldY);
+    });
     this.input.on(Phaser.Input.Events.POINTER_DOWN, (pointer, over) => {
       if (this.scene.isPaused() || this.blocked) return;
+      if (this.wand) {
+        this.moveWand(pointer.worldX, pointer.worldY);
+        return;
+      }
       const target = over[0];
       if (target?.getData('kind') === 'egg') return this.onEggTapped();
       if (target?.getData('kind') === 'pet') return this.onPetTapped();
@@ -288,8 +387,13 @@ export class HomeScene extends Phaser.Scene {
 
     // (Esc / P pause keys are owned by the UIScene, which keeps running while this scene is paused.)
     this.keys = this.input.keyboard.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D,SPACE,E');
-    this.keys.SPACE.on('down', () => !this.blocked && (this.egg ? this.onEggTapped() : this.onPetTapped()));
-    this.keys.E.on('down', () => !this.blocked && (this.egg ? this.onEggTapped() : this.interactNearest()));
+    const endWand = () => {
+      if (!this.wand) return false;
+      this.wand.setData('done', true);
+      return true;
+    };
+    this.keys.SPACE.on('down', () => !this.blocked && !endWand() && (this.egg ? this.onEggTapped() : this.onPetTapped()));
+    this.keys.E.on('down', () => !this.blocked && !endWand() && (this.egg ? this.onEggTapped() : this.interactNearest()));
     // 1-4: go to a room (in menu order)
     const rooms = roomList(Data.rooms);
     ['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX'].slice(0, rooms.length).forEach((name, i) => {
@@ -402,7 +506,9 @@ export class HomeScene extends Phaser.Scene {
     const k = this.keys;
     const vx = (k.RIGHT.isDown || k.D.isDown ? 1 : 0) - (k.LEFT.isDown || k.A.isDown ? 1 : 0);
     const vy = (k.DOWN.isDown || k.S.isDown ? 1 : 0) - (k.UP.isDown || k.W.isDown ? 1 : 0);
-    if (gameState.pet.sleeping && (vx || vy)) {
+    if (this.wand) {
+      if (vx || vy) this.moveWand(this.wand.x + vx * delta * 0.14, this.wand.y + vy * delta * 0.1);
+    } else if (gameState.pet.sleeping && (vx || vy)) {
       if (time - this.lastPetTap > 1500) { this.lastPetTap = time; this.behavior.wakeCommand(); }
     } else {
       this.behavior.setManualInput(vx, vy, time);
@@ -421,6 +527,9 @@ export class HomeScene extends Phaser.Scene {
     this.saveNow();
     if (this.pet) this.pet.destroyed = true; // sprites are already gone at this point
     this.behavior?.stop();
+    this.stopWand();
+    this.bowlFood?.destroy();
+    this.bowlFood = null;
     this.pet?.destroy();
     this.egg?.destroy();
     this.rooms?.destroy();

@@ -34,6 +34,15 @@ export class Pet {
     this.destroyed = false;
     this.sprite.once(Phaser.GameObjects.Events.DESTROY, () => { this.destroyed = true; });
     this.emote = scene.add.image(x, y, 'emotes', 0).setOrigin(0.5, 1).setDepth(DEPTH.EMOTE).setVisible(false);
+    // icon drawn inside a "thought" emote (need requests, food cravings)
+    this.thoughtIcon = scene.add.image(x, y, 'icons', 0).setOrigin(0.5, 0.5).setDepth(DEPTH.EMOTE + 1).setVisible(false);
+    // Care visuals (Phase 4): dirt overlay, sick tint, ambient fx. See setCareState().
+    this.dirt = scene.add.sprite(x, y, 'overlay_dirt', 0).setOrigin(0.5, 1).setVisible(false);
+    this.care = { dirt: 0, sick: false, tired: false };
+    this.baseSpeed = speed;
+    this.careSpeed = 1;
+    this.speedBoost = 1;
+    this.careTimer = scene.time.addEvent({ delay: 2600, loop: true, callback: () => this.careFx() });
 
     // All animation changes go through the state machine; nothing else calls sprite.play().
     const prefix = `${this.spriteDef.key}:`;
@@ -159,6 +168,8 @@ export class Pet {
     this.sprite.setPosition(x, y).setDepth(depth + 0.5);
     this.shadow.setPosition(x, y - 1).setDepth(depth + 0.4);
     this.emote.setPosition(x + this.facing * 6, y - 27);
+    this.thoughtIcon.setPosition(this.emote.x, this.emote.y - 11);
+    this.dirt.setPosition(x, y).setDepth(depth + 0.6).setFlipX(this.sprite.flipX);
   }
 
   /** Fade the whole pet (sprite + shadow), e.g. when stepping through a doorway. */
@@ -167,11 +178,59 @@ export class Pet {
     this.alpha = a;
     this.sprite.setAlpha(a);
     this.shadow.setAlpha(a);
+    this.dirt.setAlpha(a);
     return this;
+  }
+
+  /**
+   * Show how the pet is doing: dirt level 0-2 (overlay + stink/flies), sick (pale-green tint,
+   * sneezes, slower), tired (slower, yawns). State comes from GameState via HomeScene.
+   */
+  setCareState({ dirt = 0, sick = false, tired = false, speedMultiplier = 1 }) {
+    if (this.destroyed) return;
+    this.care = { dirt, sick, tired };
+    this.dirt.setVisible(dirt > 0);
+    if (dirt > 0) this.dirt.setFrame(dirt - 1);
+    if (sick) this.sprite.setTint(0xdcf0cc);
+    else this.sprite.clearTint();
+    this.careSpeed = speedMultiplier;
+    this.speed = this.baseSpeed * this.careSpeed * this.speedBoost;
+  }
+
+  /** Temporary speed-up (e.g. running after the feather wand). */
+  setSpeedBoost(boost = 1) {
+    this.speedBoost = boost;
+    this.speed = this.baseSpeed * this.careSpeed * this.speedBoost;
+  }
+
+  /** Occasional ambient particles for the current care state. */
+  careFx() {
+    if (this.destroyed || this.alpha < 1 || !this.sprite.visible) return;
+    const { dirt, sick, tired } = this.care;
+    if (dirt >= 2 && Math.random() < 0.7) this.burst(Math.random() < 0.5 ? 'stink' : 'fly', 1, { spread: 7, rise: 10 });
+    else if (dirt === 1 && Math.random() < 0.25) this.burst('dust', 1, { spread: 6, rise: 6 });
+    if (sick && Math.random() < 0.35) {
+      this.burst('drop', 2, { spread: 4, rise: 6, delayStep: 60 });
+      if (Math.random() < 0.4 && !this.emote.visible) this.showEmote('sick', 1400);
+    } else if (tired && !this.motion && Math.random() < 0.2 && !this.emote.visible) {
+      this.showEmote('sleep', 1200);
+    }
+  }
+
+  /** Thought bubble with an icon inside: a need icon (icons sheet) or a food (food sheet). */
+  showThought(sheet, frame, duration = 2600) {
+    if (this.destroyed) return;
+    this.showEmote('thought', duration);
+    const icon = this.thoughtIcon;
+    this.scene.tweens.killTweensOf(icon);
+    icon.setTexture(sheet, frame).setScale(sheet === 'food' ? 0.625 : 1).setVisible(true).setAlpha(0);
+    this.scene.tweens.add({ targets: icon, alpha: 1, duration: 160 });
+    this.scene.tweens.add({ targets: icon, alpha: 0, delay: duration, duration: 220, onComplete: () => icon.setVisible(false) });
   }
 
   showEmote(name, duration = 1600) {
     if (this.destroyed) return;
+    if (name !== 'thought') this.thoughtIcon?.setVisible(false);
     const e = this.emote;
     this.scene.tweens.killTweensOf(e);
     e.setFrame(frameIndex('emotes', name)).setVisible(true).setAlpha(0);
@@ -204,8 +263,11 @@ export class Pet {
   destroy() {
     this.destroyed = true;
     this.stopMotion(false);
+    this.careTimer?.remove(false);
     this.sprite.destroy();
     this.shadow.destroy();
     this.emote.destroy();
+    this.thoughtIcon.destroy();
+    this.dirt.destroy();
   }
 }

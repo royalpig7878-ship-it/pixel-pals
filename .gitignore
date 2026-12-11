@@ -4,3 +4,6 @@ dist/
 *.log
 asset-preview.png
 .claude/settings.local.json
+
+# Claude desktop preview config
+.claude/launch.json

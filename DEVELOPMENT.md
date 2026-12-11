@@ -35,11 +35,15 @@ Add `?debug` to the URL for the debug overlay and keys (see below).
 | Use furniture | Tap it (a pointer appears on hover) | E (nearest object) |
 | Go to another room | Tap a door, or the house button (bottom left) | 1–4, or M for the room menu |
 | Activities menu | Paw button (bottom left); `<` `>` browse other rooms | Q; Left/Right browse rooms; Esc closes |
+| Pick a food (feeding) | Tap a food in the pantry grid; "Not now" cancels | Arrows + Enter/Space/E; Esc cancels |
+| Play together (feather wand) | Move / drag the pointer | Arrows / WASD move the feather; Space or E stops |
 | Pause menu | Menu button (bottom right) | Esc or P |
 | Menus | Tap buttons | Arrows + Enter/Space |
 
-Furniture actions: **bed** = nap, **bathtub** = bath (+hygiene), **sink** = brush teeth,
-**food bowl** = eat (+hunger), **fridge** = peek for a nibble, **sofa** = rest (+energy), **TV** = watch
+Furniture actions: **bed** = nap (menu: "Go to bed" for a full night's sleep), **bathtub** = bath
+(+hygiene, washes off dirt), **sink** = brush teeth, **food bowl** = feed (opens the food picker),
+**medicine shelf** = give medicine, **toy basket** = play together with the feather wand,
+**fridge** = peek (+ sometimes finds a snack for the pantry), **sofa** = rest (+energy), **TV** = watch
 (+happiness), **scratching post** = scratch (cats, foxes and monsters only), **ball / duck / yarn** = play,
 **lamps / sconce / pendant** = light switch, **window** = gaze outside, **doors** = go to the next room,
 everything else = investigate. Tapping a sleeping pet wakes it (it is grumpy about it).
@@ -88,7 +92,9 @@ src/
     eggs.json               Rarity tiers, egg offer rules, egg types (hatch time, warmth, creature pools)
     resolve.js              Pure content resolution (attaches animation sets), shared with tests
     personalities.json      8 personalities: behaviour weights, speed, idle timing, reactions
-    needs.json              Need rates, colours, icons, health/sleep/offline rules
+    needs.json              Need rates, colours, icons, health/sleep/offline rules, care/sickness/dirt/request rules
+    food.json               Foods (category, icon, effects, tags), categories, starter pantry, fridge finds
+    items.json              Care items (medicine)
     furniture.json          Furniture: texture, frames/animations, layer, footprint, approach, actions + activity configs
     rooms.json              4 rooms: surfaces, walkable area, lighting, ambience, furniture + doors, activities
     assets.json             Shared asset manifest + named frame indices
@@ -102,9 +108,11 @@ src/
     EggSystem.js            Egg offer, creature odds/rolls, incubation, warming, name rules (tested)
     RoomSystem.js           Builds rooms from data; lighting, glows, steam; walkable area; paths; active furniture
     HomeNavigation.js       Door graph, routes (BFS), activity menu, creature restrictions (tested)
-    BehaviorSystem.js       Autonomous pet AI, player commands, data-driven activities, travel between rooms
+    InventorySystem.js      Pure inventory over player.inventory: counts, staples, add/consume, food list (tested)
+    CareSystem.js           Pure care rules: feeding, boredom, dirt, sickness, medicine, requests (tested)
+    BehaviorSystem.js       Autonomous pet AI, player commands, activities, feeding/bath/bedtime/medicine/wand flows, travel
   entities/
-    Pet.js                  On-screen view of the pet (sprite, shadow, emotes, movement)
+    Pet.js                  On-screen view of the pet (sprite, shadow, emotes, thought bubbles, care look, movement)
     EggView.js              On-screen egg in its nest (cracks, wobbles, warming, ready state)
     Furniture.js            Placed furniture (hit areas, approach points, states/animations, doors, toy rolling)
   scenes/
@@ -124,6 +132,7 @@ src/
     IncubationHud.js        Incubation progress bar + countdown
     RarityStars.js          1-4 star rarity display
     HomeMenus.js            Room picker + contextual activity menu popups
+    FoodMenu.js             Food picker grid (feeding)
 ```
 
 ---
@@ -259,6 +268,42 @@ Room ambience is data too: `lighting.overlay` per phase, `lightBeam`, `ambient.d
 `ambient.steam` (fixed point, or tied to a furniture uid while it is active); `light.whenActive`
 glows (the TV) only show while in use. `eat` was added to the shared animation set (row 7).
 
+### ADR-16: One inventory for food and care items (Phase 4)
+`player.inventory` is a plain `{ itemId: count }` map; `InventorySystem.js` is pure functions over
+it, reading definitions from `food.json` (foods, categories, starter pantry, fridge finds) and
+`items.json` (care items such as medicine). Food and items share one 16×16 icon sheet
+(`ui/food.png`, the `icon` index). **Staple** foods (kibble, apple) never run out, so a pet can
+always be fed and the game is never stuck before the Phase 6 shop exists. Every new game, and every
+migrated save, starts with the starter pantry.
+
+### ADR-17: Care rules are pure and live in CareSystem (Phase 4)
+What a food, medicine, activity or neglect does is decided by pure functions in `CareSystem.js`
+using `needs.json` (`care`, `sickness`, `dirt`, `requests`, `happinessCoupling`); `GameState`
+applies the results (`feed`, `giveMedicine`, `applyActivity`, `takeNeedRequest`,
+`findInFridge`) and emits events; `BehaviorSystem` only plays the scenes (walking, animations,
+emotes, toasts) and the UI only presents choices. This keeps every rule unit-tested.
+Fairness choices (brief: "avoid unfair or excessively punishing decay"):
+- Sickness is deterministic, not random: health < `sickBelow` (40) → sick; health ≥
+  `recoverAbove` (70) → better on its own. Medicine cures at once. Offline health never goes below
+  `healthFloor` (35), so a long absence can make a pet sick but never worse.
+- Refusals (too full for a meal, healthy pet refusing medicine, too tired to play) never consume
+  the item.
+- Boredom only shrinks the *happiness* gain of repeating the same activity within 20 minutes;
+  hygiene/hunger/energy effects are never reduced.
+- Treats are fine up to 3 a day; after that they give half the joy and cost a little health.
+
+### ADR-18: Pet look reflects care state (Phase 4)
+`Pet.setCareState({dirt, sick, tired, speedMultiplier})` is driven by HomeScene from
+`NEEDS_CHANGED` / `PET_CONDITION_CHANGED`: a dirt overlay sheet (same 32×32 anchor as creature
+sheets, so it fits every species), stink/fly particles, a pale-green tint and sneeze drops when
+sick, yawns when tired, slower walking when sick/tired. Need requests use a `thought` emote with
+the need's icon drawn inside (`Pet.showThought`).
+
+### ADR-8c: Save version 3
+`SAVE_VERSION` is 3. `MIGRATIONS[2]` adds `pet.condition` and `pet.care` and marks the save so
+`GameStateStore.load()` adds the starter pantry to the existing inventory exactly once (pantry
+contents come from `food.json`, which the pure migration function does not see).
+
 ### ADR-8b: Save version 2
 `SAVE_VERSION` is 2. `MIGRATIONS[1]` (in `GameState.js`) upgrades Phase 1 saves: adds `egg: null`
 and `pet.origin: null`. Phase 1 saves load straight into the home with their existing pet.
@@ -280,8 +325,16 @@ For a placeholder, add a spec to `SPECIES` in `tools/art/creatures.mjs` and run 
 **Add furniture:** add an entry to `furniture.json` (texture, `layer`: wall/floor/decal,
 `footprint` for floor items, `approach` offset, `actions` with a `primary`), then place it in a
 room's `furniture` list in `rooms.json`. Built-in actions: `inspect, nap, play, gaze, nudge,
-toggleLight, enter`; any other action is a timed activity configured in JSON (ADR-15, see
+toggleLight, enter, bedtime, medicine, wand`; an action with `"select": "food"` opens the food
+picker (the bowl); any other action is a timed activity configured in JSON (ADR-15, see
 `bathtub_claw` for a full example). Multi-frame items declare `frames` (and optional `animations`).
+
+**Add a food:** add an entry to `food.json` `foods` (name, `category`, `icon`, `effects`, `tags`,
+optional `staple` / `messy` / `description`), draw its icon in `tools/art/food.mjs` (the key order
+there is the icon order) and run `npm run assets`. `tests/care.test.js` checks icon indices, every
+creature's `favoriteFoods`, the pantry and the fridge pool.
+
+**Add a care item:** add it to `items.json` and its icon to the end of `tools/art/food.mjs`.
 
 **Add a room:** add an entry to `rooms.json` with `name`, `order`, `surfaces` (tile textures),
 `walkable`, `spawn`, `lighting`, `furniture` and `activities`. Connect it by placing a door in it
@@ -304,7 +357,9 @@ Everything in `public/assets/` is generated placeholder pixel art:
 | `furniture/*.png` (Phase 3, `tools/art/home.mjs`) | Doors (closed/open), clawfoot bathtub (empty/bubbles), sink & mirror, towel rack, bath shelf, bath mat, rubber duck, wall sconce, fridge (closed/open), counter & stove, wall cabinet, food bowl (empty/full), dining table, pendant lamp, gingham mat, sofa, retro TV (off + 2 picture frames), floor lamp, yarn ball, scratching post, sage rug, pet portrait |
 | `rooms/*.png` | Wallpapers (rose, mint, lemon, sage), wainscots (cream, tiles, walnut), trims, floors (oak, mint checker, terracotta, walnut); shading overlay; sunbeam; warm and cool glows; drop shadow |
 | `backgrounds/*.png` | Main-menu dusk scene, cloud, firefly mote |
-| `ui/*.png` | Need icons, emote bubbles, particles, 9-slice panels and buttons, pointer, logo, favicon |
+| `ui/*.png` | Need icons, emote bubbles (incl. thought, sick, yuck), particles (incl. stink, fly), 9-slice panels and buttons, pointer, logo, favicon |
+| `ui/food.png` (Phase 4, `tools/art/food.mjs`) | 20 food icons + medicine (16×16) |
+| `pets/overlay_dirt.png`, `ui/feather_wand.png`, `furniture/toy_basket.png` | Dirt overlay (grubby/filthy), feather wand, toy basket |
 | `fonts/pixel*.png/.xml` | 5×7 bitmap font (generated) |
 
 No emojis or vector art are used in game; all visuals are PNG pixel art on one shared palette
@@ -454,12 +509,64 @@ Bugs found and fixed during testing:
 - The pet sat too deep in the tub, the TV was approached head-on, and pendant/sconce glows were too
   large - tuned in data.
 
+## Phase 4 – completed features
+
+- **Needs**: happiness now drops 1.6× faster while hunger, energy or hygiene is low; sleeping with
+  the lights off restores energy 25% faster; sick pets get hungrier, sadder and tired faster.
+- **Food system**: 20 foods in 6 categories (meals, vegetables, fruits, snacks, treats, rare),
+  including every creature's two favourite foods; effects on hunger, happiness, health, energy and
+  (messy foods) hygiene; growth tags recorded in `pet.evolution.points` for Phase 5 evolution.
+  Starter pantry, two always-stocked staples, fridge finds (a snack at most every 90 minutes).
+- **Feeding** (brief's 7 steps): Activities → Feed → the pet walks to the kitchen → food picker
+  opens (icons, counts, effects preview) → the chosen food appears in the bowl → the pet walks up,
+  eats with crumbs → needs change. Favourite foods: hearts, bonus happiness, a "favourite food"
+  memory the first time (marked with a heart in the picker afterwards). Too full for a meal (but
+  snacks still fit); too many treats in a day → tummy grumbles.
+- **Bathing**: dirt shows on the pet (two levels, stink lines and flies when filthy); a bath washes
+  it off and the pet shakes the water off afterwards.
+- **Sleeping**: "Go to bed" (refused when not sleepy), lights out after dark, deep sleep until
+  rested, lights back on, stretch and "woke up full of energy". An exhausted pet goes to bed by
+  itself, from any room. "Quick nap" stays available.
+- **Playing**: "Play together" in the living room — the player waves a feather wand (pointer or
+  keys), the pet runs after it and pounces; each catch gives happiness and affection, costs energy
+  and a little hygiene. Toys and play are refused when tired or sick. Repeating the same activity
+  soon after gives less happiness (boredom).
+- **Health**: deterministic sickness (sniffles / tummy ache / under the weather, chosen by what was
+  neglected), sick look and behaviour, "(sick)" in the name panel, medicine from the bathroom shelf
+  (cures; healthy pets refuse it), natural recovery, illness/recovery memories.
+- **Requests**: when a need is low the pet walks to the room that fixes it and shows a thought
+  bubble with the need's icon, plus a hint toast (per-need cooldown of 4 minutes).
+- Name-panel tooltip shows how the pet feels (mood or sickness).
+- Save version 3 with migration; 70 unit tests (+23 in `tests/care.test.js`).
+
+### Phase 4 test log (2026-12-11)
+
+Verified in the browser pane (stepped game loop with a fake clock, as in Phase 3):
+- Feeding: menu from the activity list; picker by keyboard and by mouse; favourite food → memory,
+  hearts, +happiness; stock decreases, staples do not; full pet refuses a meal (nothing used);
+  interrupting the pet closes the picker and releases the modal lock.
+- Dirt overlay + stink at hygiene 10; bath clears it (+45) with a shake-off.
+- Health 30 → sniffles: tint, slower walk, "(sick)", advice toast; medicine at the shelf cures it.
+- Bedtime: refused at 90 energy; at night the lights go off, sleep, wake at 95+ with lights on.
+- Feather wand: wand follows the pointer, the pet chases and pounces, needs rise per catch.
+- Hunger request: the pet walked to the kitchen bowl with a hunger thought bubble and toast.
+- Exhausted pet refused yarn, then walked from the kitchen to the bedroom bed and slept.
+- Reload while asleep resumes sleep on the bed; fridge peek found a banana; no console errors.
+
+Bugs found and fixed during testing:
+- Illness memories showed with the ♥ memory toast; they now use the sick toast only.
+- "Lights out" happened in daytime with no visible effect; lights are only switched off after dark.
+- Taking medicine wrote two near-identical memories; one was removed.
+- The baby pet was too slow to ever catch the wand: it now runs 1.7× faster while playing, and
+  rewards are paid per catch so the meters move during play.
+
 ---
 
 ## Known issues / limitations
 
-- Feeding is one basic meal (no food choice, no stock) and baths are unlimited; Phase 4 adds food
-  selection, inventory and fuller flows. The pet never changes room on its own yet.
+- Medicine and non-staple foods can only be restocked by fridge finds until the shop (Phase 6);
+  a sick pet without medicine still recovers on its own with good care.
+- "Lights out" makes no visible difference in daytime, so bedtime only switches lights off after dark.
 - When the Browser pane / tab is hidden the game runs at a few fps (browser throttling); timers are
   wall-clock based so the simulation stays correct.
 - Growth stages are defined but aging/evolution is not active; the pet stays a Baby (age is shown).

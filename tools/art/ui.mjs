@@ -182,6 +182,10 @@ const SYMBOL_MAPS = {
   dots: { rows: ['.......', '.......', '.......', 'd.d.d..', '.......'], pal: { d: INK_SOFT } },
   sparkle: { rows: ['...y...', '...y...', '..yyy..', 'yyywyyy', '..yyy..', '...y...', '...y...'], pal: { y: GOLD.base, w: '#ffffff' } },
   sad: { rows: ['..b..', '.bbb.', 'bblbb', 'bbbbb', '.bbb.'], pal: { b: SKY.base, l: SKY.hi } },
+  // empty bubble: the game draws a need icon or a food icon inside it (requests, cravings)
+  thought: { rows: ['.'], pal: {} },
+  sick: { rows: ['.ggg..', 'g...g.', '..gg.g', '.g..g.', '.g.g..', '..g...'], pal: { g: MINT.shade } },
+  yuck: { rows: ['g...g', '.g.g.', '..g..', '.g.g.', 'g...g'], pal: { g: LEAF.shade } },
 };
 export const EMOTE_ORDER = Object.keys(SYMBOL_MAPS);
 
@@ -218,6 +222,8 @@ const FX = {
   drop: { rows: ['........', '...b....', '..bb....', '.bbwb...', '.bbbb...', '..bb....'], pal: { b: SKY.base, w: '#ffffff' } },
   steam: { rows: ['........', '..ww....', '.wwww...', 'wwwwgw..', '.wwgg...', '..gg....'], pal: { w: '#ffffff', g: '#e6eef4' } },
   crumb: { rows: ['........', '........', '...cc...', '..cdc...', '...c....'], pal: { c: '#c98448', d: '#8e5530' } },
+  stink: { rows: ['..g.....', '.g......', '..g.....', '...g....', '..g.....', '.g......'], pal: { g: LEAF.hi } },
+  fly: { rows: ['........', '.w.w....', '..k.....', '........'], pal: { w: '#e6eef4', k: INK } },
 };
 export const FX_ORDER = Object.keys(FX);
 
@@ -225,7 +231,7 @@ export function buildFx() {
   const frames = FX_ORDER.map((key) => {
     const c = new PixelCanvas(8, 8);
     c.map(FX[key].rows, FX[key].pal);
-    if (key !== 'dust' && key !== 'steam') c.outline(INK);
+    if (!['dust', 'steam', 'stink', 'fly'].includes(key)) c.outline(INK);
     return c;
   });
   return sheet([frames], 8, 8);

@@ -1,10 +1,10 @@
 // Global constants. Gameplay *content* lives in src/data; this file is for engine-level values.
 export const GAME_WIDTH = 480;
 export const GAME_HEIGHT = 270;
-export const GAME_VERSION = '0.3.0';
+export const GAME_VERSION = '0.4.0';
 
 export const SAVE_KEY = 'pixelpals.save';
-export const SAVE_VERSION = 2; // bump together with a new entry in GameState MIGRATIONS
+export const SAVE_VERSION = 3; // bump together with a new entry in GameState MIGRATIONS
 export const AUTOSAVE_INTERVAL_MS = 20_000;
 export const NEEDS_TICK_MS = 1_000;
 
@@ -61,5 +61,9 @@ export const EVENTS = Object.freeze({
   DEBUG_TIME_PHASE: 'debug:timephase',
   GO_TO_ROOM: 'home:goto', // (roomId) from the rooms menu
   DO_ACTIVITY: 'home:activity', // (activity) from the contextual activity menu
+  PET_CONDITION_CHANGED: 'pet:condition', // (condition, {event:'sick'|'recovered', type})
+  INVENTORY_CHANGED: 'inventory:changed', // (itemId, count)
+  FOOD_MENU: 'ui:foodmenu', // ({resolve}) open the food picker; resolve(foodId|null)
+  WAND_MODE: 'ui:wand', // (active) play-together mode started/ended
   UI_MODAL: 'ui:modal', // (open) a popup menu is open: the home ignores world input
 });

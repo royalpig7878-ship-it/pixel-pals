@@ -1,0 +1,368 @@
+{
+  "categories": {
+    "meal": {
+      "label": "Meals",
+      "order": 1
+    },
+    "vegetable": {
+      "label": "Vegetables",
+      "order": 2
+    },
+    "fruit": {
+      "label": "Fruits",
+      "order": 3
+    },
+    "snack": {
+      "label": "Snacks",
+      "order": 4
+    },
+    "treat": {
+      "label": "Treats",
+      "order": 5,
+      "sweet": true
+    },
+    "rare": {
+      "label": "Rare",
+      "order": 6
+    }
+  },
+  "icons": {
+    "url": "assets/ui/food.png",
+    "frameWidth": 16,
+    "frameHeight": 16
+  },
+  "foods": {
+    "kibble": {
+      "name": "Kibble",
+      "category": "meal",
+      "icon": 0,
+      "effects": {
+        "hunger": 25,
+        "happiness": 1
+      },
+      "tags": [
+        "plain"
+      ],
+      "staple": true,
+      "description": "Plain and filling. Always in stock."
+    },
+    "meat_patty": {
+      "name": "Meat Patty",
+      "category": "meal",
+      "icon": 1,
+      "effects": {
+        "hunger": 40,
+        "happiness": 4,
+        "energy": 3
+      },
+      "tags": [
+        "hearty"
+      ],
+      "messy": 3,
+      "description": "A juicy, hearty patty."
+    },
+    "fish_bites": {
+      "name": "Fish Bites",
+      "category": "meal",
+      "icon": 2,
+      "effects": {
+        "hunger": 30,
+        "happiness": 5,
+        "health": 2
+      },
+      "tags": [
+        "hearty",
+        "healthy"
+      ],
+      "description": "Little crispy fish nuggets."
+    },
+    "mushroom_stew": {
+      "name": "Mushroom Stew",
+      "category": "meal",
+      "icon": 3,
+      "effects": {
+        "hunger": 35,
+        "happiness": 3,
+        "health": 3
+      },
+      "tags": [
+        "strange",
+        "healthy"
+      ],
+      "description": "Earthy, murky and oddly good."
+    },
+    "roast_veggies": {
+      "name": "Roast Veggies",
+      "category": "vegetable",
+      "icon": 4,
+      "effects": {
+        "hunger": 28,
+        "happiness": 3,
+        "health": 5
+      },
+      "tags": [
+        "healthy",
+        "hearty"
+      ],
+      "description": "Golden roasted vegetables."
+    },
+    "carrot": {
+      "name": "Carrot",
+      "category": "vegetable",
+      "icon": 5,
+      "effects": {
+        "hunger": 10,
+        "health": 4,
+        "happiness": 1
+      },
+      "tags": [
+        "healthy",
+        "crunchy"
+      ],
+      "description": "Crunchy and good for you."
+    },
+    "clover_salad": {
+      "name": "Clover Salad",
+      "category": "vegetable",
+      "icon": 6,
+      "effects": {
+        "hunger": 18,
+        "health": 5,
+        "happiness": 1
+      },
+      "tags": [
+        "healthy"
+      ],
+      "description": "Fresh clover with a lucky leaf on top."
+    },
+    "spicy_pepper": {
+      "name": "Spicy Pepper",
+      "category": "vegetable",
+      "icon": 7,
+      "effects": {
+        "hunger": 8,
+        "happiness": 6,
+        "energy": 8,
+        "health": 1
+      },
+      "tags": [
+        "spicy"
+      ],
+      "description": "Hot! Gives a burst of energy."
+    },
+    "apple": {
+      "name": "Apple",
+      "category": "fruit",
+      "icon": 8,
+      "effects": {
+        "hunger": 12,
+        "happiness": 2,
+        "health": 3
+      },
+      "tags": [
+        "healthy",
+        "sweet_natural"
+      ],
+      "staple": true,
+      "description": "A crisp apple. Always in stock."
+    },
+    "banana": {
+      "name": "Banana",
+      "category": "fruit",
+      "icon": 9,
+      "effects": {
+        "hunger": 15,
+        "happiness": 3,
+        "energy": 5,
+        "health": 2
+      },
+      "tags": [
+        "healthy"
+      ],
+      "description": "Sweet energy in a peel."
+    },
+    "crunchy_biscuit": {
+      "name": "Crunchy Biscuit",
+      "category": "snack",
+      "icon": 10,
+      "effects": {
+        "hunger": 10,
+        "happiness": 5
+      },
+      "tags": [
+        "crunchy"
+      ],
+      "description": "Snappy little biscuit."
+    },
+    "warm_milk": {
+      "name": "Warm Milk",
+      "category": "snack",
+      "icon": 11,
+      "effects": {
+        "hunger": 8,
+        "happiness": 4,
+        "health": 1
+      },
+      "tags": [
+        "cozy"
+      ],
+      "description": "Makes everyone a bit sleepy."
+    },
+    "mud_pie": {
+      "name": "Mud Pie",
+      "category": "snack",
+      "icon": 12,
+      "effects": {
+        "hunger": 12,
+        "happiness": 8,
+        "health": -2,
+        "hygiene": -15
+      },
+      "tags": [
+        "strange"
+      ],
+      "messy": 15,
+      "description": "Not technically food. Very messy."
+    },
+    "berry_tart": {
+      "name": "Berry Tart",
+      "category": "treat",
+      "icon": 13,
+      "effects": {
+        "hunger": 12,
+        "happiness": 12,
+        "health": -1
+      },
+      "tags": [
+        "sweet"
+      ],
+      "description": "Flaky pastry full of berries."
+    },
+    "jelly_cube": {
+      "name": "Jelly Cube",
+      "category": "treat",
+      "icon": 14,
+      "effects": {
+        "hunger": 8,
+        "happiness": 10
+      },
+      "tags": [
+        "sweet",
+        "strange"
+      ],
+      "description": "Wobbles on the plate."
+    },
+    "star_candy": {
+      "name": "Star Candy",
+      "category": "treat",
+      "icon": 15,
+      "effects": {
+        "hunger": 4,
+        "happiness": 14,
+        "energy": 6,
+        "health": -2
+      },
+      "tags": [
+        "sweet",
+        "cosmic"
+      ],
+      "description": "Fizzy candy shaped like a star."
+    },
+    "sweet_syrup": {
+      "name": "Sweet Syrup",
+      "category": "treat",
+      "icon": 16,
+      "effects": {
+        "hunger": 6,
+        "happiness": 9
+      },
+      "tags": [
+        "sweet"
+      ],
+      "messy": 4,
+      "description": "Sticky, sticky, sticky."
+    },
+    "moon_cheese": {
+      "name": "Moon Cheese",
+      "category": "rare",
+      "icon": 17,
+      "effects": {
+        "hunger": 30,
+        "happiness": 15,
+        "health": 8,
+        "energy": 10
+      },
+      "tags": [
+        "cosmic"
+      ],
+      "description": "Rumoured to come from the moon."
+    },
+    "golden_honey": {
+      "name": "Golden Honey",
+      "category": "rare",
+      "icon": 18,
+      "effects": {
+        "hunger": 20,
+        "happiness": 12,
+        "health": 10,
+        "energy": 15
+      },
+      "tags": [
+        "sweet",
+        "golden"
+      ],
+      "description": "Glows faintly. Very rare."
+    },
+    "rainbow_fruit": {
+      "name": "Rainbow Fruit",
+      "category": "rare",
+      "icon": 19,
+      "effects": {
+        "hunger": 22,
+        "happiness": 15,
+        "health": 6
+      },
+      "tags": [
+        "magic",
+        "healthy"
+      ],
+      "description": "Every bite tastes different."
+    }
+  },
+  "starterPantry": {
+    "meat_patty": 2,
+    "fish_bites": 2,
+    "mushroom_stew": 1,
+    "roast_veggies": 1,
+    "carrot": 2,
+    "clover_salad": 1,
+    "spicy_pepper": 1,
+    "banana": 2,
+    "crunchy_biscuit": 2,
+    "warm_milk": 2,
+    "mud_pie": 1,
+    "berry_tart": 1,
+    "jelly_cube": 1,
+    "star_candy": 1,
+    "sweet_syrup": 1,
+    "moon_cheese": 1,
+    "medicine": 2
+  },
+  "fridgeFinds": {
+    "cooldownMinutes": 90,
+    "pool": {
+      "apple": 0,
+      "banana": 5,
+      "carrot": 5,
+      "crunchy_biscuit": 4,
+      "warm_milk": 3,
+      "clover_salad": 3,
+      "fish_bites": 2,
+      "meat_patty": 2,
+      "berry_tart": 1,
+      "jelly_cube": 1,
+      "golden_honey": 0.3,
+      "rainbow_fruit": 0.3
+    }
+  }
+}

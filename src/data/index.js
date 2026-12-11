@@ -6,13 +6,15 @@ import personalities from './personalities.json';
 import needs from './needs.json';
 import eggs from './eggs.json';
 import furniture from './furniture.json';
+import food from './food.json';
+import items from './items.json';
 import rooms from './rooms.json';
 import assets from './assets.json';
 import { resolveCreatures } from './resolve.js';
 
 const creatures = resolveCreatures(rawCreatures, animationSets);
 
-export const Data = Object.freeze({ creatures, animationSets, personalities, needs, eggs, furniture, rooms, assets });
+export const Data = Object.freeze({ creatures, animationSets, personalities, needs, eggs, furniture, rooms, assets, food, items });
 
 /** Index of a named frame in a UI sheet, e.g. frameIndex('emotes', 'heart'). */
 export function frameIndex(sheet, name) {

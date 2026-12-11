@@ -20,7 +20,7 @@ class FakeStorage {
 }
 
 const resolved = resolveCreatures(creatures, animationSets);
-const make = (storage = new FakeStorage(), version = 2) =>
+const make = (storage = new FakeStorage(), version = 3) =>
   new GameStateStore().init({
     saveSystem: new SaveSystem({ key: 'g', version, storage, migrations: MIGRATIONS }),
     content: { needs, creatures: resolved, personalities, eggs },

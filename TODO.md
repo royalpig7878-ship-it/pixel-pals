@@ -43,18 +43,27 @@ Legend: [x] done · [ ] to do · (P) placeholder that must not become permanent
 
 ## Phase 3 follow-ups
 - [ ] Garden and Playroom (rooms.json + doors; brief lists them for later)
-- [ ] Autonomous room changes (hungry → kitchen, sleepy → bedroom) once needs drive behaviour (Phase 4/5)
+- [x] Autonomous room changes (hungry → kitchen request, exhausted → bed) (Phase 4)
 - [ ] Bathroom/kitchen-specific idle behaviours (splashing the duck, sniffing the fridge)
 - [ ] Shower and outfit-changing (wardrobe) interactions (Phase 4 / Phase 7)
 - [ ] Door SFX and footstep sounds (Phase 8)
 
-## Phase 4 – Gameplay systems
-- [ ] Feeding flow: food selection UI and inventory on top of the Phase 3 bowl/eat activity
-- [ ] Bathing flow: soap/shower options, dirtiness visuals (tub, bubbles and steam exist)
-- [ ] Sleeping flow from the UI (lights out, bedtime), wake-up routine
-- [ ] Play activities beyond the ball; happiness tuning
-- [ ] Sickness states and recovery (medicine), health effects
-- [ ] Need-driven emotes/requests ("I'm hungry" bubble)
+## Phase 4 – Gameplay systems ✅ (2026-12-11)
+- [x] Food data (20 foods, 6 categories, all favourites), inventory, starter pantry, fridge finds
+- [x] Feeding flow with food picker, bowl contents, favourites, full/treat rules
+- [x] Bathing with dirt visuals and shake-off
+- [x] Bedtime with lights out, wake-up routine, auto-bed when exhausted
+- [x] Play together (feather wand), tired/sick refusals, boredom
+- [x] Happiness coupling, dark-sleep bonus, sickness + medicine + natural recovery
+- [x] Need requests (thought bubble + walking to the right room)
+- [x] Save v3 migration; 70 unit tests; browser test pass
+
+## Phase 4 follow-ups
+- [ ] Shower / soap options and a "brush" tie-in to a dental need (brief: "Showering. Brushing. Cleaning.")
+- [ ] Inventory screen outside feeding (Phase 6 with the shop)
+- [ ] Medicine restock (shop, Phase 6)
+- [ ] Feeding by dragging food onto the pet (alternative to the bowl)
+- [ ] Balance pass on decay rates with real play sessions (needs.json only)
 
 ## Phase 5 – Advanced creature systems
 - [ ] Personality discovery (traits revealed by observed behaviour; journal hints)
@@ -65,7 +74,7 @@ Legend: [x] done · [ ] to do · (P) placeholder that must not become permanent
 - [ ] More autonomous behaviours (cupboard snooping for curious, knocking things over, etc.)
 
 ## Phase 6 – Progression
-- [ ] Inventory UI, food items data (`food.json`)
+- [ ] Inventory UI (food data and inventory system exist since Phase 4)
 - [ ] Currency earning/spending (CurrencySystem), shop
 - [ ] Mini-game scene + first mini-games (memory match, catch)
 - [ ] Achievements, daily activities
@@ -92,8 +101,8 @@ Legend: [x] done · [ ] to do · (P) placeholder that must not become permanent
 - (P) Name tooltip shows "Personality: ???" (until Phase 5 discovery)
 - (P) Bathroom, kitchen, living-room furniture, doors and surfaces are procedural (tools/art/home.mjs, room.mjs)
 - (P) The `eat` animation is a simple head-down chomp on the shared body plan
+- (P) Food/medicine icons, dirt overlay, feather wand and toy basket (tools/art/food.mjs)
 
 ## Known bugs / tech debt
-- Feeding/bathing are basic Phase 3 versions (no food choice or cost) until Phase 4.
 - `findPath` only detours around furniture against the back wall (see Phase 7).
 - Portrait phones are letterboxed (see Phase 8).

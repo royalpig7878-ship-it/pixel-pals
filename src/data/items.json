@@ -1,0 +1,20 @@
+{
+  "icons": {
+    "url": "assets/ui/food.png",
+    "frameWidth": 16,
+    "frameHeight": 16
+  },
+  "items": {
+    "medicine": {
+      "name": "Medicine",
+      "category": "care",
+      "icon": 20,
+      "effects": {
+        "health": 25,
+        "happiness": -2
+      },
+      "cures": true,
+      "description": "Yucky, but it makes sick pets feel better."
+    }
+  }
+}

@@ -1,21 +1,77 @@
 {
-  "order": ["hunger", "happiness", "energy", "hygiene", "health", "affection"],
+  "order": [
+    "hunger",
+    "happiness",
+    "energy",
+    "hygiene",
+    "health",
+    "affection"
+  ],
   "needs": {
-    "hunger": { "label": "Hunger", "icon": 0, "color": "#ef8f4f", "start": 80, "decayPerHour": 6 },
-    "happiness": { "label": "Happiness", "icon": 1, "color": "#ffd23f", "start": 75, "decayPerHour": 5, "sleepDecayMultiplier": 0.2 },
-    "energy": { "label": "Energy", "icon": 2, "color": "#94a9ee", "start": 90, "decayPerHour": 5, "sleepRegenPerHour": 40 },
-    "hygiene": { "label": "Hygiene", "icon": 3, "color": "#8fd3ff", "start": 85, "decayPerHour": 3, "sleepDecayMultiplier": 0.5 },
-    "health": { "label": "Health", "icon": 4, "color": "#7ed6a0", "start": 100, "decayPerHour": 0 },
-    "affection": { "label": "Affection", "icon": 5, "color": "#ff8fa3", "start": 30, "decayPerHour": 0.75, "sleepDecayMultiplier": 0 }
+    "hunger": {
+      "label": "Hunger",
+      "icon": 0,
+      "color": "#ef8f4f",
+      "start": 80,
+      "decayPerHour": 6
+    },
+    "happiness": {
+      "label": "Happiness",
+      "icon": 1,
+      "color": "#ffd23f",
+      "start": 75,
+      "decayPerHour": 5,
+      "sleepDecayMultiplier": 0.2
+    },
+    "energy": {
+      "label": "Energy",
+      "icon": 2,
+      "color": "#94a9ee",
+      "start": 90,
+      "decayPerHour": 5,
+      "sleepRegenPerHour": 40,
+      "darkSleepMultiplier": 1.25
+    },
+    "hygiene": {
+      "label": "Hygiene",
+      "icon": 3,
+      "color": "#8fd3ff",
+      "start": 85,
+      "decayPerHour": 3,
+      "sleepDecayMultiplier": 0.5
+    },
+    "health": {
+      "label": "Health",
+      "icon": 4,
+      "color": "#7ed6a0",
+      "start": 100,
+      "decayPerHour": 0
+    },
+    "affection": {
+      "label": "Affection",
+      "icon": 5,
+      "color": "#ff8fa3",
+      "start": 30,
+      "decayPerHour": 0.75,
+      "sleepDecayMultiplier": 0
+    }
   },
   "health": {
     "neglectThreshold": 20,
-    "neglectNeeds": ["hunger", "energy", "hygiene", "happiness"],
+    "neglectNeeds": [
+      "hunger",
+      "energy",
+      "hygiene",
+      "happiness"
+    ],
     "penaltyPerLowNeedPerHour": 2,
     "recoverThreshold": 50,
     "recoverPerHour": 1.5
   },
-  "sleep": { "autoSleepBelow": 20, "wakeAbove": 95 },
+  "sleep": {
+    "autoSleepBelow": 20,
+    "wakeAbove": 95
+  },
   "offline": {
     "rateMultiplier": 0.5,
     "maxHours": 72,
@@ -24,5 +80,84 @@
     "stepMinutes": 5,
     "thresholdSeconds": 300
   },
-  "lowWarning": 25
+  "lowWarning": 25,
+  "happinessCoupling": {
+    "needs": [
+      "hunger",
+      "energy",
+      "hygiene"
+    ],
+    "below": 25,
+    "multiplier": 1.6
+  },
+  "sickness": {
+    "sickBelow": 40,
+    "recoverAbove": 70,
+    "decayMultipliers": {
+      "happiness": 1.5,
+      "energy": 1.3,
+      "hunger": 1.1
+    },
+    "walkSpeedMultiplier": 0.75,
+    "types": {
+      "sniffles": {
+        "label": "Sniffles",
+        "cause": "hygiene"
+      },
+      "tummy_ache": {
+        "label": "Tummy ache",
+        "cause": "hunger"
+      },
+      "under_the_weather": {
+        "label": "Under the weather",
+        "cause": "other"
+      }
+    }
+  },
+  "dirt": {
+    "level1Below": 45,
+    "level2Below": 20
+  },
+  "care": {
+    "fullAbove": 92,
+    "favoriteHappinessBonus": 8,
+    "treatsPerDay": 3,
+    "treatHealthPenalty": 3,
+    "boredom": {
+      "windowMinutes": 20,
+      "factor": 0.6,
+      "minimum": 0.25
+    },
+    "tiredBelow": 20,
+    "requestCooldownSeconds": 240,
+    "requestChance": 0.6
+  },
+  "requests": {
+    "hunger": {
+      "room": "kitchen",
+      "furniture": "kitchen_bowl",
+      "activity": "feed"
+    },
+    "energy": {
+      "room": "bedroom",
+      "furniture": "bedroom_bed",
+      "activity": "sleep"
+    },
+    "hygiene": {
+      "room": "bathroom",
+      "furniture": "bathroom_tub",
+      "activity": "bath"
+    },
+    "happiness": {
+      "room": "living_room",
+      "furniture": "living_basket",
+      "activity": "wand"
+    },
+    "health": {
+      "room": "bathroom",
+      "furniture": "bathroom_shelf",
+      "activity": "medicine"
+    },
+    "affection": null
+  }
 }

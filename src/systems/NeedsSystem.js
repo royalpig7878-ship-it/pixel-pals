@@ -14,7 +14,7 @@ export function createInitialNeeds(config) {
  * @param {object} needs current values
  * @param {number} seconds elapsed (scaled) seconds
  * @param {object} config src/data/needs.json
- * @param {{sleeping?:boolean, offline?:boolean, rateMultipliers?:object}} ctx
+ * @param {{sleeping?:boolean, offline?:boolean, rateMultipliers?:object, sleepMultiplier?:number}} ctx
  * @returns {object} new needs (input is not mutated)
  */
 export function tickNeeds(needs, seconds, config, ctx = {}) {
@@ -22,17 +22,21 @@ export function tickNeeds(needs, seconds, config, ctx = {}) {
   const hours = seconds / 3600;
   const out = { ...needs };
   const offlineMult = ctx.offline ? config.offline.rateMultiplier : 1;
+  // A hungry, tired or dirty pet gets unhappy faster (Phase 4).
+  const c = config.happinessCoupling;
+  const neglected = !!c && !ctx.sleeping && c.needs.some((k) => (needs[k] ?? 100) < c.below);
 
   for (const key of config.order) {
     const def = config.needs[key];
     let rate = (def.decayPerHour ?? 0) * (ctx.rateMultipliers?.[key] ?? 1) * offlineMult;
     if (ctx.sleeping) rate *= def.sleepDecayMultiplier ?? 1;
+    if (key === 'happiness' && neglected) rate *= c.multiplier;
     out[key] = (out[key] ?? def.start) - rate * hours;
   }
 
   if (ctx.sleeping) {
-    // Energy decay is replaced by regeneration while asleep.
-    out.energy = needs.energy + config.needs.energy.sleepRegenPerHour * hours;
+    // Energy decay is replaced by regeneration while asleep (faster with the lights off).
+    out.energy = needs.energy + config.needs.energy.sleepRegenPerHour * (ctx.sleepMultiplier ?? 1) * hours;
   }
 
   // Health only moves when other needs are neglected (or all comfortably met).

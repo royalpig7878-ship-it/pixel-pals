@@ -29,6 +29,10 @@
           "sleep",
           "heart"
         ]
+      },
+      "bedtime": {
+        "refuseAbove": 85,
+        "lightsOut": true
       }
     },
     "tags": [
@@ -261,7 +265,8 @@
           "note",
           "heart"
         ],
-        "happiness": 4
+        "happiness": 4,
+        "hygiene": -1
       }
     },
     "tags": [
@@ -354,14 +359,15 @@
         "fxEvery": 500,
         "needs": {
           "hygiene": 45,
-          "happiness": 3
+          "happiness": 4
         },
         "emoteStart": "note",
         "emoteEnd": "sparkle",
         "memory": {
           "type": "first_bath",
           "text": "{name} had a bubbly bath for the first time."
-        }
+        },
+        "shakeOff": true
       },
       "inspect": {
         "emotes": [
@@ -449,7 +455,7 @@
     ]
   },
   "bath_shelf": {
-    "name": "Bath Shelf",
+    "name": "Medicine Shelf",
     "category": "decoration",
     "layer": "wall",
     "texture": {
@@ -458,7 +464,10 @@
     },
     "approachFloorY": 180,
     "actions": {
-      "primary": "inspect",
+      "primary": "medicine",
+      "medicine": {
+        "item": "medicine"
+      },
       "inspect": {
         "emotes": [
           "question",
@@ -505,7 +514,8 @@
           "note",
           "heart"
         ],
-        "happiness": 4
+        "happiness": 4,
+        "hygiene": 0
       }
     },
     "tags": [
@@ -585,7 +595,8 @@
         "memory": {
           "type": "first_fridge",
           "text": "{name} discovered the fridge. Snacks live in there!"
-        }
+        },
+        "findItem": true
       }
     },
     "tags": [
@@ -668,16 +679,9 @@
         ],
         "fx": "crumb",
         "fxEvery": 600,
-        "needs": {
-          "hunger": 30,
-          "happiness": 2
-        },
         "emoteStart": "exclaim",
         "emoteEnd": "heart",
-        "memory": {
-          "type": "first_meal",
-          "text": "{name} ate their first meal at home."
-        }
+        "select": "food"
       }
     },
     "tags": [
@@ -861,7 +865,7 @@
         "fxEvery": 1800,
         "hopEvery": 2600,
         "needs": {
-          "happiness": 12,
+          "happiness": 10,
           "energy": -1
         },
         "emoteStart": "sparkle",
@@ -937,7 +941,8 @@
           "heart",
           "sparkle"
         ],
-        "happiness": 5
+        "happiness": 5,
+        "hygiene": -1
       }
     },
     "tags": [
@@ -975,7 +980,8 @@
         "fxEvery": 500,
         "needs": {
           "happiness": 8,
-          "energy": -2
+          "energy": -2,
+          "hygiene": -1
         },
         "emoteStart": "exclaim",
         "emoteEnd": "note",
@@ -993,7 +999,8 @@
         "memory": {
           "type": "first_scratch",
           "text": "{name} sharpened their claws on the scratching post."
-        }
+        },
+        "play": true
       }
     },
     "tags": [
@@ -1034,6 +1041,51 @@
     },
     "tags": [
       "art"
+    ]
+  },
+  "toy_basket": {
+    "name": "Toy Basket",
+    "category": "toy",
+    "layer": "floor",
+    "texture": {
+      "key": "furn_toy_basket",
+      "url": "assets/furniture/toy_basket.png"
+    },
+    "footprint": {
+      "w": 30,
+      "h": 5
+    },
+    "approach": [
+      0,
+      10
+    ],
+    "actions": {
+      "primary": "wand",
+      "wand": {
+        "seconds": 25,
+        "perCatch": {
+          "happiness": 4,
+          "affection": 1,
+          "energy": -1.5,
+          "hygiene": -0.5
+        },
+        "maxCatches": 8,
+        "memory": {
+          "type": "first_play_together",
+          "text": "{name} chased the feather wand with you for the first time."
+        },
+        "speedBoost": 1.7
+      },
+      "inspect": {
+        "emotes": [
+          "question",
+          "note"
+        ]
+      }
+    },
+    "tags": [
+      "toy",
+      "play"
     ]
   }
 }

@@ -154,7 +154,13 @@
     "activities": [
       {
         "id": "sleep",
-        "label": "Sleep",
+        "label": "Go to bed",
+        "furniture": "bedroom_bed",
+        "action": "bedtime"
+      },
+      {
+        "id": "nap",
+        "label": "Quick nap",
         "furniture": "bedroom_bed",
         "action": "nap"
       },
@@ -163,12 +169,6 @@
         "label": "Look outside",
         "furniture": "bedroom_window",
         "action": "gaze"
-      },
-      {
-        "id": "wardrobe",
-        "label": "Wardrobe",
-        "furniture": "bedroom_wardrobe",
-        "action": "inspect"
       },
       {
         "id": "ball",
@@ -319,6 +319,13 @@
         "action": "brush"
       },
       {
+        "id": "medicine",
+        "label": "Medicine",
+        "furniture": "bathroom_shelf",
+        "action": "medicine",
+        "item": "medicine"
+      },
+      {
         "id": "duck",
         "label": "Play with duck",
         "furniture": "bathroom_duck",
@@ -459,6 +466,12 @@
         }
       },
       {
+        "uid": "living_basket",
+        "id": "toy_basket",
+        "x": 352,
+        "y": 214
+      },
+      {
         "uid": "living_rug",
         "id": "rug_rect_sage",
         "x": 220,
@@ -475,6 +488,12 @@
       "dustMotes": true
     },
     "activities": [
+      {
+        "id": "wand",
+        "label": "Play together",
+        "furniture": "living_basket",
+        "action": "wand"
+      },
       {
         "id": "tv",
         "label": "Watch TV",
@@ -646,7 +665,7 @@
     "activities": [
       {
         "id": "feed",
-        "label": "Feed",
+        "label": "Feed...",
         "furniture": "kitchen_bowl",
         "action": "eat"
       },

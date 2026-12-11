@@ -31,10 +31,16 @@ Types: meadow, forest, ember, cosmic
 0: hunger, 1: happiness, 2: energy, 3: hygiene, 4: health, 5: affection, 6: menu, 7: coin, 8: star, 9: home, 10: paw
 
 ## ui/emotes.png - 16x16 frames
-0: heart, 1: sleep, 2: exclaim, 3: question, 4: note, 5: dots, 6: sparkle, 7: sad
+0: heart, 1: sleep, 2: exclaim, 3: question, 4: note, 5: dots, 6: sparkle, 7: sad, 8: thought, 9: sick, 10: yuck
+
+## ui/food.png - 16x16 frames (food.json / items.json "icon")
+0: kibble, 1: meat_patty, 2: fish_bites, 3: mushroom_stew, 4: roast_veggies, 5: carrot, 6: clover_salad, 7: spicy_pepper, 8: apple, 9: banana, 10: crunchy_biscuit, 11: warm_milk, 12: mud_pie, 13: berry_tart, 14: jelly_cube, 15: star_candy, 16: sweet_syrup, 17: moon_cheese, 18: golden_honey, 19: rainbow_fruit, 20: medicine
+
+## pets/overlay_dirt.png - 32x32 frames, same anchor as creature sheets
+0: grubby, 1: filthy
 
 ## ui/fx.png - 8x8 frames
-0: heart, 1: sparkle, 2: star, 3: dust, 4: zed, 5: note, 6: shell, 7: bubble, 8: drop, 9: steam, 10: crumb
+0: heart, 1: sparkle, 2: star, 3: dust, 4: zed, 5: note, 6: shell, 7: bubble, 8: drop, 9: steam, 10: crumb, 11: stink, 12: fly
 
 ## ui/panels.png - 16x16 nine-slice frames (4px corners)
 0: light panel, 1: dark HUD panel, 2: inset trough

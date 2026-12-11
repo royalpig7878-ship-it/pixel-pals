@@ -115,6 +115,10 @@
     {
       "key": "glow_cool",
       "url": "assets/rooms/glow_cool.png"
+    },
+    {
+      "key": "feather_wand",
+      "url": "assets/ui/feather_wand.png"
     }
   ],
   "spritesheets": [
@@ -153,6 +157,18 @@
       "url": "assets/eggs/reveal_rays.png",
       "frameWidth": 160,
       "frameHeight": 160
+    },
+    {
+      "key": "food",
+      "url": "assets/ui/food.png",
+      "frameWidth": 16,
+      "frameHeight": 16
+    },
+    {
+      "key": "overlay_dirt",
+      "url": "assets/pets/overlay_dirt.png",
+      "frameWidth": 32,
+      "frameHeight": 32
     }
   ],
   "frameNames": {
@@ -177,7 +193,10 @@
       "note",
       "dots",
       "sparkle",
-      "sad"
+      "sad",
+      "thought",
+      "sick",
+      "yuck"
     ],
     "fx": [
       "heart",
@@ -190,7 +209,9 @@
       "bubble",
       "drop",
       "steam",
-      "crumb"
+      "crumb",
+      "stink",
+      "fly"
     ],
     "panels": [
       "light",

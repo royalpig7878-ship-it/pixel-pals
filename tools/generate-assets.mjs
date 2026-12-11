@@ -33,6 +33,7 @@ import {
   ICON_ORDER, EMOTE_ORDER, FX_ORDER,
 } from './art/ui.mjs';
 import { INK } from './art/palette.mjs';
+import { buildFoodIcons, FOOD_ICON_ORDER, buildDirtOverlay, buildFeatherWand, buildToyBasket } from './art/food.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'public', 'assets');
@@ -137,6 +138,12 @@ save('ui/pointer.png', buildPointer());
 save('ui/logo.png', buildLogo());
 save('ui/heart_small.png', buildHeartSmall());
 
+// Phase 4: food & care items, pet overlays, play-together props
+save('ui/food.png', buildFoodIcons());
+save('pets/overlay_dirt.png', buildDirtOverlay());
+save('ui/feather_wand.png', buildFeatherWand());
+save('furniture/toy_basket.png', buildToyBasket());
+
 // Frame-index reference, written next to the art so artists know the layout to keep.
 const petRows = Object.entries(ANIMATIONS).map(([name, frames], row) => `| ${row} | ${name} | ${frames.length} |`).join('\n');
 saveText('ASSETS.md', `# Generated placeholder assets
@@ -166,6 +173,12 @@ ${ICON_ORDER.map((k, i) => `${i}: ${k}`).join(', ')}
 
 ## ui/emotes.png - 16x16 frames
 ${EMOTE_ORDER.map((k, i) => `${i}: ${k}`).join(', ')}
+
+## ui/food.png - 16x16 frames (food.json / items.json "icon")
+${FOOD_ICON_ORDER.map((k, i) => `${i}: ${k}`).join(', ')}
+
+## pets/overlay_dirt.png - 32x32 frames, same anchor as creature sheets
+0: grubby, 1: filthy
 
 ## ui/fx.png - 8x8 frames
 ${FX_ORDER.map((k, i) => `${i}: ${k}`).join(', ')}
