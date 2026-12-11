@@ -4,8 +4,8 @@
 //
 // Sheet layout (must match src/data/animation-sets.json "standard_32"):
 //   32x32 frames, 8 columns, one row per animation in ANIMATIONS order.
-import { PixelCanvas, sheet } from '../lib/canvas.mjs';
-import { INK, CREAM, PEACH, ROSE, GOLD } from './palette.mjs';
+import { PixelCanvas, sheet, rgba } from '../lib/canvas.mjs';
+import { INK, CREAM, PEACH, ROSE, GOLD, SKY, WHITE } from './palette.mjs';
 
 export const FRAME = 32;
 
@@ -259,7 +259,11 @@ function drawFeet(spec, ctx) {
   const feet = o.feet ?? [0, 0];
   const lift = o.lift ?? [0, 0];
   const fy = ground - 1.5 + bob + (o.tuck ? -1 : 0);
-  for (const [x, y] of [[cx - 4.5 + feet[0], fy + lift[0]], [cx + 4.5 + feet[1], fy + lift[1]]]) {
+  const legs = spec.legs ?? 0;
+  const spread = 4.5 + (spec.legs ? 0.5 : 0);
+  for (const [x, y] of [[cx - spread + feet[0], fy + lift[0]], [cx + spread + feet[1], fy + lift[1]]]) {
+    // older creatures stand on short legs between body and paws
+    if (legs >= 1) c.rect(Math.round(x - 1.5), Math.round(y - legs - 1), 3, Math.round(legs) + 1, P.shade);
     c.ellipse(x, y, 2.6, 1.9, P.shade);
     c.ellipse(x, y - 0.4, 1.8, 1.2, P.body);
   }
@@ -381,15 +385,16 @@ function drawFace(spec, ctx) {
 
 // ------------------------------------------------------------------ frame
 export function drawCreatureFrame(spec, o = {}) {
-  const c = new PixelCanvas(FRAME, FRAME);
+  const F = spec.frame ?? FRAME;
+  const c = new PixelCanvas(F, F);
   const lying = o.pose === 'lie';
-  const cx = lying ? 17 : 16;
-  const ground = 30;
+  const cx = F / 2 + (lying ? 1 : 0);
+  const ground = F - 2;
   const baseRx = spec.size?.rx ?? 9;
   const baseRy = spec.size?.ry ?? 7.5;
   const rx = (lying ? baseRx + 1.5 : baseRx) + (o.sx ?? 0);
   const ry = (lying ? baseRy - 2 : baseRy) + (o.sy ?? 0);
-  const footLift = spec.feet === false ? 0.5 : 2.5;
+  const footLift = spec.feet === false ? 0.5 : 2.5 + (lying ? 0 : spec.legs ?? 0);
   const bob = (o.bob ?? 0) * (o.bob < 0 ? spec.jump ?? 1 : 1);
   const cy = ground - footLift - ry + bob;
   const top = cy - ry;
@@ -404,10 +409,123 @@ export function drawCreatureFrame(spec, o = {}) {
   drawMark(spec, ctx);
   drawFeet(spec, ctx);
   drawFrontHead(spec, ctx);
+  drawAccessory(spec, ctx);
   c.outline(INK);
   drawAntennae(spec, ctx);
   drawFace(spec, ctx);
+  drawFormMark(spec, ctx);
+  if (spec.elder) drawBrows(spec, ctx);
   return c;
+}
+
+// ------------------------------------------------------------------ growth & evolution looks (Phase 5)
+/** Accessories that stick out of the silhouette are drawn before the outline. */
+function drawAccessory(spec, ctx) {
+  const { c, P, cx, cy, rx, ry, top, lying } = ctx;
+  const col = spec.accessoryColor ?? ROSE.base;
+  const dark = mix(col, '#2b1d2e', 0.3);
+  switch (spec.accessory) {
+    case 'bandana': {
+      // a scarf round the neck, knot at the back
+      const y = Math.round(ctx.ey + (lying ? 6 : 7));
+      for (let x = Math.round(cx - rx); x <= cx + rx; x++) {
+        for (const yy of [y, y + 1]) if (insideBody(ctx, x, yy, 0.98)) c.set(x, yy, yy === y ? col : dark);
+      }
+      const kx = Math.round(cx - rx * 0.75);
+      c.poly([[kx, y], [kx - 4, y + (lying ? 1 : 3)], [kx - 2, y + (lying ? 3 : 5)]], col);
+      break;
+    }
+    case 'bow': {
+      const bx = Math.round(cx - 5), by = Math.round(top + (lying ? 2 : 1));
+      c.poly([[bx, by], [bx - 4, by - 3], [bx - 4, by + 2]], col);
+      c.poly([[bx, by], [bx + 4, by - 3], [bx + 4, by + 2]], col);
+      c.rect(bx - 1, by - 1, 2, 2, dark);
+      break;
+    }
+    case 'tufts': {
+      // scruffy fur sticking up and out
+      const t = top + (lying ? 1 : 0);
+      for (const [x, h] of [[cx - 3, 3], [cx, 4], [cx + 3, 2.5]]) c.poly([[x - 1.5, t + 2], [x + 0.5, t - h], [x + 1.5, t + 2]], P.body);
+      c.poly([[cx - rx + 1, cy], [cx - rx - 2, cy - 1], [cx - rx + 1, cy - 2.5]], P.body);
+      c.poly([[cx + rx - 1, cy + 1], [cx + rx + 2, cy], [cx + rx - 1, cy - 1.5]], P.body);
+      // a few darker scruffy pixels on the body
+      for (const [x, y] of [[cx - 4, cy + ry * 0.4], [cx + 2, cy + ry * 0.55], [cx - 1, top + 4]]) {
+        if (insideBody(ctx, x, y, 0.85)) c.set(Math.round(x), Math.round(y), P.deep);
+      }
+      break;
+    }
+    default:
+      break;
+  }
+}
+
+/** Forehead marks drawn on top of the face (stars, gems). */
+function drawFormMark(spec, ctx) {
+  if (!spec.formMark) return;
+  const { c, top, lying } = ctx;
+  const x = Math.round(ctx.fx), y = Math.round(top + (lying ? 3 : 3));
+  if (spec.formMark === 'star') {
+    c.set(x, y - 2, GOLD.shade);
+    c.set(x, y - 1, GOLD.base);
+    c.hline(x - 2, x + 2, y, GOLD.shade);
+    c.hline(x - 1, x + 1, y, GOLD.base);
+    c.set(x, y, '#ffffff');
+    c.set(x - 1, y + 1, GOLD.shade); c.set(x + 1, y + 1, GOLD.shade);
+  } else if (spec.formMark === 'gem') {
+    c.set(x, y - 1, SKY.hi);
+    c.hline(x - 1, x + 1, y, SKY.base);
+    c.set(x, y, '#ffffff');
+    c.set(x, y + 1, SKY.shade);
+  }
+}
+
+/** Bushy white eyebrows for elders. */
+function drawBrows(spec, ctx) {
+  const { c, o, lying } = ctx;
+  if (lying || (o.eyes ?? 'open') === 'sleep') return;
+  const fx = ctx.fx, ey = ctx.ey;
+  // white brows on dark fur, soft grey on light fur
+  const [r, g, b] = rgba(ctx.P.body);
+  const col = 0.3 * r + 0.59 * g + 0.11 * b > 185 ? '#8f8494' : WHITE;
+  if (spec.eyes === 'cyclops') {
+    c.hline(Math.round(fx) - 2, Math.round(fx) + 2, ey - 3, col);
+    return;
+  }
+  const big = spec.eyes === 'big';
+  const xs = big ? [Math.round(fx - 4), Math.round(fx + 2)] : [Math.round(fx - 3), Math.round(fx + 3)];
+  for (const x of xs) c.hline(x - 1, x + (big ? 2 : 1), ey - (big ? 3 : 2), col);
+}
+
+function mix(a, b, t) {
+  const A = rgba(a), B = rgba(b);
+  const h = (v) => Math.round(v).toString(16).padStart(2, '0');
+  return `#${h(A[0] + (B[0] - A[0]) * t)}${h(A[1] + (B[1] - A[1]) * t)}${h(A[2] + (B[2] - A[2]) * t)}`;
+}
+
+/**
+ * The species spec for a growth stage and (adult/elder) evolution form. `stageDef.art` and
+ * `formDef.art` come from src/data/evolution.json, so the art follows the game data.
+ */
+export function stageSpec(id, stageDef, formDef = null) {
+  const base = SPECIES[id];
+  const st = stageDef?.art ?? {};
+  const fa = formDef?.art ?? {};
+  const pal = { ...base.pal };
+  const tintAll = (col, t) => { for (const k of Object.keys(pal)) pal[k] = mix(pal[k], col, t); };
+  if (fa.tint) tintAll(fa.tint, fa.tintAmount ?? 0.2);
+  if (st.elder) tintAll('#e6e0e8', 0.3);
+  const size = base.size ?? { rx: 9, ry: 7.5 };
+  return {
+    ...base,
+    pal,
+    frame: stageDef?.frame ?? FRAME,
+    size: { rx: size.rx + (st.rx ?? 0) + (fa.rx ?? 0), ry: size.ry + (st.ry ?? 0) + (fa.ry ?? 0) },
+    legs: st.legs ?? 0,
+    elder: !!st.elder,
+    accessory: fa.accessory ?? null,
+    accessoryColor: fa.accessoryColor,
+    formMark: fa.mark ?? null,
+  };
 }
 
 // ------------------------------------------------------------------ animations
@@ -459,14 +577,14 @@ const SLIME_WALK = [
   { sx: 1.2, sy: -1.2, bob: 0, look: 0 }, { sx: -0.6, sy: 1, bob: -1.5 },
 ];
 
-export function buildCreatureSheet(id) {
-  const spec = SPECIES[id];
-  if (!spec) throw new Error(`Unknown species '${id}'`);
+export function buildCreatureSheet(id, stageDef = null, formDef = null) {
+  if (!SPECIES[id]) throw new Error(`Unknown species '${id}'`);
+  const spec = stageDef ? stageSpec(id, stageDef, formDef) : SPECIES[id];
   const rows = Object.entries(ANIMATIONS).map(([name, frames]) => {
     const list = spec.slime && name === 'walk' ? SLIME_WALK : frames;
     return list.map((f) => drawCreatureFrame(spec, f));
   });
-  return sheet(rows, FRAME, FRAME, 8);
+  return sheet(rows, spec.frame ?? FRAME, spec.frame ?? FRAME, 8);
 }
 
 /** 16x16 favicon: the starter creature's face. */

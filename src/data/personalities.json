@@ -2,65 +2,329 @@
   "playful": {
     "name": "Playful",
     "hint": "Can't resist a rolling ball.",
-    "behaviorWeights": { "idle": 2, "wander": 3, "look": 1, "investigate": 1.5, "play": 5, "nap": 0.6, "window": 1, "mischief": 1, "seekAttention": 1.5 },
+    "behaviorWeights": {
+      "idle": 2,
+      "wander": 3,
+      "look": 1,
+      "investigate": 1.5,
+      "play": 5,
+      "nap": 0.6,
+      "window": 1,
+      "mischief": 1,
+      "seekAttention": 1.5,
+      "zoomies": 1.5,
+      "snoop": 0.6,
+      "knockOver": 0.3,
+      "hide": 0.1,
+      "flop": 0.3,
+      "explore": 0.8,
+      "startle": 0.4,
+      "cuddle": 0.8
+    },
     "walkSpeedMultiplier": 1.1,
-    "idleDuration": [2000, 4500],
-    "petReaction": "happy"
+    "idleDuration": [
+      2000,
+      4500
+    ],
+    "petReaction": "happy",
+    "signatures": [
+      "play"
+    ],
+    "likes": {
+      "play_ball": 1.4,
+      "toys": 1.4,
+      "play_together": 1.5,
+      "nap": 0.8,
+      "tv": 0.9
+    },
+    "needRates": {
+      "happiness": 1.1
+    }
   },
   "lazy": {
     "name": "Lazy",
     "hint": "Every soft surface is a bed.",
-    "behaviorWeights": { "idle": 5, "wander": 1.2, "look": 1.5, "investigate": 0.6, "play": 0.8, "nap": 4, "window": 1.5, "mischief": 0.3, "seekAttention": 0.8 },
+    "behaviorWeights": {
+      "idle": 5,
+      "wander": 1.2,
+      "look": 1.5,
+      "investigate": 0.6,
+      "play": 0.8,
+      "nap": 4,
+      "window": 1.5,
+      "mischief": 0.3,
+      "seekAttention": 0.8,
+      "zoomies": 0.05,
+      "snoop": 0.3,
+      "knockOver": 0.1,
+      "hide": 0.2,
+      "flop": 3,
+      "explore": 0.3,
+      "startle": 0.3,
+      "cuddle": 0.6
+    },
     "walkSpeedMultiplier": 0.75,
-    "idleDuration": [4000, 9000],
-    "petReaction": "content"
+    "idleDuration": [
+      4000,
+      9000
+    ],
+    "petReaction": "content",
+    "signatures": [
+      "nap",
+      "flop"
+    ],
+    "likes": {
+      "nap": 1.5,
+      "tv": 1.4,
+      "play_together": 0.7,
+      "toys": 0.8
+    },
+    "needRates": {
+      "energy": 0.85,
+      "hunger": 1.05
+    }
   },
   "curious": {
     "name": "Curious",
     "hint": "Has to inspect everything twice.",
-    "behaviorWeights": { "idle": 1.5, "wander": 2.5, "look": 3, "investigate": 5, "play": 1.5, "nap": 0.6, "window": 3, "mischief": 0.8, "seekAttention": 1 },
+    "behaviorWeights": {
+      "idle": 1.5,
+      "wander": 2.5,
+      "look": 3,
+      "investigate": 5,
+      "play": 1.5,
+      "nap": 0.6,
+      "window": 3,
+      "mischief": 0.8,
+      "seekAttention": 1,
+      "zoomies": 0.3,
+      "snoop": 4,
+      "knockOver": 0.4,
+      "hide": 0.1,
+      "flop": 0.3,
+      "explore": 2,
+      "startle": 0.6,
+      "cuddle": 0.5
+    },
     "walkSpeedMultiplier": 1.0,
-    "idleDuration": [1500, 4000],
-    "petReaction": "happy"
+    "idleDuration": [
+      1500,
+      4000
+    ],
+    "petReaction": "happy",
+    "signatures": [
+      "investigate",
+      "snoop"
+    ],
+    "likes": {
+      "investigate": 1.5,
+      "window_watch": 1.4,
+      "tv": 1.2
+    },
+    "needRates": {
+      "happiness": 1.05
+    }
   },
   "affectionate": {
     "name": "Affectionate",
     "hint": "Always wants to be near you.",
-    "behaviorWeights": { "idle": 2, "wander": 1.5, "look": 1, "investigate": 1, "play": 2, "nap": 1, "window": 0.8, "mischief": 0.3, "seekAttention": 5 },
+    "behaviorWeights": {
+      "idle": 2,
+      "wander": 1.5,
+      "look": 1,
+      "investigate": 1,
+      "play": 2,
+      "nap": 1,
+      "window": 0.8,
+      "mischief": 0.3,
+      "seekAttention": 5,
+      "zoomies": 0.3,
+      "snoop": 0.4,
+      "knockOver": 0.1,
+      "hide": 0.1,
+      "flop": 0.5,
+      "explore": 0.4,
+      "startle": 0.3,
+      "cuddle": 4
+    },
     "walkSpeedMultiplier": 1.0,
-    "idleDuration": [2500, 5000],
-    "petReaction": "love"
+    "idleDuration": [
+      2500,
+      5000
+    ],
+    "petReaction": "love",
+    "signatures": [
+      "seekAttention",
+      "cuddle"
+    ],
+    "likes": {
+      "seek_attention": 1.6,
+      "play_together": 1.4
+    },
+    "needRates": {
+      "affection": 1.3
+    }
   },
   "mischievous": {
     "name": "Mischievous",
     "hint": "That plant didn't fall over by itself.",
-    "behaviorWeights": { "idle": 1.5, "wander": 2.5, "look": 1.5, "investigate": 2.5, "play": 2.5, "nap": 0.7, "window": 1, "mischief": 5, "seekAttention": 1 },
+    "behaviorWeights": {
+      "idle": 1.5,
+      "wander": 2.5,
+      "look": 1.5,
+      "investigate": 2.5,
+      "play": 2.5,
+      "nap": 0.7,
+      "window": 1,
+      "mischief": 5,
+      "seekAttention": 1,
+      "zoomies": 0.8,
+      "snoop": 1.2,
+      "knockOver": 3,
+      "hide": 0.2,
+      "flop": 0.3,
+      "explore": 0.8,
+      "startle": 0.4,
+      "cuddle": 0.5
+    },
     "walkSpeedMultiplier": 1.15,
-    "idleDuration": [1500, 3500],
-    "petReaction": "happy"
+    "idleDuration": [
+      1500,
+      3500
+    ],
+    "petReaction": "happy",
+    "signatures": [
+      "mischief",
+      "knockOver"
+    ],
+    "likes": {
+      "mischief": 1.6,
+      "toys": 1.2,
+      "bath": 0.7
+    },
+    "needRates": {
+      "hygiene": 1.1
+    }
   },
   "independent": {
     "name": "Independent",
     "hint": "Enjoys its own company.",
-    "behaviorWeights": { "idle": 3, "wander": 3, "look": 2, "investigate": 2, "play": 1.5, "nap": 1.2, "window": 3, "mischief": 0.8, "seekAttention": 0.3 },
+    "behaviorWeights": {
+      "idle": 3,
+      "wander": 3,
+      "look": 2,
+      "investigate": 2,
+      "play": 1.5,
+      "nap": 1.2,
+      "window": 3,
+      "mischief": 0.8,
+      "seekAttention": 0.3,
+      "zoomies": 0.3,
+      "snoop": 0.8,
+      "knockOver": 0.2,
+      "hide": 0.3,
+      "flop": 0.6,
+      "explore": 3,
+      "startle": 0.3,
+      "cuddle": 0.1
+    },
     "walkSpeedMultiplier": 1.0,
-    "idleDuration": [3000, 6000],
-    "petReaction": "content"
+    "idleDuration": [
+      3000,
+      6000
+    ],
+    "petReaction": "content",
+    "signatures": [
+      "window",
+      "explore"
+    ],
+    "likes": {
+      "window_watch": 1.5,
+      "investigate": 1.2,
+      "seek_attention": 0.7
+    },
+    "needRates": {
+      "affection": 0.6
+    }
   },
   "shy": {
     "name": "Shy",
     "hint": "Warms up slowly, but loves deeply.",
-    "behaviorWeights": { "idle": 4, "wander": 1.2, "look": 3, "investigate": 1, "play": 1, "nap": 1.5, "window": 2, "mischief": 0.2, "seekAttention": 0.6 },
+    "behaviorWeights": {
+      "idle": 4,
+      "wander": 1.2,
+      "look": 3,
+      "investigate": 1,
+      "play": 1,
+      "nap": 1.5,
+      "window": 2,
+      "mischief": 0.2,
+      "seekAttention": 0.6,
+      "zoomies": 0.1,
+      "snoop": 0.3,
+      "knockOver": 0.05,
+      "hide": 3,
+      "flop": 0.6,
+      "explore": 0.2,
+      "startle": 1.2,
+      "cuddle": 0.4
+    },
     "walkSpeedMultiplier": 0.85,
-    "idleDuration": [3000, 7000],
-    "petReaction": "shy"
+    "idleDuration": [
+      3000,
+      7000
+    ],
+    "petReaction": "shy",
+    "signatures": [
+      "hide"
+    ],
+    "likes": {
+      "tv": 1.4,
+      "nap": 1.2,
+      "play_together": 0.8
+    },
+    "needRates": {}
   },
   "energetic": {
     "name": "Energetic",
     "hint": "Zooms. Constantly.",
-    "behaviorWeights": { "idle": 0.8, "wander": 5, "look": 1, "investigate": 1.5, "play": 4, "nap": 0.4, "window": 0.8, "mischief": 1.5, "seekAttention": 1.5 },
+    "behaviorWeights": {
+      "idle": 0.8,
+      "wander": 5,
+      "look": 1,
+      "investigate": 1.5,
+      "play": 4,
+      "nap": 0.4,
+      "window": 0.8,
+      "mischief": 1.5,
+      "seekAttention": 1.5,
+      "zoomies": 4,
+      "snoop": 0.6,
+      "knockOver": 0.4,
+      "hide": 0.05,
+      "flop": 0.1,
+      "explore": 1.5,
+      "startle": 0.5,
+      "cuddle": 0.6
+    },
     "walkSpeedMultiplier": 1.4,
-    "idleDuration": [1000, 2500],
-    "petReaction": "happy"
+    "idleDuration": [
+      1000,
+      2500
+    ],
+    "petReaction": "happy",
+    "signatures": [
+      "zoomies"
+    ],
+    "likes": {
+      "play_together": 1.5,
+      "play_ball": 1.3,
+      "tv": 0.6,
+      "nap": 0.7
+    },
+    "needRates": {
+      "energy": 1.2,
+      "hunger": 1.1
+    }
   }
 }

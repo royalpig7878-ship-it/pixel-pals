@@ -24,12 +24,18 @@ export function feedResult(pet, food, creature, config, foodContent, now = Date.
   // A full pet still has room for a snack or a treat, but not for another meal.
   const light = sweet || food.category === 'snack' || food.category === 'fruit';
   if (pet.needs.hunger >= care.fullAbove && !light) {
-    return { refused: 'full', deltas: {}, favorite: false, discovered: false, tooManyTreats: false, growthTags: [] };
+    return { refused: 'full', deltas: {}, favorite: false, discovered: false, disliked: false, tooManyTreats: false, growthTags: [] };
   }
   const deltas = { ...food.effects };
   const favorite = !!creature?.favoriteFoods?.includes(food.id);
   const discovered = favorite && !pet.preferences?.discoveredFoods?.includes(food.id);
   if (favorite) deltas.happiness = (deltas.happiness ?? 0) + care.favoriteHappinessBonus;
+  // Phase 5: every creature has a food it dislikes. It still eats (less), but is not pleased.
+  const disliked = !!creature?.dislikedFoods?.includes(food.id);
+  if (disliked) {
+    deltas.hunger = Math.round((deltas.hunger ?? 0) * 0.75);
+    deltas.happiness = -4;
+  }
 
   let tooManyTreats = false;
   if (sweet) {
@@ -42,7 +48,7 @@ export function feedResult(pet, food, creature, config, foodContent, now = Date.
     }
   }
   if (food.messy) deltas.hygiene = (deltas.hygiene ?? 0) - (food.effects.hygiene ? 0 : food.messy);
-  return { refused: false, deltas, favorite, discovered, tooManyTreats, growthTags: [...(food.tags ?? [])] };
+  return { refused: false, deltas, favorite, discovered, disliked, tooManyTreats, growthTags: [...(food.tags ?? [])] };
 }
 
 /** Record that a food was eaten (treat counter, discovered favourites, evolution leanings). */
@@ -57,6 +63,10 @@ export function recordMeal(pet, food, result, foodContent, now = Date.now()) {
     pet.care.treatsToday += 1;
   }
   if (result.discovered) pet.preferences.discoveredFoods.push(food.id);
+  if (result.disliked) {
+    pet.preferences.dislikedFoods ??= [];
+    if (!pet.preferences.dislikedFoods.includes(food.id)) pet.preferences.dislikedFoods.push(food.id);
+  }
   // Phase 5 evolution reads these leanings ("fed lots of healthy food", "sweet tooth"...).
   pet.evolution.points ??= {};
   for (const tag of result.growthTags) pet.evolution.points[tag] = (pet.evolution.points[tag] ?? 0) + 1;

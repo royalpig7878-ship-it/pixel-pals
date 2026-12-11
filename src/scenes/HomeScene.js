@@ -9,6 +9,7 @@ import { dayPhaseFor, DAY_PHASES, formatDuration } from '../systems/TimeSystem.j
 import { Pet } from '../entities/Pet.js';
 import { EggView } from '../entities/EggView.js';
 import { roomList, roomWithAction } from '../systems/HomeNavigation.js';
+import { pick } from '../core/Cancel.js';
 import { dirtLevel, isTired } from '../systems/CareSystem.js';
 
 /**
@@ -75,8 +76,8 @@ export class HomeScene extends Phaser.Scene {
       : this.rooms.clampToWalkable(...this.rooms.current.def.spawn);
     this.pet = new Pet(this, {
       creature: gameState.creature,
-      stage: petState.stage,
-      speed: gameState.creature.baseStats.walkSpeed * gameState.personality.walkSpeedMultiplier,
+      spriteDef: gameState.spriteDef,
+      speed: this.petSpeed(),
       x: start.x,
       y: start.y,
       facing: petState.position.facing,
@@ -106,6 +107,7 @@ export class HomeScene extends Phaser.Scene {
     ev.on(EVENTS.NEEDS_CHANGED, refreshCare, this);
     ev.on(EVENTS.PET_CONDITION_CHANGED, refreshCare, this);
     refreshCare();
+    ev.on(EVENTS.PET_STAGE_CHANGED, (change) => this.onStageChanged(change), this);
     ev.on(EVENTS.GO_TO_ROOM, (id) => this.requestRoom(id), this);
     ev.on(EVENTS.DO_ACTIVITY, (activity) => this.requestActivity(activity), this);
 
@@ -259,6 +261,50 @@ export class HomeScene extends Phaser.Scene {
     state.lampOn = on;
     this.applyTimeOfDay();
     return true;
+  }
+
+  /** Walk speed: creature x personality x growth stage. */
+  petSpeed() {
+    return gameState.creature.baseStats.walkSpeed * gameState.personality.walkSpeedMultiplier * (gameState.stageDef?.walkSpeed ?? 1);
+  }
+
+  // ------------------------------------------------------------------ growing up (Phase 5)
+  /**
+   * The pet grew into a new stage (or evolved): a short glow-and-sparkle moment, then the new
+   * sheet. Runs as an uninterruptible behaviour command so the pet stands still for it.
+   */
+  onStageChanged({ to, form }) {
+    if (!this.pet || !this.behavior) return;
+    const run = async (t) => {
+      const pet = this.pet;
+      if (gameState.pet.sleeping) {
+        // asleep: just swap quietly, it will wake up bigger
+        pet.setLook(gameState.spriteDef, this.petSpeed());
+        return;
+      }
+      pet.play('idle');
+      pet.showEmote('sparkle', 1600);
+      gameState.events.emit(EVENTS.TOAST, form ? `${gameState.pet.name} is evolving...!` : `${gameState.pet.name} is growing...!`, 2200);
+      for (let i = 0; i < 6; i++) {
+        pet.sprite.setTintFill(0xffffff);
+        await new Promise((r) => this.time.delayedCall(110 + i * 15, r));
+        pet.sprite.clearTint();
+        await new Promise((r) => this.time.delayedCall(140 - i * 10, r));
+      }
+      pet.burst('sparkle', 8, { spread: 14, rise: 18, delayStep: 40 });
+      pet.burst('star', 4, { spread: 12, rise: 22, delayStep: 70 });
+      pet.setLook(gameState.spriteDef, this.petSpeed());
+      this.refreshCareVisuals();
+      this.cameras.main.flash(240, 255, 250, 230);
+      await new Promise((r) => this.time.delayedCall(250, r));
+      await pet.playOnce('happy');
+      pet.play('idle');
+      const name = gameState.pet.name;
+      const label = gameState.evo.stages[to]?.label ?? to;
+      gameState.events.emit(EVENTS.TOAST, form ? `${name} evolved into a ${gameState.formName}!` : `${name} is now ${/^[aeiou]/i.test(label) ? 'an' : 'a'} ${label.toLowerCase()}!`, 4200);
+      await new Promise((r) => this.time.delayedCall(1200, r));
+    };
+    this.behavior.command(run, { uninterruptible: true });
   }
 
   // ------------------------------------------------------------------ care (Phase 4)
@@ -457,9 +503,19 @@ export class HomeScene extends Phaser.Scene {
       return;
     }
     if (f.door) return this.requestRoom(f.door.to);
+    if (f.knocked) return this.tidyUp(f);
     if (f.def.category === 'light') return this.behavior.furnitureCommand(f); // lamp switch: instant
     if (gameState.pet.sleeping && this.behavior.onBed === f) return this.behavior.wakeCommand();
     this.behavior.furnitureCommand(f);
+  }
+
+  /** The player stands a knocked-over plant back up. */
+  tidyUp(f) {
+    f.setKnocked(false);
+    const state = gameState.roomState(this.rooms.current.id);
+    if (state.objects[f.uid]) delete state.objects[f.uid].knocked;
+    this.pet.showEmote(pick(['question', 'dots']), 1000);
+    gameState.events.emit(EVENTS.TOAST, `You put the ${f.def.name.toLowerCase()} back. ${gameState.pet.name} looks innocent.`, 2600);
   }
 
   interactNearest() {
@@ -476,7 +532,17 @@ export class HomeScene extends Phaser.Scene {
   }
 
   setupDebugKeys() {
-    const k = this.input.keyboard.addKeys('T,L,R,F,H');
+    const k = this.input.keyboard.addKeys('T,L,R,F,H,G');
+    // G: grow up to the next stage (moves the birth time back)
+    k.G.on('down', () => {
+      const pet = gameState.pet;
+      if (!pet) return;
+      const stages = gameState.creature.growthStages;
+      const next = stages[stages.findIndex((g) => g.stage === pet.stage) + 1];
+      if (!next) return gameState.events.emit(EVENTS.TOAST, 'Debug: already fully grown', 1500);
+      const hours = next.minAgeHours - (Date.now() - pet.bornAt) / 3_600_000 + 0.01;
+      gameState.agePet(Math.max(0, hours));
+    });
     k.H.on('down', () => {
       if (!this.egg) return;
       gameState.debugFinishEgg(Date.now());

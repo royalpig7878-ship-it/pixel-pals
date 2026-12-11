@@ -156,6 +156,22 @@ const ICONS = {
     ],
     pal: { k: INK, p: ROSE.hi },
   },
+  // pet journal (Phase 5)
+  book: {
+    rows: [
+      'kkkkkkkk..',
+      'krrrrrrwk.',
+      'krllrrrwk.',
+      'krrrrrrwk.',
+      'krrhhrrwk.',
+      'krrrrrrwk.',
+      'krrrrrrwk.',
+      'kkkkkkkwk.',
+      '.kwwwwwwk.',
+      '..kkkkkkk.',
+    ],
+    pal: { k: INK, r: PEACH.shade, l: PEACH.hi, h: ROSE.hi, w: WHITE },
+  },
 };
 export const ICON_ORDER = Object.keys(ICONS);
 

@@ -58,8 +58,21 @@ save('fonts/pixel.png', font.canvases[0]);
 save('fonts/pixel_ink.png', font.canvases[1]);
 saveText('fonts/pixel.xml', font.xml);
 
-// Creatures (one baby sheet per species)
-for (const id of Object.keys(SPECIES)) save(`pets/${id}_baby.png`, buildCreatureSheet(id));
+// Creatures: a baby sheet per species, then one per later growth stage, and one per evolution
+// form for adults and elders (Phase 5). Sizes/looks come from src/data/evolution.json.
+const EVOLUTION = JSON.parse(fs.readFileSync(new URL('../src/data/evolution.json', import.meta.url), 'utf8'));
+const CREATURES = JSON.parse(fs.readFileSync(new URL('../src/data/creatures.json', import.meta.url), 'utf8'));
+for (const id of Object.keys(SPECIES)) {
+  save(`pets/${id}_baby.png`, buildCreatureSheet(id));
+  for (const [stage, def] of Object.entries(EVOLUTION.stages)) {
+    if (stage === 'baby') continue;
+    if (def.evolves || stage === 'elder') {
+      for (const form of CREATURES[id].evolution.forms) save(`pets/${id}_${stage}_${form}.png`, buildCreatureSheet(id, def, EVOLUTION.forms[form]));
+    } else {
+      save(`pets/${id}_${stage}.png`, buildCreatureSheet(id, def));
+    }
+  }
+}
 save('ui/favicon.png', buildFavicon());
 
 // Eggs and hatching props
@@ -141,6 +154,7 @@ save('ui/heart_small.png', buildHeartSmall());
 // Phase 4: food & care items, pet overlays, play-together props
 save('ui/food.png', buildFoodIcons());
 save('pets/overlay_dirt.png', buildDirtOverlay());
+save('pets/overlay_dirt_40.png', buildDirtOverlay(40));
 save('ui/feather_wand.png', buildFeatherWand());
 save('furniture/toy_basket.png', buildToyBasket());
 
@@ -177,7 +191,11 @@ ${EMOTE_ORDER.map((k, i) => `${i}: ${k}`).join(', ')}
 ## ui/food.png - 16x16 frames (food.json / items.json "icon")
 ${FOOD_ICON_ORDER.map((k, i) => `${i}: ${k}`).join(', ')}
 
-## pets/overlay_dirt.png - 32x32 frames, same anchor as creature sheets
+## pets/<creature>_<stage>[_<form>].png (Phase 5)
+child (32x32), teen (40x40), adult_<form> and elder_<form> (40x40) for forms
+${Object.keys(EVOLUTION.forms).join(', ')}. Same row layout as the baby sheet.
+
+## pets/overlay_dirt.png (32x32) and overlay_dirt_40.png (40x40), same anchor as creature sheets
 0: grubby, 1: filthy
 
 ## ui/fx.png - 8x8 frames

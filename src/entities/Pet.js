@@ -10,10 +10,10 @@ import { frameIndex } from '../data/index.js';
  * is carried between rooms rather than recreated per room.
  */
 export class Pet {
-  constructor(scene, { creature, stage, speed, x, y, facing = 1 }) {
+  constructor(scene, { creature, spriteDef = null, stage = 'baby', speed, x, y, facing = 1 }) {
     this.scene = scene;
     this.creature = creature;
-    this.spriteDef = creature.sprites[creature.growthStages.find((s) => s.stage === stage)?.sprite ?? 'baby'];
+    this.spriteDef = spriteDef ?? creature.sprites[stage] ?? creature.sprites.baby;
     this.speed = speed;
     this.x = x;
     this.y = y;
@@ -25,8 +25,7 @@ export class Pet {
 
     this.shadow = scene.add.image(x, y, 'shadow_small').setOrigin(0.5, 0.5);
     this.sprite = scene.add.sprite(x, y, this.spriteDef.key, 0).setOrigin(0.5, 1);
-    // Generous hit box (frame-local coords) so the pet is easy to tap on phones.
-    this.sprite.setInteractive(new Phaser.Geom.Rectangle(3, 4, 26, 28), Phaser.Geom.Rectangle.Contains);
+    this.sprite.setInteractive(this.hitArea(), Phaser.Geom.Rectangle.Contains);
     this.sprite.input.cursor = 'pointer';
     this.sprite.setData('kind', 'pet');
     // Phaser destroys scene objects on shutdown before our own cleanup runs; after that,
@@ -37,7 +36,7 @@ export class Pet {
     // icon drawn inside a "thought" emote (need requests, food cravings)
     this.thoughtIcon = scene.add.image(x, y, 'icons', 0).setOrigin(0.5, 0.5).setDepth(DEPTH.EMOTE + 1).setVisible(false);
     // Care visuals (Phase 4): dirt overlay, sick tint, ambient fx. See setCareState().
-    this.dirt = scene.add.sprite(x, y, 'overlay_dirt', 0).setOrigin(0.5, 1).setVisible(false);
+    this.dirt = scene.add.sprite(x, y, this.dirtKey, 0).setOrigin(0.5, 1).setVisible(false);
     this.care = { dirt: 0, sick: false, tired: false };
     this.baseSpeed = speed;
     this.careSpeed = 1;
@@ -45,12 +44,12 @@ export class Pet {
     this.careTimer = scene.time.addEvent({ delay: 2600, loop: true, callback: () => this.careFx() });
 
     // All animation changes go through the state machine; nothing else calls sprite.play().
-    const prefix = `${this.spriteDef.key}:`;
     this.anim = new AnimationStateMachine(
       { play: (name, loop) => !this.destroyed && this.sprite.play(animKey(this.spriteDef.key, name), loop) },
       Object.keys(creature.animations),
     );
     this.sprite.on(Phaser.Animations.Events.ANIMATION_COMPLETE, (a) => {
+      const prefix = `${this.spriteDef.key}:`;
       if (a.key.startsWith(prefix)) this.anim.handleComplete(a.key.slice(prefix.length));
     });
     this.face(facing);
@@ -59,6 +58,32 @@ export class Pet {
   }
 
   get isMoving() { return !!this.motion || !!this.manual; }
+  /** Frame height: older stages use bigger frames, so emotes etc. sit higher. */
+  get height() { return this.spriteDef.frameHeight; }
+  get dirtKey() { return this.spriteDef.frameWidth > 32 ? 'overlay_dirt_40' : 'overlay_dirt'; }
+
+  /** Generous hit box (frame-local coords) so the pet is easy to tap on phones. */
+  hitArea() {
+    const w = this.spriteDef.frameWidth, h = this.spriteDef.frameHeight;
+    return new Phaser.Geom.Rectangle(Math.round(w * 0.1), Math.round(h * 0.125), Math.round(w * 0.8), Math.round(h * 0.875));
+  }
+
+  /** Swap to another sheet (grew up / evolved), keeping the current animation state. */
+  setLook(spriteDef, speed = null) {
+    if (this.destroyed || spriteDef === this.spriteDef) return;
+    this.spriteDef = spriteDef;
+    this.sprite.setTexture(spriteDef.key, 0);
+    this.sprite.input.hitArea = this.hitArea();
+    this.dirt.setTexture(this.dirtKey, 0);
+    this.setCareState({ ...this.care, speedMultiplier: this.careSpeed });
+    if (speed) {
+      this.baseSpeed = speed;
+      this.speed = this.baseSpeed * this.careSpeed * this.speedBoost;
+    }
+    this.anim.refresh();
+    this.face(this.facing);
+    this.sync();
+  }
   get currentAnim() { return this.anim.state; }
   get animName() { return this.anim.state; }
 
@@ -167,7 +192,7 @@ export class Pet {
     const depth = this.depthOverride ?? DEPTH.WORLD + y;
     this.sprite.setPosition(x, y).setDepth(depth + 0.5);
     this.shadow.setPosition(x, y - 1).setDepth(depth + 0.4);
-    this.emote.setPosition(x + this.facing * 6, y - 27);
+    this.emote.setPosition(x + this.facing * 6, y - this.height + 5);
     this.thoughtIcon.setPosition(this.emote.x, this.emote.y - 11);
     this.dirt.setPosition(x, y).setDepth(depth + 0.6).setFlipX(this.sprite.flipX);
   }
@@ -234,7 +259,7 @@ export class Pet {
     const e = this.emote;
     this.scene.tweens.killTweensOf(e);
     e.setFrame(frameIndex('emotes', name)).setVisible(true).setAlpha(0);
-    const baseY = Math.round(this.y) - 27;
+    const baseY = Math.round(this.y) - this.height + 5;
     e.y = baseY + 4;
     this.scene.tweens.add({ targets: e, alpha: 1, y: baseY, duration: 160, ease: 'Back.Out' });
     this.scene.tweens.add({ targets: e, alpha: 0, delay: duration, duration: 220, onComplete: () => e.setVisible(false) });

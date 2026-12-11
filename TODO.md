@@ -65,13 +65,22 @@ Legend: [x] done · [ ] to do · (P) placeholder that must not become permanent
 - [ ] Feeding by dragging food onto the pet (alternative to the bowl)
 - [ ] Balance pass on decay rates with real play sessions (needs.json only)
 
-## Phase 5 – Advanced creature systems
-- [ ] Personality discovery (traits revealed by observed behaviour; journal hints)
-- [ ] Aging through growth stages using `growthStages.minAgeHours`
+## Phase 5 – Advanced creature systems ✅ (2026-12-11)
+- [x] Aging through 5 life stages by elapsed time (incl. offline), growth scene, birthdays
+- [x] Branching evolution (5 forms per species) from care history, visible leaning in the journal
+- [x] Personality: primary + secondary trait, discovery by observed behaviour (hint → reveal)
+- [x] 9 new autonomous behaviours (zoomies, snoop, knock over, hide, flop, explore, startle, cuddle, bored)
+- [x] Pastime counting, favourite discovery, personality likes, disliked foods
+- [x] Care streak / relationship bonus
+- [x] Pet journal (profile, memories, likes)
+- [x] Save v4 migration; 89 unit tests; browser test pass
+
+## Phase 5 follow-ups
 - [ ] Rename pet (reuse NamingScene) and a "family tree / origin" entry in the journal
-- [ ] Branching evolution (`evolution.json`) driven by care stats
-- [ ] Food and activity preferences, discovery events
-- [ ] More autonomous behaviours (cupboard snooping for curious, knocking things over, etc.)
+- [ ] Balance pass on stage ages and evolution weights after multi-day play
+- [ ] Distinct silhouettes per evolution form (final art)
+- [ ] Sound-reaction startles tied to real sound effects (Phase 8 audio)
+- [ ] Personality-specific furniture reactions for more objects (wardrobe, bath)
 
 ## Phase 6 – Progression
 - [ ] Inventory UI (food data and inventory system exist since Phase 4)
@@ -86,7 +95,7 @@ Legend: [x] done · [ ] to do · (P) placeholder that must not become permanent
 - [ ] Decorations, lighting options, themed sets
 
 ## Phase 8 – Polish
-- [ ] Pet journal UI (memories are already recorded in GameState)
+- [ ] Pet journal polish (portrait frames, page-turn animation, photos)
 - [ ] Sound effects and music, volume settings (settings already in the save)
 - [ ] Settings screen; export/import save UI (SaveSystem already supports strings)
 - [ ] Mobile: rotate-device prompt for portrait, larger touch targets review
@@ -94,11 +103,11 @@ Legend: [x] done · [ ] to do · (P) placeholder that must not become permanent
 
 ## Placeholders to replace (P)
 - (P) All art in `public/assets/` is procedurally generated placeholder art (see DEVELOPMENT.md)
-- (P) Child/teen/adult/elder stages reuse the baby sprite sheet
+- (P) Child/teen/adult/elder and evolution-form sheets are generated from the shared body plan
 - (P) All 8 creatures are procedural placeholders sharing one body plan (tools/art/creatures.mjs)
 - (P) Egg designs, nest, cushion and reveal rays are procedural placeholders (tools/art/eggs.mjs)
 - (P) Hatch times are short prototype values (eggs.json)
-- (P) Name tooltip shows "Personality: ???" (until Phase 5 discovery)
+- (P) Stage ages and evolution weights are prototype values (creatures.json, evolution.json)
 - (P) Bathroom, kitchen, living-room furniture, doors and surfaces are procedural (tools/art/home.mjs, room.mjs)
 - (P) The `eat` animation is a simple head-down chomp on the shared body plan
 - (P) Food/medicine icons, dirt overlay, feather wand and toy basket (tools/art/food.mjs)

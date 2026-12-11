@@ -1,0 +1,229 @@
+{
+  "_doc": "Growth stages, evolution forms and relationship rules (Phase 5, ADR-19..21). Ages are real hours since hatching.",
+  "stages": {
+    "baby": {
+      "label": "Baby",
+      "frame": 32,
+      "art": {
+        "rx": 0,
+        "ry": 0,
+        "legs": 0
+      },
+      "walkSpeed": 0.85,
+      "needRates": {
+        "hunger": 1.1,
+        "energy": 1.1
+      }
+    },
+    "child": {
+      "label": "Child",
+      "frame": 32,
+      "art": {
+        "rx": 1,
+        "ry": 1,
+        "legs": 0.5
+      },
+      "walkSpeed": 1.0,
+      "needRates": {}
+    },
+    "teen": {
+      "label": "Teenager",
+      "frame": 40,
+      "art": {
+        "rx": 2,
+        "ry": 1.5,
+        "legs": 1.5
+      },
+      "walkSpeed": 1.1,
+      "needRates": {
+        "hunger": 1.1
+      }
+    },
+    "adult": {
+      "label": "Adult",
+      "frame": 40,
+      "art": {
+        "rx": 3,
+        "ry": 2.5,
+        "legs": 2
+      },
+      "walkSpeed": 1.0,
+      "needRates": {},
+      "evolves": true
+    },
+    "elder": {
+      "label": "Elder",
+      "frame": 40,
+      "art": {
+        "rx": 3,
+        "ry": 2,
+        "legs": 1.5,
+        "elder": true
+      },
+      "walkSpeed": 0.8,
+      "needRates": {
+        "energy": 1.15,
+        "happiness": 0.9
+      }
+    }
+  },
+  "forms": {
+    "sunny": {
+      "name": "Sunny",
+      "description": "Raised with steady love and care. Bright, warm and cheerful.",
+      "hint": "Keep every need healthy and visit every day.",
+      "weights": {
+        "wellbeing": 1.2,
+        "affection": 1.0,
+        "consistency": 1.0,
+        "neglect": -3
+      },
+      "base": 0.3,
+      "art": {
+        "tint": "#fff1a8",
+        "tintAmount": 0.18,
+        "mark": "star"
+      }
+    },
+    "swift": {
+      "name": "Swift",
+      "description": "Grew up playing and chasing. Lean, quick and full of energy.",
+      "hint": "Play lots, especially together, and serve healthy food.",
+      "weights": {
+        "play": 3.0,
+        "healthy": 1.0,
+        "wellbeing": 0.4,
+        "rest": -1.5
+      },
+      "base": 0,
+      "art": {
+        "rx": -1,
+        "ry": 0.5,
+        "accessory": "bandana",
+        "accessoryColor": "#ef4f64"
+      }
+    },
+    "cozy": {
+      "name": "Cozy",
+      "description": "Loves naps, snacks and soft things. Round and huggable.",
+      "hint": "Plenty of naps, TV and sweet treats.",
+      "weights": {
+        "rest": 3.0,
+        "sweet": 2.0,
+        "hearty": 1.0,
+        "play": -1.0
+      },
+      "base": 0,
+      "art": {
+        "rx": 1.5,
+        "ry": -0.5,
+        "accessory": "bow",
+        "accessoryColor": "#ff8fa3"
+      }
+    },
+    "wild": {
+      "name": "Wild",
+      "description": "Mostly raised itself. Scruffy, bold and a little feral.",
+      "hint": "Comes from neglect, grime and mischief.",
+      "weights": {
+        "neglect": 4.0,
+        "mischief": 2.5,
+        "grime": 1.5,
+        "consistency": -1.0
+      },
+      "base": 0,
+      "art": {
+        "tint": "#5c3020",
+        "tintAmount": 0.18,
+        "accessory": "tufts"
+      }
+    },
+    "mystic": {
+      "name": "Mystic",
+      "description": "Curious about everything, fed on strange and rare foods. Faintly glowing.",
+      "hint": "Let it explore, and feed it rare and strange foods.",
+      "weights": {
+        "explore": 2.5,
+        "magic": 3.0,
+        "strange": 1.0,
+        "healthy": 0.5
+      },
+      "base": 0,
+      "art": {
+        "tint": "#c4d3ff",
+        "tintAmount": 0.22,
+        "mark": "gem"
+      }
+    }
+  },
+  "formOrder": [
+    "sunny",
+    "swift",
+    "cozy",
+    "wild",
+    "mystic"
+  ],
+  "metrics": {
+    "_doc": "Activity shares use pet.evolution.points (kinds from preferences.json); food shares use meal tags.",
+    "activity": {
+      "play": [
+        "play"
+      ],
+      "rest": [
+        "rest"
+      ],
+      "explore": [
+        "explore"
+      ],
+      "mischief": [
+        "mischief"
+      ]
+    },
+    "food": {
+      "sweet": [
+        "sweet"
+      ],
+      "healthy": [
+        "healthy"
+      ],
+      "hearty": [
+        "hearty"
+      ],
+      "magic": [
+        "cosmic",
+        "magic",
+        "golden"
+      ],
+      "strange": [
+        "strange"
+      ]
+    },
+    "neglectBelow": 20
+  },
+  "birthdays": [
+    1,
+    7,
+    30,
+    100,
+    365
+  ],
+  "relationship": {
+    "streakBonusPerDay": 0.05,
+    "maxBonusDays": 10,
+    "streakMemories": [
+      3,
+      7,
+      30,
+      100
+    ],
+    "maxDaysKept": 400
+  },
+  "personality": {
+    "_doc": "Personality discovery: signature behaviours give clues (see personalities.json signatures).",
+    "hintAt": 2,
+    "revealAt": 5,
+    "secondaryRevealAt": 4,
+    "clueCooldownSeconds": 90,
+    "secondaryWeight": 0.35
+  }
+}

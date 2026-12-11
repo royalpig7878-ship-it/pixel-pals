@@ -11,6 +11,8 @@ import { NeedsHud } from '../ui/NeedsHud.js';
 import { IncubationHud } from '../ui/IncubationHud.js';
 import { HomeMenus } from '../ui/HomeMenus.js';
 import { FoodMenu } from '../ui/FoodMenu.js';
+import { Journal } from '../ui/Journal.js';
+import { personalityLabel } from '../systems/PersonalitySystem.js';
 import { moodOf } from '../systems/NeedsSystem.js';
 
 const MOOD_LABEL = { unwell: 'unwell', exhausted: 'exhausted', starving: 'starving', sad: 'sad', happy: 'happy', content: 'content' };
@@ -28,6 +30,7 @@ export class UIScene extends Phaser.Scene {
     // Scene instances are reused by Phaser: clear references left by a previous run.
     this.homeMenus = null;
     this.foodMenu = null;
+    this.journal = null;
     this.navButtons = null;
     this.banner = null;
     this.toastQueue = [];
@@ -82,12 +85,22 @@ export class UIScene extends Phaser.Scene {
 
     const keys = this.input.keyboard.addKeys('ESC,P,Q,M');
     keys.ESC.on('down', () => {
-      if (this.foodMenu) this.foodMenu.finish(null);
+      if (this.journal) this.toggleJournal();
+      else if (this.foodMenu) this.foodMenu.finish(null);
       else if (this.homeMenus?.isOpen) this.homeMenus.close();
       else this.togglePause();
     });
-    keys.Q.on('down', () => !this.paused && !this.foodMenu && this.homeMenus?.toggle('actions'));
-    keys.M.on('down', () => !this.paused && !this.foodMenu && this.homeMenus?.toggle('rooms'));
+    const free = () => !this.paused && !this.foodMenu && !this.journal;
+    keys.Q.on('down', () => free() && this.homeMenus?.toggle('actions'));
+    keys.M.on('down', () => free() && this.homeMenus?.toggle('rooms'));
+    this.input.keyboard.addKey('J').on('down', () => !this.paused && !this.foodMenu && this.homeMenus && this.toggleJournal());
+    gameState.events.on(EVENTS.PERSONALITY_DISCOVERED, (res) => {
+      const p = gameState.content.personalities[res.trait];
+      const name = gameState.pet.name;
+      if (res.event === 'hint') this.toast(`A clue about ${name}'s personality: "${p.hint}" (see the journal)`, 4500);
+      if (res.event === 'reveal' || res.event === 'secondary') this.refreshNamePanel();
+    }, this);
+    gameState.events.on(EVENTS.PET_STAGE_CHANGED, () => this.refreshNamePanel(), this);
     keys.P.on('down', () => this.togglePause());
 
     this.time.addEvent({ delay: 10_000, loop: true, callback: () => this.refreshNamePanel() });
@@ -100,6 +113,8 @@ export class UIScene extends Phaser.Scene {
       this.homeMenus = null;
       this.foodMenu?.destroy();
       this.foodMenu = null;
+      this.journal?.destroy();
+      this.journal = null;
     });
   }
 
@@ -110,6 +125,7 @@ export class UIScene extends Phaser.Scene {
     const nav = [
       ['home', 15, 'Rooms (M, 1-4)', () => this.homeMenus.toggle('rooms')],
       ['paw', 40, 'Activities (Q)', () => this.homeMenus.toggle('actions')],
+      ['book', 65, 'Pet journal (J)', () => this.toggleJournal()],
     ];
     this.navButtons = nav.map(([icon, x, tip, fn]) => {
       const b = new PixelButton(this, x, y, 22, 20, null, fn, { icon: frameIndex('icons', icon) });
@@ -118,6 +134,19 @@ export class UIScene extends Phaser.Scene {
       b.hit.on('pointerdown', () => this.hideTooltip());
       return b;
     });
+  }
+
+  toggleJournal() {
+    if (this.journal) {
+      this.journal.destroy();
+      this.journal = null;
+      return;
+    }
+    if (!gameState.pet) return;
+    this.homeMenus?.close();
+    this.hideTooltip();
+    this.journal = new Journal(this);
+    this.journal.onClose = () => { this.journal = null; };
   }
 
   // ------------------------------------------------------------------ name / age
@@ -206,7 +235,8 @@ export class UIScene extends Phaser.Scene {
     // Personality is deliberately hidden until discovered (Phase 5).
     const sick = gameState.sickness;
     const feeling = sick ? `Sick: ${sick.label}` : `Feeling ${MOOD_LABEL[moodOf(pet.needs)] ?? 'fine'}`;
-    this.showTooltip(`${creature.species} ${'•'} Personality: ??? ${'•'} ${feeling}`, 4, 28, { align: 'left', autoHide: tap });
+    const who = personalityLabel(pet.personality, gameState.content.personalities).replace(/ ".*"$/, ' (hint in journal)');
+    this.showTooltip(`${gameState.formName} ${'•'} ${who} ${'•'} ${feeling}`, 4, 28, { align: 'left', autoHide: tap });
   }
 
   // ------------------------------------------------------------------ banners & toasts
@@ -255,6 +285,7 @@ export class UIScene extends Phaser.Scene {
   pauseGame() {
     if (this.paused) return;
     this.homeMenus?.close();
+    if (this.journal) this.toggleJournal();
     this.paused = true;
     this.scene.pause(SCENES.HOME);
     this.hideTooltip();
@@ -313,7 +344,7 @@ export class UIScene extends Phaser.Scene {
           `ai ${home.behavior?.current ?? '-'}  anim ${home.pet?.anim.history.slice(-3).join(' ') ?? '-'}`,
           `${gameState.pet.creatureId}  ${gameState.pet.personality.primary}`,
           `H${n.hunger.toFixed(0)} J${n.happiness.toFixed(0)} E${n.energy.toFixed(0)} C${n.hygiene.toFixed(0)} L${n.health.toFixed(0)} A${n.affection.toFixed(0)}`,
-          'T time  L lower  R refill  F speed',
+          'T time  L lower  R refill  F speed  G grow',
         ].join('\n'));
       },
     });

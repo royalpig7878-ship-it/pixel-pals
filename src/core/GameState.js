@@ -10,11 +10,19 @@ import {
   createCareRecord, createConditionRecord, feedResult, recordMeal, activityGain, scaleHappiness, updateCondition,
   medicineResult, cure, needRateMultipliers, needRequest, markRequested, fridgeFind,
 } from '../systems/CareSystem.js';
+import {
+  createEvolutionRecord, recordCare, growthSteps, chooseForm, formName, dueBirthdays, birthdayText,
+  recordPastimeCategory, spriteFor,
+} from '../systems/EvolutionSystem.js';
+import {
+  createPersonalityRecord, pickSecondary, secondaryFromUid, personalityRates, combineRates, observeBehavior,
+  kindOf, enjoyment, recordPastime, createRelationship, markInteraction, streakBonus,
+} from '../systems/PersonalitySystem.js';
 
 const uid = (prefix) => `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
 
 /** A living pet record. `origin` remembers which egg it came from (null for direct adoption). */
-export function createPetRecord({ creature, personalityId, name, now, needsConfig, roomId, spawn, origin = null }) {
+export function createPetRecord({ creature, personalityId, secondaryId = null, name, now, needsConfig, roomId, spawn, origin = null }) {
   return {
     uid: uid('pet'),
     creatureId: creature.id,
@@ -22,13 +30,15 @@ export function createPetRecord({ creature, personalityId, name, now, needsConfi
     stage: 'baby',
     bornAt: now,
     origin,
-    personality: { primary: personalityId, revealed: false, discoveredTraits: [] },
+    personality: createPersonalityRecord(personalityId, secondaryId),
     needs: createInitialNeeds(needsConfig),
     sleeping: false,
     condition: createConditionRecord(),
     care: createCareRecord(),
-    evolution: { points: {} },
-    preferences: { discoveredFoods: [], discoveredActivities: [] },
+    evolution: createEvolutionRecord(),
+    preferences: { discoveredFoods: [], discoveredActivities: [], dislikedFoods: [], pastimes: {} },
+    relationship: createRelationship(),
+    birthdays: [],
     position: { room: roomId, x: spawn[0], y: spawn[1], facing: 1 },
     stats: { timesPetted: 0, interactions: 0 },
   };
@@ -49,9 +59,9 @@ function createBaseData({ now, roomId, inventory = {} }) {
 }
 
 /** Direct adoption (no egg). Used by tests and debug tools. */
-export function createNewGameData({ creature, personalityId, name, now, needsConfig, roomId, spawn, inventory }) {
+export function createNewGameData({ creature, personalityId, secondaryId, name, now, needsConfig, roomId, spawn, inventory }) {
   const data = createBaseData({ now, roomId, inventory });
-  data.pet = createPetRecord({ creature, personalityId, name, now, needsConfig, roomId, spawn });
+  data.pet = createPetRecord({ creature, personalityId, secondaryId, name, now, needsConfig, roomId, spawn });
   data.memories.push({ id: uid('mem'), type: 'adopted', at: now, text: `${name} came home for the first time.` });
   return data;
 }
@@ -74,7 +84,31 @@ export const MIGRATIONS = {
     player: { ...data.player, inventory: { ...(data.player?.inventory ?? {}) }, needsStarterPantry: true },
     pet: data.pet ? { ...data.pet, condition: data.pet.condition ?? createConditionRecord(), care: data.pet.care ?? createCareRecord() } : null,
   }),
+  // v3 -> v4 (Phase 5): personality discovery record (with a stable secondary trait), evolution
+  // care log, relationship streak, birthdays, preference counters. The pet keeps its stage; it
+  // grows to its real age on the next update.
+  3: (data) => {
+    const pet = data.pet;
+    if (!pet) return { ...data };
+    const old = pet.personality ?? {};
+    const pool = ['playful', 'lazy', 'curious', 'affectionate', 'mischievous', 'independent', 'shy', 'energetic'];
+    const personality = createPersonalityRecord(old.primary, old.secondary ?? secondaryFromUid(pool, old.primary, pet.uid));
+    personality.revealed = !!old.revealed;
+    return {
+      ...data,
+      pet: {
+        ...pet,
+        personality,
+        evolution: { ...createEvolutionRecord(), ...(pet.evolution ?? {}) },
+        preferences: { dislikedFoods: [], pastimes: {}, discoveredActivities: [], discoveredFoods: [], ...(pet.preferences ?? {}) },
+        relationship: pet.relationship ?? createRelationship(),
+        birthdays: pet.birthdays ?? [],
+      },
+    };
+  },
 };
+
+const aOrAn = (w) => (/^[aeiou]/i.test(w) ? `an ${w}` : `a ${w}`);
 
 export class GameStateStore {
   constructor() {
@@ -101,6 +135,12 @@ export class GameStateStore {
   get eggDef() { return this.egg ? this.content.eggs.eggs[this.egg.type] : null; }
   get creature() { return this.content.creatures[this.pet.creatureId]; }
   get personality() { return this.content.personalities[this.pet.personality.primary]; }
+  get secondaryPersonality() { return this.content.personalities[this.pet.personality.secondary] ?? null; }
+  get evo() { return this.content.evolution; }
+  get stageDef() { return this.evo?.stages[this.pet.stage] ?? null; }
+  /** Sprite for the pet's current stage/form. */
+  get spriteDef() { return spriteFor(this.creature, this.pet); }
+  get formName() { return formName(this.creature, this.pet.evolution?.form, this.evo); }
 
   hasSave() { return this.saveSystem.hasSave(); }
 
@@ -110,7 +150,7 @@ export class GameStateStore {
     const pool = creature.personalityPool;
     const personality = personalityId ?? pool[Math.floor(random() * pool.length)];
     this.data = createNewGameData({
-      creature, personalityId: personality, name, now, needsConfig: this.content.needs, roomId, spawn, inventory: this.#starter(),
+      creature, personalityId: personality, secondaryId: pickSecondary(pool, personality, random), name, now, needsConfig: this.content.needs, roomId, spawn, inventory: this.#starter(),
     });
     this.lastOfflineReport = null;
     this.save(now);
@@ -170,7 +210,7 @@ export class GameStateStore {
     const personalityId = pool[Math.floor(random() * pool.length)];
     const roomId = this.data.home.currentRoom;
     this.data.pet = createPetRecord({
-      creature, personalityId, name: clean, now, needsConfig: this.content.needs, roomId, spawn,
+      creature, personalityId, secondaryId: pickSecondary(pool, personalityId, random), name: clean, now, needsConfig: this.content.needs, roomId, spawn,
       origin: { egg: egg.type, laidAt: egg.laidAt, pats: egg.pats },
     });
     this.data.egg = null;
@@ -229,12 +269,121 @@ export class GameStateStore {
     });
     this.data.meta.lastTick = now;
     this.data.meta.playSeconds += elapsed;
+    if (this.evo) recordCare(this.pet, this.pet.needs, elapsed * this.timeScale, this.evo);
     this.events.emit(EVENTS.NEEDS_CHANGED, this.pet.needs, before);
     this.#checkCondition(now);
+    this.checkGrowth(now);
   }
 
+  /** Need-rate multipliers: creature x personality x growth stage x sickness. */
   get rateMultipliers() {
-    return needRateMultipliers(this.creature.baseStats.needRates, this.pet, this.content.needs);
+    const base = combineRates(
+      this.creature.baseStats.needRates,
+      personalityRates(this.content.personalities, this.pet.personality),
+      this.stageDef?.needRates,
+    );
+    return needRateMultipliers(base, this.pet, this.content.needs);
+  }
+
+  // ------------------------------------------------------------------ growth & evolution (Phase 5)
+  /**
+   * Grow the pet to the stage its age calls for (one step at a time, so a long absence still
+   * records every stage) and choose the evolution form on reaching adulthood. Also celebrates
+   * birthdays. Returns the stages grown through.
+   */
+  checkGrowth(now = Date.now()) {
+    if (!this.pet || !this.evo) return [];
+    const steps = growthSteps(this.creature, this.pet, now);
+    for (const stage of steps) {
+      const from = this.pet.stage;
+      this.pet.stage = stage;
+      const def = this.evo.stages[stage];
+      let form = null;
+      if (def?.evolves && !this.pet.evolution.form) {
+        form = chooseForm(this.pet, this.creature, this.evo, now);
+        this.pet.evolution.form = form;
+        this.pet.evolution.evolvedAt = now;
+        this.addMemory('evolution', `${this.pet.name} evolved into a ${this.formName}!`, { stage, form }, now);
+      } else {
+        this.addMemory('grew', `${this.pet.name} grew into ${aOrAn(def?.label ?? stage)}!`, { stage }, now);
+      }
+      this.events.emit(EVENTS.PET_STAGE_CHANGED, { from, to: stage, form });
+    }
+    for (const days of dueBirthdays(this.pet, this.evo, now)) {
+      this.pet.birthdays.push(days);
+      this.addMemory('birthday', birthdayText(this.pet.name, days), { days }, now);
+    }
+    return steps;
+  }
+
+  /** Debug / tests: make the pet older by `hours` (moves its birth time back). */
+  agePet(hours, now = Date.now()) {
+    this.pet.bornAt -= hours * 3_600_000;
+    return this.checkGrowth(now);
+  }
+
+  // ------------------------------------------------------------------ personality & preferences (Phase 5)
+  get personalityConfig() { return this.evo.personality; }
+
+  /** Pastime kind for a furniture action or a behaviour name (preferences.json). */
+  kindOf(action, furnitureId = null) {
+    return this.content.preferences ? kindOf(this.content.preferences, { furnitureId, action }) : null;
+  }
+
+  /**
+   * The pet did something: count the pastime (evolution, favourite discovery), give a
+   * personality clue if it was its own idea, and count today for the care streak when the
+   * player asked for it.
+   * @returns {{kind, favorite, discovered, personality}}
+   */
+  noteActivity(kind, { autonomous = false, behavior = null, byPlayer = false, now = Date.now() } = {}) {
+    const out = { kind, favorite: false, discovered: false, personality: null };
+    if (kind && this.content.preferences) {
+      recordPastimeCategory(this.pet, this.content.preferences.kinds[kind]?.evolution);
+      const r = recordPastime(this.pet, this.creature, this.content.preferences, kind);
+      out.favorite = r.favorite;
+      out.discovered = r.discovered;
+      if (r.discovered) {
+        const label = this.content.preferences.kinds[kind].label.toLowerCase();
+        this.addMemory('favorite_pastime', `${this.pet.name}'s favourite pastime: ${label}!`, { pastime: kind }, now);
+      }
+    }
+    if (autonomous && behavior) out.personality = this.observeBehavior(behavior, now);
+    if (byPlayer) this.markInteraction(now);
+    return out;
+  }
+
+  /** Personality clue from a behaviour the pet chose itself. */
+  observeBehavior(behavior, now = Date.now()) {
+    if (!this.evo) return null;
+    const res = observeBehavior(this.pet.personality, this.content.personalities, behavior, this.personalityConfig, now);
+    if (!res || res.event === 'clue') return res;
+    const p = this.content.personalities[res.trait];
+    if (res.event === 'reveal') this.addMemory('personality', `You figured ${this.pet.name} out: ${p.name.toLowerCase()}! (${p.hint})`, { trait: res.trait }, now);
+    if (res.event === 'secondary') this.addMemory('personality2', `${this.pet.name} is also a bit ${p.name.toLowerCase()}.`, { trait: res.trait }, now);
+    this.events.emit(EVENTS.PERSONALITY_DISCOVERED, res);
+    return res;
+  }
+
+  /** Care streak: the player looked after the pet today. */
+  markInteraction(now = Date.now()) {
+    if (!this.evo) return null;
+    this.pet.relationship ??= createRelationship();
+    const res = markInteraction(this.pet.relationship, this.evo.relationship, now);
+    if (res?.milestone) {
+      this.addMemory(`streak_${res.streak}`, `${res.streak} days in a row together with ${this.pet.name}.`, { streak: res.streak }, now);
+    }
+    return res;
+  }
+
+  get affectionBonus() {
+    return this.evo ? streakBonus(this.pet.relationship, this.evo.relationship) : 1;
+  }
+
+  /** How much the pet enjoys a pastime kind (personality likes x favourite). */
+  enjoyment(kind) {
+    if (!this.content.preferences) return { multiplier: 1, favorite: false };
+    return enjoyment(this.content.personalities, this.pet.personality, this.creature, this.content.preferences, kind);
   }
 
   /** Sleeping with the lights off in the pet's room restores energy faster. */
@@ -295,6 +444,7 @@ export class GameStateStore {
     this.adjustNeeds(result.deltas, `eat:${foodId}`);
     recordMeal(this.pet, food, result, this.content.food, now);
     this.pet.stats.interactions += 1;
+    this.markInteraction(now);
     if (result.discovered) {
       this.addMemory('favorite_food', `${this.pet.name} loves ${food.name.toLowerCase()}! A new favourite food.`, { food: foodId }, now);
     }
@@ -310,6 +460,7 @@ export class GameStateStore {
     if (result.refused) return result;
     if (!consumeItem(this.inventory, this.content, itemId)) return { ...result, refused: 'none' };
     this.adjustNeeds(result.deltas, `item:${itemId}`);
+    this.markInteraction(now);
     if (result.cured) {
       const was = cure(this.pet);
       const label = this.content.needs.sickness.types[was.type]?.label ?? 'bug';
@@ -324,13 +475,15 @@ export class GameStateStore {
    * Apply the need changes of an activity, with less happiness for doing the same thing over
    * and over (boredom). `share` scales everything (interrupted activities).
    */
-  applyActivity(activityId, deltas, { share = 1, now = Date.now() } = {}) {
+  applyActivity(activityId, deltas, { share = 1, now = Date.now(), kind = null, byPlayer = true } = {}) {
     const boredom = activityGain(this.pet, activityId, this.content.needs, now);
-    let d = scaleHappiness(deltas, boredom);
+    const joy = this.enjoyment(kind);
+    let d = scaleHappiness(deltas, boredom * joy.multiplier);
     if (share !== 1) d = Object.fromEntries(Object.entries(d).map(([k, v]) => [k, Math.round(v * share * 10) / 10]));
     this.adjustNeeds(d, activityId);
     this.pet.stats.interactions += 1;
-    return { deltas: d, boredom };
+    const noted = this.noteActivity(kind, { byPlayer, now });
+    return { deltas: d, boredom, enjoyment: joy.multiplier, favorite: joy.favorite, discovered: noted.discovered };
   }
 
   /** The need the pet wants to ask about right now (or null), marking it as asked. */
@@ -349,7 +502,11 @@ export class GameStateStore {
 
   adjustNeeds(deltas, reason = '') {
     const before = { ...this.pet.needs };
-    for (const [k, d] of Object.entries(deltas)) this.pet.needs[k] = clampNeed((this.pet.needs[k] ?? 0) + d);
+    const bonus = this.affectionBonus;
+    for (const [k, raw] of Object.entries(deltas)) {
+      const d = k === 'affection' && raw > 0 ? raw * bonus : raw;
+      this.pet.needs[k] = clampNeed((this.pet.needs[k] ?? 0) + d);
+    }
     this.events.emit(EVENTS.NEEDS_CHANGED, this.pet.needs, before, reason);
   }
 
@@ -401,8 +558,14 @@ export class GameStateStore {
     this.pet.needs = sim.needs;
     this.pet.sleeping = sim.sleeping;
     meta.lastTick = now;
+    if (this.evo) {
+      // time away counts towards the care log at the average of the before/after needs
+      const mid = Object.fromEntries(Object.keys(before).map((k) => [k, (before[k] + sim.needs[k]) / 2]));
+      recordCare(this.pet, mid, awaySeconds, this.evo);
+    }
     this.events.emit(EVENTS.NEEDS_CHANGED, this.pet.needs, before, 'offline');
     this.#checkCondition(now);
+    this.checkGrowth(now);
     return { awaySeconds, before, after: sim.needs, wasSleeping, sleeping: sim.sleeping };
   }
 }

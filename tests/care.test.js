@@ -7,6 +7,8 @@ import creatures from '../src/data/creatures.json' with { type: 'json' };
 import personalities from '../src/data/personalities.json' with { type: 'json' };
 import animationSets from '../src/data/animation-sets.json' with { type: 'json' };
 import eggs from '../src/data/eggs.json' with { type: 'json' };
+import evolution from '../src/data/evolution.json' with { type: 'json' };
+import preferences from '../src/data/preferences.json' with { type: 'json' };
 import food from '../src/data/food.json' with { type: 'json' };
 import items from '../src/data/items.json' with { type: 'json' };
 import rooms from '../src/data/rooms.json' with { type: 'json' };
@@ -30,11 +32,11 @@ class FakeStorage {
   removeItem(k) { this.m.delete(k); }
 }
 const content = { food, items };
-const resolved = resolveCreatures(creatures, animationSets);
-const make = (storage = new FakeStorage(), version = 3) =>
+const resolved = resolveCreatures(creatures, animationSets, evolution);
+const make = (storage = new FakeStorage(), version = 4) =>
   new GameStateStore().init({
     saveSystem: new SaveSystem({ key: 'g', version, storage, migrations: MIGRATIONS }),
-    content: { needs, creatures: resolved, personalities, eggs, food, items },
+    content: { needs, creatures: resolved, personalities, eggs, food, items, evolution, preferences },
   });
 const newPet = (creatureId = 'mochi_kit', now = Date.UTC(2026, 5, 1, 12)) => {
   const gs = make();
@@ -311,7 +313,7 @@ test('v2 saves migrate to v3 with care state and a starter pantry', () => {
   const raw = JSON.parse(storage.getItem('g'));
   assert.equal(raw.version, 2);
 
-  const gs = make(storage, 3);
+  const gs = make(storage);
   const res = gs.load(NOON);
   assert.equal(res.ok, true);
   assert.equal(gs.pet.condition.sick, null);
@@ -321,7 +323,7 @@ test('v2 saves migrate to v3 with care state and a starter pantry', () => {
   assert.equal('needsStarterPantry' in gs.data.player, false);
   // a second load must not hand out the pantry again
   gs.save();
-  const again = make(storage, 3);
+  const again = make(storage);
   again.load(NOON);
   assert.equal(again.itemCount('carrot'), 1 + food.starterPantry.carrot);
 });

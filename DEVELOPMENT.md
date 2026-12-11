@@ -37,6 +37,8 @@ Add `?debug` to the URL for the debug overlay and keys (see below).
 | Activities menu | Paw button (bottom left); `<` `>` browse other rooms | Q; Left/Right browse rooms; Esc closes |
 | Pick a food (feeding) | Tap a food in the pantry grid; "Not now" cancels | Arrows + Enter/Space/E; Esc cancels |
 | Play together (feather wand) | Move / drag the pointer | Arrows / WASD move the feather; Space or E stops |
+| Pet journal (profile, memories, likes) | Book button (bottom left); tabs; `<` `>` turn pages | J; Left/Right tabs; Up/Down pages; Esc closes |
+| Tidy up a knocked-over plant | Tap it | E when nearby |
 | Pause menu | Menu button (bottom right) | Esc or P |
 | Menus | Tap buttons | Arrows + Enter/Space |
 
@@ -56,7 +58,8 @@ another room makes the pet walk there door by door.
 Overlay with FPS, time-of-day phase, current AI behaviour, recent animation-state transitions,
 species, hidden personality and raw need values (egg phase: incubation %, crack stage, warmth).
 `T` cycles time of day · `L` lowers needs · `R` refills needs · `F` speeds up need simulation (×1 / ×60 / ×600)
-· `H` makes the egg ready to hatch now.
+· `H` makes the egg ready to hatch now · `G` ages the pet to its next growth stage (plays the
+growth/evolution scene).
 `window.game` and `window.gameState` are exposed in the console.
 
 ---
@@ -91,7 +94,9 @@ src/
     animation-sets.json     Shared animation row layouts (creatures reference one by name)
     eggs.json               Rarity tiers, egg offer rules, egg types (hatch time, warmth, creature pools)
     resolve.js              Pure content resolution (attaches animation sets), shared with tests
-    personalities.json      8 personalities: behaviour weights, speed, idle timing, reactions
+    personalities.json      8 personalities: behaviour weights, signatures (discovery), likes, need rates, reactions
+    evolution.json          Life stages (size, speed, need rates), 5 evolution forms + weights, birthdays, streak & discovery rules
+    preferences.json        Pastime kinds (which furniture actions count as what), favourite discovery rules
     needs.json              Need rates, colours, icons, health/sleep/offline rules, care/sickness/dirt/request rules
     food.json               Foods (category, icon, effects, tags), categories, starter pantry, fridge finds
     items.json              Care items (medicine)
@@ -110,6 +115,8 @@ src/
     HomeNavigation.js       Door graph, routes (BFS), activity menu, creature restrictions (tested)
     InventorySystem.js      Pure inventory over player.inventory: counts, staples, add/consume, food list (tested)
     CareSystem.js           Pure care rules: feeding, boredom, dirt, sickness, medicine, requests (tested)
+    EvolutionSystem.js      Pure aging, stages, care log, evolution metrics/scores/form choice, birthdays (tested)
+    PersonalitySystem.js    Pure personality record + discovery, blended weights, pastimes/favourites, care streak (tested)
     BehaviorSystem.js       Autonomous pet AI, player commands, activities, feeding/bath/bedtime/medicine/wand flows, travel
   entities/
     Pet.js                  On-screen view of the pet (sprite, shadow, emotes, thought bubbles, care look, movement)
@@ -132,7 +139,8 @@ src/
     IncubationHud.js        Incubation progress bar + countdown
     RarityStars.js          1-4 star rarity display
     HomeMenus.js            Room picker + contextual activity menu popups
-    FoodMenu.js             Food picker grid (feeding)
+    FoodMenu.js             Food picker grid (feeding); favourites ♥, known dislikes x
+    Journal.js              Pet journal: profile (age, next stage, personality, streak, evolution leaning), memories, likes
 ```
 
 ---
@@ -299,6 +307,53 @@ sheets, so it fits every species), stink/fly particles, a pale-green tint and sn
 sick, yawns when tired, slower walking when sick/tired. Need requests use a `thought` emote with
 the need's icon drawn inside (`Pet.showThought`).
 
+### ADR-19: Aging by elapsed time, stages in data (Phase 5)
+Age is `now - pet.bornAt` (real time, so it continues offline). `creatures.json` `growthStages`
+gives each stage's `minAgeHours` (baby 0, child 24, teen 72, adult 168, elder 720 h — prototype
+values); `evolution.json` `stages` gives each stage's frame size, art proportions, walk speed and
+need-rate multipliers. `GameState.checkGrowth(now)` runs on every update and after offline catch-up;
+it steps through every stage in order (a long absence still records each one), writes memories and
+emits `PET_STAGE_CHANGED`. HomeScene plays a growth scene (flash, sparkles, sprite swap) as an
+uninterruptible behaviour command; a sleeping pet just changes. Each stage (and each adult/elder
+form) has its own sprite sheet, named by `spriteName(stage, form)` and registered automatically by
+`resolveCreatures`; child is 32×32, teen and older 40×40 (the Pet view sizes its hit area, emotes
+and dirt overlay from the frame).
+
+### ADR-20: Evolution is a deterministic score, not a dice roll (Phase 5)
+When the pet becomes an adult, `chooseForm` scores the five forms (sunny, swift, cozy, wild,
+mystic) and takes the highest; ties go to `formOrder`. Inputs (all 0..1, see `evolutionMetrics`):
+wellbeing (time-weighted average of needs from the care log), affection, consistency (days with
+player interaction / days alive), neglect and grime (share of time with critical needs / dirt),
+activity shares (play / rest / explore / mischief, counted from pastimes) and food shares (sweet,
+healthy, hearty, magic, strange tags from meals). Each form's `weights` in `evolution.json` dot
+with those metrics plus a `base`. The player can see the current leaning in the journal (bars plus
+the leading form's hint), so evolution is influenced, explainable and testable. The form is kept
+for the elder stage. Neglect leads to "wild", which is a look, not a punishment.
+
+### ADR-21: Personality discovery, preferences and relationship (Phase 5)
+Each pet has a primary personality (from the species pool) and a secondary one (a weaker trait,
+35% blend into behaviour weights, half-weight need rates). Both are hidden: whenever the pet
+*chooses* a behaviour that is one of its personality's `signatures` and completes it, it counts as a
+clue (90 s cooldown). 2 clues → a hint (the personality's `hint` text), 5 → revealed (memory,
+journal, name tooltip); then 4 more for the secondary. Player commands never count, so discovery
+comes from watching the pet.
+Pastimes: `preferences.json` maps furniture actions to pastime kinds (play_ball, nap, investigate,
+mischief...). Every pastime is counted (evolution metrics + "does most often"); a species'
+`favoriteActivities` become *discovered* after 3 times (memory, journal), and are 1.5× as
+enjoyable; personalities' `likes` add their own multipliers. Foods have `dislikedFoods`
+(less filling, -happiness, remembered and marked in the picker).
+Relationship: interactions mark calendar days; consecutive days build a care streak (memories at
+3/7/30/100 days) that boosts affection gains by up to +50%, and the day log feeds "consistency".
+Personality-specific behaviours: zoomies, snooping in cupboards/fridge, knocking over plants
+(persisted per room until the player tidies up), hiding behind furniture, flopping for a floor nap,
+exploring other rooms, startles, cuddle requests (petting then is worth more), boredom.
+
+### ADR-8d: Save version 4
+`SAVE_VERSION` is 4. `MIGRATIONS[3]` rebuilds `pet.personality` as the discovery record (keeps the
+primary and the old revealed flag; the secondary comes from a hash of the pet uid, so it is stable),
+adds the evolution care log (keeps old food points), `relationship`, `birthdays`,
+`preferences.dislikedFoods/pastimes`. On load the pet then grows to its real age.
+
 ### ADR-8c: Save version 3
 `SAVE_VERSION` is 3. `MIGRATIONS[2]` adds `pet.condition` and `pet.care` and marks the save so
 `GameStateStore.load()` adds the starter pantry to the existing inventory exactly once (pantry
@@ -334,6 +389,16 @@ optional `staple` / `messy` / `description`), draw its icon in `tools/art/food.m
 there is the icon order) and run `npm run assets`. `tests/care.test.js` checks icon indices, every
 creature's `favoriteFoods`, the pantry and the fridge pool.
 
+**Add an evolution form:** add it to `evolution.json` `forms` (name, description, hint, `weights`
+over the metrics, `base`, `art`: tint/mark/accessory/size tweaks) and `formOrder`, list it in a
+creature's `evolution.forms`, and run `npm run assets` (adult and elder sheets are generated per
+form). `tests/development.test.js` checks metric names and that every sprite exists.
+
+**Add a pastime / autonomous behaviour:** write `async name(t)` in BehaviorSystem, give it a weight
+in each personality's `behaviorWeights` (add it to `signatures` if it should reveal a personality),
+and map it to a pastime kind in `preferences.json` (`"name"` or `"furniture_id:action"`) so it
+counts towards evolution and favourites.
+
 **Add a care item:** add it to `items.json` and its icon to the end of `tools/art/food.mjs`.
 
 **Add a room:** add an entry to `rooms.json` with `name`, `order`, `surfaces` (tile textures),
@@ -350,14 +415,16 @@ Everything in `public/assets/` is generated placeholder pixel art:
 
 | File | What it is |
 | --- | --- |
-| `pets/<creature>_baby.png` | 8 creature sheets (32×32 frames, 8 animation rows incl. `eat`, shared body plan). Child/teen/adult/elder reuse the baby sheet. |
+| `pets/<creature>_baby.png` | 8 creature sheets (32×32 frames, 8 animation rows incl. `eat`, shared body plan). |
+| `pets/<creature>_child.png`, `_teen.png`, `_adult_<form>.png`, `_elder_<form>.png` (Phase 5) | 12 more sheets per species: child 32×32, teen/adult/elder 40×40; bigger bodies, longer legs; forms add a tint, a mark (star, gem), an accessory (bandana, bow, tufts); elders are greyed with brows. Generated from the same body plan. |
+| `pets/overlay_dirt_40.png` | Dirt overlay for the 40×40 sheets |
 | `eggs/egg_<type>.png` | 4 egg designs: wobble frames, 3 crack stages, shell halves |
 | `eggs/nest.png`, `cushion.png`, `reveal_rays.png` | Egg nest, selection cushion, reveal sunburst |
 | `furniture/*.png` | Bed, curtained window (3 time-of-day frames), bookshelf, wardrobe, nightstand lamp (on/off), plant, rug, painting, ball (4-frame roll) |
 | `furniture/*.png` (Phase 3, `tools/art/home.mjs`) | Doors (closed/open), clawfoot bathtub (empty/bubbles), sink & mirror, towel rack, bath shelf, bath mat, rubber duck, wall sconce, fridge (closed/open), counter & stove, wall cabinet, food bowl (empty/full), dining table, pendant lamp, gingham mat, sofa, retro TV (off + 2 picture frames), floor lamp, yarn ball, scratching post, sage rug, pet portrait |
 | `rooms/*.png` | Wallpapers (rose, mint, lemon, sage), wainscots (cream, tiles, walnut), trims, floors (oak, mint checker, terracotta, walnut); shading overlay; sunbeam; warm and cool glows; drop shadow |
 | `backgrounds/*.png` | Main-menu dusk scene, cloud, firefly mote |
-| `ui/*.png` | Need icons, emote bubbles (incl. thought, sick, yuck), particles (incl. stink, fly), 9-slice panels and buttons, pointer, logo, favicon |
+| `ui/*.png` | Need icons (+ journal book icon), emote bubbles (incl. thought, sick, yuck), particles (incl. stink, fly), 9-slice panels and buttons, pointer, logo, favicon |
 | `ui/food.png` (Phase 4, `tools/art/food.mjs`) | 20 food icons + medicine (16×16) |
 | `pets/overlay_dirt.png`, `ui/feather_wand.png`, `furniture/toy_basket.png` | Dirt overlay (grubby/filthy), feather wand, toy basket |
 | `fonts/pixel*.png/.xml` | 5×7 bitmap font (generated) |
@@ -560,6 +627,50 @@ Bugs found and fixed during testing:
 - The baby pet was too slow to ever catch the wand: it now runs 1.7× faster while playing, and
   rewards are paid per catch so the meters move during play.
 
+## Phase 5 – completed features
+
+- **Aging**: baby → child (1 day) → teenager (3 days) → adult (7 days) → elder (30 days), by real
+  elapsed time including time away. Each stage has its own sprite, size, walking pace and need rates
+  (babies get hungry and tired faster, elders slow down). Growth scene with sparkles and a memory;
+  birthday memories at 1, 7, 30, 100 and 365 days.
+- **Evolution**: at adulthood the pet becomes one of 5 forms per species (40 sprite sheets in total):
+  Sunny (steady loving care), Swift (lots of play, healthy food), Cozy (naps, TV, sweet treats),
+  Wild (neglect, mischief, grime) or Mystic (exploring, rare/strange foods). Deterministic from care
+  history; the journal shows the current leaning and a hint how to steer it.
+- **Personality**: primary + hidden secondary trait; blended behaviour weights; discovered through
+  signature behaviours (hint → reveal → secondary), with toasts, memories and the name tooltip.
+- **Autonomous behaviour**: 9 new behaviours — zoomies, snoop (opens the fridge), knock over the
+  plant (stays down until you tidy up, also after reload), hide behind furniture and peek out, flop
+  for a floor nap, explore another room, startle at a sound (reaction depends on personality),
+  ask for a cuddle, look bored when ignored. Impossible ones are filtered per room/condition.
+- **Preferences**: pastimes are counted; favourite pastimes are discovered and more enjoyable;
+  personality likes; disliked foods (reluctant eating, remembered, marked in the food picker).
+- **Relationship**: daily care streak with milestone memories, boosting affection gains.
+- **Pet journal** (J / book button): profile, memory book, likes/dislikes with ??? slots.
+- Save version 4 with migration; 89 unit tests (+19 in `tests/development.test.js`).
+
+### Phase 5 test log (2026-12-11)
+
+Verified in the browser pane (stepped game loop with a fake clock):
+- The Phase 4 save migrated to v4 (mischievous pet, hidden shy streak) with no errors.
+- `agePet` to 1 day: growth scene, child sprite, "grew" + birthday memories, name panel updated.
+- Aged to 7 days: teen then adult in one step, evolved into Sunny (scores logged), 40×40 sprite with
+  correct emote height and the 40×40 dirt overlay; one-week birthday memory.
+- Journal: profile (stage, next stage bar, personality clues, streak, form bars + description),
+  memories (13 per page by height), likes (favourite food found, ??? slots, most common pastime).
+- Each new behaviour run directly: knock over (persisted, restored after reload, tidied by tapping),
+  snoop, zoomies, flop, hide, cuddle (petting during it gave +5 affection and a memory), bored,
+  startle, explore (walked to the living room).
+- Six game-minutes of autonomous play: varied behaviour mix, 2 personality clues → hint, a favourite
+  pastime discovered (watching outside); no console errors.
+- Food picker marks a known disliked food with a red x and a note.
+
+Bugs found and fixed during testing:
+- Journal profile: form hints overlapped; the form list is now two columns with one hint line.
+- Memories paged at a fixed 8 entries leaving half the page empty; now paged by height.
+- The plant toppled towards the wall and was cut off at the screen edge; it now falls inwards.
+- The hiding pet was almost invisible; it now peeks half out from behind the furniture.
+
 ---
 
 ## Known issues / limitations
@@ -569,7 +680,10 @@ Bugs found and fixed during testing:
 - "Lights out" makes no visible difference in daytime, so bedtime only switches lights off after dark.
 - When the Browser pane / tab is hidden the game runs at a few fps (browser throttling); timers are
   wall-clock based so the simulation stays correct.
-- Growth stages are defined but aging/evolution is not active; the pet stays a Baby (age is shown).
+- Stage ages (1 / 3 / 7 / 30 days) and evolution weights are first-pass values; they need a
+  balance pass with real play over several days (evolution.json / creatures.json only).
+- Child/teen/adult/elder art is generated from the shared body plan: forms differ by tint, marks and
+  accessories, not by silhouette (final art can replace the sheets one by one).
 - Path-finding is a simple "detour in front of furniture" rule, fine for furniture against the
   back wall; a proper grid/A* planner is needed once furniture can be placed freely (Phase 7).
 - Phones in portrait get a small letterboxed view; a rotate-device prompt is planned (Phase 8).

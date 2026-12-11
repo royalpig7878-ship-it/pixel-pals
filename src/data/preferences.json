@@ -1,0 +1,89 @@
+{
+  "_doc": "What each pastime is (Phase 5). 'actions' are furnitureId:action or *:action; 'pet' is petting. 'evolution' feeds the evolution metrics.",
+  "discoverAfter": 3,
+  "favoriteMultiplier": 1.5,
+  "kinds": {
+    "play_ball": {
+      "label": "Playing ball",
+      "evolution": "play",
+      "actions": [
+        "toy_ball:play"
+      ]
+    },
+    "toys": {
+      "label": "Playing with toys",
+      "evolution": "play",
+      "actions": [
+        "toy_yarn:play",
+        "toy_duck:play",
+        "scratch_post:scratch"
+      ]
+    },
+    "play_together": {
+      "label": "Feather wand",
+      "evolution": "play",
+      "actions": [
+        "toy_basket:wand",
+        "zoomies"
+      ]
+    },
+    "window_watch": {
+      "label": "Watching outside",
+      "evolution": "explore",
+      "actions": [
+        "*:gaze"
+      ]
+    },
+    "nap": {
+      "label": "Napping",
+      "evolution": "rest",
+      "actions": [
+        "*:nap",
+        "*:bedtime",
+        "sofa_peach:rest",
+        "flop"
+      ]
+    },
+    "tv": {
+      "label": "Watching TV",
+      "evolution": "rest",
+      "actions": [
+        "tv_retro:watch"
+      ]
+    },
+    "investigate": {
+      "label": "Investigating",
+      "evolution": "explore",
+      "actions": [
+        "*:inspect",
+        "*:peek",
+        "snoop",
+        "explore"
+      ]
+    },
+    "mischief": {
+      "label": "Mischief",
+      "evolution": "mischief",
+      "actions": [
+        "*:nudge",
+        "knockOver"
+      ]
+    },
+    "seek_attention": {
+      "label": "Cuddles",
+      "evolution": "attention",
+      "actions": [
+        "pet",
+        "cuddle"
+      ]
+    },
+    "bath": {
+      "label": "Bath time",
+      "evolution": "clean",
+      "actions": [
+        "bathtub_claw:bathe",
+        "sink_mirror:brush"
+      ]
+    }
+  }
+}

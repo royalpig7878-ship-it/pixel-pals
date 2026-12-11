@@ -2,6 +2,7 @@ import { CancelToken, wait, randRange, randInt, pick, weightedPick } from '../co
 import { gameState } from '../core/GameState.js';
 import { findRoute, canPerform } from './HomeNavigation.js';
 import { isTired, scaleHappiness } from './CareSystem.js';
+import { blendedWeights } from './PersonalitySystem.js';
 
 const REQUEST_TEXT = {
   hunger: (n) => `${n} is hungry! (Activities > Feed)`,
@@ -35,6 +36,8 @@ export class BehaviorSystem {
     this.onBed = null;
     this.onFurniture = null; // {furniture, spot} while sitting in the bath, on the sofa...
     this.uninterruptible = false; // true while walking through a doorway (room is being swapped)
+    this.lastPlayerAt = 0; // scene time of the last player command (boredom, exploring)
+    this.cuddleUntil = 0; // the pet asked for a cuddle until this scene time
     this.manualActive = false;
     this.lastManualInput = 0;
   }
@@ -57,8 +60,16 @@ export class BehaviorSystem {
   }
 
   /** Interrupt whatever the pet is doing and run fn(token) next. */
-  command(fn) {
-    this.pending = fn;
+  /** Run fn next (cancelling the current behaviour). An uninterruptible command can't be cut short. */
+  command(fn, { uninterruptible = false } = {}) {
+    this.pending = !uninterruptible ? fn : async (t) => {
+      this.uninterruptible = true;
+      try {
+        await fn(t);
+      } finally {
+        this.uninterruptible = false;
+      }
+    };
     // A door transition finishes first; the travel routine then yields to the new command.
     if (!this.uninterruptible) this.token?.cancel();
   }
@@ -77,6 +88,8 @@ export class BehaviorSystem {
           this.current = name;
           this.last = name;
           await this[name](token);
+          // A behaviour the pet chose itself (and finished) can reveal its personality.
+          if (!token.cancelled && !this.stopping) gameState.observeBehavior(name);
         }
       } catch (err) {
         console.error('[BehaviorSystem]', err);
@@ -88,9 +101,20 @@ export class BehaviorSystem {
   }
 
   choose() {
-    const w = { ...this.personality.behaviorWeights };
+    const w = gameState.evo
+      ? blendedWeights(gameState.content.personalities, gameState.pet.personality, gameState.personalityConfig)
+      : { ...this.personality.behaviorWeights };
     const n = this.needs;
     const phase = this.getPhase();
+    // Phase 5 behaviours only where they make sense
+    if (n.energy < 50 || phase === 'night') w.zoomies = (w.zoomies ?? 0) * 0.1;
+    if (!this.rooms.furniture.some((f) => f.def.knockable && !f.knocked)) w.knockOver = 0;
+    if (!this.rooms.furniture.some((f) => f.def.snoopable)) w.snoop = 0;
+    if (!this.rooms.furniture.some((f) => f.def.hideBehind)) w.hide = 0;
+    if (phase === 'night' || this.scene.time.now - this.lastPlayerAt < 60_000) w.explore = (w.explore ?? 0) * 0.2;
+    w.startle = (w.startle ?? 0) * 0.4;
+    // nothing to do for a while and not very happy: boredom shows
+    if (n.happiness < 60 && this.scene.time.now - this.lastPlayerAt > 240_000) w.bored = 2.5;
     if (n.energy < 30) w.nap *= 6;
     else if (n.energy > 85) w.nap *= 0.15;
     if (phase === 'night') w.nap *= 2.5;
@@ -98,6 +122,7 @@ export class BehaviorSystem {
     if (n.happiness < 30) w.sad = 4;
     if (gameState.isSick) {
       w.nap = (w.nap ?? 1) * 3; w.play = (w.play ?? 0) * 0.1; w.wander *= 0.5; w.mischief = 0;
+      w.zoomies = 0; w.knockOver = 0; w.explore = 0;
       w.feelSick = 3;
     }
     // Ask the player for help with a low need (walks to the right room, thought bubble).
@@ -200,6 +225,187 @@ export class BehaviorSystem {
     await this.idleFor(t, randRange(1500, 3000));
   }
 
+  // ------------------------------------------------------------------ Phase 5: pastimes & personality
+  /** Count a pastime (evolution, favourite discovery) and celebrate a favourite. */
+  notePastime(action, furnitureId = null, { byPlayer = false } = {}) {
+    const kind = gameState.kindOf(action, furnitureId);
+    if (!kind) return null;
+    const r = gameState.noteActivity(kind, { byPlayer });
+    if (r.favorite && Math.random() < 0.5) this.pet.burst('heart', 1);
+    return r;
+  }
+
+  /** Energetic: dash around the room at full speed. */
+  async zoomies(t) {
+    this.pet.showEmote('exclaim', 700);
+    this.pet.setSpeedBoost(2.4);
+    try {
+      for (let i = 0; i < randInt(3, 5); i++) {
+        this.pet.burst('dust', 2, { spread: 4, rise: 3 });
+        if (!(await this.goTo(this.rooms.randomWalkablePoint(), t))) return;
+      }
+    } finally {
+      this.pet.setSpeedBoost(1);
+    }
+    gameState.adjustNeeds({ energy: -3, happiness: 2 }, 'zoomies');
+    this.notePastime('zoomies');
+    this.pet.burst('dust', 3, { spread: 8, rise: 4 });
+    if (!(await this.hop(t))) return;
+    this.remember('first_zoomies', `${this.petName} had the zoomies and raced around the ${this.rooms.current.def.name.toLowerCase()}.`);
+    await this.idleFor(t, 900);
+  }
+
+  /** Curious: open and rummage through cupboards, shelves and the fridge. */
+  async snoop(t) {
+    const options = this.rooms.furniture.filter((f) => f.def.snoopable && !f.active);
+    if (!options.length) return this.idle(t);
+    const f = pick(options);
+    if (!(await this.goTo(f.approachPoint(this.pet.x), t))) return;
+    this.pet.faceTowards(f.x);
+    if (!(await this.pet.playOnce('look', t))) return;
+    const canOpen = f.def.frames?.open !== undefined;
+    if (canOpen) this.rooms.setActive(f, true, 'open');
+    else f.wobble();
+    this.pet.showEmote('question', 1200);
+    const ok = await wait(this.scene, randRange(1500, 2600), t);
+    if (canOpen && !this.stopping) this.rooms.setActive(f, false, 'closed');
+    if (!ok) return;
+    this.pet.showEmote(pick(['sparkle', 'exclaim', 'dots']), 1100);
+    this.notePastime('snoop');
+    this.remember('first_snoop', `${this.petName} snooped through the ${f.def.name.toLowerCase()}.`);
+    await this.idleFor(t, 900);
+  }
+
+  /** Mischievous: tip a plant over, then act innocent. The player can stand it back up. */
+  async knockOver(t) {
+    const options = this.rooms.furniture.filter((f) => f.def.knockable && !f.knocked);
+    if (!options.length) return this.idle(t);
+    const f = pick(options);
+    if (!(await this.goTo(f.approachPoint(this.pet.x), t))) return;
+    this.pet.faceTowards(f.x);
+    if (!(await this.pet.playOnce('look', t))) return;
+    this.pet.showEmote('exclaim', 600);
+    if (!(await wait(this.scene, 500, t))) return;
+    const dir = f.x > 240 ? -1 : 1; // always topple towards the middle of the room, never off-screen
+    this.pet.playOnce('happy');
+    await f.setKnocked(true, true, dir);
+    const state = gameState.roomState(this.rooms.current.id);
+    state.objects[f.uid] = { ...(state.objects[f.uid] ?? {}), knocked: true };
+    this.pet.burst('crumb', 4, { spread: 10, rise: 6, delayStep: 30 });
+    this.pet.burst('dust', 2, { spread: 10, rise: 4 });
+    gameState.adjustNeeds({ happiness: 3 }, 'mischief');
+    this.notePastime('knockOver');
+    this.remember('first_knock', `${this.petName} knocked over the ${f.def.name.toLowerCase()}. Oops.`);
+    if (!(await wait(this.scene, 500, t))) return;
+    this.pet.face(-this.pet.facing);
+    this.pet.showEmote('note', 1300); // whistling innocently
+    await this.idleFor(t, 1500);
+  }
+
+  /** Shy: tuck in behind a big piece of furniture and peek out. */
+  async hide(t) {
+    const options = this.rooms.furniture.filter((f) => f.def.hideBehind && f.footprint);
+    if (!options.length) return this.idle(t);
+    const f = pick(options);
+    const fp = f.footprint;
+    const side = this.pet.x < f.x ? -1 : 1;
+    const edgeX = side < 0 ? fp.x + 2 : fp.right - 2; // half tucked in, half peeking out
+    const outside = this.rooms.clampToWalkable(edgeX + side * 10, f.y + 6);
+    if (!(await this.goTo(outside, t))) return;
+    const spot = { x: edgeX, y: f.y - 2 };
+    this.onFurniture = { furniture: f, spot };
+    this.pet.depthOverride = f.sprite.depth - 1;
+    await new Promise((r) => this.scene.tweens.add({ targets: this.pet, x: spot.x, y: spot.y, duration: 350, ease: 'Quad.Out', onComplete: r }));
+    if (t.cancelled) return this.leaveFurniture();
+    try {
+      this.pet.face(side);
+      this.pet.play('sad'); // ears down, crouched
+      if (!(await wait(this.scene, randRange(1800, 3000), t))) return;
+      this.pet.play('idle');
+      if (!(await this.pet.playOnce('look', t))) return;
+      this.pet.showEmote('dots', 1000);
+      if (!(await wait(this.scene, randRange(1000, 2000), t))) return;
+      this.remember('first_hide', `${this.petName} hid behind the ${f.def.name.toLowerCase()}. Peekaboo!`);
+    } finally {
+      if (!this.stopping) {
+        this.leaveFurniture();
+        this.pet.play('idle');
+      }
+    }
+    await this.idleFor(t, 700);
+  }
+
+  /** Lazy: flop down wherever it is for a little doze (not a real sleep). */
+  async flop(t) {
+    this.pet.play('sleep');
+    const zzz = this.scene.time.addEvent({ delay: 1700, loop: true, callback: () => this.pet.burst('zed', 1, { spread: 3, rise: 12 }) });
+    const ok = await wait(this.scene, randRange(4000, 8000), t);
+    zzz.remove(false);
+    if (!ok) return;
+    gameState.adjustNeeds({ energy: 2 }, 'flop');
+    this.notePastime('flop');
+    this.pet.play('idle');
+    this.remember('first_flop', `${this.petName} flopped down for a lazy floor nap.`);
+    await this.idleFor(t, 600);
+  }
+
+  /** Independent / curious: wander off to another room on its own. */
+  async explore(t) {
+    const doors = this.rooms.doors;
+    if (!doors.length) return this.wander(t);
+    const to = pick(doors).door.to;
+    if (!(await this.travelTo(to, t))) return;
+    this.notePastime('explore');
+    if (!(await this.pet.playOnce('look', t))) return;
+    await this.wander(t);
+  }
+
+  /** Reacting to a sound (a thump somewhere in the house); the reaction depends on personality. */
+  async startle(t) {
+    this.scene.cameras.main.shake(140, 0.003);
+    this.pet.showEmote('exclaim', 900);
+    this.pet.face(pick([-1, 1]));
+    if (!(await this.pet.playOnce('look', t))) return;
+    const p = gameState.pet.personality.primary;
+    if (p === 'shy') return this.hide(t);
+    if (p === 'curious' || p === 'independent') {
+      const door = pick(this.rooms.doors);
+      if (door && !(await this.goTo(door.approachPoint(this.pet.x), t))) return;
+      this.pet.showEmote('question', 1200);
+      return this.idleFor(t, 1500);
+    }
+    if (p === 'energetic' || p === 'playful') return this.zoomies(t);
+    this.pet.showEmote('question', 1000);
+    await this.idleFor(t, 1200);
+  }
+
+  /** Affectionate: come to the front and ask for a cuddle. Petting it now is extra special. */
+  async cuddle(t) {
+    const w = this.rooms.walkable;
+    const p = this.rooms.clampToWalkable(240 + randRange(-50, 50), w.y2 - randRange(0, 6));
+    if (!(await this.goTo(p, t))) return;
+    this.pet.face(pick([-1, 1]));
+    this.cuddleUntil = this.scene.time.now + 6000;
+    this.pet.showThought('icons', gameState.content.needs.needs.affection.icon, 2600);
+    if (!(await this.hop(t))) return;
+    if (!(await wait(this.scene, 4000, t))) return;
+    this.pet.showEmote('dots', 900);
+    await this.idleFor(t, 800);
+  }
+
+  /** Bored: nothing has happened for a while. */
+  async bored(t) {
+    this.pet.showEmote('dots', 1400);
+    this.pet.play('sad');
+    if (!(await wait(this.scene, 1600, t))) return;
+    this.pet.play('idle');
+    if (!(await this.pet.playOnce('look', t))) return;
+    this.pet.face(-this.pet.facing);
+    if (!(await this.pet.playOnce('look', t))) return;
+    this.remember('first_bored', `${this.petName} looked a bit bored. Time to play?`);
+    await this.idleFor(t, 1200);
+  }
+
   /** Walk to the room that fixes the need and ask for it with a thought bubble. */
   async request(t) {
     const need = this.requestedNeed;
@@ -261,9 +467,15 @@ export class BehaviorSystem {
 
     const cfg = f.action(action);
     if (cfg.select === 'food') return this.feedAt(f, t);
-    if (cfg.duration) return this.performActivity(f, action, t);
+    if (cfg.duration) return this.performActivity(f, action, t, { byPlayer });
     if (!(await this.goTo(f.approachPoint(this.pet.x), t))) return;
     this.pet.faceTowards(f.x);
+    if (f.knocked) {
+      // it's lying on the floor: just sniff it
+      if (!(await this.pet.playOnce('look', t))) return;
+      this.pet.showEmote('question', 1000);
+      return this.idleFor(t, 1000);
+    }
 
     if (action === 'nudge') {
       this.pet.showEmote('exclaim', 700);
@@ -271,6 +483,7 @@ export class BehaviorSystem {
       if (t.cancelled) return;
       this.pet.showEmote(pick(cfg.emotes ?? ['note']));
       gameState.adjustNeeds({ happiness: 2 }, 'mischief');
+      this.notePastime('nudge', f.id, { byPlayer });
       this.remember('first_mischief', `${this.petName} knocked into the ${f.def.name.toLowerCase()}... on purpose?`);
       await this.hop(t);
       return;
@@ -279,11 +492,12 @@ export class BehaviorSystem {
     if (!(await this.pet.playOnce('look', t))) return;
     this.pet.showEmote(pick(cfg.emotes ?? ['question']));
     if (action === 'gaze') {
-      gameState.adjustNeeds({ happiness: 2 }, 'gaze');
+      gameState.adjustNeeds({ happiness: 2 * gameState.enjoyment(gameState.kindOf('gaze', f.id)).multiplier }, 'gaze');
       if (Math.random() < 0.5) this.pet.burst('sparkle', 2);
     } else if (byPlayer) {
       gameState.adjustNeeds({ happiness: 1 }, 'inspect');
     }
+    this.notePastime(action, f.id, { byPlayer });
     await this.idleFor(t, randRange(1000, 2000));
   }
 
@@ -299,7 +513,7 @@ export class BehaviorSystem {
    *   requires.categories      only these creature categories can do it
    *   emoteStart, emoteEnd, memory {type, text with {name}}
    */
-  async performActivity(f, action, t) {
+  async performActivity(f, action, t, { byPlayer = false } = {}) {
     const cfg = f.action(action);
     if (!(await this.goTo(f.approachPoint(this.pet.x), t))) return;
     this.pet.faceTowards(f.x);
@@ -345,7 +559,9 @@ export class BehaviorSystem {
       for (const tm of timers) tm.remove(false);
       if (!this.stopping) {
         const share = finished ? 1 : Math.min(1, (this.scene.time.now - started) / duration);
-        if (share > 0.15 && cfg.needs) gameState.applyActivity(action, cfg.needs, { share });
+        if (share > 0.15 && cfg.needs) {
+          gameState.applyActivity(action, cfg.needs, { share, kind: gameState.kindOf(action, f.id), byPlayer });
+        }
         this.rooms.setActive(f, false, cfg.after);
         if (this.onFurniture) this.leaveFurniture();
         this.pet.play('idle');
@@ -507,7 +723,7 @@ export class BehaviorSystem {
     this.hooks.startWand?.();
     this.pet.setSpeedBoost(cfg.speedBoost ?? 1.6);
     // boredom is judged once per session; each catch then pays out straight away
-    const { boredom } = gameState.applyActivity('wand', {});
+    const { boredom, enjoyment } = gameState.applyActivity('wand', {}, { kind: gameState.kindOf('wand', basket.id) });
     let catches = 0;
     let lastCatch = 0;
     let caughtAt = null; // the pet only pounces again once the feather has moved
@@ -531,7 +747,7 @@ export class BehaviorSystem {
           catches += 1;
           this.pet.playOnce('happy');
           this.pet.burst(catches % 3 ? 'heart' : 'sparkle', 1);
-          if (catches <= cfg.maxCatches) gameState.adjustNeeds(scaleHappiness(cfg.perCatch, boredom), 'wand');
+          if (catches <= cfg.maxCatches) gameState.adjustNeeds(scaleHappiness(cfg.perCatch, boredom * enjoyment), 'wand');
           if (isTired(this.needs, gameState.content.needs) || catches >= cfg.maxCatches * 2) break;
           if (!(await wait(this.scene, 450, t))) return;
         } else if (!(await wait(this.scene, 120, t))) return;
@@ -587,6 +803,7 @@ export class BehaviorSystem {
   }
 
   goToRoomCommand(roomId) {
+    this.lastPlayerAt = this.scene.time.now;
     this.command(async (t) => {
       if (!(await this.travelTo(roomId, t))) return;
       const w = this.rooms.walkable;
@@ -599,6 +816,7 @@ export class BehaviorSystem {
 
   /** Contextual menu activity: go to its room if needed, then use the furniture. */
   activityCommand(activity) {
+    this.lastPlayerAt = this.scene.time.now;
     this.command(async (t) => {
       if (this.rooms.current.id !== activity.room && !(await this.travelTo(activity.room, t))) return;
       const f = this.rooms.byUid(activity.furniture);
@@ -628,7 +846,9 @@ export class BehaviorSystem {
       const target = this.rooms.clampToWalkable(toy.x + dir * randRange(50, 110), toy.y + randRange(-14, 14));
       const rolled = toy.rollTo(target.x, target.y);
       this.pet.showEmote(pick(cfg.emotes ?? ['note']), 1000);
-      gameState.applyActivity(`play:${toy.id}`, { happiness: cfg.happiness ?? 3, energy: -1, hygiene: cfg.hygiene ?? 0 });
+      gameState.applyActivity(`play:${toy.id}`, { happiness: cfg.happiness ?? 3, energy: -1, hygiene: cfg.hygiene ?? 0 }, {
+        kind: i === 0 ? gameState.kindOf('play', toy.id) : null, byPlayer,
+      });
       if (!(await kick)) return;
       this.pet.play('idle');
       await rolled;
@@ -667,6 +887,7 @@ export class BehaviorSystem {
     this.pet.face(-1); // head towards the pillow
     this.pet.play('sleep');
     gameState.setSleeping(true);
+    if (!resume) this.notePastime('nap', bed.id);
     const zzz = this.scene.time.addEvent({ delay: 1800, loop: true, callback: () => this.pet.burst('zed', 1, { spread: 3, rise: 14 }) });
     const deep = resume || forceDeep || this.needs.energy < 30;
     let rested = false;
@@ -710,6 +931,7 @@ export class BehaviorSystem {
 
   // ------------------------------------------------------------------ player-driven reactions
   walkCommand(x, y) {
+    this.lastPlayerAt = this.scene.time.now;
     this.command(async (t) => {
       if (!(await this.goTo({ x, y }, t))) return;
       await this.idleFor(t, 2500);
@@ -717,11 +939,20 @@ export class BehaviorSystem {
   }
 
   petCommand() {
+    this.lastPlayerAt = this.scene.time.now;
     this.command(async (t) => {
       const reaction = this.personality.petReaction;
       const pet = gameState.pet;
       pet.stats.timesPetted += 1;
-      gameState.adjustNeeds({ affection: 2, happiness: 1 }, 'petted');
+      const joy = gameState.enjoyment(gameState.kindOf('pet')).multiplier;
+      const cuddle = this.scene.time.now < this.cuddleUntil;
+      this.cuddleUntil = 0;
+      gameState.adjustNeeds({ affection: (cuddle ? 5 : 2) * joy, happiness: cuddle ? 3 : 1 }, 'petted');
+      gameState.noteActivity(gameState.kindOf(cuddle ? 'cuddle' : 'pet'), { byPlayer: true });
+      if (cuddle) {
+        this.pet.burst('heart', 5, { delayStep: 60 });
+        this.remember('first_cuddle', `${this.petName} asked for a cuddle and got one.`);
+      }
       this.remember('first_pet', `${this.petName} was petted for the first time.`);
       if (reaction === 'shy' && pet.needs.affection < 40) {
         this.pet.showEmote('exclaim', 700);
@@ -742,6 +973,7 @@ export class BehaviorSystem {
   }
 
   wakeCommand() {
+    this.lastPlayerAt = this.scene.time.now;
     this.command(async (t) => {
       this.pet.play('sad');
       this.pet.showEmote('dots', 1200);
@@ -752,6 +984,7 @@ export class BehaviorSystem {
   }
 
   furnitureCommand(f) {
+    this.lastPlayerAt = this.scene.time.now;
     this.command((t) => this.useFurniture(f, t, f.primaryAction, { byPlayer: true }));
   }
 
@@ -767,6 +1000,7 @@ export class BehaviorSystem {
   /** Keyboard driving. HomeScene feeds input through setManualInput each frame. */
   setManualInput(vx, vy, now) {
     if (vx || vy) {
+      this.lastPlayerAt = this.scene.time.now;
       this.lastManualInput = now;
       if (!this.manualActive) this.command((t) => this.manualDrive(t));
     }

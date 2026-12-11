@@ -7,9 +7,12 @@ import rooms from '../src/data/rooms.json' with { type: 'json' };
 import furniture from '../src/data/furniture.json' with { type: 'json' };
 import animationSets from '../src/data/animation-sets.json' with { type: 'json' };
 import eggs from '../src/data/eggs.json' with { type: 'json' };
+import evolution from '../src/data/evolution.json' with { type: 'json' };
+import preferences from '../src/data/preferences.json' with { type: 'json' };
 import fs from 'node:fs';
 import { GameStateStore, MIGRATIONS } from '../src/core/GameState.js';
-import { resolveCreatures } from '../src/data/resolve.js';
+import { resolveCreatures, spriteName } from '../src/data/resolve.js';
+import { spriteFor } from '../src/systems/EvolutionSystem.js';
 import { SaveSystem } from '../src/systems/SaveSystem.js';
 
 class FakeStorage {
@@ -19,11 +22,11 @@ class FakeStorage {
   removeItem(k) { this.m.delete(k); }
 }
 
-const resolved = resolveCreatures(creatures, animationSets);
-const make = (storage = new FakeStorage(), version = 3) =>
+const resolved = resolveCreatures(creatures, animationSets, evolution);
+const make = (storage = new FakeStorage(), version = 4) =>
   new GameStateStore().init({
     saveSystem: new SaveSystem({ key: 'g', version, storage, migrations: MIGRATIONS }),
-    content: { needs, creatures: resolved, personalities, eggs },
+    content: { needs, creatures: resolved, personalities, eggs, evolution, preferences },
   });
 const EGG_ROOM = { roomId: 'bedroom' };
 
@@ -65,7 +68,15 @@ test('update() ticks with wall-clock time', () => {
 test('every room references furniture that exists, and every creature anim fits its sheet', () => {
   for (const room of Object.values(rooms)) for (const f of room.furniture) assert.ok(furniture[f.id], `missing furniture ${f.id}`);
   for (const c of Object.values(resolved)) {
-    for (const stage of c.growthStages) assert.ok(c.sprites[stage.sprite], `missing sprite ${stage.sprite}`);
+    for (const stage of c.growthStages) {
+      for (const form of [null, ...c.evolution.forms]) {
+        const sprite = spriteFor(c, { stage: stage.stage, evolution: { form } });
+        const name = spriteName(stage.stage, form ?? c.evolution.forms[0]);
+        assert.equal(sprite, c.sprites[name] ?? c.sprites[stage.stage], `${c.id}: no sprite for ${stage.stage}/${form}`);
+        assert.ok(sprite, `${c.id}: missing sprite ${name}`);
+        assert.equal(sprite.frameWidth, evolution.stages[stage.stage].frame);
+      }
+    }
     for (const s of Object.values(c.sprites)) assert.ok(fs.existsSync(`public/${s.url}`), `missing sheet ${s.url} (run npm run assets)`);
     for (const [name, a] of Object.entries(c.animations)) {
       const cols = Object.values(c.sprites)[0].columns;

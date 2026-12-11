@@ -39,7 +39,8 @@
       "sleep",
       "rest",
       "soft"
-    ]
+    ],
+    "hideBehind": true
   },
   "window_curtained": {
     "name": "Curtained Window",
@@ -100,7 +101,9 @@
     },
     "tags": [
       "books"
-    ]
+    ],
+    "snoopable": true,
+    "hideBehind": true
   },
   "wardrobe_oak": {
     "name": "Oak Wardrobe",
@@ -129,7 +132,9 @@
     },
     "tags": [
       "outfits"
-    ]
+    ],
+    "snoopable": true,
+    "hideBehind": true
   },
   "nightstand_lamp": {
     "name": "Nightstand Lamp",
@@ -206,7 +211,8 @@
     "tags": [
       "plant",
       "nature"
-    ]
+    ],
+    "knockable": true
   },
   "rug_oval_rose": {
     "name": "Rose Oval Rug",
@@ -477,7 +483,8 @@
     },
     "tags": [
       "hygiene"
-    ]
+    ],
+    "snoopable": true
   },
   "bath_mat": {
     "name": "Bath Mat",
@@ -602,7 +609,8 @@
     "tags": [
       "food",
       "storage"
-    ]
+    ],
+    "snoopable": true
   },
   "counter_stove": {
     "name": "Counter & Stove",
@@ -633,7 +641,9 @@
     "tags": [
       "food",
       "cooking"
-    ]
+    ],
+    "snoopable": true,
+    "hideBehind": true
   },
   "wall_cabinet": {
     "name": "Wall Cabinet",
@@ -715,7 +725,8 @@
     },
     "tags": [
       "food"
-    ]
+    ],
+    "hideBehind": true
   },
   "pendant_lamp": {
     "name": "Pendant Lamp",
@@ -808,7 +819,8 @@
     "tags": [
       "rest",
       "soft"
-    ]
+    ],
+    "hideBehind": true
   },
   "tv_retro": {
     "name": "Retro TV",

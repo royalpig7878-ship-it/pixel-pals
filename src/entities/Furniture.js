@@ -14,6 +14,7 @@ export class Furniture {
     this.def = def;
     this.door = placement.door ?? null; // {to, arrive} when this placement is a doorway
     this.active = false; // in use right now (TV on, bath running...)
+    this.knocked = false; // a knocked-over plant (Phase 5 mischief), persisted per room
     this.x = savedState.x ?? placement.x;
     this.y = savedState.y ?? placement.y;
 
@@ -31,6 +32,23 @@ export class Furniture {
       }
       this.sprite.input.cursor = 'pointer';
     }
+    if (savedState.knocked && def.knockable) this.setKnocked(true, false, this.x > 240 ? -1 : 1);
+  }
+
+  /** Tip the object over (or stand it back up). Falls away from `dir` (-1 left, 1 right). */
+  setKnocked(on, animate = true, dir = 1) {
+    this.knocked = on;
+    this.scene.tweens.killTweensOf(this.sprite);
+    const angle = on ? 78 * (dir >= 0 ? 1 : -1) : 0;
+    if (!animate) {
+      this.sprite.setAngle(angle);
+      return Promise.resolve();
+    }
+    return new Promise((resolve) => {
+      this.scene.tweens.add({
+        targets: this.sprite, angle, duration: on ? 420 : 260, ease: on ? 'Bounce.Out' : 'Back.Out', onComplete: resolve,
+      });
+    });
   }
 
   get layer() { return this.def.layer; }

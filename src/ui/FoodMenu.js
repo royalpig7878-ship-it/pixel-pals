@@ -47,6 +47,8 @@ export class FoodMenu {
       if (!f.staple) parts.push(new PixelText(scene, cx + CELL - 2, cy + CELL - 9, String(f.count), { origin: [1, 0], color: COLORS.white }));
       if (gameState.pet.preferences?.discoveredFoods?.includes(f.id)) {
         parts.push(scene.add.image(cx + 5, cy + 5, 'heart_small').setScale(0.75));
+      } else if (gameState.pet.preferences?.dislikedFoods?.includes(f.id)) {
+        parts.push(new PixelText(scene, cx + 3, cy + 1, 'x', { color: COLORS.danger }));
       }
       slot.setInteractive({ useHandCursor: true });
       slot.on('pointerover', () => this.select(i));
@@ -92,7 +94,8 @@ export class FoodMenu {
       const eff = Object.entries(preview.deltas).filter(([, v]) => v).map(([k, v]) => `${SHORT[k] ?? k} ${v > 0 ? '+' : ''}${v}`);
       this.effectText.setText(eff.join('  ') + (preview.tooManyTreats ? '  (too many treats!)' : ''));
     }
-    this.descText.setText(f.description ?? '');
+    const disliked = gameState.pet.preferences?.dislikedFoods?.includes(f.id);
+    this.descText.setText(disliked ? `${gameState.pet.name} doesn't like this one.` : f.description ?? '');
   }
 
   finish(foodId) {

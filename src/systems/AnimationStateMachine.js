@@ -55,6 +55,14 @@ export class AnimationStateMachine {
   }
 
   /** Switch the looping base state. Interrupts any one-shot. */
+  /** Re-play the current looping state (e.g. after the sprite sheet changed). */
+  refresh() {
+    this.#endOneShot(false);
+    const name = this.base ?? 'idle';
+    const clip = this.resolve(name) ?? this.resolve('idle');
+    if (clip) this.driver.play(clip, true);
+  }
+
   set(name) {
     const def = ANIM_STATES[name];
     if (!def?.loop) throw new Error(`'${name}' is not a looping state`);

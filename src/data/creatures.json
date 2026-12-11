@@ -54,25 +54,24 @@
       {
         "stage": "child",
         "minAgeHours": 24,
-        "sprite": "baby"
+        "sprite": "child"
       },
       {
         "stage": "teen",
         "minAgeHours": 72,
-        "sprite": "baby"
+        "sprite": "teen"
       },
       {
         "stage": "adult",
         "minAgeHours": 168,
-        "sprite": "baby"
+        "sprite": "adult"
       },
       {
         "stage": "elder",
         "minAgeHours": 720,
-        "sprite": "baby"
+        "sprite": "elder"
       }
     ],
-    "evolutionPaths": [],
     "sprites": {
       "baby": {
         "key": "pet_mochi_kit_baby",
@@ -83,7 +82,19 @@
         "facing": "right"
       }
     },
-    "animationSet": "standard_32"
+    "animationSet": "standard_32",
+    "dislikedFoods": [
+      "spicy_pepper"
+    ],
+    "evolution": {
+      "forms": [
+        "sunny",
+        "swift",
+        "cozy",
+        "wild",
+        "mystic"
+      ]
+    }
   },
   "puddle_pup": {
     "id": "puddle_pup",
@@ -140,25 +151,24 @@
       {
         "stage": "child",
         "minAgeHours": 24,
-        "sprite": "baby"
+        "sprite": "child"
       },
       {
         "stage": "teen",
         "minAgeHours": 72,
-        "sprite": "baby"
+        "sprite": "teen"
       },
       {
         "stage": "adult",
         "minAgeHours": 168,
-        "sprite": "baby"
+        "sprite": "adult"
       },
       {
         "stage": "elder",
         "minAgeHours": 720,
-        "sprite": "baby"
+        "sprite": "elder"
       }
     ],
-    "evolutionPaths": [],
     "sprites": {
       "baby": {
         "key": "pet_puddle_pup_baby",
@@ -169,7 +179,19 @@
         "facing": "right"
       }
     },
-    "animationSet": "standard_32"
+    "animationSet": "standard_32",
+    "dislikedFoods": [
+      "clover_salad"
+    ],
+    "evolution": {
+      "forms": [
+        "sunny",
+        "swift",
+        "cozy",
+        "wild",
+        "mystic"
+      ]
+    }
   },
   "clover_bun": {
     "id": "clover_bun",
@@ -226,25 +248,24 @@
       {
         "stage": "child",
         "minAgeHours": 24,
-        "sprite": "baby"
+        "sprite": "child"
       },
       {
         "stage": "teen",
         "minAgeHours": 72,
-        "sprite": "baby"
+        "sprite": "teen"
       },
       {
         "stage": "adult",
         "minAgeHours": 168,
-        "sprite": "baby"
+        "sprite": "adult"
       },
       {
         "stage": "elder",
         "minAgeHours": 720,
-        "sprite": "baby"
+        "sprite": "elder"
       }
     ],
-    "evolutionPaths": [],
     "sprites": {
       "baby": {
         "key": "pet_clover_bun_baby",
@@ -255,7 +276,19 @@
         "facing": "right"
       }
     },
-    "animationSet": "standard_32"
+    "animationSet": "standard_32",
+    "dislikedFoods": [
+      "meat_patty"
+    ],
+    "evolution": {
+      "forms": [
+        "sunny",
+        "swift",
+        "cozy",
+        "wild",
+        "mystic"
+      ]
+    }
   },
   "maple_fox": {
     "id": "maple_fox",
@@ -312,25 +345,24 @@
       {
         "stage": "child",
         "minAgeHours": 24,
-        "sprite": "baby"
+        "sprite": "child"
       },
       {
         "stage": "teen",
         "minAgeHours": 72,
-        "sprite": "baby"
+        "sprite": "teen"
       },
       {
         "stage": "adult",
         "minAgeHours": 168,
-        "sprite": "baby"
+        "sprite": "adult"
       },
       {
         "stage": "elder",
         "minAgeHours": 720,
-        "sprite": "baby"
+        "sprite": "elder"
       }
     ],
-    "evolutionPaths": [],
     "sprites": {
       "baby": {
         "key": "pet_maple_fox_baby",
@@ -341,7 +373,19 @@
         "facing": "right"
       }
     },
-    "animationSet": "standard_32"
+    "animationSet": "standard_32",
+    "dislikedFoods": [
+      "mushroom_stew"
+    ],
+    "evolution": {
+      "forms": [
+        "sunny",
+        "swift",
+        "cozy",
+        "wild",
+        "mystic"
+      ]
+    }
   },
   "sprout_drake": {
     "id": "sprout_drake",
@@ -398,25 +442,24 @@
       {
         "stage": "child",
         "minAgeHours": 24,
-        "sprite": "baby"
+        "sprite": "child"
       },
       {
         "stage": "teen",
         "minAgeHours": 72,
-        "sprite": "baby"
+        "sprite": "teen"
       },
       {
         "stage": "adult",
         "minAgeHours": 168,
-        "sprite": "baby"
+        "sprite": "adult"
       },
       {
         "stage": "elder",
         "minAgeHours": 720,
-        "sprite": "baby"
+        "sprite": "elder"
       }
     ],
-    "evolutionPaths": [],
     "sprites": {
       "baby": {
         "key": "pet_sprout_drake_baby",
@@ -427,7 +470,19 @@
         "facing": "right"
       }
     },
-    "animationSet": "standard_32"
+    "animationSet": "standard_32",
+    "dislikedFoods": [
+      "jelly_cube"
+    ],
+    "evolution": {
+      "forms": [
+        "sunny",
+        "swift",
+        "cozy",
+        "wild",
+        "mystic"
+      ]
+    }
   },
   "jelly_slime": {
     "id": "jelly_slime",
@@ -484,25 +539,24 @@
       {
         "stage": "child",
         "minAgeHours": 24,
-        "sprite": "baby"
+        "sprite": "child"
       },
       {
         "stage": "teen",
         "minAgeHours": 72,
-        "sprite": "baby"
+        "sprite": "teen"
       },
       {
         "stage": "adult",
         "minAgeHours": 168,
-        "sprite": "baby"
+        "sprite": "adult"
       },
       {
         "stage": "elder",
         "minAgeHours": 720,
-        "sprite": "baby"
+        "sprite": "elder"
       }
     ],
-    "evolutionPaths": [],
     "sprites": {
       "baby": {
         "key": "pet_jelly_slime_baby",
@@ -513,7 +567,19 @@
         "facing": "right"
       }
     },
-    "animationSet": "standard_32"
+    "animationSet": "standard_32",
+    "dislikedFoods": [
+      "spicy_pepper"
+    ],
+    "evolution": {
+      "forms": [
+        "sunny",
+        "swift",
+        "cozy",
+        "wild",
+        "mystic"
+      ]
+    }
   },
   "zibbit": {
     "id": "zibbit",
@@ -570,25 +636,24 @@
       {
         "stage": "child",
         "minAgeHours": 24,
-        "sprite": "baby"
+        "sprite": "child"
       },
       {
         "stage": "teen",
         "minAgeHours": 72,
-        "sprite": "baby"
+        "sprite": "teen"
       },
       {
         "stage": "adult",
         "minAgeHours": 168,
-        "sprite": "baby"
+        "sprite": "adult"
       },
       {
         "stage": "elder",
         "minAgeHours": 720,
-        "sprite": "baby"
+        "sprite": "elder"
       }
     ],
-    "evolutionPaths": [],
     "sprites": {
       "baby": {
         "key": "pet_zibbit_baby",
@@ -599,7 +664,19 @@
         "facing": "right"
       }
     },
-    "animationSet": "standard_32"
+    "animationSet": "standard_32",
+    "dislikedFoods": [
+      "mud_pie"
+    ],
+    "evolution": {
+      "forms": [
+        "sunny",
+        "swift",
+        "cozy",
+        "wild",
+        "mystic"
+      ]
+    }
   },
   "gloomling": {
     "id": "gloomling",
@@ -656,25 +733,24 @@
       {
         "stage": "child",
         "minAgeHours": 24,
-        "sprite": "baby"
+        "sprite": "child"
       },
       {
         "stage": "teen",
         "minAgeHours": 72,
-        "sprite": "baby"
+        "sprite": "teen"
       },
       {
         "stage": "adult",
         "minAgeHours": 168,
-        "sprite": "baby"
+        "sprite": "adult"
       },
       {
         "stage": "elder",
         "minAgeHours": 720,
-        "sprite": "baby"
+        "sprite": "elder"
       }
     ],
-    "evolutionPaths": [],
     "sprites": {
       "baby": {
         "key": "pet_gloomling_baby",
@@ -685,6 +761,18 @@
         "facing": "right"
       }
     },
-    "animationSet": "standard_32"
+    "animationSet": "standard_32",
+    "dislikedFoods": [
+      "berry_tart"
+    ],
+    "evolution": {
+      "forms": [
+        "sunny",
+        "swift",
+        "cozy",
+        "wild",
+        "mystic"
+      ]
+    }
   }
 }

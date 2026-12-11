@@ -183,20 +183,24 @@ export function buildFoodIcons() {
  * 0: grubby (a few smudges), 1: filthy (more smudges + stray dust). Spots sit low and central,
  * where every species on the shared body plan has its body.
  */
-export function buildDirtOverlay() {
+export function buildDirtOverlay(size = 32) {
+  // spots are laid out for 32px frames; larger frames keep the feet on the same baseline
+  const dx = (size - 32) / 2, dy = size - 32;
   const frame = (level) => {
-    const c = new PixelCanvas(32, 32);
-    const spots = level === 0
+    const c = new PixelCanvas(size, size);
+    const big = size > 32 ? 1.25 : 1;
+    const spots = (level === 0
       ? [[13, 25, 1.6], [19, 27, 1.3], [16, 21, 1]]
-      : [[12, 25, 2], [19, 26, 1.8], [16, 21, 1.4], [14, 28, 1.2], [20, 22, 1], [10, 22, 1]];
+      : [[12, 25, 2], [19, 26, 1.8], [16, 21, 1.4], [14, 28, 1.2], [20, 22, 1], [10, 22, 1]])
+      .map(([x, y, r]) => [16 + (x - 16) * big + dx, 28 + (y - 28) * big + dy - (size > 32 ? 2 : 0), r * big]);
     for (const [x, y, r] of spots) {
       c.circle(x, y, r, MUD.base);
       c.set(Math.round(x - r / 2), Math.round(y - r / 2), MUD.hi);
     }
-    if (level === 1) for (const [x, y] of [[8, 29], [24, 29], [22, 18]]) c.set(x, y, MUD.shade);
+    if (level === 1) for (const [x, y] of [[8, 29], [24, 29], [22, 18]]) c.set(x + dx, y + dy, MUD.shade);
     return c;
   };
-  return sheet([[frame(0), frame(1)]], 32, 32);
+  return sheet([[frame(0), frame(1)]], size, size);
 }
 
 /** Feather wand toy used in "play together" (24x24, anchor at the feather tip). */

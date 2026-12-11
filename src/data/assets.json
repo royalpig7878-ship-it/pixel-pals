@@ -169,6 +169,12 @@
       "url": "assets/pets/overlay_dirt.png",
       "frameWidth": 32,
       "frameHeight": 32
+    },
+    {
+      "key": "overlay_dirt_40",
+      "url": "assets/pets/overlay_dirt_40.png",
+      "frameWidth": 40,
+      "frameHeight": 40
     }
   ],
   "frameNames": {
@@ -183,7 +189,8 @@
       "coin",
       "star",
       "home",
-      "paw"
+      "paw",
+      "book"
     ],
     "emotes": [
       "heart",
