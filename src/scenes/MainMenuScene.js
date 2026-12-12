@@ -26,7 +26,7 @@ export class MainMenuScene extends Phaser.Scene {
     this.createMascot();
     this.createMenu();
 
-    new PixelText(this, 6, GAME_HEIGHT - 12, `v${GAME_VERSION} - Phase 3 prototype`, { color: 0x9a86b0 });
+    new PixelText(this, 6, GAME_HEIGHT - 12, `v${GAME_VERSION} - prototype`, { color: 0x9a86b0 });
     const hint = new PixelText(this, GAME_WIDTH - 6, GAME_HEIGHT - 12, 'Arrows + Enter, or tap', { color: 0x9a86b0, origin: [1, 0] });
     hint.setAlpha(0.9);
   }

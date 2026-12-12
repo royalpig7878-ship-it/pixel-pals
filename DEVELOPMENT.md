@@ -23,6 +23,10 @@ npm run assets:preview   # writes asset-preview.png: an enlarged contact sheet o
 
 Add `?debug` to the URL for the debug overlay and keys (see below).
 
+**Playable build on GitHub Pages:** `docs/` is a generated copy of the built game, served by
+GitHub Pages from the `main` branch, `/docs` folder. To update the online version, rebuild it with
+`npx vite build --outDir docs`, then commit and push. Never edit files in `docs/` by hand.
+
 ### Controls
 
 | Action | Mouse / touch | Keyboard |
