@@ -40,3 +40,16 @@ export function formatAge(ms) {
   if (totalMin >= 1) return `${totalMin}m`;
   return 'new';
 }
+
+/** Local calendar day "2026-12-11": daily tasks, the shop and care streaks reset at local midnight. */
+export function dayKey(now = Date.now()) {
+  const d = new Date(now);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+/** Small stable hash of a string (seeds the daily tasks and the shop's daily special). */
+export function hashString(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619);
+  return h >>> 0;
+}

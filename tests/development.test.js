@@ -31,7 +31,7 @@ class FakeStorage {
 }
 const resolved = resolveCreatures(creatures, animationSets, evolution);
 const content = { needs, creatures: resolved, personalities, eggs, food, items, evolution, preferences };
-const make = (storage = new FakeStorage(), version = 4) =>
+const make = (storage = new FakeStorage(), version = 5) =>
   new GameStateStore().init({ saveSystem: new SaveSystem({ key: 'g', version, storage, migrations: MIGRATIONS }), content });
 const T0 = Date.UTC(2026, 5, 1, 12);
 const newPet = (opts = {}) => {

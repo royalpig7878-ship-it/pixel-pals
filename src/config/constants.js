@@ -1,10 +1,10 @@
 // Global constants. Gameplay *content* lives in src/data; this file is for engine-level values.
 export const GAME_WIDTH = 480;
 export const GAME_HEIGHT = 270;
-export const GAME_VERSION = '0.5.0';
+export const GAME_VERSION = '0.6.0';
 
 export const SAVE_KEY = 'pixelpals.save';
-export const SAVE_VERSION = 4; // bump together with a new entry in GameState MIGRATIONS
+export const SAVE_VERSION = 5; // bump together with a new entry in GameState MIGRATIONS
 export const AUTOSAVE_INTERVAL_MS = 20_000;
 export const NEEDS_TICK_MS = 1_000;
 
@@ -46,6 +46,7 @@ export const SCENES = Object.freeze({
   UI: 'UI',
   HATCH: 'Hatch',
   NAMING: 'Naming',
+  MINIGAME: 'MiniGame',
 });
 
 export const EVENTS = Object.freeze({
@@ -66,6 +67,15 @@ export const EVENTS = Object.freeze({
   JOURNAL_TOGGLE: 'ui:journal',
   PET_CONDITION_CHANGED: 'pet:condition', // (condition, {event:'sick'|'recovered', type})
   INVENTORY_CHANGED: 'inventory:changed', // (itemId, count)
+  COINS_CHANGED: 'player:coins', // (coins, delta, reason)
+  ACHIEVEMENT_UNLOCKED: 'player:achievement', // (def)
+  DAILY_TASK_DONE: 'player:daily', // (def | null, {allDone, bonus})
+  NEW_DAY: 'player:newday', // ({bonus})
+  USE_ITEM: 'ui:useitem', // (itemId) the player used an item from the bag
+  SHOP_TOGGLE: 'ui:shop',
+  BAG_TOGGLE: 'ui:bag',
+  GAMES_MENU: 'ui:games', // ({resolve}) pick a mini-game at the arcade; resolve(gameId|null)
+  MINIGAME_DONE: 'minigame:done', // (result) the mini-game scene finished
   FOOD_MENU: 'ui:foodmenu', // ({resolve}) open the food picker; resolve(foodId|null)
   WAND_MODE: 'ui:wand', // (active) play-together mode started/ended
   UI_MODAL: 'ui:modal', // (open) a popup menu is open: the home ignores world input

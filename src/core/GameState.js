@@ -18,6 +18,13 @@ import {
   createPersonalityRecord, pickSecondary, secondaryFromUid, personalityRates, combineRates, observeBehavior,
   kindOf, enjoyment, recordPastime, createRelationship, markInteraction, streakBonus,
 } from '../systems/PersonalitySystem.js';
+import { earn, spend, ensureWallet } from '../systems/CurrencySystem.js';
+import { buy, shopDay } from '../systems/ShopSystem.js';
+import {
+  bump, checkAchievements, ensureDaily, checkDaily, dailyBonus, eventReward,
+} from '../systems/ProgressionSystem.js';
+import { cannotPlay, gameRewards, recordGame, playsToday } from '../systems/MiniGameSystem.js';
+import { dayKey } from '../systems/TimeSystem.js';
 
 const uid = (prefix) => `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
 
@@ -50,7 +57,7 @@ function createBaseData({ now, roomId, inventory = {} }) {
     meta: { createdAt: now, lastActive: now, lastTick: now, playSeconds: 0 },
     egg: null,
     pet: null,
-    player: { coins: 50, inventory },
+    player: { coins: 50, inventory, stats: {}, ledger: [], achievements: {}, daily: null, shop: null, minigames: {} },
     home: { currentRoom: roomId, rooms: {} },
     memories: [],
     settings: { musicVolume: 0.6, sfxVolume: 0.8, showHints: true },
@@ -106,6 +113,22 @@ export const MIGRATIONS = {
       },
     };
   },
+  // v4 -> v5 (Phase 6): progression. Coins were already saved; add stats, ledger, achievements,
+  // daily tasks, shop limits and mini-game records. Stats start at zero; achievements that read
+  // memories or the care streak unlock on the next check, so older pets get credit for them.
+  4: (data) => ({
+    ...data,
+    player: {
+      ...data.player,
+      coins: data.player?.coins ?? 50,
+      stats: { ...(data.player?.stats ?? {}) },
+      ledger: data.player?.ledger ?? [],
+      achievements: data.player?.achievements ?? {},
+      daily: data.player?.daily ?? null,
+      shop: data.player?.shop ?? null,
+      minigames: data.player?.minigames ?? {},
+    },
+  }),
 };
 
 const aOrAn = (w) => (/^[aeiou]/i.test(w) ? `an ${w}` : `a ${w}`);
@@ -273,6 +296,7 @@ export class GameStateStore {
     this.events.emit(EVENTS.NEEDS_CHANGED, this.pet.needs, before);
     this.#checkCondition(now);
     this.checkGrowth(now);
+    this.startDay(now);
   }
 
   /** Need-rate multipliers: creature x personality x growth stage x sickness. */
@@ -338,6 +362,15 @@ export class GameStateStore {
    */
   noteActivity(kind, { autonomous = false, behavior = null, byPlayer = false, now = Date.now() } = {}) {
     const out = { kind, favorite: false, discovered: false, personality: null };
+    if (kind && this.content.progression) {
+      const stats = this.player.stats;
+      bump(stats, `pastime:${kind}`);
+      if (byPlayer) {
+        bump(stats, `player:${kind}`);
+        if (this.content.preferences?.kinds[kind]?.evolution === 'play') bump(stats, 'played');
+      }
+      this.#progress(now);
+    }
     if (kind && this.content.preferences) {
       recordPastimeCategory(this.pet, this.content.preferences.kinds[kind]?.evolution);
       const r = recordPastime(this.pet, this.creature, this.content.preferences, kind);
@@ -444,11 +477,16 @@ export class GameStateStore {
     this.adjustNeeds(result.deltas, `eat:${foodId}`);
     recordMeal(this.pet, food, result, this.content.food, now);
     this.pet.stats.interactions += 1;
+    if (this.content.progression) {
+      bump(this.player.stats, 'meals');
+      bump(this.player.stats, `meal:${food.category}`);
+    }
     this.markInteraction(now);
     if (result.discovered) {
       this.addMemory('favorite_food', `${this.pet.name} loves ${food.name.toLowerCase()}! A new favourite food.`, { food: foodId }, now);
     }
     this.events.emit(EVENTS.INVENTORY_CHANGED, foodId, this.itemCount(foodId));
+    this.#progress(now);
     return { ...result, food };
   }
 
@@ -539,11 +577,150 @@ export class GameStateStore {
     const mem = { id: uid('mem'), type, at: now, text, ...extra };
     this.data.memories.push(mem);
     this.events.emit(EVENTS.MEMORY_ADDED, mem);
+    // discoveries and special events (growing up, birthdays...) earn coins
+    if (this.content.progression) {
+      const reward = eventReward(this.content.progression, type);
+      if (reward) this.earn(reward, `event:${type}`, now);
+      this.#progress(now);
+    }
     return mem;
   }
 
   hasMemory(type) {
     return this.data.memories.some((m) => m.type === type);
+  }
+
+  // ------------------------------------------------------------------ progression (Phase 6)
+  get player() { return ensureWallet(this.data.player); }
+  get coins() { return this.data.player.coins; }
+  get today() { return this.data.player.daily; }
+
+  earn(amount, reason = '', now = Date.now()) {
+    const n = earn(this.player, amount, reason, now, this.content.progression?.currency);
+    if (n) {
+      this.events.emit(EVENTS.COINS_CHANGED, this.coins, n, reason);
+      this.#progress(now);
+    }
+    return n;
+  }
+
+  spend(amount, reason = '', now = Date.now()) {
+    const ok = spend(this.player, amount, reason, now, this.content.progression?.currency);
+    if (ok) this.events.emit(EVENTS.COINS_CHANGED, this.coins, -Math.round(amount), reason);
+    return ok;
+  }
+
+  /** Count something for achievements and daily tasks. */
+  track(key, n = 1, now = Date.now()) {
+    bump(this.player.stats, key, n);
+    this.#progress(now);
+  }
+
+  /**
+   * Achievements and daily tasks. Rewards can complete further goals (coins earned...), so
+   * this loops until nothing new happens. Guarded against re-entry from earn().
+   */
+  #progress(now) {
+    const prog = this.content.progression;
+    if (!prog || this.inProgress || !this.data?.player) return;
+    this.inProgress = true;
+    try {
+      for (let guard = 0; guard < 10; guard++) {
+        const daily = checkDaily(this.data, prog);
+        const unlocked = checkAchievements(this.data, prog, now);
+        if (!daily.completed.length && !daily.allDone && !unlocked.length) break;
+        for (const def of daily.completed) {
+          earn(this.player, def.reward, `daily:${def.id}`, now, prog.currency);
+          this.events.emit(EVENTS.COINS_CHANGED, this.coins, def.reward, `daily:${def.id}`);
+          this.events.emit(EVENTS.DAILY_TASK_DONE, def, { allDone: false });
+        }
+        if (daily.allDone) {
+          const bonus = prog.daily.allDoneBonus;
+          earn(this.player, bonus, 'daily:all', now, prog.currency);
+          bump(this.player.stats, 'dailyAll');
+          this.events.emit(EVENTS.COINS_CHANGED, this.coins, bonus, 'daily:all');
+          this.events.emit(EVENTS.DAILY_TASK_DONE, null, { allDone: true, bonus });
+        }
+        for (const def of unlocked) {
+          earn(this.player, def.reward, `achievement:${def.id}`, now, prog.currency);
+          this.events.emit(EVENTS.COINS_CHANGED, this.coins, def.reward, `achievement:${def.id}`);
+          if (this.pet) {
+            const mem = { id: uid('mem'), type: 'achievement', at: now, text: `Achievement: ${def.name}! (${def.text})`, achievement: def.id };
+            this.data.memories.push(mem);
+            this.events.emit(EVENTS.MEMORY_ADDED, mem);
+          }
+          this.events.emit(EVENTS.ACHIEVEMENT_UNLOCKED, def);
+        }
+      }
+    } finally {
+      this.inProgress = false;
+    }
+  }
+
+  /** First update of a new local day: new daily tasks, shop limits reset, daily bonus. */
+  startDay(now = Date.now()) {
+    const prog = this.content.progression;
+    if (!prog || !this.pet) return null;
+    const day = dayKey(now);
+    if (!ensureDaily(this.data, prog, day)) return null;
+    shopDay(this.player, day);
+    const bonus = dailyBonus(prog, this.pet.relationship?.streak ?? 0);
+    this.earn(bonus, 'daily:bonus', now);
+    this.events.emit(EVENTS.NEW_DAY, { bonus, day });
+    this.#progress(now);
+    return { bonus, day };
+  }
+
+  /** Buy one item from the shop. */
+  buyItem(id, now = Date.now()) {
+    const day = dayKey(now);
+    const res = buy(this.content.shop, this.content, this.player, id, day, now);
+    if (!res.ok) return res;
+    bump(this.player.stats, 'bought');
+    this.events.emit(EVENTS.COINS_CHANGED, this.coins, -res.price, `buy:${id}`);
+    this.events.emit(EVENTS.INVENTORY_CHANGED, id, this.itemCount(id));
+    this.#progress(now);
+    return res;
+  }
+
+  /** Use a care item from the bag on the spot (vitamins; medicine goes through giveMedicine). */
+  useItem(id, now = Date.now()) {
+    const item = itemDef(this.content, id);
+    if (!item?.usable) return { refused: 'unusable' };
+    if (item.cures) return this.giveMedicine(id, now);
+    if (!consumeItem(this.inventory, this.content, id)) return { refused: 'none' };
+    this.adjustNeeds(item.effects ?? {}, `item:${id}`);
+    this.markInteraction(now);
+    this.events.emit(EVENTS.INVENTORY_CHANGED, id, this.itemCount(id));
+    return { used: true, deltas: item.effects };
+  }
+
+  /** Why the pet can't play a mini-game right now (null = it can). */
+  get cannotPlay() { return cannotPlay(this.pet, this.content.minigames); }
+
+  /**
+   * A mini-game ended with `score`: coins, maybe an item, needs, bests, memories, stats.
+   * @returns {{game, score, stars, coins, reduced, drop, needs, best, newBest}}
+   */
+  finishMiniGame(gameId, score, now = Date.now(), random = Math.random) {
+    const cfg = this.content.minigames;
+    const def = cfg.games[gameId];
+    if (!def) throw new Error(`Unknown mini-game '${gameId}'`);
+    const day = dayKey(now);
+    const r = gameRewards(def, cfg, score, playsToday(this.player, gameId, day), random);
+    const rec = recordGame(this.player, gameId, score, day);
+    const joy = this.enjoyment('minigame').multiplier;
+    this.adjustNeeds(scaleHappiness(r.needs, joy), `game:${gameId}`);
+    this.markInteraction(now);
+    if (r.drop) this.addItem(r.drop, 1);
+    bump(this.player.stats, 'games');
+    if (r.stars >= 3) bump(this.player.stats, 'stars3');
+    this.earn(r.coins, `game:${gameId}`, now);
+    const name = this.pet.name;
+    if (!this.hasMemory('first_minigame')) this.addMemory('first_minigame', `${name} played ${def.name} for the first time (score ${score}).`, { game: gameId }, now);
+    else if (rec.newBest && r.stars >= 2) this.addMemory('game_best', `New best in ${def.name}: ${score}!`, { game: gameId, score }, now);
+    this.noteActivity('minigame', { byPlayer: true, now });
+    return { game: gameId, score, ...r, best: rec.best, newBest: rec.newBest };
   }
 
   #catchUp(now) {
@@ -566,6 +743,7 @@ export class GameStateStore {
     this.events.emit(EVENTS.NEEDS_CHANGED, this.pet.needs, before, 'offline');
     this.#checkCondition(now);
     this.checkGrowth(now);
+    this.startDay(now);
     return { awaySeconds, before, after: sim.needs, wasSleeping, sleeping: sim.sleeping };
   }
 }

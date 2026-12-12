@@ -34,6 +34,10 @@ import {
 } from './art/ui.mjs';
 import { INK } from './art/palette.mjs';
 import { buildFoodIcons, FOOD_ICON_ORDER, buildDirtOverlay, buildFeatherWand, buildToyBasket } from './art/food.mjs';
+import {
+  buildArcadeSheet, buildToyChestSheet, buildBeanbag, buildToyBlocks, buildTrophyShelfSheet, buildRainbowRug,
+  buildWallpaperStars, buildFloorFoam, buildMeadow, buildGroundTile, buildClothTile, buildCardSheet, buildGameProps,
+} from './art/playroom.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'public', 'assets');
@@ -158,6 +162,21 @@ save('pets/overlay_dirt_40.png', buildDirtOverlay(40));
 save('ui/feather_wand.png', buildFeatherWand());
 save('furniture/toy_basket.png', buildToyBasket());
 
+// Phase 6: playroom, mini-games
+save('furniture/arcade_cabinet.png', buildArcadeSheet());
+save('furniture/toy_chest.png', buildToyChestSheet());
+save('furniture/beanbag.png', buildBeanbag());
+save('furniture/toy_blocks.png', buildToyBlocks());
+save('furniture/trophy_shelf.png', buildTrophyShelfSheet());
+save('furniture/rug_rainbow.png', buildRainbowRug());
+save('rooms/wallpaper_stars.png', buildWallpaperStars());
+save('rooms/floor_foam.png', buildFloorFoam());
+save('backgrounds/minigame_meadow.png', buildMeadow());
+save('backgrounds/minigame_ground.png', buildGroundTile());
+save('backgrounds/minigame_cloth.png', buildClothTile());
+save('ui/cards.png', buildCardSheet());
+save('ui/game_props.png', buildGameProps());
+
 // Frame-index reference, written next to the art so artists know the layout to keep.
 const petRows = Object.entries(ANIMATIONS).map(([name, frames], row) => `| ${row} | ${name} | ${frames.length} |`).join('\n');
 saveText('ASSETS.md', `# Generated placeholder assets
@@ -218,6 +237,18 @@ ${FX_ORDER.map((k, i) => `${i}: ${k}`).join(', ')}
 - food_bowl.png - 22x12: 0 empty, 1 full
 - tv_stand.png - 54x56: 0 off, 1-2 on (alternating picture)
 - toy_ball.png, toy_duck.png, toy_yarn.png - 12x12: 4-frame roll
+- arcade_cabinet.png: 0-1 attract screen (animation), 2 playing (Phase 6)
+- toy_chest.png: 0 closed, 1 open
+- trophy_shelf.png: 0-4 = 0, 1, 3, 6, 10+ achievements ("trophyStates")
+
+## ui/cards.png - 30x36 frames (Phase 6, Memory Match)
+0: back, 1: face (a food icon is drawn on top), 2: matched face
+
+## ui/game_props.png - 16x16 frames (Phase 6 mini-games)
+0: berry, 1: golden berry, 2: pebble, 3: star, 4: toy block
+
+## backgrounds/minigame_*.png (Phase 6)
+minigame_meadow.png 480x270 (grass top at y 222); minigame_ground.png and minigame_cloth.png are tiles
 
 ## furniture/nightstand_lamp.png - 28x50 frames
 0: lamp on, 1: lamp off

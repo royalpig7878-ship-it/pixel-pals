@@ -1,0 +1,90 @@
+{
+  "_doc": "Mini-games (Phase 6). Coins = min(maxCoins, round(score*coinsPerPoint)); after fullRewardPlays per day coins are multiplied by reducedMultiplier. Needs are applied once per game (happiness scaled by how much the pet enjoys games). Drops roll at 2+ stars.",
+  "minEnergy": 15,
+  "fullRewardPlays": 5,
+  "reducedMultiplier": 0.5,
+  "dropChance": {
+    "2": 0.35,
+    "3": 0.7
+  },
+  "games": {
+    "berry_catch": {
+      "name": "Berry Catch",
+      "order": 1,
+      "icon": 13,
+      "description": "Move {name} to catch falling fruit. Golden ones are worth 3. Dodge the pebbles!",
+      "controls": "Arrows / A D or drag",
+      "seconds": 40,
+      "stars": [
+        12,
+        24,
+        36
+      ],
+      "coinsPerPoint": 0.8,
+      "maxCoins": 30,
+      "needs": {
+        "happiness": 8,
+        "affection": 3,
+        "energy": -8,
+        "hunger": -4
+      },
+      "drops": {
+        "banana": 3,
+        "berry_tart": 2,
+        "golden_honey": 1
+      }
+    },
+    "memory_match": {
+      "name": "Memory Match",
+      "order": 2,
+      "icon": 10,
+      "description": "Turn over two cards at a time and find all 6 pairs in as few tries as you can.",
+      "controls": "Tap cards / arrows + Enter",
+      "pairs": 6,
+      "seconds": 90,
+      "stars": [
+        30,
+        45,
+        55
+      ],
+      "coinsPerPoint": 0.5,
+      "maxCoins": 30,
+      "needs": {
+        "happiness": 6,
+        "affection": 4,
+        "energy": -4
+      },
+      "drops": {
+        "crunchy_biscuit": 3,
+        "warm_milk": 2,
+        "star_candy": 1
+      }
+    },
+    "hop_hop": {
+      "name": "Hop Hop",
+      "order": 3,
+      "icon": 15,
+      "description": "{name} runs on its own. Jump over the blocks and grab the stars!",
+      "controls": "Tap / Space / Up to jump",
+      "seconds": 60,
+      "stars": [
+        8,
+        16,
+        25
+      ],
+      "coinsPerPoint": 1,
+      "maxCoins": 30,
+      "needs": {
+        "happiness": 9,
+        "affection": 2,
+        "energy": -10,
+        "hunger": -5
+      },
+      "drops": {
+        "jelly_cube": 2,
+        "star_candy": 2,
+        "rainbow_fruit": 1
+      }
+    }
+  }
+}

@@ -5,6 +5,8 @@
 // one of its traits' signature behaviours on its own the player gets a clue, then a hint, then
 // the reveal. Traits shape behaviour weights, need rates and which pastimes it enjoys most.
 
+import { dayKey } from './TimeSystem.js';
+
 export function createPersonalityRecord(primary, secondary = null) {
   return {
     primary,
@@ -145,7 +147,6 @@ export function recordPastime(pet, creature, prefs, kind) {
 export const dislikes = (creature, foodId) => !!creature?.dislikedFoods?.includes(foodId);
 
 // ------------------------------------------------------------------ relationship
-const dayKey = (now) => new Date(now).toISOString().slice(0, 10);
 
 export function createRelationship() {
   return { streak: 0, best: 0, lastDay: '', days: [] };

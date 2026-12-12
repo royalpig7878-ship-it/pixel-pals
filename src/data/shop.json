@@ -1,0 +1,121 @@
+{
+  "_doc": "Shop listing (Phase 6). Prices in coins. perDay limits how many can be bought each day. One item per day is the daily special. Furniture, decorations, wallpapers and flooring join in Phase 7.",
+  "tabs": [
+    {
+      "id": "food",
+      "label": "Food"
+    },
+    {
+      "id": "treats",
+      "label": "Treats"
+    },
+    {
+      "id": "care",
+      "label": "Care"
+    },
+    {
+      "id": "toys",
+      "label": "Toys"
+    }
+  ],
+  "dailySpecial": {
+    "discount": 0.5,
+    "tabs": [
+      "food",
+      "treats"
+    ]
+  },
+  "stock": {
+    "meat_patty": {
+      "tab": "food",
+      "price": 10
+    },
+    "fish_bites": {
+      "tab": "food",
+      "price": 10
+    },
+    "mushroom_stew": {
+      "tab": "food",
+      "price": 12
+    },
+    "roast_veggies": {
+      "tab": "food",
+      "price": 8
+    },
+    "carrot": {
+      "tab": "food",
+      "price": 5
+    },
+    "clover_salad": {
+      "tab": "food",
+      "price": 6
+    },
+    "spicy_pepper": {
+      "tab": "food",
+      "price": 6
+    },
+    "banana": {
+      "tab": "food",
+      "price": 5
+    },
+    "crunchy_biscuit": {
+      "tab": "food",
+      "price": 6
+    },
+    "warm_milk": {
+      "tab": "food",
+      "price": 6
+    },
+    "mud_pie": {
+      "tab": "food",
+      "price": 7
+    },
+    "berry_tart": {
+      "tab": "treats",
+      "price": 14
+    },
+    "jelly_cube": {
+      "tab": "treats",
+      "price": 12
+    },
+    "star_candy": {
+      "tab": "treats",
+      "price": 15
+    },
+    "sweet_syrup": {
+      "tab": "treats",
+      "price": 12
+    },
+    "moon_cheese": {
+      "tab": "treats",
+      "price": 45,
+      "perDay": 1
+    },
+    "golden_honey": {
+      "tab": "treats",
+      "price": 50,
+      "perDay": 1
+    },
+    "rainbow_fruit": {
+      "tab": "treats",
+      "price": 60,
+      "perDay": 1
+    },
+    "medicine": {
+      "tab": "care",
+      "price": 20
+    },
+    "vitamins": {
+      "tab": "care",
+      "price": 15
+    },
+    "squeaky_mouse": {
+      "tab": "toys",
+      "price": 60
+    },
+    "bubble_wand": {
+      "tab": "toys",
+      "price": 90
+    }
+  }
+}

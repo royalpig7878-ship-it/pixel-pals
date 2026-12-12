@@ -14,7 +14,54 @@
         "happiness": -2
       },
       "cures": true,
-      "description": "Yucky, but it makes sick pets feel better."
+      "description": "Yucky, but it makes sick pets feel better.",
+      "usable": true
+    },
+    "vitamins": {
+      "name": "Vitamins",
+      "category": "care",
+      "icon": 21,
+      "effects": {
+        "health": 10,
+        "energy": 5
+      },
+      "usable": true,
+      "description": "A chewy daily vitamin. Gives a little health and energy."
+    },
+    "squeaky_mouse": {
+      "name": "Squeaky Mouse",
+      "category": "toy",
+      "icon": 22,
+      "durable": true,
+      "maxOwned": 1,
+      "play": {
+        "happiness": 8,
+        "energy": -2,
+        "seconds": [
+          5000,
+          7000
+        ],
+        "fx": "note"
+      },
+      "description": "Squeak! A toy to play with anywhere. Never wears out."
+    },
+    "bubble_wand": {
+      "name": "Bubble Wand",
+      "category": "toy",
+      "icon": 23,
+      "durable": true,
+      "maxOwned": 1,
+      "play": {
+        "happiness": 10,
+        "affection": 3,
+        "energy": -3,
+        "seconds": [
+          6000,
+          8000
+        ],
+        "fx": "bubble"
+      },
+      "description": "Blow bubbles for your pet to chase and pop."
     }
   }
 }

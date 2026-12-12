@@ -8,6 +8,7 @@ import { UIScene } from '../scenes/UIScene.js';
 import { EggSelectScene } from '../scenes/EggSelectScene.js';
 import { HatchScene } from '../scenes/HatchScene.js';
 import { NamingScene } from '../scenes/NamingScene.js';
+import { MiniGameScene } from '../scenes/MiniGameScene.js';
 
 export const gameConfig = {
   type: Phaser.AUTO,
@@ -31,5 +32,5 @@ export const gameConfig = {
   disableContextMenu: true,
   banner: false,
   // Order = render order for scenes running together: Hatch/Naming draw over Home + UI.
-  scene: [BootScene, PreloadScene, MainMenuScene, EggSelectScene, HomeScene, UIScene, HatchScene, NamingScene],
+  scene: [BootScene, PreloadScene, MainMenuScene, EggSelectScene, HomeScene, UIScene, HatchScene, NamingScene, MiniGameScene],
 };

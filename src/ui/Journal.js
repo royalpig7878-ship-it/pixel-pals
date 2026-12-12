@@ -5,12 +5,14 @@ import { animKey } from '../systems/AnimationSystem.js';
 import { formatAge, formatDuration } from '../systems/TimeSystem.js';
 import { nextStageInfo, formScores } from '../systems/EvolutionSystem.js';
 import { personalityLabel } from '../systems/PersonalitySystem.js';
+import { dailyProgress, achievementProgress, fillName } from '../systems/ProgressionSystem.js';
+import { frameIndex } from '../data/index.js';
 import { NineSlice } from './NineSlice.js';
 import { PixelText } from './PixelText.js';
 import { PixelButton } from './PixelButton.js';
 
 const X = 24, Y = 14, W = GAME_WIDTH - 48, H = GAME_HEIGHT - 28;
-const TABS = [['profile', 'Profile'], ['memories', 'Memories'], ['likes', 'Likes']];
+const TABS = [['profile', 'Profile'], ['memories', 'Memories'], ['likes', 'Likes'], ['awards', 'Awards']];
 const LIST_TOP = Y + 32, LIST_BOTTOM = Y + H - 26;
 const lineH = (text) => (text.length > 62 ? 22 : 13);
 
@@ -231,6 +233,45 @@ export class Journal {
     y += 24;
     this.text(X + 12, y, 'Tip: favourites are discovered by trying things. Watch what makes', { maxWidth: W - 24 });
     this.text(X + 12, y + 11, `${pet.name} happiest, and what it does when left alone.`, { maxWidth: W - 24 });
+  }
+
+  // ------------------------------------------------------------------ awards (Phase 6)
+  awards() {
+    const s = this.scene;
+    const prog = gameState.content.progression;
+    const name = gameState.pet.name;
+    let y = Y + 32;
+    const daily = dailyProgress(gameState.data, prog);
+    const allDone = gameState.data.player.daily?.allDone;
+    this.text(X + 12, y, allDone ? `Today's tasks: all done! (+${prog.daily.allDoneBonus} bonus)` : `Today's tasks (all done: +${prog.daily.allDoneBonus} bonus)`);
+    y += 12;
+    for (const t of daily) {
+      this.content.add(s.add.image(X + 18, y + 3, 'icons', frameIndex('icons', t.done ? 'star' : 'scroll')).setAlpha(t.done ? 1 : 0.8));
+      this.text(X + 28, y, fillName(t.def.text, name));
+      this.bar(X + 230, y + 1, 70, t.value / t.goal, t.done ? COLORS.gold : COLORS.peach);
+      this.text(X + 306, y, `${t.value}/${t.goal}`);
+      this.text(X + 340, y, `+${t.def.reward}`);
+      y += 11;
+    }
+    y += 6;
+    const list = prog.achievements;
+    const got = list.filter((a) => gameState.data.player.achievements?.[a.id]).length;
+    this.text(X + 12, y, `Achievements ${got}/${list.length}`);
+    y += 12;
+    list.forEach((a, i) => {
+      const p = achievementProgress(gameState.data, a);
+      const ax = X + 12 + (i % 2) * 206, ay = y + Math.floor(i / 2) * 11;
+      this.content.add(s.add.image(ax + 5, ay + 3, 'icons', frameIndex('icons', 'trophy')).setAlpha(p.done ? 1 : 0.25));
+      const label = this.text(ax + 13, ay, a.name);
+      label.setAlpha(p.done ? 1 : 0.75);
+      this.bar(ax + 102, ay + 1, 54, p.done ? 1 : p.value / p.goal, p.done ? COLORS.gold : COLORS.peach);
+      if (!p.done) this.text(ax + 160, ay, `${p.value}/${p.goal}`);
+      // hover shows what it is for
+      const hit = s.add.zone(ax, ay - 1, 200, 10).setOrigin(0).setInteractive();
+      hit.on('pointerover', () => this.hint?.setText(`${a.name}: ${a.text}  Reward ${a.reward} coins${p.done ? '  (done)' : ''}`));
+      this.content.add(hit);
+    });
+    this.hint = this.text(X + 12, Y + H - 14, 'Point at an achievement to see what it is for.');
   }
 
   close() {

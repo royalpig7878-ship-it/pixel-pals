@@ -3,7 +3,7 @@
 A pixel-art virtual pet simulator built with **Phaser 3.90**, **Vite 8** and plain JavaScript (ES modules).
 Internal resolution **480×270**, scaled by whole numbers where possible.
 
-Current status: **Phase 2 (Creature system) complete.** See `TODO.md` for what comes next.
+Current status: **Phase 6 (Progression) complete.** See `TODO.md` for what comes next.
 
 ---
 
@@ -33,11 +33,17 @@ Add `?debug` to the URL for the debug overlay and keys (see below).
 | Walk somewhere | Tap the floor | Arrows / WASD (direct control) |
 | Pet your creature | Tap the creature | Space |
 | Use furniture | Tap it (a pointer appears on hover) | E (nearest object) |
-| Go to another room | Tap a door, or the house button (bottom left) | 1–4, or M for the room menu |
+| Go to another room | Tap a door, or the house button (bottom left) | 1–5, or M for the room menu |
 | Activities menu | Paw button (bottom left); `<` `>` browse other rooms | Q; Left/Right browse rooms; Esc closes |
 | Pick a food (feeding) | Tap a food in the pantry grid; "Not now" cancels | Arrows + Enter/Space/E; Esc cancels |
 | Play together (feather wand) | Move / drag the pointer | Arrows / WASD move the feather; Space or E stops |
-| Pet journal (profile, memories, likes) | Book button (bottom left); tabs; `<` `>` turn pages | J; Left/Right tabs; Up/Down pages; Esc closes |
+| Pet journal (profile, memories, likes, awards) | Book button (bottom left); tabs; `<` `>` turn pages | J; Left/Right tabs; Up/Down pages; Esc closes |
+| Bag (use food, care items, toys) | Bag button (bottom left); tabs; tap an item, then Feed / Use / Play | B; Tab / Q / E switch tabs; arrows + Enter; Esc closes |
+| Shop | Shop button (bottom left) or the coin counter | C; same keys as the bag |
+| Mini-games | Tap the arcade in the Playroom, pick a game | Choose with arrows + Enter; Esc quits a game |
+| Berry Catch | Tap / drag where the pet should go | Left/Right or A/D |
+| Memory Match | Tap cards | Arrows move the cursor, Enter/Space turns a card |
+| Hop Hop | Tap anywhere to jump | Space / Up / W |
 | Tidy up a knocked-over plant | Tap it | E when nearby |
 | Pause menu | Menu button (bottom right) | Esc or P |
 | Menus | Tap buttons | Arrows + Enter/Space |
@@ -50,7 +56,10 @@ Furniture actions: **bed** = nap (menu: "Go to bed" for a full night's sleep), *
 **lamps / sconce / pendant** = light switch, **window** = gaze outside, **doors** = go to the next room,
 everything else = investigate. Tapping a sleeping pet wakes it (it is grumpy about it).
 
-Rooms: Bedroom ↔ Bathroom, Bedroom ↔ Living Room ↔ Kitchen. Choosing a room or an activity in
+**Arcade cabinet** = mini-games, **toy chest** = play with an owned toy, **beanbag** = rest
+(Playroom, Phase 6).
+
+Rooms: Bedroom ↔ Bathroom, Bedroom ↔ Living Room ↔ Kitchen ↔ Playroom. Choosing a room or an activity in
 another room makes the pet walk there door by door.
 
 ### Debug mode (`?debug`)
@@ -99,9 +108,12 @@ src/
     preferences.json        Pastime kinds (which furniture actions count as what), favourite discovery rules
     needs.json              Need rates, colours, icons, health/sleep/offline rules, care/sickness/dirt/request rules
     food.json               Foods (category, icon, effects, tags), categories, starter pantry, fridge finds
-    items.json              Care items (medicine)
+    items.json              Care items (medicine, vitamins) and toys (squeaky mouse, bubble wand)
+    shop.json               Shop tabs, prices, daily limits for rare foods, daily special discount
+    progression.json        Coin rewards (daily bonus, special events), daily task pool, achievements
+    minigames.json          Mini-game rules: length, star thresholds, coin rates, need effects, item drops
     furniture.json          Furniture: texture, frames/animations, layer, footprint, approach, actions + activity configs
-    rooms.json              4 rooms: surfaces, walkable area, lighting, ambience, furniture + doors, activities
+    rooms.json              5 rooms: surfaces, walkable area, lighting, ambience, furniture + doors, activities
     assets.json             Shared asset manifest + named frame indices
     index.js                Data export + frameIndex(sheet, name)
   systems/
@@ -117,6 +129,10 @@ src/
     CareSystem.js           Pure care rules: feeding, boredom, dirt, sickness, medicine, requests (tested)
     EvolutionSystem.js      Pure aging, stages, care log, evolution metrics/scores/form choice, birthdays (tested)
     PersonalitySystem.js    Pure personality record + discovery, blended weights, pastimes/favourites, care streak (tested)
+    CurrencySystem.js       Pure wallet: earn/spend with a short ledger and lifetime totals (tested)
+    ShopSystem.js           Pure shop rules: daily special, prices, limits, buying (tested)
+    ProgressionSystem.js    Pure stats, daily tasks (seeded per local day), achievements, event rewards (tested)
+    MiniGameSystem.js       Pure mini-game rules: who can play, stars, rewards, bests, memory board/score (tested)
     BehaviorSystem.js       Autonomous pet AI, player commands, activities, feeding/bath/bedtime/medicine/wand flows, travel
   entities/
     Pet.js                  On-screen view of the pet (sprite, shadow, emotes, thought bubbles, care look, movement)
@@ -131,6 +147,11 @@ src/
     UIScene.js              HUD overlay: name/age, needs or incubation, room/activity buttons, banners, toasts, pause
     HatchScene.js           Hatching cutscene + creature reveal over the paused home
     NamingScene.js          Name entry (on-screen + physical keyboard); performs the hatch
+    MiniGameScene.js        Mini-game shell over the paused home: intro, countdown, HUD, results
+  minigames/
+    BerryCatch.js           Catch falling fruit, dodge pebbles
+    MemoryMatch.js          Turn over cards, find the 6 pairs
+    HopHop.js               Auto-runner: jump over blocks, grab stars, 3 hearts
   ui/
     PixelText.js            Crisp bitmap text with drop shadow, whole-pixel alignment
     NineSlice.js            Renderer-agnostic 9-slice panels
@@ -140,7 +161,11 @@ src/
     RarityStars.js          1-4 star rarity display
     HomeMenus.js            Room picker + contextual activity menu popups
     FoodMenu.js             Food picker grid (feeding); favourites ♥, known dislikes x
-    Journal.js              Pet journal: profile (age, next stage, personality, streak, evolution leaning), memories, likes
+    Journal.js              Pet journal: profile, memories, likes, awards (daily tasks + achievements)
+    ItemBrowser.js          Shared item-grid modal (tabs, info box, action button) for the bag and shop
+    BagMenu.js              Inventory: feed, use or play with what you own
+    ShopMenu.js             Shop: prices, daily special, sold out / owned / too expensive
+    GameMenu.js             Arcade game picker (bests, fewer-coins notice)
 ```
 
 ---
@@ -348,6 +373,42 @@ Personality-specific behaviours: zoomies, snooping in cupboards/fridge, knocking
 (persisted per room until the player tidies up), hiding behind furniture, flopping for a floor nap,
 exploring other rooms, startles, cuddle requests (petting then is worth more), boredom.
 
+### ADR-22: Coins, shop and the bag (Phase 6)
+One currency, `player.coins`, changed only through `GameState.earn/spend` (CurrencySystem keeps a
+30-entry ledger and lifetime totals for achievements). Coins come from mini-games, the daily bonus
+(10 + 2 per care-streak day, max +20), daily tasks, achievements and special events/discoveries
+(memories listed in `progression.json` `eventRewards`: growing up, evolving, birthdays, discovering
+a favourite or the personality, streak milestones), so they reward caring, not grinding.
+The shop sells what Phase 6 can use: foods, treats, care items, toys. Staples (kibble, apples) stay
+free and unlimited; rare foods are limited per day; toys are bought once and never wear out. One
+food/treat a day is the special at half price (picked from a hash of the local date, so it is the
+same all day and the same after a reload). Furniture, wallpaper, flooring, decorations and
+accessories go in with Phase 7 customization. The bag shows everything owned: foods are served in
+the kitchen bowl (the pet walks there), care items are used on the spot, toys are played anywhere.
+
+### ADR-23: Daily tasks and achievements derive from stats (Phase 6)
+GameState counts events in `player.stats` (`meals`, `meal:<category>`, `player:<pastime>`,
+`games`, `stars3`, `bought`, `coinsEarned`...). Daily tasks (3 a day from a pool, seeded by the
+local date, never two on the same stat) store the stat's value at the start of the day and are done
+when it has risen by the goal. Achievements are goals over the same stats plus derived values
+(`memory:<type>`, `best:<game>`, `streak`), so old saves earn what they already deserve on first
+load. Each unlock pays coins, adds an achievement memory and a toast, and fills the trophy shelf.
+All checks run in one `#progress()` pass after anything that changes stats.
+
+### ADR-24: Mini-games are separate scenes that only report points (Phase 6)
+The arcade launches `MiniGameScene` over the paused HomeScene (UI hidden); the game module gets a
+small context (`makePet`, `addPoints`, `setStatus`, `finish`) and knows nothing about rewards.
+`GameState.finishMiniGame(game, score)` turns the score into stars, coins, need changes (scaled by
+stars and by whether the pet enjoys mini-games), a possible item drop (2+ stars), bests, memories
+and stats. Tired (energy < 15), sleeping or sick pets refuse to play. Coins are halved after 5 plays
+of the same game per day, so the arcade is fun but not the best way to earn. A new game is a module
+in `src/minigames/` plus an entry in `minigames.json`.
+
+### ADR-8e: Save version 5
+`SAVE_VERSION` is 5. `MIGRATIONS[4]` adds `player.stats`, `ledger`, `achievements`, `daily`, `shop`
+and `minigames` and keeps coins and inventory. The first load of a day pays the daily bonus and
+picks the day's tasks; achievements already earned are unlocked (and paid) on that load.
+
 ### ADR-8d: Save version 4
 `SAVE_VERSION` is 4. `MIGRATIONS[3]` rebuilds `pet.personality` as the discovery record (keeps the
 primary and the old revealed flag; the secondary comes from a hash of the pet uid, so it is stable),
@@ -399,7 +460,20 @@ in each personality's `behaviorWeights` (add it to `signatures` if it should rev
 and map it to a pastime kind in `preferences.json` (`"name"` or `"furniture_id:action"`) so it
 counts towards evolution and favourites.
 
-**Add a care item:** add it to `items.json` and its icon to the end of `tools/art/food.mjs`.
+**Add a care item or toy:** add it to `items.json` (care items: `usable` + `effects`; toys:
+`"category": "toy"`, `maxOwned: 1`, `play` effects) and its icon to the end of
+`tools/art/food.mjs`; add toys to the `toys` pastime in `preferences.json`. Sell it by adding it to
+`shop.json` `stock` (tab, price, optional `perDay`).
+
+**Add a mini-game:** write a class in `src/minigames/` with `constructor(scene, ctx)`, `start()`,
+`update(dt)`, `stop()`, `destroy()` (call `ctx.addPoints(n)` and `ctx.finish()`; set `endText` for a
+custom end message), register it in `MiniGameScene`'s `GAMES` map and add its rules to
+`minigames.json` (name, description, controls, seconds, `stars`, `coinsPerPoint`, `maxCoins`,
+`needs`, `drops`). It appears in the arcade menu automatically.
+
+**Add a daily task or achievement:** add an entry to `progression.json` (`stat`, `goal`, `reward`,
+text). Stats are counted in GameState (`track()`); `tests/progression.test.js` checks ids and
+game names.
 
 **Add a room:** add an entry to `rooms.json` with `name`, `order`, `surfaces` (tile textures),
 `walkable`, `spawn`, `lighting`, `furniture` and `activities`. Connect it by placing a door in it
@@ -427,6 +501,11 @@ Everything in `public/assets/` is generated placeholder pixel art:
 | `ui/*.png` | Need icons (+ journal book icon), emote bubbles (incl. thought, sick, yuck), particles (incl. stink, fly), 9-slice panels and buttons, pointer, logo, favicon |
 | `ui/food.png` (Phase 4, `tools/art/food.mjs`) | 20 food icons + medicine (16×16) |
 | `pets/overlay_dirt.png`, `ui/feather_wand.png`, `furniture/toy_basket.png` | Dirt overlay (grubby/filthy), feather wand, toy basket |
+| `ui/food.png` (Phase 6) | + vitamins, squeaky mouse, bubble wand icons; `ui/icons.png` + bag, shop, trophy, scroll |
+| `furniture/*.png` (Phase 6, `tools/art/playroom.mjs`) | Arcade cabinet (attract animation + playing frame), toy chest (closed/open), beanbag, toy blocks, trophy shelf (5 fill levels), rainbow rug |
+| `rooms/wallpaper_stars.png`, `floor_foam.png` | Playroom surfaces |
+| `backgrounds/minigame_meadow.png`, `minigame_ground.png`, `minigame_cloth.png` | Mini-game backdrops (meadow, scrolling ground tile, tablecloth tile) |
+| `ui/cards.png`, `ui/game_props.png` | Memory cards (back/face/matched); berry, golden berry, pebble, star, toy block |
 | `fonts/pixel*.png/.xml` | 5×7 bitmap font (generated) |
 
 No emojis or vector art are used in game; all visuals are PNG pixel art on one shared palette
@@ -673,10 +752,59 @@ Bugs found and fixed during testing:
 
 ---
 
+## Phase 6 – completed features
+
+- **Coins** with a counter on the HUD (tap it for the shop; rising +N / −N numbers). Earned from
+  mini-games, a daily bonus that grows with the care streak, daily tasks, achievements and special
+  events/discoveries.
+- **Shop** (C / shop button): food, treats, care (medicine, new vitamins) and toys (new squeaky
+  mouse, bubble wand); daily half-price special, rare foods limited per day, toys owned once.
+- **Bag** (B / bag button): everything owned. Feed from it (the pet walks to the bowl), use care
+  items, play with toys anywhere.
+- **Playroom** (5th room, door in the kitchen): starry wallpaper, foam floor, arcade cabinet, toy
+  chest, beanbag, toy blocks, rainbow rug and a trophy shelf that fills with achievements.
+- **Mini-games** at the arcade: Berry Catch, Memory Match, Hop Hop. Intro card, countdown, score,
+  1–3 stars, coins, occasional food drops, happiness/affection (and energy cost); bests; first-game
+  and new-best memories. Tired, sleeping or sick pets refuse.
+- **Daily tasks** (3 a day + all-done bonus) and **19 achievements**, shown on the journal's new
+  Awards tab with progress bars; toasts, memories and coins on completion.
+- Save version 5 with migration; 105 unit tests (+16 in `tests/progression.test.js`).
+
+### Phase 6 test log (2026-12-11)
+
+Verified in the browser pane (stepped game loop with a fake clock), on the Phase 5 save:
+- v4 → v5 migration: daily bonus paid, tasks picked, Growing Up and Metamorphosis unlocked
+  retroactively (142 coins).
+- Shop: bought the squeaky mouse (142 → 82), shown as Owned; info box and button readable.
+- Bag: played with the mouse (+happiness, first-toy memory); a carrot from the bag sent the pet
+  to the kitchen bowl to eat it.
+- Playroom: walked in through the kitchen door; trophy shelf matched the achievement count; arcade
+  attract animation.
+- Berry Catch (scripted player): 30 points, 2 stars, +24 coins, new best, Game On + Berry Picker
+  achievements, first-mini-game memory; home and HUD resumed afterwards.
+- Memory Match: one wrong pair then all pairs, 58 points (60 − 2), 3 stars, Sharp Memory.
+- Hop Hop: jumping run scored; without jumping the 3 hearts ran out ("Out of hearts").
+- Quitting a game mid-play returns home with no rewards; a tired pet refuses the arcade; the toy
+  chest opens and a toy is played. Journal Awards tab; phone-sized viewport; no console errors.
+
+Bugs found and fixed during testing:
+- Shop/bag info text was dark on a dark box, and the action button had no label.
+- Arcade menu icons overlapped the button labels; the menu is now wider.
+- Each game was created before the HUD it writes to, so starting one crashed and left the home
+  paused. Fixed the order, and a game that fails to start now returns to the home.
+- The mini-game scene is reused, and its "closing" flag was never reset, so after the first game a
+  later game could not be closed. Per-run flags are now reset on every start.
+
+---
+
 ## Known issues / limitations
 
-- Medicine and non-staple foods can only be restocked by fridge finds until the shop (Phase 6);
-  a sick pet without medicine still recovers on its own with good care.
+- Mini-game balance (star thresholds, coin rates, prices) is first-pass; tune in `minigames.json`,
+  `shop.json` and `progression.json` after real play.
+- The shop sells no furniture, wallpaper, flooring, decorations or accessories yet (Phase 7).
+- The garden from the brief is not built yet; the playroom came first because it hosts the
+  mini-games (garden planned with Phase 7 customization).
+- Mini-games have no sound yet (Phase 8).
 - "Lights out" makes no visible difference in daytime, so bedtime only switches lights off after dark.
 - When the Browser pane / tab is hidden the game runs at a few fps (browser throttling); timers are
   wall-clock based so the simulation stays correct.

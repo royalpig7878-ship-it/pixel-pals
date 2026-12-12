@@ -651,8 +651,18 @@
       {
         "uid": "kitchen_plant",
         "id": "plant_monstera",
-        "x": 446,
+        "x": 318,
         "y": 176
+      },
+      {
+        "uid": "kitchen_door_play",
+        "id": "door_white",
+        "x": 452,
+        "y": 158,
+        "door": {
+          "to": "playroom",
+          "arrive": "play_door_kitchen"
+        }
       }
     ],
     "ambient": {
@@ -680,6 +690,171 @@
         "label": "Look outside",
         "furniture": "kitchen_window",
         "action": "gaze"
+      }
+    ]
+  },
+  "playroom": {
+    "name": "Playroom",
+    "order": 5,
+    "description": "Mini-games, toys and fun.",
+    "unlocked": true,
+    "surfaces": {
+      "wallpaper": {
+        "texture": "wallpaper_stars",
+        "top": 0,
+        "bottom": 112
+      },
+      "wainscot": {
+        "texture": "wainscot_cream",
+        "top": 112,
+        "bottom": 148
+      },
+      "molding": {
+        "texture": "trim_molding",
+        "top": 0
+      },
+      "baseboard": {
+        "texture": "trim_baseboard",
+        "top": 148
+      },
+      "floor": {
+        "texture": "floor_foam",
+        "top": 158,
+        "bottom": 270
+      },
+      "shading": "shading_default"
+    },
+    "walkable": {
+      "x1": 18,
+      "y1": 178,
+      "x2": 462,
+      "y2": 258
+    },
+    "spawn": [
+      240,
+      222
+    ],
+    "lighting": {
+      "lightBeam": {
+        "x": 142,
+        "y": 116,
+        "phases": [
+          "morning",
+          "day"
+        ]
+      },
+      "overlay": {
+        "morning": {
+          "color": "#ffd9a0",
+          "alpha": 0.06
+        },
+        "day": {
+          "color": "#ffffff",
+          "alpha": 0
+        },
+        "evening": {
+          "color": "#ff7a5a",
+          "alpha": 0.14
+        },
+        "night": {
+          "color": "#161238",
+          "alpha": 0.44
+        }
+      }
+    },
+    "ambient": {
+      "dustMotes": true
+    },
+    "furniture": [
+      {
+        "uid": "play_door_kitchen",
+        "id": "door_white",
+        "x": 44,
+        "y": 158,
+        "door": {
+          "to": "kitchen",
+          "arrive": "kitchen_door_play"
+        }
+      },
+      {
+        "uid": "play_window",
+        "id": "window_curtained",
+        "x": 176,
+        "y": 104
+      },
+      {
+        "uid": "play_trophies",
+        "id": "trophy_shelf",
+        "x": 272,
+        "y": 88
+      },
+      {
+        "uid": "play_sconce",
+        "id": "wall_sconce",
+        "x": 334,
+        "y": 74
+      },
+      {
+        "uid": "play_rug",
+        "id": "rug_rainbow",
+        "x": 236,
+        "y": 238
+      },
+      {
+        "uid": "play_chest",
+        "id": "toy_chest",
+        "x": 112,
+        "y": 186
+      },
+      {
+        "uid": "play_blocks",
+        "id": "toy_blocks",
+        "x": 204,
+        "y": 186
+      },
+      {
+        "uid": "play_beanbag",
+        "id": "beanbag",
+        "x": 312,
+        "y": 198
+      },
+      {
+        "uid": "play_arcade",
+        "id": "arcade_cabinet",
+        "x": 406,
+        "y": 184
+      },
+      {
+        "uid": "play_ball",
+        "id": "toy_ball",
+        "x": 180,
+        "y": 236
+      }
+    ],
+    "activities": [
+      {
+        "id": "games",
+        "label": "Mini-games...",
+        "furniture": "play_arcade",
+        "action": "games"
+      },
+      {
+        "id": "toys",
+        "label": "Toy chest",
+        "furniture": "play_chest",
+        "action": "toys"
+      },
+      {
+        "id": "beanbag",
+        "label": "Flop on the beanbag",
+        "furniture": "play_beanbag",
+        "action": "rest"
+      },
+      {
+        "id": "ball_play",
+        "label": "Play ball",
+        "furniture": "play_ball",
+        "action": "play"
       }
     ]
   }

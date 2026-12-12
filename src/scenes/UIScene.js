@@ -12,6 +12,9 @@ import { IncubationHud } from '../ui/IncubationHud.js';
 import { HomeMenus } from '../ui/HomeMenus.js';
 import { FoodMenu } from '../ui/FoodMenu.js';
 import { Journal } from '../ui/Journal.js';
+import { ShopMenu } from '../ui/ShopMenu.js';
+import { BagMenu } from '../ui/BagMenu.js';
+import { GameMenu } from '../ui/GameMenu.js';
 import { personalityLabel } from '../systems/PersonalitySystem.js';
 import { moodOf } from '../systems/NeedsSystem.js';
 
@@ -31,6 +34,7 @@ export class UIScene extends Phaser.Scene {
     this.homeMenus = null;
     this.foodMenu = null;
     this.journal = null;
+    this.popup = null; // shop / bag / game picker
     this.navButtons = null;
     this.banner = null;
     this.toastQueue = [];
@@ -49,7 +53,10 @@ export class UIScene extends Phaser.Scene {
       icon: frameIndex('icons', 'menu'),
     });
 
-    if (!gameState.hasEgg) this.createNavButtons();
+    if (!gameState.hasEgg) {
+      this.createNavButtons();
+      this.createCoinCounter();
+    }
     this.showRoomBanner(Data.rooms[gameState.data.home.currentRoom].name);
 
     const ev = gameState.events;
@@ -75,25 +82,46 @@ export class UIScene extends Phaser.Scene {
         req.resolve(id);
       });
     }, this);
+    // arcade: the pet is at the cabinet, pick a game (null = close)
+    ev.on(EVENTS.GAMES_MENU, (req) => {
+      this.closePopup();
+      if (!req) return;
+      this.homeMenus?.close();
+      this.hideTooltip();
+      this.popup = new GameMenu(this, (id) => {
+        this.popup = null;
+        req.resolve(id);
+      });
+    }, this);
+    ev.on(EVENTS.COINS_CHANGED, (coins, delta) => this.updateCoins(coins, delta), this);
+    ev.on(EVENTS.ACHIEVEMENT_UNLOCKED, (def) => this.toast(`Achievement: ${def.name}! +${def.reward} coins`, 3600), this);
+    ev.on(EVENTS.DAILY_TASK_DONE, (def, info) => {
+      if (def) this.toast(`Daily task done: ${def.text.replaceAll('{name}', gameState.pet.name)} +${def.reward} coins`, 3200);
+      if (info?.allDone) this.toast(`All daily tasks done! Bonus +${info.bonus} coins`, 3400);
+    }, this);
+    ev.on(EVENTS.NEW_DAY, ({ bonus }) => this.toast(`A new day! Daily bonus +${bonus} coins. Today's tasks are in the journal (J).`, 4400), this);
     ev.on(EVENTS.WAND_MODE, (on) => on && this.toast('Move the feather (drag / arrow keys)! Space to stop.', 3600), this);
     ev.on(EVENTS.ROOM_CHANGED, (roomId) => {
       this.showRoomBanner(Data.rooms[roomId].name);
       this.homeMenus?.onRoomChanged(roomId);
     }, this);
     // (illness has its own toast with advice, see PET_CONDITION_CHANGED)
-    ev.on(EVENTS.MEMORY_ADDED, (mem) => !['adopted', 'illness'].includes(mem.type) && this.toast(`${'♥'} ${mem.text}`, 3200), this);
+    ev.on(EVENTS.MEMORY_ADDED, (mem) => !['adopted', 'illness', 'achievement'].includes(mem.type) && this.toast(`${'♥'} ${mem.text}`, 3200), this);
 
     const keys = this.input.keyboard.addKeys('ESC,P,Q,M');
     keys.ESC.on('down', () => {
-      if (this.journal) this.toggleJournal();
+      if (this.popup) this.closePopup();
+      else if (this.journal) this.toggleJournal();
       else if (this.foodMenu) this.foodMenu.finish(null);
       else if (this.homeMenus?.isOpen) this.homeMenus.close();
       else this.togglePause();
     });
-    const free = () => !this.paused && !this.foodMenu && !this.journal;
+    const free = () => !this.paused && !this.foodMenu && !this.journal && !this.popup;
     keys.Q.on('down', () => free() && this.homeMenus?.toggle('actions'));
     keys.M.on('down', () => free() && this.homeMenus?.toggle('rooms'));
-    this.input.keyboard.addKey('J').on('down', () => !this.paused && !this.foodMenu && this.homeMenus && this.toggleJournal());
+    this.input.keyboard.addKey('J').on('down', () => !this.paused && !this.foodMenu && !this.popup && this.homeMenus && this.toggleJournal());
+    this.input.keyboard.addKey('B').on('down', () => !this.paused && !this.foodMenu && !this.journal && this.homeMenus && this.toggleBag());
+    this.input.keyboard.addKey('C').on('down', () => !this.paused && !this.foodMenu && !this.journal && this.homeMenus && this.toggleShop());
     gameState.events.on(EVENTS.PERSONALITY_DISCOVERED, (res) => {
       const p = gameState.content.personalities[res.trait];
       const name = gameState.pet.name;
@@ -115,6 +143,8 @@ export class UIScene extends Phaser.Scene {
       this.foodMenu = null;
       this.journal?.destroy();
       this.journal = null;
+      this.popup?.destroy();
+      this.popup = null;
     });
   }
 
@@ -123,9 +153,11 @@ export class UIScene extends Phaser.Scene {
     this.homeMenus = new HomeMenus(this);
     const y = GAME_HEIGHT - 15;
     const nav = [
-      ['home', 15, 'Rooms (M, 1-4)', () => this.homeMenus.toggle('rooms')],
+      ['home', 15, 'Rooms (M, 1-5)', () => this.homeMenus.toggle('rooms')],
       ['paw', 40, 'Activities (Q)', () => this.homeMenus.toggle('actions')],
       ['book', 65, 'Pet journal (J)', () => this.toggleJournal()],
+      ['bag', 90, 'Bag (B)', () => this.toggleBag()],
+      ['shop', 115, 'Shop (C)', () => this.toggleShop()],
     ];
     this.navButtons = nav.map(([icon, x, tip, fn]) => {
       const b = new PixelButton(this, x, y, 22, 20, null, fn, { icon: frameIndex('icons', icon) });
@@ -136,6 +168,75 @@ export class UIScene extends Phaser.Scene {
     });
   }
 
+  // ------------------------------------------------------------------ coins, shop, bag (Phase 6)
+  createCoinCounter() {
+    this.coinPanel = new NineSlice(this, 0, 4, 44, 20, 'panels', 1);
+    this.coinIcon = this.add.image(0, 14, 'icons', frameIndex('icons', 'coin'));
+    this.coinText = new PixelText(this, 0, 10, String(gameState.coins), { color: COLORS.gold });
+    this.coinPanel.setInteractive(new Phaser.Geom.Rectangle(0, 0, 44, 20), Phaser.Geom.Rectangle.Contains);
+    this.coinPanel.on('pointerover', () => this.showTooltip('Coins: earn them in mini-games, daily tasks and achievements', this.coinPanel.x, 28, { align: 'left' }));
+    this.coinPanel.on('pointerout', () => this.hideTooltip());
+    this.coinPanel.on('pointerdown', () => this.toggleShop());
+    this.layoutCoins();
+  }
+
+  layoutCoins() {
+    if (!this.coinPanel || !this.namePanel) return;
+    const x = this.namePanel.x + this.namePanel.width + 3;
+    const w = this.coinText.textWidth + 22;
+    this.coinPanel.x = x;
+    this.coinPanel.resize(w, 20);
+    this.coinPanel.input && (this.coinPanel.input.hitArea.width = w);
+    this.coinIcon.x = x + 9;
+    this.coinText.x = x + 16;
+  }
+
+  updateCoins(coins, delta) {
+    if (!this.coinText) return;
+    this.coinText.setText(String(coins));
+    this.layoutCoins();
+    if (delta) this.floatCoins(delta);
+  }
+
+  /** "+15" rising from the coin counter. */
+  floatCoins(delta) {
+    if (!this.coinPanel) return;
+    const t = new PixelText(this, this.coinPanel.x + this.coinPanel.width / 2, 22, `${delta > 0 ? '+' : ''}${delta}`, {
+      color: delta > 0 ? COLORS.gold : COLORS.danger, origin: [0.5, 0],
+    }).setDepth(60);
+    this.tweens.add({ targets: t, y: 34, alpha: 0, duration: 1300, ease: 'Quad.Out', onComplete: () => t.destroy() });
+  }
+
+  closePopup() {
+    const p = this.popup;
+    this.popup = null;
+    if (!p) return;
+    if (p.finish) p.finish(null);
+    else p.destroy();
+  }
+
+  toggleShop() {
+    if (this.popup instanceof ShopMenu) return this.closePopup();
+    this.closePopup();
+    if (!gameState.pet) return;
+    this.homeMenus?.close();
+    this.hideTooltip();
+    if (this.journal) this.toggleJournal();
+    this.popup = new ShopMenu(this);
+    this.popup.onClose = () => { this.popup = null; };
+  }
+
+  toggleBag() {
+    if (this.popup instanceof BagMenu) return this.closePopup();
+    this.closePopup();
+    if (!gameState.pet) return;
+    this.homeMenus?.close();
+    this.hideTooltip();
+    if (this.journal) this.toggleJournal();
+    this.popup = new BagMenu(this, { onUse: (id) => gameState.events.emit(EVENTS.USE_ITEM, id) });
+    this.popup.onClose = () => { this.popup = null; };
+  }
+
   toggleJournal() {
     if (this.journal) {
       this.journal.destroy();
@@ -143,6 +244,7 @@ export class UIScene extends Phaser.Scene {
       return;
     }
     if (!gameState.pet) return;
+    this.closePopup();
     this.homeMenus?.close();
     this.hideTooltip();
     this.journal = new Journal(this);
@@ -178,6 +280,7 @@ export class UIScene extends Phaser.Scene {
     this.ageText.setText(`${'•'} ${STAGE_LABEL[pet.stage]} ${age}${status}`);
     this.ageText.x = this.nameText.x + this.nameText.textWidth + 5;
     this.namePanel.resize(this.ageText.x + this.ageText.textWidth - 4 + 8, 20);
+    this.layoutCoins();
   }
 
   // ------------------------------------------------------------------ tooltips
@@ -286,6 +389,7 @@ export class UIScene extends Phaser.Scene {
     if (this.paused) return;
     this.homeMenus?.close();
     if (this.journal) this.toggleJournal();
+    if (this.popup && !(this.popup instanceof GameMenu)) this.closePopup();
     this.paused = true;
     this.scene.pause(SCENES.HOME);
     this.hideTooltip();

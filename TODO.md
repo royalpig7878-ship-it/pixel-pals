@@ -42,7 +42,8 @@ Legend: [x] done · [ ] to do · (P) placeholder that must not become permanent
 - [x] Unit tests (47) and browser test pass
 
 ## Phase 3 follow-ups
-- [ ] Garden and Playroom (rooms.json + doors; brief lists them for later)
+- [x] Playroom (Phase 6)
+- [ ] Garden (rooms.json + door; brief lists it)
 - [x] Autonomous room changes (hungry → kitchen request, exhausted → bed) (Phase 4)
 - [ ] Bathroom/kitchen-specific idle behaviours (splashing the duck, sniffing the fridge)
 - [ ] Shower and outfit-changing (wardrobe) interactions (Phase 4 / Phase 7)
@@ -60,8 +61,8 @@ Legend: [x] done · [ ] to do · (P) placeholder that must not become permanent
 
 ## Phase 4 follow-ups
 - [ ] Shower / soap options and a "brush" tie-in to a dental need (brief: "Showering. Brushing. Cleaning.")
-- [ ] Inventory screen outside feeding (Phase 6 with the shop)
-- [ ] Medicine restock (shop, Phase 6)
+- [x] Inventory screen outside feeding (Phase 6 bag)
+- [x] Medicine restock (Phase 6 shop)
 - [ ] Feeding by dragging food onto the pet (alternative to the bowl)
 - [ ] Balance pass on decay rates with real play sessions (needs.json only)
 
@@ -82,11 +83,22 @@ Legend: [x] done · [ ] to do · (P) placeholder that must not become permanent
 - [ ] Sound-reaction startles tied to real sound effects (Phase 8 audio)
 - [ ] Personality-specific furniture reactions for more objects (wardrobe, bath)
 
-## Phase 6 – Progression
-- [ ] Inventory UI (food data and inventory system exist since Phase 4)
-- [ ] Currency earning/spending (CurrencySystem), shop
-- [ ] Mini-game scene + first mini-games (memory match, catch)
-- [ ] Achievements, daily activities
+## Phase 6 – Progression ✅ (2026-12-11)
+- [x] Bag (inventory UI): feed, use care items, play with toys
+- [x] Coins: daily bonus, daily tasks, achievements, special events, mini-games; HUD counter
+- [x] Shop: food, treats, care, toys; daily special; per-day limits
+- [x] Playroom with arcade, toy chest, beanbag, trophy shelf
+- [x] Mini-game scene + Berry Catch, Memory Match, Hop Hop (stars, coins, drops, needs, bests)
+- [x] Daily tasks + 19 achievements; journal Awards tab; trophies
+- [x] Save v5 migration; 105 unit tests; browser test pass
+
+## Phase 6 follow-ups
+- [ ] Ball Catching and Treasure Hunt mini-games (brief's other ideas; Treasure Hunt fits the garden)
+- [ ] Balance pass on prices, coin rates and star thresholds after real play
+- [ ] Shop sections for furniture, wallpaper, flooring, decorations, accessories (Phase 7)
+- [ ] "Special events" calendar (seasonal days with bonus coins / shop items)
+- [ ] Mini-game sounds and music (Phase 8)
+- [ ] Coin ledger view (recent earnings) in the journal
 
 ## Phase 7 – Customization
 - [ ] Furniture placement mode with drag-and-drop, move/remove, save layouts
@@ -111,6 +123,8 @@ Legend: [x] done · [ ] to do · (P) placeholder that must not become permanent
 - (P) Bathroom, kitchen, living-room furniture, doors and surfaces are procedural (tools/art/home.mjs, room.mjs)
 - (P) The `eat` animation is a simple head-down chomp on the shared body plan
 - (P) Food/medicine icons, dirt overlay, feather wand and toy basket (tools/art/food.mjs)
+- (P) Playroom furniture/surfaces, mini-game backdrops, cards, game props, toy icons (tools/art/playroom.mjs, food.mjs, ui.mjs)
+- (P) Prices, coin rewards and mini-game thresholds are prototype values (shop.json, progression.json, minigames.json)
 
 ## Known bugs / tech debt
 - `findPath` only detours around furniture against the back wall (see Phase 7).

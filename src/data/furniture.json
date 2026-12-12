@@ -1099,5 +1099,253 @@
       "toy",
       "play"
     ]
+  },
+  "arcade_cabinet": {
+    "name": "Arcade Cabinet",
+    "category": "arcade",
+    "layer": "floor",
+    "texture": {
+      "key": "furn_arcade_cabinet",
+      "url": "assets/furniture/arcade_cabinet.png",
+      "frameWidth": 38,
+      "frameHeight": 64
+    },
+    "frames": {
+      "attract": 0,
+      "playing": 2
+    },
+    "animations": {
+      "attract": {
+        "frames": [
+          0,
+          1
+        ],
+        "frameRate": 2
+      }
+    },
+    "initialState": "attract",
+    "footprint": {
+      "w": 34,
+      "h": 6
+    },
+    "approach": [
+      0,
+      10
+    ],
+    "light": {
+      "offset": [
+        0,
+        -40
+      ],
+      "radius": 34,
+      "texture": "glow_cool"
+    },
+    "actions": {
+      "primary": "games",
+      "games": {
+        "state": "playing",
+        "after": "attract"
+      },
+      "inspect": {
+        "emotes": [
+          "sparkle",
+          "exclaim"
+        ]
+      }
+    },
+    "tags": [
+      "fun",
+      "screen"
+    ],
+    "hideBehind": true
+  },
+  "toy_chest": {
+    "name": "Toy Chest",
+    "category": "toy",
+    "layer": "floor",
+    "texture": {
+      "key": "furn_toy_chest",
+      "url": "assets/furniture/toy_chest.png",
+      "frameWidth": 44,
+      "frameHeight": 40
+    },
+    "frames": {
+      "closed": 0,
+      "open": 1
+    },
+    "footprint": {
+      "w": 40,
+      "h": 6
+    },
+    "approach": [
+      0,
+      10
+    ],
+    "actions": {
+      "primary": "toys",
+      "toys": {},
+      "inspect": {
+        "emotes": [
+          "question",
+          "note"
+        ]
+      }
+    },
+    "tags": [
+      "toy",
+      "storage"
+    ],
+    "snoopable": true
+  },
+  "beanbag": {
+    "name": "Beanbag",
+    "category": "seat",
+    "layer": "floor",
+    "texture": {
+      "key": "furn_beanbag",
+      "url": "assets/furniture/beanbag.png"
+    },
+    "footprint": {
+      "w": 40,
+      "h": 8
+    },
+    "approach": [
+      0,
+      8
+    ],
+    "actions": {
+      "primary": "rest",
+      "rest": {
+        "spot": [
+          0,
+          -12
+        ],
+        "anim": "idle",
+        "duration": [
+          6000,
+          8000
+        ],
+        "fx": "heart",
+        "fxEvery": 2600,
+        "settle": "sleep",
+        "needs": {
+          "energy": 8,
+          "happiness": 4
+        },
+        "emoteStart": "heart",
+        "emoteEnd": "sparkle",
+        "memory": {
+          "type": "first_beanbag",
+          "text": "{name} sank into the squishy beanbag."
+        }
+      },
+      "inspect": {
+        "emotes": [
+          "heart"
+        ]
+      }
+    },
+    "tags": [
+      "rest",
+      "soft"
+    ],
+    "hideBehind": true
+  },
+  "toy_blocks": {
+    "name": "Toy Blocks",
+    "category": "toy",
+    "layer": "floor",
+    "texture": {
+      "key": "furn_toy_blocks",
+      "url": "assets/furniture/toy_blocks.png"
+    },
+    "footprint": {
+      "w": 26,
+      "h": 5
+    },
+    "approach": [
+      0,
+      8
+    ],
+    "actions": {
+      "primary": "inspect",
+      "inspect": {
+        "emotes": [
+          "question",
+          "sparkle"
+        ]
+      },
+      "nudge": {}
+    },
+    "tags": [
+      "toy"
+    ]
+  },
+  "trophy_shelf": {
+    "name": "Trophy Shelf",
+    "category": "decoration",
+    "layer": "wall",
+    "texture": {
+      "key": "furn_trophy_shelf",
+      "url": "assets/furniture/trophy_shelf.png",
+      "frameWidth": 60,
+      "frameHeight": 30
+    },
+    "frames": {
+      "t0": 0,
+      "t1": 1,
+      "t2": 2,
+      "t3": 3,
+      "t4": 4
+    },
+    "approachFloorY": 180,
+    "actions": {
+      "primary": "inspect",
+      "inspect": {
+        "emotes": [
+          "sparkle",
+          "heart"
+        ]
+      }
+    },
+    "tags": [
+      "art",
+      "trophies"
+    ],
+    "trophyStates": [
+      [
+        0,
+        "t0"
+      ],
+      [
+        1,
+        "t1"
+      ],
+      [
+        3,
+        "t2"
+      ],
+      [
+        6,
+        "t3"
+      ],
+      [
+        10,
+        "t4"
+      ]
+    ]
+  },
+  "rug_rainbow": {
+    "name": "Rainbow Rug",
+    "category": "rug",
+    "layer": "decal",
+    "texture": {
+      "key": "furn_rug_rainbow",
+      "url": "assets/furniture/rug_rainbow.png"
+    },
+    "actions": {},
+    "tags": [
+      "soft"
+    ]
   }
 }

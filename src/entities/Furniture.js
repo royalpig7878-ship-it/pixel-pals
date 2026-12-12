@@ -33,6 +33,7 @@ export class Furniture {
       this.sprite.input.cursor = 'pointer';
     }
     if (savedState.knocked && def.knockable) this.setKnocked(true, false, this.x > 240 ? -1 : 1);
+    if (def.initialState) this.setState(def.initialState); // e.g. the arcade's attract-mode screen
   }
 
   /** Tip the object over (or stand it back up). Falls away from `dir` (-1 left, 1 right). */

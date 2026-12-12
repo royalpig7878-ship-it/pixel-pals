@@ -93,6 +93,9 @@ export class HomeScene extends Phaser.Scene {
         toast: (text) => gameState.events.emit(EVENTS.TOAST, text, 2600),
         setLights: (on) => this.setLights(on),
         chooseFood: (t) => this.chooseFood(t),
+        chooseGame: (t) => this.chooseGame(t),
+        playMiniGame: (gameId) => this.playMiniGame(gameId),
+        bowlRoom: () => this.bowlRoom(),
         showBowlFood: (bowl, foodId) => this.showBowlFood(bowl, foodId),
         startWand: () => this.startWand(),
         stopWand: () => this.stopWand(),
@@ -108,6 +111,11 @@ export class HomeScene extends Phaser.Scene {
     ev.on(EVENTS.PET_CONDITION_CHANGED, refreshCare, this);
     refreshCare();
     ev.on(EVENTS.PET_STAGE_CHANGED, (change) => this.onStageChanged(change), this);
+    // Phase 6: items used from the bag, trophies on the playroom shelf
+    ev.on(EVENTS.USE_ITEM, (id) => this.useItem(id), this);
+    ev.on(EVENTS.ACHIEVEMENT_UNLOCKED, () => this.refreshTrophies(), this);
+    ev.on(EVENTS.ROOM_CHANGED, () => this.refreshTrophies(), this);
+    this.refreshTrophies();
     ev.on(EVENTS.GO_TO_ROOM, (id) => this.requestRoom(id), this);
     ev.on(EVENTS.DO_ACTIVITY, (activity) => this.requestActivity(activity), this);
 
@@ -337,6 +345,70 @@ export class HomeScene extends Phaser.Scene {
       });
       gameState.events.emit(EVENTS.FOOD_MENU, { resolve: finish });
     });
+  }
+
+  /** Ask the UI for a mini-game at the arcade; resolves with a game id or null. */
+  chooseGame(token) {
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = (id) => {
+        if (done) return;
+        done = true;
+        off();
+        resolve(id);
+      };
+      const off = token.onCancel(() => {
+        gameState.events.emit(EVENTS.GAMES_MENU, null);
+        finish(null);
+      });
+      gameState.events.emit(EVENTS.GAMES_MENU, { resolve: finish });
+    });
+  }
+
+  /** Run a mini-game over the paused home. Resolves with the results (null if quit). */
+  playMiniGame(gameId) {
+    return new Promise((resolve) => {
+      this.saveNow();
+      this.scene.pause(SCENES.UI);
+      this.scene.setVisible(false, SCENES.UI);
+      this.scene.pause();
+      gameState.events.once(EVENTS.MINIGAME_DONE, (result) => {
+        this.scene.resume();
+        this.scene.resume(SCENES.UI);
+        this.scene.setVisible(true, SCENES.UI);
+        this.cameras.main.fadeIn(250, 26, 20, 35);
+        resolve(result);
+      });
+      this.scene.launch(SCENES.MINIGAME, { gameId });
+    });
+  }
+
+  /** The room with the food bowl (where meals from the bag are served). */
+  bowlRoom() {
+    for (const [id, room] of Object.entries(Data.rooms)) {
+      if (room.furniture.some((p) => Data.furniture[p.id]?.actions?.eat?.select === 'food')) return id;
+    }
+    return null;
+  }
+
+  /** An item chosen in the bag: food goes in the bowl, the rest is used on the spot. */
+  useItem(id) {
+    if (!this.pet || !this.behavior) return;
+    const def = gameState.itemDef(id);
+    if (def?.kind === 'food') this.behavior.feedCommand(id);
+    else this.behavior.itemCommand(id);
+  }
+
+  /** The playroom's trophy shelf fills up as achievements are unlocked. */
+  refreshTrophies() {
+    const count = Object.keys(gameState.player.achievements ?? {}).length;
+    for (const f of this.rooms?.furniture ?? []) {
+      const steps = f.def.trophyStates;
+      if (!steps) continue;
+      let state = steps[0][1];
+      for (const [min, name] of steps) if (count >= min) state = name;
+      f.setState(state);
+    }
   }
 
   /** Show (or clear) the chosen food in the bowl. */

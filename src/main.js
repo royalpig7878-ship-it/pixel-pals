@@ -9,7 +9,7 @@ import { DEBUG } from './config/debug.js';
 
 gameState.init({
   saveSystem: new SaveSystem({ key: SAVE_KEY, version: SAVE_VERSION, migrations: MIGRATIONS }),
-  content: { needs: Data.needs, creatures: Data.creatures, personalities: Data.personalities, eggs: Data.eggs, food: Data.food, items: Data.items, evolution: Data.evolution, preferences: Data.preferences },
+  content: { needs: Data.needs, creatures: Data.creatures, personalities: Data.personalities, eggs: Data.eggs, food: Data.food, items: Data.items, evolution: Data.evolution, preferences: Data.preferences, shop: Data.shop, progression: Data.progression, minigames: Data.minigames },
 });
 
 const game = new Phaser.Game(gameConfig);

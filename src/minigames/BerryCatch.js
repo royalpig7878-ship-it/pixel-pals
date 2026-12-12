@@ -1,0 +1,129 @@
+import Phaser from 'phaser';
+import { GAME_WIDTH } from '../config/constants.js';
+import { frameIndex } from '../data/index.js';
+
+const GROUND = 238; // pet's feet
+const SPEED = 170; // px/s
+const MIN_X = 24, MAX_X = GAME_WIDTH - 24;
+
+/**
+ * Berry Catch (Phase 6): move the pet left/right under falling fruit. Berry +1, golden +3,
+ * pebble -2 and a short daze. Gets busier as time runs out.
+ */
+export class BerryCatch {
+  constructor(scene, ctx) {
+    this.scene = scene;
+    this.ctx = ctx;
+    this.seconds = ctx.def.seconds;
+    this.left = this.seconds * 1000;
+    scene.add.image(0, 0, 'minigame_meadow').setOrigin(0).setDepth(0);
+    this.pet = ctx.makePet(GAME_WIDTH / 2, GROUND);
+    this.shadow = scene.add.ellipse(this.pet.x, GROUND - 1, 22, 5, 0x000000, 0.18).setDepth(1);
+    this.items = [];
+    this.targetX = null;
+    this.dazed = 0;
+    this.spawnIn = 600;
+    this.keys = scene.input.keyboard.addKeys('LEFT,RIGHT,A,D');
+    scene.input.on('pointerdown', this.onPointer, this);
+    scene.input.on('pointermove', this.onPointerMove, this);
+    ctx.setStatus(`${this.seconds}s`);
+  }
+
+  onPointer(p) {
+    this.targetX = Phaser.Math.Clamp(p.x, MIN_X, MAX_X);
+  }
+
+  onPointerMove(p) {
+    if (p.isDown) this.onPointer(p);
+  }
+
+  start() {
+    this.running = true;
+  }
+
+  stop() {
+    this.running = false;
+    this.pet.anim('idle');
+  }
+
+  spawn() {
+    const t = 1 - this.left / (this.seconds * 1000); // 0 -> 1 over the game
+    const r = Math.random();
+    const kind = r < 0.07 ? 'golden' : r < 0.07 + 0.16 + t * 0.14 ? 'pebble' : 'berry';
+    const x = Phaser.Math.Between(MIN_X, MAX_X);
+    const s = this.scene.add.image(x, 30, 'game_props', frameIndex('game_props', kind)).setDepth(10);
+    s.kind = kind;
+    s.vy = Phaser.Math.Between(55, 75) + t * 70;
+    s.spin = kind === 'pebble' ? Phaser.Math.FloatBetween(-4, 4) : 0;
+    this.items.push(s);
+  }
+
+  update(dt) {
+    if (!this.running) return;
+    this.left -= dt;
+    this.ctx.setStatus(`${Math.ceil(Math.max(0, this.left) / 1000)}s`);
+    if (this.left <= 0) return this.ctx.finish();
+
+    // move the pet
+    const k = this.keys;
+    let dir = (k.RIGHT.isDown || k.D.isDown ? 1 : 0) - (k.LEFT.isDown || k.A.isDown ? 1 : 0);
+    if (dir) this.targetX = null;
+    else if (this.targetX !== null && Math.abs(this.targetX - this.pet.x) > 2) dir = Math.sign(this.targetX - this.pet.x);
+    if (this.dazed > 0) {
+      this.dazed -= dt;
+      dir = 0;
+      if (this.dazed <= 0) this.pet.anim('idle');
+    }
+    if (dir) {
+      this.pet.x = Phaser.Math.Clamp(this.pet.x + dir * SPEED * (dt / 1000), MIN_X, MAX_X);
+      this.pet.face(dir);
+      this.pet.anim('walk');
+    } else if (this.dazed <= 0 && !this.chomping) this.pet.anim('idle');
+    this.shadow.x = this.pet.x;
+
+    // spawn and fall
+    const t = 1 - this.left / (this.seconds * 1000);
+    this.spawnIn -= dt;
+    if (this.spawnIn <= 0) {
+      this.spawn();
+      this.spawnIn = Phaser.Math.Between(650, 950) - t * 380;
+    }
+    const mouthY = GROUND - this.pet.height * 0.55;
+    for (const s of [...this.items]) {
+      s.y += s.vy * (dt / 1000);
+      s.angle += s.spin;
+      const close = Math.abs(s.x - this.pet.x) < 15 && s.y > mouthY - 8 && s.y < GROUND - 4;
+      if (close) {
+        this.catch(s);
+      } else if (s.y > GROUND + 4) {
+        this.remove(s);
+      }
+    }
+  }
+
+  catch(s) {
+    this.remove(s);
+    if (s.kind === 'pebble') {
+      this.ctx.addPoints(-2, this.pet.x, this.pet.y - this.pet.height);
+      this.dazed = 700;
+      this.pet.anim('sad', false);
+      this.scene.cameras.main.shake(120, 0.004);
+      return;
+    }
+    const n = s.kind === 'golden' ? 3 : 1;
+    this.ctx.addPoints(n, this.pet.x, this.pet.y - this.pet.height);
+    this.chomping = true;
+    this.pet.anim(s.kind === 'golden' ? 'happy' : 'eat', false);
+    this.scene.time.delayedCall(260, () => { this.chomping = false; });
+  }
+
+  remove(s) {
+    Phaser.Utils.Array.Remove(this.items, s);
+    s.destroy();
+  }
+
+  destroy() {
+    this.scene.input.off('pointerdown', this.onPointer, this);
+    this.scene.input.off('pointermove', this.onPointerMove, this);
+  }
+}

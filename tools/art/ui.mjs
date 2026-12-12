@@ -1,6 +1,6 @@
 // UI art: need icons, emote bubbles, particles, 9-slice panels/buttons, logo.
 import { PixelCanvas, sheet } from '../lib/canvas.mjs';
-import { INK, INK_SOFT, NIGHT, CREAM, ROSE, GOLD, MINT, SKY, RED, PLUM, PEACH, WHITE, LEAF } from './palette.mjs';
+import { INK, INK_SOFT, NIGHT, CREAM, ROSE, GOLD, MINT, SKY, RED, PLUM, PEACH, WHITE, LEAF, WOOD } from './palette.mjs';
 import { renderText } from './font.mjs';
 
 // ------------------------------------------------------------ need icons (10x10)
@@ -171,6 +171,63 @@ const ICONS = {
       '..kkkkkkk.',
     ],
     pal: { k: INK, r: PEACH.shade, l: PEACH.hi, h: ROSE.hi, w: WHITE },
+  },
+  // Phase 6: bag (inventory), shop stall, trophy (achievements), task scroll (daily tasks)
+  bag: {
+    rows: [
+      '...kkkk...',
+      '..k....k..',
+      '.kkkkkkkk.',
+      'kbbbbbbbbk',
+      'kblbbbbbdk',
+      'kbbbkkbbdk',
+      'kbbbkybbdk',
+      'kbbbbbbbdk',
+      '.kkkkkkkk.',
+    ],
+    pal: { k: INK, b: WOOD.light, l: WOOD.hi, d: WOOD.mid, y: GOLD.base },
+  },
+  shop: {
+    rows: [
+      'kkkkkkkkkk',
+      'krrwwrrwwk',
+      'krrwwrrwwk',
+      'kkkkkkkkkk',
+      '.kccccccck',
+      '.kcgcrrcck',
+      '.kcgcrrcck',
+      '.kddddddk.',
+      '.kkkkkkkk.',
+    ],
+    pal: { k: INK, r: ROSE.base, w: WHITE, c: CREAM.base, g: LEAF.hi, d: WOOD.mid },
+  },
+  trophy: {
+    rows: [
+      'kkkkkkkkk.',
+      'kylyyyyok.',
+      'kylyyyyok.',
+      '.kyyyyok..',
+      '..kyyok...',
+      '...kok....',
+      '..kkkkk...',
+      '..kdddk...',
+      '..kkkkk...',
+    ],
+    pal: { k: INK, y: GOLD.base, l: GOLD.hi, o: GOLD.shade, d: WOOD.mid },
+  },
+  scroll: {
+    rows: [
+      '.kkkkkkk..',
+      'kcccccccck',
+      '.kcggcggk.',
+      '.kccccccck',
+      '.kcggcgk..',
+      '.kccccccck',
+      '.kcgggck..',
+      'kccccccck.',
+      '.kkkkkkk..',
+    ],
+    pal: { k: INK, c: CREAM.base, g: WOOD.mid },
   },
 };
 export const ICON_ORDER = Object.keys(ICONS);

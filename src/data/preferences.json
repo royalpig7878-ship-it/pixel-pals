@@ -16,7 +16,9 @@
       "actions": [
         "toy_yarn:play",
         "toy_duck:play",
-        "scratch_post:scratch"
+        "scratch_post:scratch",
+        "squeaky_mouse",
+        "bubble_wand"
       ]
     },
     "play_together": {
@@ -41,7 +43,8 @@
         "*:nap",
         "*:bedtime",
         "sofa_peach:rest",
-        "flop"
+        "flop",
+        "beanbag:rest"
       ]
     },
     "tv": {
@@ -83,6 +86,13 @@
       "actions": [
         "bathtub_claw:bathe",
         "sink_mirror:brush"
+      ]
+    },
+    "minigame": {
+      "label": "Mini-games",
+      "evolution": "play",
+      "actions": [
+        "minigame"
       ]
     }
   }

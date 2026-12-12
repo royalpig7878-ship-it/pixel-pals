@@ -13,10 +13,10 @@ import { FX_ORDER, ICON_ORDER } from '../tools/art/ui.mjs';
 
 const PHASE3_ROOMS = ['bedroom', 'bathroom', 'kitchen', 'living_room'];
 // Things the BehaviorSystem knows how to do (generic timed activities need a "duration").
-const BUILT_IN_ACTIONS = new Set(['inspect', 'gaze', 'nudge', 'toggleLight', 'nap', 'play', 'enter', 'bedtime', 'medicine', 'wand']);
+const BUILT_IN_ACTIONS = new Set(['inspect', 'gaze', 'nudge', 'toggleLight', 'nap', 'play', 'enter', 'bedtime', 'medicine', 'wand', 'games', 'toys']);
 
-test('the four Phase 3 rooms exist, in menu order', () => {
-  assert.deepEqual(roomList(rooms).map((r) => r.id), ['bedroom', 'bathroom', 'living_room', 'kitchen']);
+test('the Phase 3 rooms and the Phase 6 playroom exist, in menu order', () => {
+  assert.deepEqual(roomList(rooms).map((r) => r.id), ['bedroom', 'bathroom', 'living_room', 'kitchen', 'playroom']);
   for (const id of PHASE3_ROOMS) assert.ok(rooms[id], id);
 });
 

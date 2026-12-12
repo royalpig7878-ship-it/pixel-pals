@@ -165,6 +165,43 @@ const ICONS = {
     c.rect(5, 8, 6, 4, WHITE);
     c.rect(7, 9, 2, 2, RED.base); c.set(6, 9, RED.base); c.set(9, 9, RED.base); c.set(7, 8, RED.base); c.set(7, 11, RED.base);
   },
+  // Phase 6 shop items (icons 21-23)
+  vitamins(c) {
+    c.rect(4, 5, 8, 9, PEACH.base);
+    c.rect(4, 5, 2, 9, PEACH.hi);
+    c.rect(10, 5, 2, 9, PEACH.shade);
+    c.rect(4, 8, 8, 4, WHITE);
+    c.rect(7, 9, 2, 2, GOLD.base);
+    c.rect(5, 2, 6, 3, MINT.base);
+    c.hline(5, 10, 2, MINT.hi);
+    c.set(13, 12, GOLD.hi); c.set(14, 12, GOLD.base); c.set(13, 13, GOLD.base); c.set(14, 13, GOLD.shade);
+  },
+  squeaky_mouse(c) {
+    c.map([
+      '................',
+      '................',
+      '................',
+      '.......rr.......',
+      '......rppr......',
+      '......rppr......',
+      '.....ggrrggg....',
+      '....gghggggggg..',
+      '...ggghgggggegg.',
+      '...ggggggggggggn',
+      'r..gggggggggggs.',
+      '.r.sggggggggss..',
+      '..rrsssssssss...',
+      '................',
+    ], { g: '#c3bcc8', h: '#e6e1ea', s: '#948b9c', r: ROSE.base, p: ROSE.hi, e: '#2b1d2e', n: ROSE.shade });
+  },
+  bubble_wand(c) {
+    c.line(3, 14, 8, 8, GOLD.shade);
+    c.line(4, 14, 9, 8, GOLD.base);
+    c.ellipse(10.5, 5.5, 3.4, 3.4, SKY.shade, (nx, ny) => nx * nx + ny * ny > 0.4);
+    c.set(9, 3, WHITE);
+    c.circle(3.5, 4, 1.6, SKY.hi); c.set(3, 3, WHITE);
+    c.circle(14, 12, 1.2, SKY.hi);
+  },
 };
 export const FOOD_ICON_ORDER = Object.keys(ICONS);
 

@@ -1,0 +1,148 @@
+import Phaser from 'phaser';
+import { GAME_WIDTH, GAME_HEIGHT, COLORS } from '../config/constants.js';
+import { frameIndex } from '../data/index.js';
+import { memoryBoard, memoryScore } from '../systems/MiniGameSystem.js';
+
+const COLS = 4, ROWS = 3;
+const CW = 30, CH = 36, GAP = 8;
+// food icons used as card pictures
+const SYMBOLS = [1, 2, 5, 8, 9, 10, 11, 13, 14, 15, 17, 19];
+
+/**
+ * Memory Match (Phase 6): turn over two cards at a time, find the pairs. Score from
+ * MiniGameSystem.memoryScore (10 per pair, -2 per wasted try). The pet cheers from the side.
+ */
+export class MemoryMatch {
+  constructor(scene, ctx) {
+    this.scene = scene;
+    this.ctx = ctx;
+    this.pairs = ctx.def.pairs;
+    this.left = ctx.def.seconds * 1000;
+    this.matched = 0;
+    this.tries = 0;
+    this.open = [];
+    this.busy = false;
+    scene.add.tileSprite(0, 0, GAME_WIDTH, GAME_HEIGHT, 'minigame_cloth').setOrigin(0).setDepth(0);
+    const boardW = COLS * CW + (COLS - 1) * GAP;
+    const boardH = ROWS * CH + (ROWS - 1) * GAP;
+    this.x0 = 70 + (260 - boardW) / 2;
+    this.y0 = 40 + (210 - boardH) / 2;
+    const symbols = memoryBoard(this.pairs, SYMBOLS);
+    this.cards = symbols.map((sym, i) => this.makeCard(sym, i));
+    // the pet watches from the right
+    scene.add.ellipse(386, 196, 60, 12, 0xe8b9c2).setDepth(1);
+    this.pet = ctx.makePet(386, 198);
+    this.pet.face(-1);
+    this.pet.setScale(2);
+    this.cursor = scene.add.rectangle(0, 0, CW + 4, CH + 4).setStrokeStyle(2, COLORS.gold).setDepth(15).setVisible(false);
+    this.index = 0;
+    this.onKey = (e) => {
+      const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -COLS, ArrowDown: COLS }[e.key];
+      if (step !== undefined) this.moveCursor(Phaser.Math.Clamp(this.index + step, 0, this.cards.length - 1));
+      else if (e.key === 'Enter' || e.key === ' ') this.flip(this.cards[this.index]);
+    };
+    scene.input.keyboard.on('keydown', this.onKey);
+    this.status();
+  }
+
+  makeCard(sym, i) {
+    const s = this.scene;
+    const x = this.x0 + (i % COLS) * (CW + GAP) + CW / 2;
+    const y = this.y0 + Math.floor(i / COLS) * (CH + GAP) + CH / 2;
+    const back = s.add.image(0, 0, 'cards', frameIndex('cards', 'back'));
+    const pic = s.add.image(0, 0, 'food', sym).setVisible(false);
+    const c = s.add.container(x, y, [back, pic]).setDepth(10).setSize(CW, CH);
+    Object.assign(c, { sym, back, pic, up: false, done: false, i });
+    c.setInteractive({ useHandCursor: true });
+    c.on('pointerdown', () => {
+      this.moveCursor(i);
+      this.flip(c);
+    });
+    return c;
+  }
+
+  moveCursor(i) {
+    this.index = i;
+    const c = this.cards[i];
+    this.cursor.setPosition(c.x, c.y).setVisible(true);
+  }
+
+  start() {
+    this.running = true;
+  }
+
+  stop() {
+    this.running = false;
+  }
+
+  status() {
+    this.ctx.setStatus(`Pairs ${this.matched}/${this.pairs}  Tries ${this.tries}  ${Math.ceil(Math.max(0, this.left) / 1000)}s`);
+  }
+
+  turn(c, up) {
+    c.up = up;
+    return new Promise((resolve) => {
+      this.scene.tweens.add({
+        targets: c, scaleX: 0, duration: 90, ease: 'Quad.In',
+        onComplete: () => {
+          c.back.setFrame(frameIndex('cards', up ? 'face' : 'back'));
+          c.pic.setVisible(up);
+          this.scene.tweens.add({ targets: c, scaleX: 1, duration: 90, ease: 'Quad.Out', onComplete: resolve });
+        },
+      });
+    });
+  }
+
+  async flip(c) {
+    if (!this.running || this.busy || c.up || c.done) return;
+    this.busy = this.open.length === 1;
+    this.open.push(c);
+    await this.turn(c, true);
+    if (this.open.length < 2) return;
+    const [a, b] = this.open;
+    this.open = [];
+    this.tries += 1;
+    if (a.sym === b.sym) {
+      a.done = b.done = true;
+      a.back.setFrame(frameIndex('cards', 'match'));
+      b.back.setFrame(frameIndex('cards', 'match'));
+      this.matched += 1;
+      this.ctx.addPoints(memoryScore(this.matched, this.tries) - this.scorePoints(), b.x, b.y - 20);
+      this.pet.anim('happy', false);
+      this.scene.time.delayedCall(500, () => this.pet.anim('idle'));
+      this.busy = false;
+      this.status();
+      if (this.matched === this.pairs) {
+        this.endText = 'All pairs found!';
+        this.ctx.finish();
+      }
+      return;
+    }
+    this.pet.anim('look', false);
+    this.status();
+    await new Promise((r) => this.scene.time.delayedCall(650, r));
+    if (!this.running) return;
+    await Promise.all([this.turn(a, false), this.turn(b, false)]);
+    // wasted tries lower the score (shown live)
+    const now = memoryScore(this.matched, this.tries);
+    if (now !== this.scorePoints()) this.ctx.addPoints(now - this.scorePoints());
+    this.pet.anim('idle');
+    this.busy = false;
+  }
+
+  /** Points shown so far (kept in sync with memoryScore). */
+  scorePoints() {
+    return this.scene.points;
+  }
+
+  update(dt) {
+    if (!this.running) return;
+    this.left -= dt;
+    if (Math.floor(this.left / 1000) !== Math.floor((this.left + dt) / 1000)) this.status();
+    if (this.left <= 0) this.ctx.finish();
+  }
+
+  destroy() {
+    this.scene.input.keyboard.off('keydown', this.onKey);
+  }
+}

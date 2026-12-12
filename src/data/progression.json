@@ -1,0 +1,259 @@
+{
+  "_doc": "Currency and progression rules (Phase 6). Stat keys: player.stats counters (meals, games, bought, coinsEarned, pastime:<kind>, player:<kind>, meal:<category>, played, stars3, dailyAll), 'memory:<type>' (memories of that type), 'best:<game>' (mini-game best score), 'streak' (best care streak). Join keys with + to add them.",
+  "currency": {
+    "name": "Coins",
+    "ledgerSize": 30
+  },
+  "dailyBonus": {
+    "base": 10,
+    "perStreakDay": 2,
+    "maxStreakDays": 10
+  },
+  "eventRewards": {
+    "grew": 20,
+    "evolution": 50,
+    "birthday": 25,
+    "favorite_food": 10,
+    "favorite_pastime": 10,
+    "personality": 15,
+    "personality2": 10,
+    "streak": 15
+  },
+  "daily": {
+    "count": 3,
+    "allDoneBonus": 20,
+    "tasks": [
+      {
+        "id": "feed2",
+        "text": "Feed {name} 2 meals",
+        "stat": "meals",
+        "goal": 2,
+        "reward": 10
+      },
+      {
+        "id": "treat",
+        "text": "Give {name} a treat",
+        "stat": "meal:treat",
+        "goal": 1,
+        "reward": 10
+      },
+      {
+        "id": "bath",
+        "text": "Give {name} a bath",
+        "stat": "player:bath",
+        "goal": 1,
+        "reward": 10
+      },
+      {
+        "id": "pet5",
+        "text": "Pet {name} 5 times",
+        "stat": "player:seek_attention",
+        "goal": 5,
+        "reward": 10
+      },
+      {
+        "id": "wand",
+        "text": "Play with the feather wand",
+        "stat": "player:play_together",
+        "goal": 1,
+        "reward": 15
+      },
+      {
+        "id": "play2",
+        "text": "Play with {name} twice",
+        "stat": "played",
+        "goal": 2,
+        "reward": 10
+      },
+      {
+        "id": "tv",
+        "text": "Watch TV together",
+        "stat": "player:tv",
+        "goal": 1,
+        "reward": 10
+      },
+      {
+        "id": "game1",
+        "text": "Play a mini-game",
+        "stat": "games",
+        "goal": 1,
+        "reward": 15
+      },
+      {
+        "id": "game3",
+        "text": "Play 3 mini-games",
+        "stat": "games",
+        "goal": 3,
+        "reward": 25
+      },
+      {
+        "id": "stars3",
+        "text": "Get 3 stars in a mini-game",
+        "stat": "stars3",
+        "goal": 1,
+        "reward": 20
+      },
+      {
+        "id": "shop",
+        "text": "Buy something in the shop",
+        "stat": "bought",
+        "goal": 1,
+        "reward": 5
+      }
+    ]
+  },
+  "achievements": [
+    {
+      "id": "first_meal",
+      "name": "First Bite",
+      "text": "Feed your pet a meal.",
+      "stat": "meals",
+      "goal": 1,
+      "reward": 10
+    },
+    {
+      "id": "chef",
+      "name": "Little Chef",
+      "text": "Serve 25 meals.",
+      "stat": "meals",
+      "goal": 25,
+      "reward": 40
+    },
+    {
+      "id": "gourmet",
+      "name": "Gourmet",
+      "text": "Serve 100 meals.",
+      "stat": "meals",
+      "goal": 100,
+      "reward": 100
+    },
+    {
+      "id": "squeaky",
+      "name": "Squeaky Clean",
+      "text": "Give 10 baths.",
+      "stat": "player:bath",
+      "goal": 10,
+      "reward": 40
+    },
+    {
+      "id": "cuddles",
+      "name": "Cuddle Buddy",
+      "text": "Pet your pet 50 times.",
+      "stat": "player:seek_attention",
+      "goal": 50,
+      "reward": 40
+    },
+    {
+      "id": "game_on",
+      "name": "Game On",
+      "text": "Play your first mini-game.",
+      "stat": "games",
+      "goal": 1,
+      "reward": 15
+    },
+    {
+      "id": "arcade",
+      "name": "Arcade Regular",
+      "text": "Play 30 mini-games.",
+      "stat": "games",
+      "goal": 30,
+      "reward": 75
+    },
+    {
+      "id": "berry",
+      "name": "Berry Picker",
+      "text": "Score 30 in Berry Catch.",
+      "stat": "best:berry_catch",
+      "goal": 30,
+      "reward": 40
+    },
+    {
+      "id": "memory",
+      "name": "Sharp Memory",
+      "text": "Score 55 in Memory Match.",
+      "stat": "best:memory_match",
+      "goal": 55,
+      "reward": 40
+    },
+    {
+      "id": "hopper",
+      "name": "Hop Star",
+      "text": "Score 25 in Hop Hop.",
+      "stat": "best:hop_hop",
+      "goal": 25,
+      "reward": 40
+    },
+    {
+      "id": "piggy",
+      "name": "Piggy Bank",
+      "text": "Earn 500 coins in total.",
+      "stat": "coinsEarned",
+      "goal": 500,
+      "reward": 50
+    },
+    {
+      "id": "shopper",
+      "name": "Shopper",
+      "text": "Buy 15 things in the shop.",
+      "stat": "bought",
+      "goal": 15,
+      "reward": 30
+    },
+    {
+      "id": "whisperer",
+      "name": "Pet Whisperer",
+      "text": "Discover 3 favourites.",
+      "stat": "memory:favorite_food+memory:favorite_pastime",
+      "goal": 3,
+      "reward": 40
+    },
+    {
+      "id": "kindred",
+      "name": "Kindred Spirits",
+      "text": "Figure out your pet's personality.",
+      "stat": "memory:personality",
+      "goal": 1,
+      "reward": 30
+    },
+    {
+      "id": "growing",
+      "name": "Growing Up",
+      "text": "Watch your pet grow.",
+      "stat": "memory:grew",
+      "goal": 1,
+      "reward": 20
+    },
+    {
+      "id": "evolved",
+      "name": "Metamorphosis",
+      "text": "Your pet evolves as an adult.",
+      "stat": "memory:evolution",
+      "goal": 1,
+      "reward": 60
+    },
+    {
+      "id": "regular",
+      "name": "Regular Visitor",
+      "text": "Care for your pet 3 days in a row.",
+      "stat": "streak",
+      "goal": 3,
+      "reward": 30
+    },
+    {
+      "id": "devoted",
+      "name": "Devoted",
+      "text": "Care for your pet 14 days in a row.",
+      "stat": "streak",
+      "goal": 14,
+      "reward": 100
+    },
+    {
+      "id": "busy_bee",
+      "name": "Busy Bee",
+      "text": "Finish all daily tasks 5 times.",
+      "stat": "dailyAll",
+      "goal": 5,
+      "reward": 60
+    }
+  ]
+}

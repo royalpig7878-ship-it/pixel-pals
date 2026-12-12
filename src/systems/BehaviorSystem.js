@@ -1,3 +1,4 @@
+import Phaser from 'phaser';
 import { CancelToken, wait, randRange, randInt, pick, weightedPick } from '../core/Cancel.js';
 import { gameState } from '../core/GameState.js';
 import { findRoute, canPerform } from './HomeNavigation.js';
@@ -464,6 +465,8 @@ export class BehaviorSystem {
     if (action === 'bedtime') return this.bedtime(f, t);
     if (action === 'medicine') return this.medicine(f, t);
     if (action === 'wand') return this.playTogether(f, t);
+    if (action === 'games') return this.playGames(f, t);
+    if (action === 'toys') return this.toyChest(f, t);
 
     const cfg = f.action(action);
     if (cfg.select === 'food') return this.feedAt(f, t);
@@ -606,11 +609,11 @@ export class BehaviorSystem {
    * FEEDING (brief: select feeding -> kitchen -> food menu -> walk to bowl -> eat -> hunger).
    * The food is consumed when the pet starts eating; refusals consume nothing.
    */
-  async feedAt(bowl, t) {
+  async feedAt(bowl, t, preset = null) {
     const cfg = bowl.action('eat');
     this.pet.faceTowards(bowl.x);
     this.pet.showThought('icons', gameState.content.needs.needs.hunger.icon, 1800);
-    const foodId = await this.hooks.chooseFood?.(t);
+    const foodId = preset ?? (await this.hooks.chooseFood?.(t));
     if (t.cancelled) return;
     if (!foodId) {
       this.pet.showEmote('dots', 1000);
@@ -652,6 +655,155 @@ export class BehaviorSystem {
     this.remember('first_meal', `${this.petName} ate their first meal at home: ${food.name.toLowerCase()}.`);
     if (!(await this.hop(t))) return;
     await this.idleFor(t, 900);
+  }
+
+  // ------------------------------------------------------------------ Phase 6: games, toys, items
+  /** The arcade cabinet: pick a mini-game, play it (MiniGameScene), react to how it went. */
+  async playGames(arcade, t) {
+    const cfg = arcade.action('games');
+    if (!(await this.goTo(arcade.approachPoint(this.pet.x), t))) return;
+    this.pet.faceTowards(arcade.x);
+    const why = gameState.cannotPlay;
+    if (why) {
+      if (why === 'tired' || why === 'sick') return this.refusePlay(t);
+      return;
+    }
+    this.pet.showEmote('exclaim', 900);
+    const gameId = await this.hooks.chooseGame?.(t);
+    if (t.cancelled) return;
+    if (!gameId) {
+      this.pet.showEmote('dots', 1000);
+      return this.idleFor(t, 800);
+    }
+    this.rooms.setActive(arcade, true, cfg.state);
+    const result = await this.hooks.playMiniGame?.(gameId);
+    if (!this.stopping) this.rooms.setActive(arcade, false, cfg.after);
+    if (!result || t.cancelled) return;
+    this.pet.face(1);
+    if (result.stars >= 2) {
+      this.pet.burst('star', 3 + result.stars, { delayStep: 60 });
+      this.pet.showEmote('heart', 1400);
+      if (!(await this.hop(t))) return;
+    } else {
+      this.pet.showEmote(result.stars ? 'note' : 'dots', 1300);
+    }
+    await this.idleFor(t, 1000);
+  }
+
+  /** The toy chest: take out one of your toys and play with it (or find it empty). */
+  async toyChest(chest, t) {
+    if (!(await this.goTo(chest.approachPoint(this.pet.x), t))) return;
+    this.pet.faceTowards(chest.x);
+    if (await this.refusePlay(t)) return;
+    this.rooms.setActive(chest, true, 'open');
+    const ok = await this.pet.playOnce('look', t);
+    const toys = this.ownedToys();
+    if (!ok || !toys.length) {
+      if (!this.stopping) this.rooms.setActive(chest, false, 'closed');
+      if (!ok) return;
+      this.pet.showEmote('question', 1200);
+      this.hooks.toast?.('The toy chest is empty. Toys are sold in the shop.');
+      return this.idleFor(t, 1000);
+    }
+    const id = pick(toys);
+    this.pet.showEmote('exclaim', 700);
+    if (!(await wait(this.scene, 500, t))) return this.rooms.setActive(chest, false, 'closed');
+    this.rooms.setActive(chest, false, 'closed');
+    const spot = this.rooms.clampToWalkable(chest.x + 34, chest.y + 22);
+    if (!(await this.goTo(spot, t))) return;
+    await this.playToy(id, t, { byPlayer: true });
+  }
+
+  ownedToys() {
+    return Object.entries(gameState.content.items.items)
+      .filter(([id, def]) => def.category === 'toy' && gameState.itemCount(id) > 0)
+      .map(([id]) => id);
+  }
+
+  /** Play with a toy item right here (from the bag or the chest). */
+  async playToy(itemId, t, { byPlayer = true } = {}) {
+    const def = gameState.itemDef(itemId);
+    const cfg = def.play;
+    if (await this.refusePlay(t)) return;
+    const dir = this.pet.facing;
+    const p = this.rooms.clampToWalkable(this.pet.x + dir * 18, this.pet.y + 2);
+    const toy = this.scene.add.image(p.x, p.y, 'food', def.icon).setOrigin(0.5, 1).setDepth(this.pet.sprite.depth + 1);
+    const bubbles = cfg.fx === 'bubble';
+    const fx = this.scene.time.addEvent({
+      delay: bubbles ? 260 : 900, loop: true,
+      callback: () => {
+        if (bubbles) this.pet.burst('bubble', 1, { spread: 26, rise: 30 });
+        else {
+          this.pet.burst(cfg.fx ?? 'note', 1, { spread: 6, rise: 12 });
+          this.scene.tweens.add({ targets: toy, y: toy.y - 4, duration: 120, yoyo: true });
+        }
+      },
+    });
+    try {
+      const end = this.scene.time.now + randRange(cfg.seconds[0], cfg.seconds[1]);
+      while (this.scene.time.now < end) {
+        if (bubbles) {
+          // chase and pop bubbles
+          this.pet.face(pick([-1, 1]));
+          if (!(await this.pet.playOnce('happy', t))) return;
+          this.pet.burst('sparkle', 1, { spread: 8, rise: 18 });
+          if (!(await wait(this.scene, randRange(300, 700), t))) return;
+        } else {
+          // pounce on the squeaky toy and bat it around
+          this.pet.faceTowards(toy.x);
+          if (!(await this.pet.playOnce('happy', t))) return;
+          const nx = Phaser.Math.Clamp(toy.x + pick([-1, 1]) * randRange(10, 24), this.rooms.walkable.x1 + 8, this.rooms.walkable.x2 - 8);
+          this.scene.tweens.add({ targets: toy, x: nx, duration: 300, ease: 'Quad.Out' });
+          this.pet.showEmote(pick(['note', 'sparkle', 'heart']), 700);
+          if (!(await wait(this.scene, randRange(400, 800), t))) return;
+          if (Math.abs(toy.x - this.pet.x) > 16 && !(await this.goTo({ x: toy.x - Math.sign(toy.x - this.pet.x) * 14, y: this.pet.y }, t))) return;
+        }
+      }
+      const res = gameState.applyActivity(`toy:${itemId}`, { happiness: cfg.happiness ?? 6, energy: cfg.energy ?? -2, affection: cfg.affection ?? 0 }, {
+        kind: gameState.kindOf(itemId), byPlayer,
+      });
+      this.pet.showEmote(res.favorite ? 'heart' : 'sparkle', 1200);
+      this.remember(`first_toy_${itemId}`, `${this.petName} played with the ${def.name.toLowerCase()} for the first time.`);
+      await this.idleFor(t, 800);
+    } finally {
+      fx.remove(false);
+      toy.destroy();
+    }
+  }
+
+  /** Feed a food chosen in the bag: go to the bowl and eat it. */
+  feedCommand(foodId) {
+    this.lastPlayerAt = this.scene.time.now;
+    this.command(async (t) => {
+      const bowlRoom = this.hooks.bowlRoom?.();
+      if (bowlRoom && this.rooms.current.id !== bowlRoom && !(await this.travelTo(bowlRoom, t))) return;
+      const bowl = this.rooms.furniture.find((f) => f.action(f.primaryAction).select === 'food');
+      if (!bowl) return;
+      if (!(await this.goTo(bowl.approachPoint(this.pet.x), t))) return;
+      await this.feedAt(bowl, t, foodId);
+    });
+  }
+
+  /** Use a care item or a toy from the bag, right where the pet is. */
+  itemCommand(itemId) {
+    this.lastPlayerAt = this.scene.time.now;
+    const def = gameState.itemDef(itemId);
+    this.command(async (t) => {
+      if (def.category === 'toy') return this.playToy(itemId, t, { byPlayer: true });
+      if (!(await this.pet.playOnce('look', t))) return;
+      const res = gameState.useItem(itemId);
+      if (res.refused === 'healthy') {
+        this.pet.showEmote('yuck', 1400);
+        this.hooks.toast?.(`${this.petName} is healthy and refuses the ${def.name.toLowerCase()}.`);
+        return this.idleFor(t, 1000);
+      }
+      if (res.refused) return;
+      this.pet.showEmote(def.cures ? 'yuck' : 'sparkle', 1200);
+      this.pet.burst('sparkle', 3);
+      if (res.cured) this.hooks.toast?.(`${this.petName} feels much better!`);
+      if (!(await this.hop(t))) return;
+      await this.idleFor(t, 800);
+    });
   }
 
   clearBowl(bowl, cfg) {

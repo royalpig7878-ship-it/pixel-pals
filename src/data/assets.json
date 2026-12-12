@@ -119,6 +119,26 @@
     {
       "key": "feather_wand",
       "url": "assets/ui/feather_wand.png"
+    },
+    {
+      "key": "wallpaper_stars",
+      "url": "assets/rooms/wallpaper_stars.png"
+    },
+    {
+      "key": "floor_foam",
+      "url": "assets/rooms/floor_foam.png"
+    },
+    {
+      "key": "minigame_meadow",
+      "url": "assets/backgrounds/minigame_meadow.png"
+    },
+    {
+      "key": "minigame_ground",
+      "url": "assets/backgrounds/minigame_ground.png"
+    },
+    {
+      "key": "minigame_cloth",
+      "url": "assets/backgrounds/minigame_cloth.png"
     }
   ],
   "spritesheets": [
@@ -175,6 +195,18 @@
       "url": "assets/pets/overlay_dirt_40.png",
       "frameWidth": 40,
       "frameHeight": 40
+    },
+    {
+      "key": "cards",
+      "url": "assets/ui/cards.png",
+      "frameWidth": 30,
+      "frameHeight": 36
+    },
+    {
+      "key": "game_props",
+      "url": "assets/ui/game_props.png",
+      "frameWidth": 16,
+      "frameHeight": 16
     }
   ],
   "frameNames": {
@@ -190,7 +222,11 @@
       "star",
       "home",
       "paw",
-      "book"
+      "book",
+      "bag",
+      "shop",
+      "trophy",
+      "scroll"
     ],
     "emotes": [
       "heart",
@@ -230,6 +266,18 @@
       "hover",
       "pressed",
       "disabled"
+    ],
+    "cards": [
+      "back",
+      "face",
+      "match"
+    ],
+    "game_props": [
+      "berry",
+      "golden",
+      "pebble",
+      "star",
+      "block"
     ]
   }
 }
