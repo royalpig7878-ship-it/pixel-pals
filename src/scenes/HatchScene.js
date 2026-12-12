@@ -3,6 +3,7 @@ import { SCENES, GAME_WIDTH, GAME_HEIGHT, COLORS } from '../config/constants.js'
 import { Data, frameIndex } from '../data/index.js';
 import { animKey, EGG_FRAMES } from '../systems/AnimationSystem.js';
 import { PixelText } from '../ui/PixelText.js';
+import { sfx } from '../systems/sfx.js';
 import { PixelButton } from '../ui/PixelButton.js';
 import { NineSlice } from '../ui/NineSlice.js';
 import { RarityStars } from '../ui/RarityStars.js';
@@ -81,6 +82,7 @@ export class HatchScene extends Phaser.Scene {
     for (let stage = 1; stage <= 3; stage++) {
       await this.shake(stage, 4 + stage * 2, 60 - stage * 10);
       this.egg.setFrame(EGG_FRAMES.crack[stage]);
+      sfx('crack');
       this.cameras.main.shake(120, 0.004 * stage);
       this.shellBits(stage + 1, 30);
       if (stage === 3) this.tweens.add({ targets: this.glow, alpha: 0.9, duration: 600 });
@@ -89,6 +91,7 @@ export class HatchScene extends Phaser.Scene {
     await this.shake(3, 12, 25);
 
     // 3. pop!
+    sfx('crash', { volume: 0.5, rate: 1.4 });
     this.flash.setFillStyle(0xffffff, 1);
     this.tweens.add({ targets: this.flash, fillAlpha: 0, duration: 650, ease: 'Quad.Out' });
     this.egg.setVisible(false);
@@ -108,6 +111,7 @@ export class HatchScene extends Phaser.Scene {
     this.pet = this.add.sprite(CX, CY, key, 0).setOrigin(0.5, 1).setScale(0).setDepth(12);
     this.pet.play(animKey(key, 'idle'));
     await this.tween({ targets: this.pet, scale: SCALE, duration: 420, ease: 'Back.Out' });
+    sfx('fanfare');
     this.celebrate();
     this.showInfo();
   }

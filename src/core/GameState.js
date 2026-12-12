@@ -60,10 +60,12 @@ function createBaseData({ now, roomId, inventory = {} }) {
     player: { coins: 50, inventory, stats: {}, ledger: [], achievements: {}, daily: null, shop: null, minigames: {} },
     home: { currentRoom: roomId, rooms: {} },
     memories: [],
-    settings: { musicVolume: 0.6, sfxVolume: 0.8, showHints: true },
+    settings: { ...DEFAULT_SETTINGS },
     flags: {},
   };
 }
+
+export const DEFAULT_SETTINGS = Object.freeze({ musicVolume: 0.6, sfxVolume: 0.8, showHints: true });
 
 /** Direct adoption (no egg). Used by tests and debug tools. */
 export function createNewGameData({ creature, personalityId, secondaryId, name, now, needsConfig, roomId, spawn, inventory }) {
@@ -167,14 +169,41 @@ export class GameStateStore {
 
   hasSave() { return this.saveSystem.hasSave(); }
 
+  /**
+   * Player settings (sound volumes...). Before a save is loaded (title screen) they are read from
+   * the stored save without loading it, so a muted game stays muted from the first screen.
+   */
+  get settings() {
+    if (this.data) return this.data.settings;
+    if (!this.bootSettings) {
+      const stored = this.saveSystem?.hasSave() ? this.saveSystem.load() : null;
+      this.bootSettings = { ...DEFAULT_SETTINGS, ...(stored?.ok ? stored.data?.settings : null) };
+    }
+    return this.bootSettings;
+  }
+
+  setSetting(key, value) {
+    this.settings[key] = value;
+    if (this.data) this.save();
+    this.events.emit(EVENTS.SETTINGS_CHANGED, key, value);
+  }
+
+  /** A new game keeps the player's settings. */
+  #keepSettings(previous) {
+    this.data.settings = { ...DEFAULT_SETTINGS, ...previous };
+    this.bootSettings = null;
+  }
+
   newGame({ creatureId, name, personalityId, roomId, spawn, now = Date.now(), random = Math.random }) {
     const creature = this.content.creatures[creatureId];
     if (!creature) throw new Error(`Unknown creature '${creatureId}'`);
     const pool = creature.personalityPool;
     const personality = personalityId ?? pool[Math.floor(random() * pool.length)];
+    const settings = { ...this.settings };
     this.data = createNewGameData({
       creature, personalityId: personality, secondaryId: pickSecondary(pool, personality, random), name, now, needsConfig: this.content.needs, roomId, spawn, inventory: this.#starter(),
     });
+    this.#keepSettings(settings);
     this.lastOfflineReport = null;
     this.save(now);
     return this.data;
@@ -190,7 +219,9 @@ export class GameStateStore {
     if (!eggDef) throw new Error(`Unknown egg '${eggType}'`);
     const creatureId = rollCreature(eggDef, this.content.creatures, eggs.rarities, random);
     if (!creatureId) throw new Error(`Egg '${eggType}' has an empty creature pool`);
+    const settings = { ...this.settings };
     this.data = createBaseData({ now, roomId, inventory: this.#starter() });
+    this.#keepSettings(settings);
     this.data.egg = createEggRecord({ eggType, eggDef, creatureId, now, uid: uid('egg') });
     this.data.memories.push({ id: uid('mem'), type: 'egg_chosen', at: now, text: `You chose a ${eggDef.name}.`, egg: eggType });
     this.lastOfflineReport = null;
@@ -251,6 +282,9 @@ export class GameStateStore {
     const res = this.saveSystem.load();
     if (!res.ok) return res;
     this.data = res.data;
+    // settings changed on the title screen win over the stored ones
+    this.data.settings = { ...DEFAULT_SETTINGS, ...this.data.settings, ...this.bootSettings };
+    this.bootSettings = null;
     if (this.data.player.needsStarterPantry) {
       // migrated v2 save: hand out the pantry the new food system starts with
       delete this.data.player.needsStarterPantry;

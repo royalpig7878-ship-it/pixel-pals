@@ -65,6 +65,7 @@ export class HopHop {
   jump() {
     if (!this.running || !this.onGround) return;
     this.vy = JUMP_V;
+    this.ctx.sfx('jump');
     this.pet.anim('happy', false);
   }
 
@@ -126,6 +127,7 @@ export class HopHop {
       if (o.kind === 'star') {
         if (Math.abs(o.x - PET_X) < 12 && Math.abs(o.y - (this.y - 14)) < 16) {
           this.ctx.addPoints(1, o.x, o.y - 8);
+          this.ctx.sfx('catch', { rate: 1.3 });
           this.remove(o);
           continue;
         }
@@ -142,6 +144,7 @@ export class HopHop {
 
   bump() {
     this.lives -= 1;
+    this.ctx.sfx('hurt');
     this.hurt = 900;
     this.drawHearts();
     this.scene.cameras.main.shake(140, 0.005);

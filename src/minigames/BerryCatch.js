@@ -104,6 +104,7 @@ export class BerryCatch {
   catch(s) {
     this.remove(s);
     if (s.kind === 'pebble') {
+      this.ctx.sfx('bonk');
       this.ctx.addPoints(-2, this.pet.x, this.pet.y - this.pet.height);
       this.dazed = 700;
       this.pet.anim('sad', false);
@@ -111,6 +112,7 @@ export class BerryCatch {
       return;
     }
     const n = s.kind === 'golden' ? 3 : 1;
+    this.ctx.sfx(s.kind === 'golden' ? 'golden' : 'catch');
     this.ctx.addPoints(n, this.pet.x, this.pet.y - this.pet.height);
     this.chomping = true;
     this.pet.anim(s.kind === 'golden' ? 'happy' : 'eat', false);

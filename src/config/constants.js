@@ -79,4 +79,7 @@ export const EVENTS = Object.freeze({
   FOOD_MENU: 'ui:foodmenu', // ({resolve}) open the food picker; resolve(foodId|null)
   WAND_MODE: 'ui:wand', // (active) play-together mode started/ended
   UI_MODAL: 'ui:modal', // (open) a popup menu is open: the home ignores world input
+  SFX: 'audio:sfx', // (key, {volume, rate}) play a sound effect (sounds.json)
+  MUSIC: 'audio:music', // (key | null) switch the background music
+  SETTINGS_CHANGED: 'settings:changed', // (key, value)
 });

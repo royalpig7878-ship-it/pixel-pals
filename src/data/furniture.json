@@ -373,7 +373,10 @@
           "type": "first_bath",
           "text": "{name} had a bubbly bath for the first time."
         },
-        "shakeOff": true
+        "shakeOff": true,
+        "sound": "splash",
+        "loopSound": "bubbles",
+        "loopSoundEvery": 1800
       },
       "inspect": {
         "emotes": [
@@ -424,7 +427,10 @@
         "memory": {
           "type": "first_brush",
           "text": "{name} brushed their teeth. So minty!"
-        }
+        },
+        "sound": "brush",
+        "loopSound": "brush",
+        "loopSoundEvery": 1700
       },
       "inspect": {
         "emotes": [
@@ -603,7 +609,8 @@
           "type": "first_fridge",
           "text": "{name} discovered the fridge. Snacks live in there!"
         },
-        "findItem": true
+        "findItem": true,
+        "sound": "fridge"
       }
     },
     "tags": [
@@ -1012,7 +1019,10 @@
           "type": "first_scratch",
           "text": "{name} sharpened their claws on the scratching post."
         },
-        "play": true
+        "play": true,
+        "sound": "brush",
+        "loopSound": "brush",
+        "loopSoundEvery": 1400
       }
     },
     "tags": [

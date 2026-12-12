@@ -2,7 +2,8 @@ import Phaser from 'phaser';
 import { DEPTH } from '../config/constants.js';
 import { animKey } from '../systems/AnimationSystem.js';
 import { AnimationStateMachine, ANIM_STATES } from '../systems/AnimationStateMachine.js';
-import { frameIndex } from '../data/index.js';
+import { Data, frameIndex } from '../data/index.js';
+import { sfx } from '../systems/sfx.js';
 
 /**
  * The on-screen VIEW of the player's pet. It owns sprites and movement only; identity,
@@ -259,6 +260,8 @@ export class Pet {
     const e = this.emote;
     this.scene.tweens.killTweensOf(e);
     e.setFrame(frameIndex('emotes', name)).setVisible(true).setAlpha(0);
+    const sound = Data.sounds.emotes[name];
+    if (sound) sfx(sound);
     const baseY = Math.round(this.y) - this.height + 5;
     e.y = baseY + 4;
     this.scene.tweens.add({ targets: e, alpha: 1, y: baseY, duration: 160, ease: 'Back.Out' });

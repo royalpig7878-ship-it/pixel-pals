@@ -6,6 +6,7 @@ import { animKey } from '../systems/AnimationSystem.js';
 import { PixelText } from '../ui/PixelText.js';
 import { PixelButton, MenuList } from '../ui/PixelButton.js';
 import { NineSlice } from '../ui/NineSlice.js';
+import { music } from '../systems/sfx.js';
 
 export class MainMenuScene extends Phaser.Scene {
   constructor() {
@@ -14,6 +15,7 @@ export class MainMenuScene extends Phaser.Scene {
 
   create() {
     this.leaving = false;
+    music('home');
     this.cameras.main.fadeIn(400, 26, 20, 35);
     this.add.image(0, 0, 'menu_dusk').setOrigin(0, 0);
     this.createClouds();

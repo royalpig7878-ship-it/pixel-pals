@@ -81,6 +81,7 @@ export class MemoryMatch {
 
   turn(c, up) {
     c.up = up;
+    this.ctx.sfx('flip');
     return new Promise((resolve) => {
       this.scene.tweens.add({
         targets: c, scaleX: 0, duration: 90, ease: 'Quad.In',
@@ -107,6 +108,7 @@ export class MemoryMatch {
       a.back.setFrame(frameIndex('cards', 'match'));
       b.back.setFrame(frameIndex('cards', 'match'));
       this.matched += 1;
+      this.ctx.sfx('match');
       this.ctx.addPoints(memoryScore(this.matched, this.tries) - this.scorePoints(), b.x, b.y - 20);
       this.pet.anim('happy', false);
       this.scene.time.delayedCall(500, () => this.pet.anim('idle'));
@@ -119,6 +121,7 @@ export class MemoryMatch {
       return;
     }
     this.pet.anim('look', false);
+    this.ctx.sfx('miss');
     this.status();
     await new Promise((r) => this.scene.time.delayedCall(650, r));
     if (!this.running) return;

@@ -23,6 +23,13 @@ const MOOD_LABEL = { unwell: 'unwell', exhausted: 'exhausted', starving: 'starvi
 const STAGE_LABEL = { egg: 'Egg', baby: 'Baby', child: 'Child', teen: 'Teen', adult: 'Adult', elder: 'Elder' };
 
 /** HUD overlay that runs on top of HomeScene. Reads GameState; never owns game data. */
+const VOLUME_STEPS = [[0, 'Off'], [0.35, 'Low'], [0.7, 'Mid'], [1, 'High']];
+const volumeLabel = (v) => VOLUME_STEPS.reduce((best, step) => (Math.abs(step[0] - v) < Math.abs(best[0] - v) ? step : best))[1];
+const nextVolume = (v) => {
+  const i = VOLUME_STEPS.findIndex(([, l]) => l === volumeLabel(v));
+  return VOLUME_STEPS[(i + 1) % VOLUME_STEPS.length][0];
+};
+
 export class UIScene extends Phaser.Scene {
   constructor() {
     super(SCENES.UI);
@@ -396,16 +403,27 @@ export class UIScene extends Phaser.Scene {
     const cx = GAME_WIDTH / 2;
     const layer = this.add.container(0, 0).setDepth(100);
     const dim = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, COLORS.night, 0.55).setOrigin(0).setInteractive();
-    const panel = new NineSlice(this, cx - 70, 70, 140, 122, 'panels', 0);
-    const title = new PixelText(this, cx, 80, 'Paused', { ink: true, origin: [0.5, 0] });
-    const resume = new PixelButton(this, cx, 108, 112, 20, 'Resume', () => this.resumeGame());
-    const full = new PixelButton(this, cx, 134, 112, 20, 'Fullscreen', () => {
+    const panel = new NineSlice(this, cx - 70, 46, 140, 178, 'panels', 0);
+    const title = new PixelText(this, cx, 56, 'Paused', { ink: true, origin: [0.5, 0] });
+    const resume = new PixelButton(this, cx, 84, 112, 20, 'Resume', () => this.resumeGame());
+    // sound settings: each press steps Off -> Low -> Mid -> High
+    const volumeButton = (y, label, key) => {
+      const text = () => `${label}: ${volumeLabel(gameState.settings[key])}`;
+      const b = new PixelButton(this, cx, y, 112, 20, text(), () => {
+        gameState.setSetting(key, nextVolume(gameState.settings[key]));
+        b.setLabel(text());
+      });
+      return b;
+    };
+    const sound = volumeButton(110, 'Sound', 'sfxVolume');
+    const tunes = volumeButton(136, 'Music', 'musicVolume');
+    const full = new PixelButton(this, cx, 162, 112, 20, 'Fullscreen', () => {
       if (this.scale.isFullscreen) this.scale.stopFullscreen();
       else this.scale.startFullscreen();
     });
-    const quit = new PixelButton(this, cx, 160, 112, 20, 'Save & Quit', () => this.quitToMenu());
-    layer.add([dim, panel, title, resume, full, quit]);
-    const menu = new MenuList(this, [resume, full, quit]);
+    const quit = new PixelButton(this, cx, 188, 112, 20, 'Save & Quit', () => this.quitToMenu());
+    layer.add([dim, panel, title, resume, sound, tunes, full, quit]);
+    const menu = new MenuList(this, [resume, sound, tunes, full, quit]);
     this.pauseMenu = { destroy: () => { menu.destroy(); layer.destroy(); } };
   }
 

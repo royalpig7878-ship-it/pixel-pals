@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { NineSlice } from './NineSlice.js';
 import { PixelText } from './PixelText.js';
+import { sfx } from '../systems/sfx.js';
 
 const FRAME = { normal: 0, hover: 1, pressed: 2, disabled: 3 };
 
@@ -56,6 +57,7 @@ export class PixelButton extends Phaser.GameObjects.Container {
 
   activate() {
     if (!this.enabled) return;
+    sfx('click');
     this.onClick?.(this);
   }
 

@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { DEPTH } from '../config/constants.js';
 import { frameIndex } from '../data/index.js';
+import { sfx } from '../systems/sfx.js';
 import { animKey, EGG_FRAMES } from '../systems/AnimationSystem.js';
 
 /**
@@ -36,6 +37,7 @@ export class EggView {
   setProgress({ crack, ready, progress }) {
     this.progress = progress;
     if (crack !== this.crack) {
+      if (this.crack >= 0 && crack > this.crack) sfx('crack');
       this.crack = crack;
       this.sprite.setFrame(EGG_FRAMES.crack[crack]);
       if (crack > 0) this.shellBits(2 + crack);
@@ -72,6 +74,7 @@ export class EggView {
   /** Feedback for the player warming the egg. */
   warmFx(gained) {
     this.wobble(1);
+    sfx('warm');
     // rapid tapping should not stack dozens of particles into a blob
     const now = this.scene.time.now;
     if (now - (this.lastFx ?? -1e9) < 300) return;

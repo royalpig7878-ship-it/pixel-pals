@@ -4,6 +4,7 @@ import { frameIndex } from '../data/index.js';
 import { gameState } from '../core/GameState.js';
 import { animKey } from '../systems/AnimationSystem.js';
 import { fillName } from '../systems/ProgressionSystem.js';
+import { sfx, music } from '../systems/sfx.js';
 import { NineSlice } from '../ui/NineSlice.js';
 import { PixelText } from '../ui/PixelText.js';
 import { PixelButton, MenuList } from '../ui/PixelButton.js';
@@ -37,6 +38,7 @@ export class MiniGameScene extends Phaser.Scene {
 
   create() {
     this.cameras.main.fadeIn(250, 26, 20, 35);
+    music('games');
     const name = gameState.pet.name;
     const ctx = {
       def: this.def,
@@ -46,6 +48,7 @@ export class MiniGameScene extends Phaser.Scene {
       addPoints: (n, x, y) => this.addPoints(n, x, y),
       setStatus: (text) => this.statusText.setText(text),
       finish: () => this.endGame(),
+      sfx,
     };
 
     // HUD
@@ -121,6 +124,7 @@ export class MiniGameScene extends Phaser.Scene {
     const steps = ['3', '2', '1', 'Go!'];
     const t = new PixelText(this, GAME_WIDTH / 2, GAME_HEIGHT / 2 - 20, '', { color: COLORS.gold, origin: [0.5, 0.5], scale: 2 }).setDepth(90);
     steps.forEach((label, i) => this.time.delayedCall(i * 550, () => {
+      sfx(i < steps.length - 1 ? 'beep' : 'go');
       t.setText(label);
       t.setScale(3);
       this.tweens.add({ targets: t, scale: 2, duration: 200 });
@@ -166,10 +170,11 @@ export class MiniGameScene extends Phaser.Scene {
       star.setAlpha(i < r.stars ? 1 : 0.2);
       if (i < r.stars) {
         star.setScale(0);
-        this.tweens.add({ targets: star, scale: 1.5, delay: 200 + i * 220, duration: 260, ease: 'Back.Out' });
+        this.tweens.add({ targets: star, scale: 1.5, delay: 200 + i * 220, duration: 260, ease: 'Back.Out', onStart: () => sfx('star') });
       }
       c.add(star);
     }
+    this.time.delayedCall(260 + r.stars * 220, () => sfx(r.stars >= 2 ? 'win' : 'aww'));
     const coinLine = `+${r.coins} coins${r.reduced ? ' (played a lot today)' : ''}`;
     c.add(this.add.image(x + 22, y + 58, 'icons', frameIndex('icons', 'coin')));
     c.add(new PixelText(this, x + 30, y + 54, coinLine, { ink: true }));

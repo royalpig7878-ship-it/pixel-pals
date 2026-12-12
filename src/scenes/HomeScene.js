@@ -11,6 +11,7 @@ import { EggView } from '../entities/EggView.js';
 import { roomList, roomWithAction } from '../systems/HomeNavigation.js';
 import { pick } from '../core/Cancel.js';
 import { dirtLevel, isTired } from '../systems/CareSystem.js';
+import { sfx, music } from '../systems/sfx.js';
 
 /**
  * The player's home. Owns the ONE Pet instance and swaps rooms around it (RoomSystem),
@@ -27,6 +28,7 @@ export class HomeScene extends Phaser.Scene {
       this.scene.start(SCENES.MENU);
       return;
     }
+    music('home');
     this.cameras.main.fadeIn(400, 26, 20, 35);
     this.phaseOverride = null;
     this.lastPetTap = 0;
@@ -154,6 +156,7 @@ export class HomeScene extends Phaser.Scene {
     const pet = this.pet;
     try {
       door.setState('open');
+      sfx('door');
       pet.play('walk');
       await this.tween({ targets: pet, x: door.x, y: door.y + 6, duration: 340, ease: 'Sine.In' });
       await this.tween({ targets: pet, alpha: 0, duration: 160, onUpdate: () => pet.setAlpha(pet.alpha) });
@@ -373,6 +376,7 @@ export class HomeScene extends Phaser.Scene {
       this.scene.setVisible(false, SCENES.UI);
       this.scene.pause();
       gameState.events.once(EVENTS.MINIGAME_DONE, (result) => {
+        music('home');
         this.scene.resume();
         this.scene.resume(SCENES.UI);
         this.scene.setVisible(true, SCENES.UI);
@@ -448,6 +452,7 @@ export class HomeScene extends Phaser.Scene {
 
   toggleLamp() {
     if (this.transitioning) return;
+    sfx('switch');
     const state = gameState.roomState(this.rooms.current.id);
     state.lampOn = state.lampOn === false;
     this.applyTimeOfDay();
@@ -584,6 +589,7 @@ export class HomeScene extends Phaser.Scene {
   /** The player stands a knocked-over plant back up. */
   tidyUp(f) {
     f.setKnocked(false);
+    sfx('tidy');
     const state = gameState.roomState(this.rooms.current.id);
     if (state.objects[f.uid]) delete state.objects[f.uid].knocked;
     this.pet.showEmote(pick(['question', 'dots']), 1000);

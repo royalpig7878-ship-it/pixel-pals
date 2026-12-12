@@ -3,6 +3,8 @@ import { SCENES, GAME_WIDTH, GAME_HEIGHT, COLORS } from '../config/constants.js'
 import { Data } from '../data/index.js';
 import { registerCreatureAnimations, registerEggAnimations } from '../systems/AnimationSystem.js';
 import { PixelText } from '../ui/PixelText.js';
+import { gameState } from '../core/GameState.js';
+import { AudioSystem } from '../systems/AudioSystem.js';
 
 /** Loads every asset listed by the data files, then registers data-driven animations. */
 export class PreloadScene extends Phaser.Scene {
@@ -20,7 +22,14 @@ export class PreloadScene extends Phaser.Scene {
     this.load.on('progress', (p) => bar.setSize(Math.round(118 * p), 4));
 
     this.failed = [];
-    this.load.on('loaderror', (file) => this.failed.push(file.src));
+    this.load.on('loaderror', (file) => {
+      // a missing sound never stops the game; missing art does
+      if (file.type === 'audio') console.warn('[Preload] missing sound', file.src);
+      else this.failed.push(file.src);
+    });
+
+    for (const [key, s] of Object.entries(Data.sounds.sfx)) this.load.audio(`sfx_${key}`, s.url);
+    for (const [key, s] of Object.entries(Data.sounds.music)) this.load.audio(`music_${key}`, s.url);
 
     const A = Data.assets;
     for (const img of A.images) this.load.image(img.key, img.url);
@@ -53,6 +62,7 @@ export class PreloadScene extends Phaser.Scene {
     for (const creature of Object.values(Data.creatures)) registerCreatureAnimations(this, creature);
     for (const egg of Object.values(Data.eggs.eggs)) registerEggAnimations(this, egg.sprite.key);
     this.anims.create({ key: 'reveal_rays:spin', frames: this.anims.generateFrameNumbers('reveal_rays', { start: 0, end: 1 }), frameRate: 4, repeat: -1 });
+    this.game.audio ??= new AudioSystem(this.game, gameState, Data.sounds);
     this.scene.start(SCENES.MENU);
   }
 }

@@ -4,6 +4,7 @@ import { gameState } from '../core/GameState.js';
 import { findRoute, canPerform } from './HomeNavigation.js';
 import { isTired, scaleHappiness } from './CareSystem.js';
 import { blendedWeights } from './PersonalitySystem.js';
+import { sfx } from './sfx.js';
 
 const REQUEST_TEXT = {
   hunger: (n) => `${n} is hungry! (Activities > Feed)`,
@@ -289,6 +290,7 @@ export class BehaviorSystem {
     if (!(await wait(this.scene, 500, t))) return;
     const dir = f.x > 240 ? -1 : 1; // always topple towards the middle of the room, never off-screen
     this.pet.playOnce('happy');
+    sfx('crash');
     await f.setKnocked(true, true, dir);
     const state = gameState.roomState(this.rooms.current.id);
     state.objects[f.uid] = { ...(state.objects[f.uid] ?? {}), knocked: true };
@@ -546,11 +548,13 @@ export class BehaviorSystem {
 
     this.rooms.setActive(f, true, cfg.state);
     this.pet.play(cfg.anim ?? 'idle');
+    if (cfg.sound) sfx(cfg.sound);
     const duration = randRange(cfg.duration[0], cfg.duration[1] ?? cfg.duration[0]);
     const started = this.scene.time.now;
     const timers = [];
     const every = (ms, fn) => ms && timers.push(this.scene.time.addEvent({ delay: ms, loop: true, callback: fn }));
     every(cfg.fxEvery, () => this.pet.burst(cfg.fx, 1, { spread: 8, rise: 16 }));
+    every(cfg.loopSound ? cfg.loopSoundEvery ?? 1500 : 0, () => sfx(cfg.loopSound));
     every(cfg.hopEvery, () => { if (this.pet.currentAnim === 'idle') this.pet.playOnce('happy'); });
     every(cfg.wobbleFurniture ? 650 : 0, () => f.wobble());
     if (cfg.settle) timers.push(this.scene.time.delayedCall(duration * 0.35, () => this.pet.play(cfg.settle)));
@@ -633,11 +637,19 @@ export class BehaviorSystem {
     this.pet.faceTowards(bowl.x);
     this.hooks.showBowlFood?.(bowl, foodId);
     this.rooms.setActive(bowl, true, cfg.state);
+    sfx('pop');
     this.pet.showEmote(preview.favorite ? 'heart' : 'exclaim', 900);
     if (!(await wait(this.scene, 500, t))) return this.clearBowl(bowl, cfg);
     const result = gameState.feed(foodId);
     this.pet.play('eat');
-    const crumbs = this.scene.time.addEvent({ delay: cfg.fxEvery ?? 600, loop: true, callback: () => this.pet.burst(cfg.fx ?? 'crumb', 1, { spread: 8, rise: 8 }) });
+    sfx(result.disliked ? 'yuck' : 'eat');
+    const crumbs = this.scene.time.addEvent({
+      delay: cfg.fxEvery ?? 600, loop: true,
+      callback: () => {
+        this.pet.burst(cfg.fx ?? 'crumb', 1, { spread: 8, rise: 8 });
+        sfx('eat', { volume: 0.7 });
+      },
+    });
     const ok = await wait(this.scene, randRange(cfg.duration[0], cfg.duration[1]), t);
     crumbs.remove(false);
     if (!this.stopping) this.clearBowl(bowl, cfg);
@@ -696,6 +708,7 @@ export class BehaviorSystem {
     this.pet.faceTowards(chest.x);
     if (await this.refusePlay(t)) return;
     this.rooms.setActive(chest, true, 'open');
+    sfx('fridge', { rate: 1.3 });
     const ok = await this.pet.playOnce('look', t);
     const toys = this.ownedToys();
     if (!ok || !toys.length) {
@@ -729,6 +742,7 @@ export class BehaviorSystem {
     const p = this.rooms.clampToWalkable(this.pet.x + dir * 18, this.pet.y + 2);
     const toy = this.scene.add.image(p.x, p.y, 'food', def.icon).setOrigin(0.5, 1).setDepth(this.pet.sprite.depth + 1);
     const bubbles = cfg.fx === 'bubble';
+    if (bubbles) sfx('bubbles');
     const fx = this.scene.time.addEvent({
       delay: bubbles ? 260 : 900, loop: true,
       callback: () => {
@@ -746,6 +760,7 @@ export class BehaviorSystem {
           // chase and pop bubbles
           this.pet.face(pick([-1, 1]));
           if (!(await this.pet.playOnce('happy', t))) return;
+          sfx('pop');
           this.pet.burst('sparkle', 1, { spread: 8, rise: 18 });
           if (!(await wait(this.scene, randRange(300, 700), t))) return;
         } else {
@@ -754,6 +769,7 @@ export class BehaviorSystem {
           if (!(await this.pet.playOnce('happy', t))) return;
           const nx = Phaser.Math.Clamp(toy.x + pick([-1, 1]) * randRange(10, 24), this.rooms.walkable.x1 + 8, this.rooms.walkable.x2 - 8);
           this.scene.tweens.add({ targets: toy, x: nx, duration: 300, ease: 'Quad.Out' });
+          sfx('squeak');
           this.pet.showEmote(pick(['note', 'sparkle', 'heart']), 700);
           if (!(await wait(this.scene, randRange(400, 800), t))) return;
           if (Math.abs(toy.x - this.pet.x) > 16 && !(await this.goTo({ x: toy.x - Math.sign(toy.x - this.pet.x) * 14, y: this.pet.y }, t))) return;
@@ -997,6 +1013,7 @@ export class BehaviorSystem {
       if (!(await wait(this.scene, 170, t))) return;
       const target = this.rooms.clampToWalkable(toy.x + dir * randRange(50, 110), toy.y + randRange(-14, 14));
       const rolled = toy.rollTo(target.x, target.y);
+      sfx('boing');
       this.pet.showEmote(pick(cfg.emotes ?? ['note']), 1000);
       gameState.applyActivity(`play:${toy.id}`, { happiness: cfg.happiness ?? 3, energy: -1, hygiene: cfg.hygiene ?? 0 }, {
         kind: i === 0 ? gameState.kindOf('play', toy.id) : null, byPlayer,
@@ -1100,6 +1117,7 @@ export class BehaviorSystem {
       const cuddle = this.scene.time.now < this.cuddleUntil;
       this.cuddleUntil = 0;
       gameState.adjustNeeds({ affection: (cuddle ? 5 : 2) * joy, happiness: cuddle ? 3 : 1 }, 'petted');
+      sfx('purr');
       gameState.noteActivity(gameState.kindOf(cuddle ? 'cuddle' : 'pet'), { byPlayer: true });
       if (cuddle) {
         this.pet.burst('heart', 5, { delayStep: 60 });

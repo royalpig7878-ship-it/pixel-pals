@@ -47,7 +47,7 @@ Legend: [x] done · [ ] to do · (P) placeholder that must not become permanent
 - [x] Autonomous room changes (hungry → kitchen request, exhausted → bed) (Phase 4)
 - [ ] Bathroom/kitchen-specific idle behaviours (splashing the duck, sniffing the fridge)
 - [ ] Shower and outfit-changing (wardrobe) interactions (Phase 4 / Phase 7)
-- [ ] Door SFX and footstep sounds (Phase 8)
+- [x] Door sounds (footsteps still to do)
 
 ## Phase 4 – Gameplay systems ✅ (2026-12-11)
 - [x] Food data (20 foods, 6 categories, all favourites), inventory, starter pantry, fridge finds
@@ -97,7 +97,7 @@ Legend: [x] done · [ ] to do · (P) placeholder that must not become permanent
 - [ ] Balance pass on prices, coin rates and star thresholds after real play
 - [ ] Shop sections for furniture, wallpaper, flooring, decorations, accessories (Phase 7)
 - [ ] "Special events" calendar (seasonal days with bonus coins / shop items)
-- [ ] Mini-game sounds and music (Phase 8)
+- [x] Mini-game sounds and music (added early, see Phase 8)
 - [ ] Coin ledger view (recent earnings) in the journal
 
 ## Phase 7 – Customization
@@ -108,7 +108,9 @@ Legend: [x] done · [ ] to do · (P) placeholder that must not become permanent
 
 ## Phase 8 – Polish
 - [ ] Pet journal polish (portrait frames, page-turn animation, photos)
-- [ ] Sound effects and music, volume settings (settings already in the save)
+- [x] Sound effects (45), 2 music loops, Sound/Music volume in the pause menu (added after Phase 6)
+- [ ] Replace placeholder sounds with final audio (smaller OGG/MP3 files), more music (night, garden)
+- [ ] Footsteps, ambient room sounds (rain, fridge hum, birds in the garden)
 - [ ] Settings screen; export/import save UI (SaveSystem already supports strings)
 - [ ] Mobile: rotate-device prompt for portrait, larger touch targets review
 - [ ] Performance pass on low-end phones
@@ -124,6 +126,7 @@ Legend: [x] done · [ ] to do · (P) placeholder that must not become permanent
 - (P) The `eat` animation is a simple head-down chomp on the shared body plan
 - (P) Food/medicine icons, dirt overlay, feather wand and toy basket (tools/art/food.mjs)
 - (P) Playroom furniture/surfaces, mini-game backdrops, cards, game props, toy icons (tools/art/playroom.mjs, food.mjs, ui.mjs)
+- (P) All sounds and music are generated chiptune placeholders (tools/audio/)
 - (P) Prices, coin rewards and mini-game thresholds are prototype values (shop.json, progression.json, minigames.json)
 
 ## Known bugs / tech debt
