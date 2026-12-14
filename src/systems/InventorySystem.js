@@ -1,14 +1,22 @@
 // Inventory (ADR-16). Pure functions over the saved `player.inventory` object ({ itemId: count }).
 // Foods (src/data/food.json) and care items (src/data/items.json) share one inventory.
+// Furniture in storage and owned wallpapers/floors (Phase 7) live in it too.
 // "Staple" foods are always available and never run out. The shop arrives in Phase 6;
 // until then items come from the starter pantry and fridge finds.
+import { SURFACE_KINDS } from '../data/decor-icons.js';
 
-/** Definition of a food or item, with its `kind`. */
+/** Definition of a food, item, furniture piece or room surface, with its `kind`. */
 export function itemDef(content, id) {
   const f = content.food?.foods?.[id];
   if (f) return { id, kind: 'food', ...f };
   const i = content.items?.items?.[id];
   if (i) return { id, kind: 'item', ...i };
+  const piece = content.furniture?.[id];
+  if (piece && piece.category !== 'door') return { id, kind: 'furniture', ...piece };
+  for (const slot of SURFACE_KINDS) {
+    const s = content.surfaces?.[slot]?.[id];
+    if (s) return { id, kind: 'surface', slot, maxOwned: 1, staple: !!s.starter, ...s };
+  }
   return null;
 }
 
@@ -53,7 +61,7 @@ export function availableFoods(inventory, content) {
 
 /** A fresh copy of the starter pantry (new games and the v3 save migration). */
 export function starterInventory(content) {
-  return { ...(content.food?.starterPantry ?? {}) };
+  return { ...(content.food?.starterPantry ?? {}), ...(content.garden?.starterSeeds ?? {}) };
 }
 
 /** Weighted pick from a {id: weight} pool. */

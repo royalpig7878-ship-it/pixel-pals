@@ -2,8 +2,8 @@
 // tiny driver, so the rules are unit-tested without Phaser (tests/animation.test.js).
 //
 // Two kinds of state:
-//   BASE states loop (idle, walk, sad, sleep, eat). The pet always has exactly one.
-//   ONE-SHOT states (happy, look, blink) play once on top, then return to the current base.
+//   BASE states loop (idle, walk, sit, sleep...). The pet always has exactly one.
+//   ONE-SHOT states (happy, look, wave...) play once on top, then return to the current base.
 // Rules:
 //   - set(base) always wins: it interrupts any one-shot (movement must never wait for a hop).
 //   - trigger(oneShot) interrupts a one-shot of lower or equal priority, otherwise is refused.
@@ -12,15 +12,25 @@
 //   - Clips a creature does not have fall back (sad -> idle) or are skipped, so new
 //     creatures can ship with fewer animations.
 
+const AWAKE = ['idle', 'sad', 'walk', 'sit', 'groom', 'dance'];
+
 export const ANIM_STATES = Object.freeze({
   idle: { loop: true },
   walk: { loop: true },
   sad: { loop: true, fallback: 'idle' },
   sleep: { loop: true, fallback: 'idle' },
   eat: { loop: true, fallback: 'idle' },
+  sit: { loop: true, fallback: 'idle' },
+  groom: { loop: true, fallback: 'sit' },
+  dance: { loop: true, fallback: 'idle' },
   blink: { loop: false, priority: 0, from: ['idle'] },
-  look: { loop: false, priority: 1, from: ['idle', 'sad', 'walk'] },
-  happy: { loop: false, priority: 2, from: ['idle', 'sad', 'walk'] },
+  look: { loop: false, priority: 1, from: AWAKE },
+  sneeze: { loop: false, priority: 1, from: AWAKE },
+  happy: { loop: false, priority: 2, from: AWAKE },
+  stretch: { loop: false, priority: 2, from: AWAKE, fallback: 'look' },
+  pounce: { loop: false, priority: 2, from: AWAKE, fallback: 'happy' },
+  wave: { loop: false, priority: 2, from: AWAKE, fallback: 'happy' },
+  shake: { loop: false, priority: 2, from: AWAKE, fallback: 'look' },
 });
 
 export class AnimationStateMachine {
@@ -54,7 +64,6 @@ export class AnimationStateMachine {
     return null;
   }
 
-  /** Switch the looping base state. Interrupts any one-shot. */
   /** Re-play the current looping state (e.g. after the sprite sheet changed). */
   refresh() {
     this.#endOneShot(false);
@@ -63,6 +72,7 @@ export class AnimationStateMachine {
     if (clip) this.driver.play(clip, true);
   }
 
+  /** Switch the looping base state. Interrupts any one-shot. */
   set(name) {
     const def = ANIM_STATES[name];
     if (!def?.loop) throw new Error(`'${name}' is not a looping state`);

@@ -1,0 +1,197 @@
+{
+  "_doc": "Wallpapers, lower wall panels and floors (Phase 7). Tileable textures; once owned, a surface can be used in every room. \"starter\" surfaces are owned from the beginning. \"outdoor\" ones are fences and lawns, for the garden only.",
+  "wallpaper": {
+    "wallpaper_rose_stripes": {
+      "name": "Rose Stripes",
+      "texture": "wallpaper_rose_stripes",
+      "starter": true,
+      "theme": "cozy"
+    },
+    "wallpaper_mint": {
+      "name": "Fresh Mint",
+      "texture": "wallpaper_mint",
+      "starter": true,
+      "theme": "cozy"
+    },
+    "wallpaper_sage": {
+      "name": "Quiet Sage",
+      "texture": "wallpaper_sage",
+      "starter": true,
+      "theme": "cozy"
+    },
+    "wallpaper_lemon": {
+      "name": "Lemon Check",
+      "texture": "wallpaper_lemon",
+      "starter": true,
+      "theme": "cozy"
+    },
+    "wallpaper_stars": {
+      "name": "Lilac Stars",
+      "texture": "wallpaper_stars",
+      "starter": true,
+      "theme": "cozy"
+    },
+    "wallpaper_ocean": {
+      "name": "Little Fish",
+      "texture": "wallpaper_ocean",
+      "theme": "ocean"
+    },
+    "wallpaper_forest": {
+      "name": "Birch Forest",
+      "texture": "wallpaper_forest",
+      "theme": "forest"
+    },
+    "wallpaper_candy": {
+      "name": "Lollipops",
+      "texture": "wallpaper_candy",
+      "theme": "candy"
+    },
+    "wallpaper_space": {
+      "name": "Outer Space",
+      "texture": "wallpaper_space",
+      "theme": "space"
+    }
+  },
+  "panel": {
+    "wainscot_cream": {
+      "name": "Cream Panels",
+      "texture": "wainscot_cream",
+      "starter": true,
+      "theme": "cozy"
+    },
+    "wainscot_tiles": {
+      "name": "White Tiles",
+      "texture": "wainscot_tiles",
+      "starter": true,
+      "theme": "cozy"
+    },
+    "wainscot_walnut": {
+      "name": "Walnut Panels",
+      "texture": "wainscot_walnut",
+      "starter": true,
+      "theme": "cozy"
+    },
+    "panel_ocean": {
+      "name": "Harbour Boards",
+      "texture": "panel_ocean",
+      "theme": "ocean"
+    },
+    "panel_forest": {
+      "name": "Mossy Logs",
+      "texture": "panel_forest",
+      "theme": "forest"
+    },
+    "panel_candy": {
+      "name": "Icing Panels",
+      "texture": "panel_candy",
+      "theme": "candy"
+    },
+    "panel_space": {
+      "name": "Control Panels",
+      "texture": "panel_space",
+      "theme": "space"
+    },
+    "fence_picket": {
+      "name": "Picket Fence",
+      "texture": "fence_picket",
+      "starter": true,
+      "outdoor": true,
+      "theme": "garden"
+    },
+    "fence_hedge": {
+      "name": "Rose Hedge",
+      "texture": "fence_hedge",
+      "outdoor": true,
+      "theme": "garden"
+    },
+    "fence_slats": {
+      "name": "Ivy Fence",
+      "texture": "fence_slats",
+      "outdoor": true,
+      "theme": "garden"
+    }
+  },
+  "floor": {
+    "floor_oak": {
+      "name": "Oak Planks",
+      "texture": "floor_oak",
+      "starter": true,
+      "theme": "cozy",
+      "step": "wood"
+    },
+    "floor_checker_mint": {
+      "name": "Mint Checker",
+      "texture": "floor_checker_mint",
+      "starter": true,
+      "theme": "cozy",
+      "step": "tile"
+    },
+    "floor_walnut": {
+      "name": "Walnut Planks",
+      "texture": "floor_walnut",
+      "starter": true,
+      "theme": "cozy",
+      "step": "wood"
+    },
+    "floor_terracotta": {
+      "name": "Terracotta",
+      "texture": "floor_terracotta",
+      "starter": true,
+      "theme": "cozy",
+      "step": "tile"
+    },
+    "floor_foam": {
+      "name": "Foam Tiles",
+      "texture": "floor_foam",
+      "starter": true,
+      "theme": "cozy",
+      "step": "soft"
+    },
+    "floor_sand": {
+      "name": "Beach Sand",
+      "texture": "floor_sand",
+      "theme": "ocean",
+      "step": "soft"
+    },
+    "floor_moss": {
+      "name": "Mossy Meadow",
+      "texture": "floor_moss",
+      "theme": "forest",
+      "step": "grass"
+    },
+    "floor_wafer": {
+      "name": "Wafer Tiles",
+      "texture": "floor_wafer",
+      "theme": "candy",
+      "step": "tile"
+    },
+    "floor_moon": {
+      "name": "Moon Base",
+      "texture": "floor_moon",
+      "theme": "space",
+      "step": "tile"
+    },
+    "floor_lawn": {
+      "name": "Fresh Lawn",
+      "texture": "floor_lawn",
+      "starter": true,
+      "outdoor": true,
+      "theme": "garden",
+      "step": "grass"
+    },
+    "floor_meadow": {
+      "name": "Flower Meadow",
+      "texture": "floor_meadow",
+      "outdoor": true,
+      "theme": "garden",
+      "step": "grass"
+    },
+    "floor_paving": {
+      "name": "Garden Paving",
+      "texture": "floor_paving",
+      "outdoor": true,
+      "theme": "garden",
+      "step": "tile"
+    }
+  }
+}

@@ -14,9 +14,13 @@
     },
     "walk": {
       "row": 2,
-      "frames": 4,
-      "frameRate": 8,
-      "repeat": -1
+      "frames": 6,
+      "frameRate": 12,
+      "repeat": -1,
+      "steps": [
+        1,
+        4
+      ]
     },
     "happy": {
       "row": 3,
@@ -26,9 +30,17 @@
     },
     "sleep": {
       "row": 4,
-      "frames": 2,
-      "frameRate": 1.2,
-      "repeat": -1
+      "frames": 3,
+      "frameRate": 2.4,
+      "repeat": -1,
+      "sequence": [
+        0,
+        0,
+        1,
+        2,
+        2,
+        1
+      ]
     },
     "look": {
       "row": 5,
@@ -47,15 +59,158 @@
     },
     "sad": {
       "row": 6,
-      "frames": 2,
-      "frameRate": 1.5,
-      "repeat": -1
+      "frames": 3,
+      "frameRate": 2.5,
+      "repeat": -1,
+      "sequence": [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        2
+      ]
     },
     "eat": {
       "row": 7,
       "frames": 4,
       "frameRate": 7,
       "repeat": -1
+    },
+    "sit": {
+      "row": 8,
+      "frames": 4,
+      "frameRate": 4,
+      "repeat": -1,
+      "sequence": [
+        0,
+        0,
+        1,
+        2,
+        2,
+        1,
+        0,
+        0,
+        1,
+        2,
+        2,
+        1,
+        3
+      ]
+    },
+    "groom": {
+      "row": 9,
+      "frames": 4,
+      "frameRate": 6,
+      "repeat": -1,
+      "sequence": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        2,
+        3,
+        2,
+        3,
+        2
+      ]
+    },
+    "stretch": {
+      "row": 10,
+      "frames": 6,
+      "frameRate": 6,
+      "repeat": 0,
+      "sequence": [
+        0,
+        1,
+        2,
+        2,
+        2,
+        1,
+        3,
+        3,
+        4,
+        5
+      ]
+    },
+    "pounce": {
+      "row": 11,
+      "frames": 5,
+      "frameRate": 12,
+      "repeat": 0,
+      "sequence": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        2,
+        3,
+        3,
+        4,
+        4
+      ]
+    },
+    "wave": {
+      "row": 12,
+      "frames": 3,
+      "frameRate": 8,
+      "repeat": 0,
+      "sequence": [
+        0,
+        1,
+        2,
+        1,
+        2,
+        1,
+        2,
+        1,
+        0
+      ]
+    },
+    "dance": {
+      "row": 13,
+      "frames": 6,
+      "frameRate": 8,
+      "repeat": -1
+    },
+    "shake": {
+      "row": 14,
+      "frames": 3,
+      "frameRate": 14,
+      "repeat": 0,
+      "sequence": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        2,
+        2,
+        2
+      ]
+    },
+    "sneeze": {
+      "row": 15,
+      "frames": 4,
+      "frameRate": 7,
+      "repeat": 0,
+      "sequence": [
+        0,
+        1,
+        1,
+        1,
+        2,
+        2,
+        3,
+        3
+      ]
     }
   }
 }

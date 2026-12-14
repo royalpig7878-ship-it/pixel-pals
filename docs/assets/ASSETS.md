@@ -12,12 +12,20 @@ One sheet per species: mochi_kit, puddle_pup, clover_bun, maple_fox, sprout_drak
 | --- | --- | --- |
 | 0 | idle | 6 |
 | 1 | blink | 3 |
-| 2 | walk | 4 |
+| 2 | walk | 6 |
 | 3 | happy | 6 |
-| 4 | sleep | 2 |
+| 4 | sleep | 3 |
 | 5 | look | 4 |
-| 6 | sad | 2 |
+| 6 | sad | 3 |
 | 7 | eat | 4 |
+| 8 | sit | 4 |
+| 9 | groom | 4 |
+| 10 | stretch | 6 |
+| 11 | pounce | 5 |
+| 12 | wave | 3 |
+| 13 | dance | 6 |
+| 14 | shake | 3 |
+| 15 | sneeze | 4 |
 
 ## eggs/egg_<type>.png - 32x32 frames, 8 columns
 Row 0: wobble (upright, lean left, upright, lean right).
@@ -28,13 +36,13 @@ Types: meadow, forest, ember, cosmic
 0-1: alternating sunburst used behind the creature reveal
 
 ## ui/icons.png - 10x10 frames
-0: hunger, 1: happiness, 2: energy, 3: hygiene, 4: health, 5: affection, 6: menu, 7: coin, 8: star, 9: home, 10: paw, 11: book, 12: bag, 13: shop, 14: trophy, 15: scroll
+0: hunger, 1: happiness, 2: energy, 3: hygiene, 4: health, 5: affection, 6: menu, 7: coin, 8: star, 9: home, 10: paw, 11: book, 12: bag, 13: shop, 14: trophy, 15: scroll, 16: brush, 17: box, 18: egg, 19: cake, 20: camera, 21: gear, 22: game, 23: leaf, 24: sick, 25: grow, 26: bath, 27: hat, 28: gem
 
 ## ui/emotes.png - 16x16 frames
 0: heart, 1: sleep, 2: exclaim, 3: question, 4: note, 5: dots, 6: sparkle, 7: sad, 8: thought, 9: sick, 10: yuck
 
 ## ui/food.png - 16x16 frames (food.json / items.json "icon")
-0: kibble, 1: meat_patty, 2: fish_bites, 3: mushroom_stew, 4: roast_veggies, 5: carrot, 6: clover_salad, 7: spicy_pepper, 8: apple, 9: banana, 10: crunchy_biscuit, 11: warm_milk, 12: mud_pie, 13: berry_tart, 14: jelly_cube, 15: star_candy, 16: sweet_syrup, 17: moon_cheese, 18: golden_honey, 19: rainbow_fruit, 20: medicine, 21: vitamins, 22: squeaky_mouse, 23: bubble_wand
+0: kibble, 1: meat_patty, 2: fish_bites, 3: mushroom_stew, 4: roast_veggies, 5: carrot, 6: clover_salad, 7: spicy_pepper, 8: apple, 9: banana, 10: crunchy_biscuit, 11: warm_milk, 12: mud_pie, 13: berry_tart, 14: jelly_cube, 15: star_candy, 16: sweet_syrup, 17: moon_cheese, 18: golden_honey, 19: rainbow_fruit, 20: medicine, 21: vitamins, 22: squeaky_mouse, 23: bubble_wand, 24: strawberry, 25: tomato, 26: pumpkin, 27: moon_berry, 28: fruit_salad, 29: veggie_soup, 30: berry_pancakes, 31: fish_curry, 32: pumpkin_pie, 33: garden_pizza, 34: honey_toast, 35: rainbow_cake, 36: carrot_seeds, 37: strawberry_seeds, 38: tomato_seeds, 39: pumpkin_seeds, 40: moonflower_seeds, 41: smooth_pebble, 42: blue_feather, 43: acorn, 44: snail_shell, 45: old_button, 46: glass_marble, 47: lucky_clover, 48: ladybug_charm, 49: sea_glass, 50: ancient_coin, 51: amber_bug, 52: tiny_key, 53: dino_tooth, 54: fossil_shell, 55: star_shard, 56: golden_acorn, 57: party_hat, 58: straw_hat, 59: beanie, 60: wizard_hat, 61: crown, 62: hair_ribbon, 63: flower_crown, 64: round_glasses, 65: sunglasses, 66: star_shades, 67: cozy_scarf, 68: bell_collar, 69: bow_tie, 70: flower_lei, 71: treasure_map, 72: plant_food, 73: crystal_ball
 
 ## pets/<creature>_<stage>[_<form>].png (Phase 5)
 child (32x32), teen (40x40), adult_<form> and elder_<form> (40x40) for forms
@@ -43,8 +51,11 @@ sunny, swift, cozy, wild, mystic. Same row layout as the baby sheet.
 ## pets/overlay_dirt.png (32x32) and overlay_dirt_40.png (40x40), same anchor as creature sheets
 0: grubby, 1: filthy
 
+## ui/app_icon_192.png, app_icon_512.png, rotate.png (Phase 8)
+Home screen icons (keep the edges free, phones crop them round) and the "turn your phone" hint
+
 ## ui/fx.png - 8x8 frames
-0: heart, 1: sparkle, 2: star, 3: dust, 4: zed, 5: note, 6: shell, 7: bubble, 8: drop, 9: steam, 10: crumb, 11: stink, 12: fly
+0: heart, 1: sparkle, 2: star, 3: dust, 4: zed, 5: note, 6: shell, 7: bubble, 8: drop, 9: steam, 10: crumb, 11: stink, 12: fly, 13: leaf, 14: petal
 
 ## ui/panels.png - 16x16 nine-slice frames (4px corners)
 0: light panel, 1: dark HUD panel, 2: inset trough
@@ -71,7 +82,40 @@ sunny, swift, cozy, wild, mystic. Same row layout as the baby sheet.
 0: back, 1: face (a food icon is drawn on top), 2: matched face
 
 ## ui/game_props.png - 16x16 frames (Phase 6 mini-games)
-0: berry, 1: golden berry, 2: pebble, 3: star, 4: toy block
+0: berry, 1: golden berry, 2: pebble, 3: star, 4: toy block, 5: ball, 6: golden ball, 7: beach ball, 8: chest, 9: coins
+
+## ui/treasure_tiles.png - 44x36 frames (Treasure Hunt)
+0: sand, 1: dug, 2: dug up a chest
+
+## ui/decor_icons.png - 40x32 frames, 10 columns (Phase 7)
+Thumbnails made from the furniture and surface art (do not draw these by hand; run
+`npm run assets` after adding a piece). Order:
+0: bed_cozy, 1: window_curtained, 2: bookshelf_oak, 3: wardrobe_oak, 4: nightstand_lamp, 5: plant_monstera, 6: rug_oval_rose, 7: picture_landscape, 8: toy_ball, 9: bathtub_claw, 10: sink_mirror, 11: towel_rack, 12: bath_shelf, 13: bath_mat, 14: toy_duck, 15: wall_sconce, 16: fridge_mint, 17: counter_stove, 18: wall_cabinet, 19: food_bowl, 20: table_chairs, 21: pendant_lamp, 22: kitchen_mat, 23: sofa_peach, 24: tv_retro, 25: floor_lamp, 26: toy_yarn, 27: scratch_post, 28: rug_rect_sage, 29: picture_portrait, 30: toy_basket, 31: arcade_cabinet, 32: toy_chest, 33: beanbag, 34: toy_blocks, 35: trophy_shelf, 36: rug_rainbow, 37: bed_canopy, 38: pet_cushion, 39: armchair_sea, 40: stool_mushroom, 41: teepee, 42: fish_tank, 43: telescope, 44: rocket_ride, 45: toy_piano, 46: gumball_machine, 47: plant_cactus, 48: plant_flowers, 49: lamp_moon, 50: lamp_glowshroom, 51: lights_fairy, 52: clock_cuckoo, 53: poster_space, 54: bunting_party, 55: plant_hanging, 56: window_porthole, 57: rug_wave, 58: rug_leaf, 59: rug_heart, 60: rug_galaxy, 61: tree_apple, 62: garden_bed, 63: flower_patch, 64: garden_pond, 65: garden_hammock, 66: garden_lantern, 67: stepping_stones, 68: shower_stall, 69: mop_bucket, 70: trick_stage, 71: wallpaper_rose_stripes, 72: wallpaper_mint, 73: wallpaper_sage, 74: wallpaper_lemon, 75: wallpaper_stars, 76: wallpaper_ocean, 77: wallpaper_forest, 78: wallpaper_candy, 79: wallpaper_space, 80: wainscot_cream, 81: wainscot_tiles, 82: wainscot_walnut, 83: panel_ocean, 84: panel_forest, 85: panel_candy, 86: panel_space, 87: fence_picket, 88: fence_hedge, 89: fence_slats, 90: floor_oak, 91: floor_checker_mint, 92: floor_walnut, 93: floor_terracotta, 94: floor_foam, 95: floor_sand, 96: floor_moss, 97: floor_wafer, 98: floor_moon, 99: floor_lawn, 100: floor_meadow, 101: floor_paving
+
+## Phase 7 multi-frame furniture
+- fish_tank.png - 56x54: 0-3 swimming (animation)
+- rocket_ride.png - 46x64: 0 parked, 1-2 flying
+- toy_piano.png - 58x46: 0 quiet, 1-2 playing
+- lamp_moon.png 30x46, lamp_glowshroom.png 34x40, lights_fairy.png 104x18: 0 on, 1 off
+- window_porthole.png - 48x48: 0 day, 1 sunset, 2 night
+
+## Garden and later bathroom / playroom pieces
+- rooms/garden_sky_day|sunset|night.png - 480x158 backdrop behind the garden fence
+- rooms/fence_*.png - 46 high fence tiles (see-through where the sky shows), rooms/floor_lawn|meadow|paving.png tiles
+- gate_garden.png - 46x66: 0 closed, 1 open
+- garden_pond.png - 98x34: 0-2 ripples (animation); garden_lantern.png - 22x54: 0 on, 1 off
+- shower_stall.png - 56x92: 0 off, 1-2 running
+- garden/crops.png - 24x30 frames, rows: carrot, strawberry, tomato, pumpkin, moonflower; columns: sprout, small, big, ripe
+- garden/dig_spot.png - 18x14: 0 mound, 1 mound with a glint, 2 hole
+- garden/butterfly.png - 10x8: three colours x two wing frames
+
+## pets/accessories.png - 32x32 frames, anchor at (16, 16)
+Columns: 0: party_hat, 1: straw_hat, 2: beanie, 3: wizard_hat, 4: crown, 5: hair_ribbon, 6: flower_crown, 7: round_glasses, 8: sunglasses, 9: star_shades, 10: cozy_scarf, 11: bell_collar, 12: bow_tie, 13: flower_lei
+Rows: 0 small pets, 1 large pets, 2-3 the same for one-eyed pets. The anchor is placed on the points in
+src/data/pet-anchors.json, which is regenerated with the creature sheets.
+
+## rooms/wallpaper_*.png, panel_*.png / wainscot_*.png, floor_*.png
+Tiles: wallpapers and floors any size that repeats (480 wide and 112 high areas), panels 36 high.
 
 ## backgrounds/minigame_*.png (Phase 6)
 minigame_meadow.png 480x270 (grass top at y 222); minigame_ground.png and minigame_cloth.png are tiles

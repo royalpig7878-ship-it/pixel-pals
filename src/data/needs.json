@@ -135,27 +135,27 @@
   "requests": {
     "hunger": {
       "room": "kitchen",
-      "furniture": "kitchen_bowl",
+      "action": "eat",
       "activity": "feed"
     },
     "energy": {
       "room": "bedroom",
-      "furniture": "bedroom_bed",
+      "action": "bedtime",
       "activity": "sleep"
     },
     "hygiene": {
       "room": "bathroom",
-      "furniture": "bathroom_tub",
+      "action": "bathe",
       "activity": "bath"
     },
     "happiness": {
       "room": "living_room",
-      "furniture": "living_basket",
+      "action": "wand",
       "activity": "wand"
     },
     "health": {
       "room": "bathroom",
-      "furniture": "bathroom_shelf",
+      "action": "medicine",
       "activity": "medicine"
     },
     "affection": null

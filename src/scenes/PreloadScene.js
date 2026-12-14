@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { SCENES, GAME_WIDTH, GAME_HEIGHT, COLORS } from '../config/constants.js';
 import { Data } from '../data/index.js';
-import { registerCreatureAnimations, registerEggAnimations } from '../systems/AnimationSystem.js';
+import { registerSheetAnimations, registerEggAnimations } from '../systems/AnimationSystem.js';
 import { PixelText } from '../ui/PixelText.js';
 import { gameState } from '../core/GameState.js';
 import { AudioSystem } from '../systems/AudioSystem.js';
@@ -29,16 +29,15 @@ export class PreloadScene extends Phaser.Scene {
     });
 
     for (const [key, s] of Object.entries(Data.sounds.sfx)) this.load.audio(`sfx_${key}`, s.url);
-    for (const [key, s] of Object.entries(Data.sounds.music)) this.load.audio(`music_${key}`, s.url);
+    // (music and room sounds are fetched by AudioSystem when a place first needs them)
 
     const A = Data.assets;
     for (const img of A.images) this.load.image(img.key, img.url);
     for (const s of A.spritesheets) this.load.spritesheet(s.key, s.url, { frameWidth: s.frameWidth, frameHeight: s.frameHeight });
 
-    for (const creature of Object.values(Data.creatures)) {
-      for (const sprite of Object.values(creature.sprites)) {
-        this.load.spritesheet(sprite.key, sprite.url, { frameWidth: sprite.frameWidth, frameHeight: sprite.frameHeight });
-      }
+    // (older stages are loaded when a pet needs them, see CreatureSheets.js)
+    for (const { sprites: { baby } } of Object.values(Data.creatures)) {
+      this.load.spritesheet(baby.key, baby.url, { frameWidth: baby.frameWidth, frameHeight: baby.frameHeight });
     }
     for (const egg of Object.values(Data.eggs.eggs)) {
       this.load.spritesheet(egg.sprite.key, egg.sprite.url, { frameWidth: 32, frameHeight: 32 });
@@ -59,7 +58,7 @@ export class PreloadScene extends Phaser.Scene {
       console.error('[Preload] failed to load', this.failed);
       return;
     }
-    for (const creature of Object.values(Data.creatures)) registerCreatureAnimations(this, creature);
+    for (const creature of Object.values(Data.creatures)) registerSheetAnimations(this.anims, creature.sprites.baby, creature.animations);
     for (const egg of Object.values(Data.eggs.eggs)) registerEggAnimations(this, egg.sprite.key);
     this.anims.create({ key: 'reveal_rays:spin', frames: this.anims.generateFrameNumbers('reveal_rays', { start: 0, end: 1 }), frameRate: 4, repeat: -1 });
     this.game.audio ??= new AudioSystem(this.game, gameState, Data.sounds);

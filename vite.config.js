@@ -1,7 +1,9 @@
 import { defineConfig } from 'vite';
+import { pwa } from './tools/pwa.mjs';
 
 export default defineConfig({
   base: './',
+  plugins: [pwa()],
   server: { port: 5173, host: true },
   build: {
     target: 'es2020',

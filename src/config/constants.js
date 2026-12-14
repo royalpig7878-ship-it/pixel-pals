@@ -1,10 +1,10 @@
 // Global constants. Gameplay *content* lives in src/data; this file is for engine-level values.
 export const GAME_WIDTH = 480;
 export const GAME_HEIGHT = 270;
-export const GAME_VERSION = '0.6.0';
+export const GAME_VERSION = '1.1.0';
 
 export const SAVE_KEY = 'pixelpals.save';
-export const SAVE_VERSION = 5; // bump together with a new entry in GameState MIGRATIONS
+export const SAVE_VERSION = 8; // bump together with a new entry in GameState MIGRATIONS
 export const AUTOSAVE_INTERVAL_MS = 20_000;
 export const NEEDS_TICK_MS = 1_000;
 
@@ -35,6 +35,8 @@ export const COLORS = Object.freeze({
   rose: 0xff8fa3,
   gold: 0xffd23f,
   danger: 0xef4f64,
+  mutedInk: 0x7a5f80, // side notes and warnings on the cream panels (use with shadow: false)
+  dangerInk: 0xb8303f,
 });
 
 export const SCENES = Object.freeze({
@@ -51,7 +53,11 @@ export const SCENES = Object.freeze({
 
 export const EVENTS = Object.freeze({
   NEEDS_CHANGED: 'needs:changed',
-  PET_CHANGED: 'pet:changed',
+  PET_CHANGED: 'pet:changed', // the player is with another pet
+  FAMILY_MOVED: 'family:moved', // ({pet, from, to}) one of the others went to another room
+  HELLO: 'family:hello', // (pet) the player tapped one of the others
+  SWITCH_PET: 'family:switch', // (uid) the player wants to be with another pet
+  BOOK_NEW: 'family:book', // ({what, creature, form, reward}) new in the collection book
   ROOM_CHANGED: 'room:changed',
   TOAST: 'ui:toast',
   PAUSE_TOGGLE: 'ui:pause',
@@ -75,11 +81,28 @@ export const EVENTS = Object.freeze({
   SHOP_TOGGLE: 'ui:shop',
   BAG_TOGGLE: 'ui:bag',
   GAMES_MENU: 'ui:games', // ({resolve}) pick a mini-game at the arcade; resolve(gameId|null)
+  GARDEN_MENU: 'ui:garden', // ({resolve}) tend the vegetable bed; resolve({action, plot, seed}|null)
+  COOK_MENU: 'ui:cook', // ({resolve}) pick a recipe; resolve(recipeId|null)
+  TRAIN_MENU: 'ui:train', // ({resolve}) pick a trick to practise; resolve(trickId|null)
+  WARDROBE_MENU: 'ui:wardrobe', // ({resolve}) dress the pet; resolve(null) when done
+  GARDEN_CHANGED: 'garden:changed', // crops, dig spots or finds changed
+  PRINTS_CHANGED: 'home:prints', // (roomId) muddy paw prints were left or wiped away
+  OUTFIT_CHANGED: 'pet:outfit', // (outfit) the pet put something on or took it off
   MINIGAME_DONE: 'minigame:done', // (result) the mini-game scene finished
   FOOD_MENU: 'ui:foodmenu', // ({resolve}) open the food picker; resolve(foodId|null)
   WAND_MODE: 'ui:wand', // (active) play-together mode started/ended
+  WAND_STOP: 'ui:wandstop', // the player puts the feather wand away
   UI_MODAL: 'ui:modal', // (open) a popup menu is open: the home ignores world input
+  DECOR_OPEN: 'decor:open', // the player wants to decorate the current room
+  DECOR_MODE: 'decor:mode', // (DecorMode | null) decorating started / ended
+  DECOR_CHANGED: 'decor:changed', // the selection or the room changed while decorating
+  LAYOUT_CHANGED: 'home:layout', // (roomId) furniture or surfaces of a room changed
   SFX: 'audio:sfx', // (key, {volume, rate}) play a sound effect (sounds.json)
+  TAKE_PHOTO: 'photo:take', // the player wants a photo of the pet (HomeScene)
+  PHOTO_ADDED: 'photo:added', // (memory) a photo was put in the album
+  PET_RENAMED: 'pet:renamed', // (name)
+  UPDATE_READY: 'app:update', // a newer version of the game was downloaded (gameState.applyUpdate)
   MUSIC: 'audio:music', // (key | null) switch the background music
+  AMBIENCE: 'audio:ambience', // (key | null) switch the room's background sound
   SETTINGS_CHANGED: 'settings:changed', // (key, value)
 });

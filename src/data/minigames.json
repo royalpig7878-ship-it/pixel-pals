@@ -14,6 +14,7 @@
       "icon": 13,
       "description": "Move {name} to catch falling fruit. Golden ones are worth 3. Dodge the pebbles!",
       "controls": "Arrows / A D or drag",
+      "controlsTouch": "Drag anywhere to move, or tap a spot",
       "seconds": 40,
       "stars": [
         12,
@@ -40,6 +41,7 @@
       "icon": 10,
       "description": "Turn over two cards at a time and find all 6 pairs in as few tries as you can.",
       "controls": "Tap cards / arrows + Enter",
+      "controlsTouch": "Tap two cards",
       "pairs": 6,
       "seconds": 90,
       "stars": [
@@ -66,6 +68,7 @@
       "icon": 15,
       "description": "{name} runs on its own. Jump over the blocks and grab the stars!",
       "controls": "Tap / Space / Up to jump",
+      "controlsTouch": "Tap anywhere to jump",
       "seconds": 60,
       "stars": [
         8,
@@ -84,6 +87,64 @@
         "jelly_cube": 2,
         "star_candy": 2,
         "rainbow_fruit": 1
+      }
+    },
+    "ball_catch": {
+      "name": "Ball Catch",
+      "order": 4,
+      "icon": 46,
+      "description": "Run to where each ball comes down. Catch it in the air for 3, after a bounce for less.",
+      "controls": "Arrows / A D or drag",
+      "controlsTouch": "Drag anywhere to move, or tap a spot",
+      "seconds": 45,
+      "stars": [
+        20,
+        45,
+        70
+      ],
+      "coinsPerPoint": 0.42,
+      "maxCoins": 30,
+      "needs": {
+        "happiness": 9,
+        "affection": 4,
+        "energy": -9,
+        "hunger": -4
+      },
+      "drops": {
+        "fish_bites": 3,
+        "meat_patty": 2,
+        "star_candy": 1
+      }
+    },
+    "treasure_hunt": {
+      "name": "Treasure Hunt",
+      "order": 5,
+      "icon": 50,
+      "description": "Dig up the sand. A number says how many steps it is to the nearest chest!",
+      "controls": "Tap a tile / arrows + Enter",
+      "controlsTouch": "Tap a tile to dig",
+      "seconds": 75,
+      "cols": 8,
+      "rows": 5,
+      "digs": 8,
+      "chests": 2,
+      "stars": [
+        30,
+        60,
+        90
+      ],
+      "coinsPerPoint": 0.35,
+      "maxCoins": 32,
+      "needs": {
+        "happiness": 7,
+        "affection": 4,
+        "energy": -6,
+        "hygiene": -3
+      },
+      "drops": {
+        "banana": 3,
+        "tomato": 2,
+        "moon_cheese": 1
       }
     }
   }

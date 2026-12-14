@@ -1,21 +1,70 @@
 {
-  "_doc": "Shop listing (Phase 6). Prices in coins. perDay limits how many can be bought each day. One item per day is the daily special. Furniture, decorations, wallpapers and flooring join in Phase 7.",
+  "_doc": "Shop listing. Prices in coins. perDay limits how many can be bought each day. One item per day is the daily special. Tabs with section \"home\" (Phase 7) sell furniture.json pieces and surfaces.json wallpapers, panels and floors.",
   "tabs": [
     {
       "id": "food",
-      "label": "Food"
+      "label": "Food",
+      "section": "pet"
     },
     {
       "id": "treats",
-      "label": "Treats"
+      "label": "Treats",
+      "section": "pet"
     },
     {
       "id": "care",
-      "label": "Care"
+      "label": "Care",
+      "section": "pet"
     },
     {
       "id": "toys",
-      "label": "Toys"
+      "label": "Toys",
+      "section": "pet"
+    },
+    {
+      "id": "seeds",
+      "label": "Seeds",
+      "section": "pet"
+    },
+    {
+      "id": "wear",
+      "label": "Wear",
+      "section": "pet"
+    },
+    {
+      "id": "special",
+      "label": "Special",
+      "section": "pet"
+    },
+    {
+      "id": "furniture",
+      "label": "Furniture",
+      "section": "home"
+    },
+    {
+      "id": "decor",
+      "label": "Decor",
+      "section": "home"
+    },
+    {
+      "id": "small",
+      "label": "Rugs & toys",
+      "section": "home"
+    },
+    {
+      "id": "walls",
+      "label": "Walls",
+      "section": "home"
+    },
+    {
+      "id": "floors",
+      "label": "Floors",
+      "section": "home"
+    },
+    {
+      "id": "garden",
+      "label": "Garden",
+      "section": "home"
     }
   ],
   "dailySpecial": {
@@ -116,6 +165,337 @@
     "bubble_wand": {
       "tab": "toys",
       "price": 90
+    },
+    "bed_canopy": {
+      "tab": "furniture",
+      "price": 240
+    },
+    "pet_cushion": {
+      "tab": "furniture",
+      "price": 90
+    },
+    "armchair_sea": {
+      "tab": "furniture",
+      "price": 120
+    },
+    "sofa_peach": {
+      "tab": "furniture",
+      "price": 150
+    },
+    "beanbag": {
+      "tab": "furniture",
+      "price": 90
+    },
+    "stool_mushroom": {
+      "tab": "furniture",
+      "price": 70
+    },
+    "teepee": {
+      "tab": "furniture",
+      "price": 160
+    },
+    "fish_tank": {
+      "tab": "furniture",
+      "price": 180
+    },
+    "telescope": {
+      "tab": "furniture",
+      "price": 140
+    },
+    "rocket_ride": {
+      "tab": "furniture",
+      "price": 220
+    },
+    "toy_piano": {
+      "tab": "furniture",
+      "price": 190
+    },
+    "gumball_machine": {
+      "tab": "furniture",
+      "price": 110
+    },
+    "bookshelf_oak": {
+      "tab": "furniture",
+      "price": 80
+    },
+    "scratch_post": {
+      "tab": "furniture",
+      "price": 70
+    },
+    "plant_flowers": {
+      "tab": "decor",
+      "price": 30
+    },
+    "plant_cactus": {
+      "tab": "decor",
+      "price": 35
+    },
+    "plant_monstera": {
+      "tab": "decor",
+      "price": 40
+    },
+    "plant_hanging": {
+      "tab": "decor",
+      "price": 40
+    },
+    "lights_fairy": {
+      "tab": "decor",
+      "price": 70
+    },
+    "lamp_moon": {
+      "tab": "decor",
+      "price": 110
+    },
+    "lamp_glowshroom": {
+      "tab": "decor",
+      "price": 95
+    },
+    "floor_lamp": {
+      "tab": "decor",
+      "price": 60
+    },
+    "wall_sconce": {
+      "tab": "decor",
+      "price": 45
+    },
+    "clock_cuckoo": {
+      "tab": "decor",
+      "price": 50
+    },
+    "poster_space": {
+      "tab": "decor",
+      "price": 40
+    },
+    "bunting_party": {
+      "tab": "decor",
+      "price": 40
+    },
+    "window_curtained": {
+      "tab": "decor",
+      "price": 90
+    },
+    "window_porthole": {
+      "tab": "decor",
+      "price": 130
+    },
+    "rug_wave": {
+      "tab": "small",
+      "price": 60
+    },
+    "rug_leaf": {
+      "tab": "small",
+      "price": 60
+    },
+    "rug_heart": {
+      "tab": "small",
+      "price": 60
+    },
+    "rug_galaxy": {
+      "tab": "small",
+      "price": 75
+    },
+    "rug_rainbow": {
+      "tab": "small",
+      "price": 70
+    },
+    "rug_rect_sage": {
+      "tab": "small",
+      "price": 50
+    },
+    "rug_oval_rose": {
+      "tab": "small",
+      "price": 50
+    },
+    "toy_ball": {
+      "tab": "small",
+      "price": 25
+    },
+    "toy_yarn": {
+      "tab": "small",
+      "price": 25
+    },
+    "toy_duck": {
+      "tab": "small",
+      "price": 25
+    },
+    "food_bowl": {
+      "tab": "small",
+      "price": 30
+    },
+    "wallpaper_ocean": {
+      "tab": "walls",
+      "price": 80
+    },
+    "wallpaper_forest": {
+      "tab": "walls",
+      "price": 80
+    },
+    "wallpaper_candy": {
+      "tab": "walls",
+      "price": 80
+    },
+    "wallpaper_space": {
+      "tab": "walls",
+      "price": 80
+    },
+    "panel_ocean": {
+      "tab": "walls",
+      "price": 50
+    },
+    "panel_forest": {
+      "tab": "walls",
+      "price": 50
+    },
+    "panel_candy": {
+      "tab": "walls",
+      "price": 50
+    },
+    "panel_space": {
+      "tab": "walls",
+      "price": 50
+    },
+    "floor_sand": {
+      "tab": "floors",
+      "price": 80
+    },
+    "floor_moss": {
+      "tab": "floors",
+      "price": 80
+    },
+    "floor_wafer": {
+      "tab": "floors",
+      "price": 80
+    },
+    "floor_moon": {
+      "tab": "floors",
+      "price": 80
+    },
+    "carrot_seeds": {
+      "tab": "seeds",
+      "price": 4
+    },
+    "strawberry_seeds": {
+      "tab": "seeds",
+      "price": 6
+    },
+    "tomato_seeds": {
+      "tab": "seeds",
+      "price": 8
+    },
+    "pumpkin_seeds": {
+      "tab": "seeds",
+      "price": 12
+    },
+    "moonflower_seeds": {
+      "tab": "seeds",
+      "price": 40,
+      "perDay": 1
+    },
+    "hair_ribbon": {
+      "tab": "wear",
+      "price": 45
+    },
+    "party_hat": {
+      "tab": "wear",
+      "price": 60
+    },
+    "straw_hat": {
+      "tab": "wear",
+      "price": 70
+    },
+    "beanie": {
+      "tab": "wear",
+      "price": 70
+    },
+    "wizard_hat": {
+      "tab": "wear",
+      "price": 150
+    },
+    "crown": {
+      "tab": "wear",
+      "price": 400
+    },
+    "round_glasses": {
+      "tab": "wear",
+      "price": 60
+    },
+    "sunglasses": {
+      "tab": "wear",
+      "price": 90
+    },
+    "star_shades": {
+      "tab": "wear",
+      "price": 120
+    },
+    "bell_collar": {
+      "tab": "wear",
+      "price": 50
+    },
+    "cozy_scarf": {
+      "tab": "wear",
+      "price": 55
+    },
+    "bow_tie": {
+      "tab": "wear",
+      "price": 65
+    },
+    "flower_lei": {
+      "tab": "wear",
+      "price": 80
+    },
+    "tree_apple": {
+      "tab": "garden",
+      "price": 180
+    },
+    "flower_patch": {
+      "tab": "garden",
+      "price": 50
+    },
+    "garden_pond": {
+      "tab": "garden",
+      "price": 220
+    },
+    "garden_hammock": {
+      "tab": "garden",
+      "price": 160
+    },
+    "garden_lantern": {
+      "tab": "garden",
+      "price": 70
+    },
+    "stepping_stones": {
+      "tab": "garden",
+      "price": 30
+    },
+    "fence_hedge": {
+      "tab": "garden",
+      "price": 90
+    },
+    "fence_slats": {
+      "tab": "garden",
+      "price": 80
+    },
+    "floor_meadow": {
+      "tab": "garden",
+      "price": 90
+    },
+    "floor_paving": {
+      "tab": "garden",
+      "price": 80
+    },
+    "treasure_map": {
+      "tab": "special",
+      "price": 35,
+      "perDay": 2
+    },
+    "plant_food": {
+      "tab": "special",
+      "price": 30
+    },
+    "crystal_ball": {
+      "tab": "special",
+      "price": 60,
+      "perDay": 1
     }
   }
 }

@@ -1,0 +1,294 @@
+{
+  "_doc": "How the journal shows memories. types: memory type (exact, or a prefix ending in _) -> icon (icons sheet) and, for moments that get a photo, the pose (see poses). milestones: the stamps on the memories page; types lists which memories count. poses: animation and frame used in photos.",
+  "maxPhotos": 48,
+  "default": {
+    "icon": "affection"
+  },
+  "types": {
+    "adopted": {
+      "icon": "home",
+      "photo": "wave"
+    },
+    "egg_chosen": {
+      "icon": "egg"
+    },
+    "hatched": {
+      "icon": "egg",
+      "photo": "wave"
+    },
+    "grew": {
+      "icon": "grow",
+      "photo": "happy"
+    },
+    "evolution": {
+      "icon": "star",
+      "photo": "happy",
+      "party": true
+    },
+    "birthday": {
+      "icon": "cake",
+      "photo": "dance",
+      "party": true
+    },
+    "illness": {
+      "icon": "sick"
+    },
+    "recovered": {
+      "icon": "health"
+    },
+    "favorite_food": {
+      "icon": "hunger",
+      "photo": "happy"
+    },
+    "favorite_pastime": {
+      "icon": "happiness"
+    },
+    "favorite_toy": {
+      "icon": "happiness",
+      "photo": "happy"
+    },
+    "personality": {
+      "icon": "paw"
+    },
+    "personality2": {
+      "icon": "paw"
+    },
+    "achievement": {
+      "icon": "trophy"
+    },
+    "streak_": {
+      "icon": "affection",
+      "photo": "wave"
+    },
+    "first_meal": {
+      "icon": "hunger",
+      "photo": "eat"
+    },
+    "first_bath": {
+      "icon": "bath",
+      "photo": "happy"
+    },
+    "first_shower": {
+      "icon": "bath"
+    },
+    "first_minigame": {
+      "icon": "game",
+      "photo": "happy"
+    },
+    "game_best": {
+      "icon": "game"
+    },
+    "first_garden": {
+      "icon": "leaf",
+      "photo": "look"
+    },
+    "first_garden_work": {
+      "icon": "leaf"
+    },
+    "first_harvest": {
+      "icon": "leaf",
+      "photo": "happy"
+    },
+    "first_tree": {
+      "icon": "leaf"
+    },
+    "first_flowers": {
+      "icon": "leaf"
+    },
+    "first_chase": {
+      "icon": "leaf"
+    },
+    "first_sneeze": {
+      "icon": "leaf"
+    },
+    "first_sunbath": {
+      "icon": "leaf",
+      "photo": "sit"
+    },
+    "first_stars": {
+      "icon": "star",
+      "photo": "sit"
+    },
+    "treasure": {
+      "icon": "gem"
+    },
+    "special_find": {
+      "icon": "gem",
+      "photo": "happy"
+    },
+    "first_outfit": {
+      "icon": "hat",
+      "photo": "wave"
+    },
+    "first_cooking": {
+      "icon": "hunger",
+      "photo": "happy"
+    },
+    "trick": {
+      "icon": "star"
+    },
+    "first_lesson": {
+      "icon": "star"
+    },
+    "first_show": {
+      "icon": "star",
+      "photo": "dance"
+    },
+    "first_decor": {
+      "icon": "brush",
+      "photo": "sit"
+    },
+    "first_clean": {
+      "icon": "hygiene"
+    },
+    "first_play": {
+      "icon": "happiness",
+      "photo": "happy"
+    },
+    "first_play_together": {
+      "icon": "happiness",
+      "photo": "happy"
+    },
+    "first_pet": {
+      "icon": "affection"
+    },
+    "first_cuddle": {
+      "icon": "affection",
+      "photo": "sit"
+    },
+    "first_toy_": {
+      "icon": "happiness"
+    },
+    "floor_nap": {
+      "icon": "energy"
+    },
+    "first_flop": {
+      "icon": "energy"
+    },
+    "friends": {
+      "icon": "affection",
+      "photo": "happy"
+    },
+    "photo": {
+      "icon": "camera",
+      "photo": "wave"
+    }
+  },
+  "milestones": [
+    {
+      "label": "Came home",
+      "icon": "egg",
+      "types": [
+        "hatched",
+        "adopted"
+      ]
+    },
+    {
+      "label": "First meal",
+      "icon": "hunger",
+      "types": [
+        "first_meal"
+      ]
+    },
+    {
+      "label": "First bath",
+      "icon": "bath",
+      "types": [
+        "first_bath"
+      ]
+    },
+    {
+      "label": "First mini-game",
+      "icon": "game",
+      "types": [
+        "first_minigame"
+      ]
+    },
+    {
+      "label": "Favourite food",
+      "icon": "affection",
+      "types": [
+        "favorite_food"
+      ]
+    },
+    {
+      "label": "Favourite toy",
+      "icon": "happiness",
+      "types": [
+        "favorite_toy"
+      ]
+    },
+    {
+      "label": "First birthday party",
+      "icon": "cake",
+      "types": [
+        "birthday"
+      ]
+    },
+    {
+      "label": "Growing up",
+      "icon": "grow",
+      "types": [
+        "grew"
+      ]
+    },
+    {
+      "label": "Evolution",
+      "icon": "star",
+      "types": [
+        "evolution"
+      ]
+    },
+    {
+      "label": "Got well again",
+      "icon": "health",
+      "types": [
+        "recovered"
+      ]
+    },
+    {
+      "label": "First treasure",
+      "icon": "gem",
+      "types": [
+        "treasure"
+      ]
+    },
+    {
+      "label": "First achievement",
+      "icon": "trophy",
+      "types": [
+        "achievement"
+      ]
+    }
+  ],
+  "poses": {
+    "happy": [
+      "happy",
+      5
+    ],
+    "wave": [
+      "wave",
+      1
+    ],
+    "dance": [
+      "dance",
+      2
+    ],
+    "sit": [
+      "sit",
+      0
+    ],
+    "look": [
+      "look",
+      3
+    ],
+    "eat": [
+      "eat",
+      3
+    ],
+    "idle": [
+      "idle",
+      0
+    ]
+  }
+}

@@ -139,6 +139,110 @@
     {
       "key": "minigame_cloth",
       "url": "assets/backgrounds/minigame_cloth.png"
+    },
+    {
+      "key": "wallpaper_ocean",
+      "url": "assets/rooms/wallpaper_ocean.png"
+    },
+    {
+      "key": "wallpaper_forest",
+      "url": "assets/rooms/wallpaper_forest.png"
+    },
+    {
+      "key": "wallpaper_candy",
+      "url": "assets/rooms/wallpaper_candy.png"
+    },
+    {
+      "key": "wallpaper_space",
+      "url": "assets/rooms/wallpaper_space.png"
+    },
+    {
+      "key": "panel_ocean",
+      "url": "assets/rooms/panel_ocean.png"
+    },
+    {
+      "key": "panel_forest",
+      "url": "assets/rooms/panel_forest.png"
+    },
+    {
+      "key": "panel_candy",
+      "url": "assets/rooms/panel_candy.png"
+    },
+    {
+      "key": "panel_space",
+      "url": "assets/rooms/panel_space.png"
+    },
+    {
+      "key": "floor_sand",
+      "url": "assets/rooms/floor_sand.png"
+    },
+    {
+      "key": "floor_moss",
+      "url": "assets/rooms/floor_moss.png"
+    },
+    {
+      "key": "floor_wafer",
+      "url": "assets/rooms/floor_wafer.png"
+    },
+    {
+      "key": "floor_moon",
+      "url": "assets/rooms/floor_moon.png"
+    },
+    {
+      "key": "garden_sky_day",
+      "url": "assets/rooms/garden_sky_day.png"
+    },
+    {
+      "key": "garden_sky_sunset",
+      "url": "assets/rooms/garden_sky_sunset.png"
+    },
+    {
+      "key": "garden_sky_night",
+      "url": "assets/rooms/garden_sky_night.png"
+    },
+    {
+      "key": "fence_picket",
+      "url": "assets/rooms/fence_picket.png"
+    },
+    {
+      "key": "fence_hedge",
+      "url": "assets/rooms/fence_hedge.png"
+    },
+    {
+      "key": "fence_slats",
+      "url": "assets/rooms/fence_slats.png"
+    },
+    {
+      "key": "floor_lawn",
+      "url": "assets/rooms/floor_lawn.png"
+    },
+    {
+      "key": "floor_meadow",
+      "url": "assets/rooms/floor_meadow.png"
+    },
+    {
+      "key": "floor_paving",
+      "url": "assets/rooms/floor_paving.png"
+    },
+    {
+      "key": "garden_wet_soil",
+      "url": "assets/garden/wet_soil.png"
+    },
+    {
+      "key": "mud_print",
+      "url": "assets/garden/mud_print.png"
+    },
+    {
+      "key": "water_ring",
+      "url": "assets/garden/water_ring.png"
+    },
+    {
+      "key": "minigame_park",
+      "url": "assets/backgrounds/minigame_park.png"
+    },
+    {
+      "key": "minigame_beach",
+      "url": "assets/backgrounds/minigame_beach.png"
     }
   ],
   "spritesheets": [
@@ -207,6 +311,42 @@
       "url": "assets/ui/game_props.png",
       "frameWidth": 16,
       "frameHeight": 16
+    },
+    {
+      "key": "decor_icons",
+      "url": "assets/ui/decor_icons.png",
+      "frameWidth": 40,
+      "frameHeight": 32
+    },
+    {
+      "key": "accessories",
+      "url": "assets/pets/accessories.png",
+      "frameWidth": 32,
+      "frameHeight": 32
+    },
+    {
+      "key": "garden_crops",
+      "url": "assets/garden/crops.png",
+      "frameWidth": 24,
+      "frameHeight": 30
+    },
+    {
+      "key": "garden_dig",
+      "url": "assets/garden/dig_spot.png",
+      "frameWidth": 18,
+      "frameHeight": 14
+    },
+    {
+      "key": "garden_butterfly",
+      "url": "assets/garden/butterfly.png",
+      "frameWidth": 10,
+      "frameHeight": 8
+    },
+    {
+      "key": "treasure_tiles",
+      "url": "assets/ui/treasure_tiles.png",
+      "frameWidth": 44,
+      "frameHeight": 36
     }
   ],
   "frameNames": {
@@ -226,7 +366,20 @@
       "bag",
       "shop",
       "trophy",
-      "scroll"
+      "scroll",
+      "brush",
+      "box",
+      "egg",
+      "cake",
+      "camera",
+      "gear",
+      "game",
+      "leaf",
+      "sick",
+      "grow",
+      "bath",
+      "hat",
+      "gem"
     ],
     "emotes": [
       "heart",
@@ -254,7 +407,9 @@
       "steam",
       "crumb",
       "stink",
-      "fly"
+      "fly",
+      "leaf",
+      "petal"
     ],
     "panels": [
       "light",
@@ -277,7 +432,12 @@
       "golden",
       "pebble",
       "star",
-      "block"
+      "block",
+      "ball",
+      "ball_gold",
+      "ball_beach",
+      "chest",
+      "coins"
     ]
   }
 }

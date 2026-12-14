@@ -21,6 +21,22 @@ export function createCareLog() {
 }
 
 export const ageHours = (pet, now = Date.now()) => Math.max(0, (now - pet.bornAt) / HOUR_MS);
+
+/** Hours that count for growing up: real age plus what good food added (pet.growth, food.json "growth"). */
+export const growthHours = (pet, now = Date.now()) => ageHours(pet, now) + (pet.growth?.minutes ?? 0) / 60;
+
+/** A meal helps the pet grow. Returns the minutes gained (limited per day). */
+export function growFromFood(pet, food, cfg, day) {
+  if (!cfg) return 0;
+  const g = (pet.growth ??= { minutes: 0, day, today: 0 });
+  if (g.day !== day) Object.assign(g, { day, today: 0 });
+  const best = Math.max(0, ...(food.tags ?? []).map((t) => cfg.minutes[t] ?? 0));
+  const gain = Math.min(best, Math.max(0, cfg.dailyMaxMinutes - g.today));
+  g.minutes += gain;
+  g.today += gain;
+  return gain;
+}
+
 export const ageDays = (pet, now = Date.now()) => ageHours(pet, now) / 24;
 
 /** The stage a creature should be at for its age. */
@@ -38,7 +54,7 @@ export function nextStageInfo(creature, pet, now = Date.now()) {
   const cur = creature.growthStages[i];
   const next = creature.growthStages[i + 1];
   if (!next) return null;
-  const h = ageHours(pet, now);
+  const h = growthHours(pet, now);
   const span = next.minAgeHours - cur.minAgeHours;
   return { stage: next.stage, inHours: Math.max(0, next.minAgeHours - h), progress: Math.min(1, Math.max(0, (h - cur.minAgeHours) / span)) };
 }
@@ -51,7 +67,7 @@ export function spriteFor(creature, pet) {
 
 /** Stages the pet has grown through since its current one, in order (usually 0 or 1). */
 export function growthSteps(creature, pet, now = Date.now()) {
-  const target = stageIndex(creature, stageAt(creature, ageHours(pet, now)));
+  const target = stageIndex(creature, stageAt(creature, growthHours(pet, now)));
   const from = stageIndex(creature, pet.stage);
   return creature.growthStages.slice(from + 1, target + 1).map((g) => g.stage);
 }

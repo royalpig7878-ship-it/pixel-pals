@@ -71,8 +71,8 @@ test('every category from the brief has at least one food', () => {
 test('need requests point at real furniture in the right room', () => {
   for (const [need, r] of Object.entries(needs.requests)) {
     if (!r) continue;
-    const placement = rooms[r.room].furniture.find((p) => p.uid === r.furniture);
-    assert.ok(placement, `${need}: ${r.furniture} not in ${r.room}`);
+    const placement = rooms[r.room].furniture.find((p) => furniture[p.id]?.actions?.[r.action]);
+    assert.ok(placement, `${need}: nothing in ${r.room} can do '${r.action}'`);
     assert.ok(rooms[r.room].activities.some((a) => a.id === r.activity), `${need}: no activity '${r.activity}' in ${r.room}`);
     assert.ok(furniture[placement.id], `${need}: unknown furniture ${placement.id}`);
   }

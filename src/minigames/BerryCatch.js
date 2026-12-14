@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { GAME_WIDTH } from '../config/constants.js';
 import { frameIndex } from '../data/index.js';
+import { SideDrag } from './SideDrag.js';
 
 const GROUND = 238; // pet's feet
 const SPEED = 170; // px/s
@@ -20,21 +21,11 @@ export class BerryCatch {
     this.pet = ctx.makePet(GAME_WIDTH / 2, GROUND);
     this.shadow = scene.add.ellipse(this.pet.x, GROUND - 1, 22, 5, 0x000000, 0.18).setDepth(1);
     this.items = [];
-    this.targetX = null;
     this.dazed = 0;
     this.spawnIn = 600;
     this.keys = scene.input.keyboard.addKeys('LEFT,RIGHT,A,D');
-    scene.input.on('pointerdown', this.onPointer, this);
-    scene.input.on('pointermove', this.onPointerMove, this);
+    this.drag = new SideDrag(scene, { getX: () => this.pet.x, min: MIN_X, max: MAX_X });
     ctx.setStatus(`${this.seconds}s`);
-  }
-
-  onPointer(p) {
-    this.targetX = Phaser.Math.Clamp(p.x, MIN_X, MAX_X);
-  }
-
-  onPointerMove(p) {
-    if (p.isDown) this.onPointer(p);
   }
 
   start() {
@@ -67,8 +58,9 @@ export class BerryCatch {
     // move the pet
     const k = this.keys;
     let dir = (k.RIGHT.isDown || k.D.isDown ? 1 : 0) - (k.LEFT.isDown || k.A.isDown ? 1 : 0);
-    if (dir) this.targetX = null;
-    else if (this.targetX !== null && Math.abs(this.targetX - this.pet.x) > 2) dir = Math.sign(this.targetX - this.pet.x);
+    const { target } = this.drag;
+    if (dir) this.drag.target = null;
+    else if (target !== null && Math.abs(target - this.pet.x) > 2) dir = Math.sign(target - this.pet.x);
     if (this.dazed > 0) {
       this.dazed -= dt;
       dir = 0;
@@ -125,7 +117,6 @@ export class BerryCatch {
   }
 
   destroy() {
-    this.scene.input.off('pointerdown', this.onPointer, this);
-    this.scene.input.off('pointermove', this.onPointerMove, this);
+    this.drag.destroy();
   }
 }

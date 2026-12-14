@@ -165,6 +165,12 @@
         "action": "nap"
       },
       {
+        "id": "dress",
+        "label": "Change outfit...",
+        "furniture": "bedroom_wardrobe",
+        "action": "dress"
+      },
+      {
         "id": "window",
         "label": "Look outside",
         "furniture": "bedroom_window",
@@ -175,6 +181,35 @@
         "label": "Play ball",
         "furniture": "bedroom_ball",
         "action": "play"
+      }
+    ],
+    "soundscape": {
+      "music": {
+        "default": "home",
+        "night": "night"
+      },
+      "ambience": {
+        "default": "clock",
+        "night": "night"
+      }
+    },
+    "quirks": [
+      {
+        "at": "rug",
+        "anim": "stretch",
+        "emote": "note"
+      },
+      {
+        "at": "bookshelf_oak",
+        "anim": "sit",
+        "ms": 3500,
+        "emote": "dots",
+        "sound": "page"
+      },
+      {
+        "at": "wardrobe_oak",
+        "anim": "wave",
+        "emote": "sparkle"
       }
     ]
   },
@@ -265,7 +300,7 @@
       {
         "uid": "bathroom_sconce",
         "id": "wall_sconce",
-        "x": 214,
+        "x": 196,
         "y": 74
       },
       {
@@ -297,20 +332,35 @@
         "id": "toy_duck",
         "x": 226,
         "y": 240
+      },
+      {
+        "uid": "bathroom_shower",
+        "id": "shower_stall",
+        "x": 246,
+        "y": 180,
+        "since": 7
+      },
+      {
+        "uid": "bathroom_mop",
+        "id": "mop_bucket",
+        "x": 424,
+        "y": 180,
+        "since": 7
       }
     ],
-    "ambient": {
-      "steam": {
-        "furniture": "bathroom_tub",
-        "whileActive": true
-      }
-    },
+    "ambient": {},
     "activities": [
       {
         "id": "bath",
         "label": "Take a bath",
         "furniture": "bathroom_tub",
         "action": "bathe"
+      },
+      {
+        "id": "shower",
+        "label": "Take a shower",
+        "furniture": "bathroom_shower",
+        "action": "shower"
       },
       {
         "id": "brush",
@@ -330,6 +380,56 @@
         "label": "Play with duck",
         "furniture": "bathroom_duck",
         "action": "play"
+      },
+      {
+        "id": "towel",
+        "label": "Dry off",
+        "furniture": "bathroom_towels",
+        "action": "dry"
+      },
+      {
+        "id": "mop",
+        "label": "Clean the house",
+        "furniture": "bathroom_mop",
+        "action": "mop"
+      }
+    ],
+    "soundscape": {
+      "music": {
+        "default": "home",
+        "night": "night"
+      },
+      "ambience": "bathroom"
+    },
+    "quirks": [
+      {
+        "at": "toy_duck",
+        "anim": "pounce",
+        "sound": "squeak",
+        "wobble": true,
+        "fx": "bubble",
+        "count": 4,
+        "emote": "note",
+        "memory": {
+          "type": "first_duck",
+          "text": "{name} made friends with the rubber duck."
+        }
+      },
+      {
+        "at": "sink_mirror",
+        "anim": "wave",
+        "emote": "question",
+        "memory": {
+          "type": "first_mirror",
+          "text": "{name} waved at the pet in the mirror. It waved back!"
+        }
+      },
+      {
+        "at": "rug",
+        "anim": "groom",
+        "ms": 4000,
+        "fx": "bubble",
+        "count": 2
       }
     ]
   },
@@ -518,6 +618,33 @@
         "furniture": "living_scratch",
         "action": "scratch"
       }
+    ],
+    "soundscape": {
+      "music": {
+        "default": "home",
+        "night": "night"
+      },
+      "ambience": "clock"
+    },
+    "quirks": [
+      {
+        "at": "toy_yarn",
+        "anim": "pounce",
+        "sound": "rustle",
+        "wobble": true,
+        "emote": "exclaim"
+      },
+      {
+        "at": "rug",
+        "anim": "groom",
+        "ms": 4500,
+        "emote": "note"
+      },
+      {
+        "at": "scratch_post",
+        "anim": "stretch",
+        "emote": "sparkle"
+      }
     ]
   },
   "kitchen": {
@@ -666,11 +793,7 @@
       }
     ],
     "ambient": {
-      "dustMotes": true,
-      "steam": {
-        "x": 182,
-        "y": 128
-      }
+      "dustMotes": true
     },
     "activities": [
       {
@@ -678,6 +801,12 @@
         "label": "Feed...",
         "furniture": "kitchen_bowl",
         "action": "eat"
+      },
+      {
+        "id": "cook",
+        "label": "Cook a meal...",
+        "furniture": "kitchen_counter",
+        "action": "cook"
       },
       {
         "id": "fridge",
@@ -690,6 +819,38 @@
         "label": "Look outside",
         "furniture": "kitchen_window",
         "action": "gaze"
+      }
+    ],
+    "soundscape": {
+      "music": {
+        "default": "home",
+        "night": "night"
+      },
+      "ambience": "kitchen"
+    },
+    "quirks": [
+      {
+        "at": "fridge_mint",
+        "anim": "sit",
+        "ms": 3200,
+        "need": "hunger",
+        "memory": {
+          "type": "first_fridge_wait",
+          "text": "{name} sat down in front of the fridge and waited. Just in case."
+        }
+      },
+      {
+        "at": "counter_stove",
+        "anim": "look",
+        "emote": "heart",
+        "fx": "steam",
+        "count": 2
+      },
+      {
+        "at": "table_chairs",
+        "anim": "sit",
+        "ms": 3000,
+        "emote": "dots"
       }
     ]
   },
@@ -777,6 +938,17 @@
         }
       },
       {
+        "uid": "play_door_garden",
+        "id": "door_wood",
+        "x": 452,
+        "y": 158,
+        "door": {
+          "to": "garden",
+          "arrive": "garden_gate"
+        },
+        "since": 7
+      },
+      {
         "uid": "play_window",
         "id": "window_curtained",
         "x": 176,
@@ -829,6 +1001,13 @@
         "id": "toy_ball",
         "x": 180,
         "y": 236
+      },
+      {
+        "uid": "play_stage",
+        "id": "trick_stage",
+        "x": 254,
+        "y": 184,
+        "since": 7
       }
     ],
     "activities": [
@@ -837,6 +1016,18 @@
         "label": "Mini-games...",
         "furniture": "play_arcade",
         "action": "games"
+      },
+      {
+        "id": "train",
+        "label": "Learn a trick...",
+        "furniture": "play_stage",
+        "action": "train"
+      },
+      {
+        "id": "show",
+        "label": "Put on a show",
+        "furniture": "play_stage",
+        "action": "show"
       },
       {
         "id": "toys",
@@ -855,6 +1046,268 @@
         "label": "Play ball",
         "furniture": "play_ball",
         "action": "play"
+      }
+    ],
+    "soundscape": {
+      "music": {
+        "default": "home",
+        "night": "night"
+      },
+      "ambience": "playroom"
+    },
+    "quirks": [
+      {
+        "at": "arcade_cabinet",
+        "anim": "dance",
+        "ms": 3600,
+        "fx": "note",
+        "count": 3,
+        "memory": {
+          "type": "first_arcade_dance",
+          "text": "{name} danced to the arcade machine's little tune."
+        }
+      },
+      {
+        "at": "toy_blocks",
+        "anim": "pounce",
+        "sound": "bonk",
+        "wobble": true,
+        "emote": "note"
+      },
+      {
+        "at": "trick_stage",
+        "anim": "wave",
+        "emote": "sparkle",
+        "fx": "star",
+        "count": 2
+      }
+    ]
+  },
+  "garden": {
+    "name": "Garden",
+    "order": 6,
+    "description": "Grow things, dig for treasure and play outside.",
+    "unlocked": true,
+    "outdoor": true,
+    "surfaces": {
+      "sky": {
+        "day": "garden_sky_day",
+        "sunset": "garden_sky_sunset",
+        "night": "garden_sky_night"
+      },
+      "wainscot": {
+        "texture": "fence_picket",
+        "top": 112,
+        "bottom": 158
+      },
+      "floor": {
+        "texture": "floor_lawn",
+        "top": 158,
+        "bottom": 270
+      }
+    },
+    "walkable": {
+      "x1": 18,
+      "y1": 178,
+      "x2": 462,
+      "y2": 258
+    },
+    "spawn": [
+      230,
+      222
+    ],
+    "lighting": {
+      "overlay": {
+        "morning": {
+          "color": "#ffe2a8",
+          "alpha": 0.08
+        },
+        "day": {
+          "color": "#ffffff",
+          "alpha": 0
+        },
+        "evening": {
+          "color": "#ff7a5a",
+          "alpha": 0.16
+        },
+        "night": {
+          "color": "#10143c",
+          "alpha": 0.4
+        }
+      }
+    },
+    "furniture": [
+      {
+        "uid": "garden_gate",
+        "id": "gate_garden",
+        "x": 44,
+        "y": 158,
+        "door": {
+          "to": "playroom",
+          "arrive": "play_door_garden"
+        }
+      },
+      {
+        "uid": "garden_tree",
+        "id": "tree_apple",
+        "x": 128,
+        "y": 182
+      },
+      {
+        "uid": "garden_lamp",
+        "id": "garden_lantern",
+        "x": 178,
+        "y": 178
+      },
+      {
+        "uid": "garden_veg",
+        "id": "garden_bed",
+        "x": 246,
+        "y": 194
+      },
+      {
+        "uid": "garden_flowers",
+        "id": "flower_patch",
+        "x": 332,
+        "y": 180
+      },
+      {
+        "uid": "garden_hammock_1",
+        "id": "garden_hammock",
+        "x": 418,
+        "y": 184
+      },
+      {
+        "uid": "garden_pond_1",
+        "id": "garden_pond",
+        "x": 378,
+        "y": 246
+      },
+      {
+        "uid": "garden_stones",
+        "id": "stepping_stones",
+        "x": 84,
+        "y": 218
+      },
+      {
+        "uid": "garden_ball",
+        "id": "toy_ball",
+        "x": 176,
+        "y": 240
+      }
+    ],
+    "ambient": {
+      "clouds": 2,
+      "butterflies": 3,
+      "fireflies": 9,
+      "sounds": {
+        "day": "chirp",
+        "night": "cricket"
+      }
+    },
+    "activities": [
+      {
+        "id": "forage",
+        "label": "Go exploring",
+        "behavior": "forage"
+      },
+      {
+        "id": "garden",
+        "label": "Tend the garden...",
+        "furniture": "garden_veg",
+        "action": "garden"
+      },
+      {
+        "id": "butterflies",
+        "label": "Chase butterflies",
+        "behavior": "chase"
+      },
+      {
+        "id": "tree",
+        "label": "Shake the tree",
+        "furniture": "garden_tree",
+        "action": "shake"
+      },
+      {
+        "id": "paddle",
+        "label": "Paddle in the pond",
+        "furniture": "garden_pond_1",
+        "action": "paddle"
+      },
+      {
+        "id": "flowers",
+        "label": "Smell the flowers",
+        "furniture": "garden_flowers",
+        "action": "smell"
+      },
+      {
+        "id": "hammock",
+        "label": "Lie in the hammock",
+        "furniture": "garden_hammock_1",
+        "action": "rest"
+      },
+      {
+        "id": "ball_garden",
+        "label": "Play ball",
+        "furniture": "garden_ball",
+        "action": "play"
+      }
+    ],
+    "soundscape": {
+      "music": {
+        "default": "garden",
+        "night": "night"
+      },
+      "ambience": {
+        "default": "garden",
+        "evening": "night",
+        "night": "night"
+      }
+    },
+    "quirks": [
+      {
+        "at": "flower_patch",
+        "anim": "sneeze",
+        "sound": "sneeze",
+        "fx": "petal",
+        "count": 4,
+        "memory": {
+          "type": "first_sneeze",
+          "text": "{name} sniffed the flowers a bit too closely. Achoo!"
+        }
+      },
+      {
+        "anim": "sit",
+        "ms": 5000,
+        "phases": [
+          "morning",
+          "day"
+        ],
+        "emote": "note",
+        "memory": {
+          "type": "first_sunbath",
+          "text": "{name} sat down in the grass and enjoyed the sun."
+        }
+      },
+      {
+        "anim": "sit",
+        "ms": 5000,
+        "phases": [
+          "evening",
+          "night"
+        ],
+        "emote": "sparkle",
+        "memory": {
+          "type": "first_stars",
+          "text": "{name} looked up and counted the stars."
+        }
+      },
+      {
+        "at": "garden_pond",
+        "anim": "look",
+        "emote": "question",
+        "fx": "drop",
+        "count": 2
       }
     ]
   }

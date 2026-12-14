@@ -16,7 +16,14 @@ export function statValue(data, key) {
     return data.memories.filter((m) => m.type === type).length;
   }
   if (key.startsWith('best:')) return data.player.minigames?.[key.slice(5)]?.best ?? 0;
-  if (key === 'streak') return data.pet?.relationship?.best ?? 0;
+  if (key === 'treasures') return Object.keys(data.player.collection ?? {}).length;
+  const pets = [data.pet, ...(data.family ?? [])].filter(Boolean);
+  if (key === 'streak') return Math.max(0, ...pets.map((p) => p.relationship?.best ?? 0));
+  // what one single pet can do: two half-trained pets do not know every trick together
+  if (key === 'tricks') return Math.max(0, ...pets.map((p) => Object.values(p.tricks ?? {}).filter((t) => t.learnedAt).length));
+  if (key === 'pets') return pets.length;
+  if (key === 'creatures') return Object.keys(data.player.book ?? {}).length;
+  if (key === 'forms') return Object.values(data.player.book ?? {}).reduce((n, b) => n + Object.keys(b.forms ?? {}).length, 0);
   return data.player.stats?.[key] ?? 0;
 }
 
@@ -42,8 +49,8 @@ export function checkAchievements(data, prog, now = Date.now()) {
 
 // ------------------------------------------------------------------ daily tasks
 /** The day's tasks: picked from the pool with a seed from the date, so they are stable all day. */
-export function pickDailyTasks(prog, day) {
-  const pool = [...prog.daily.tasks];
+export function pickDailyTasks(prog, day, { family = false } = {}) {
+  const pool = prog.daily.tasks.filter((t) => family || !t.family); // (some need more than one pet)
   const out = [];
   let seed = hashString(`daily:${day}`);
   while (out.length < prog.daily.count && pool.length) {
@@ -61,7 +68,7 @@ export function ensureDaily(data, prog, day) {
   if (data.player.daily?.day === day) return false;
   data.player.daily = {
     day,
-    tasks: pickDailyTasks(prog, day).map((t) => ({ id: t.id, base: statValue(data, t.stat), done: false })),
+    tasks: pickDailyTasks(prog, day, { family: !!data.family?.length }).map((t) => ({ id: t.id, base: statValue(data, t.stat), done: false })),
     allDone: false,
   };
   return true;

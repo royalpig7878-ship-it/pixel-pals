@@ -4,15 +4,20 @@ import { animKey } from '../systems/AnimationSystem.js';
 import { AnimationStateMachine, ANIM_STATES } from '../systems/AnimationStateMachine.js';
 import { Data, frameIndex } from '../data/index.js';
 import { sfx } from '../systems/sfx.js';
+import { voiceRate } from '../systems/soundscape.js';
+import { gameState } from '../core/GameState.js';
+import { Outfit } from './Outfit.js';
 
 /**
- * The on-screen VIEW of the player's pet. It owns sprites and movement only; identity,
- * needs and personality live in GameState. Exactly one Pet exists in the HomeScene and it
- * is carried between rooms rather than recreated per room.
+ * The on-screen VIEW of a pet. It owns sprites and movement only; identity, needs and
+ * personality live in GameState. The HomeScene has exactly one for the player's pet, which is
+ * carried between rooms rather than recreated per room; the other pets in a room each have one
+ * inside their Companion.
  */
 export class Pet {
-  constructor(scene, { creature, spriteDef = null, stage = 'baby', speed, x, y, facing = 1 }) {
+  constructor(scene, { creature, spriteDef = null, stage = 'baby', speed, x, y, facing = 1, record = null }) {
     this.scene = scene;
+    this.record = record; // (null = the player's pet)
     this.creature = creature;
     this.spriteDef = spriteDef ?? creature.sprites[stage] ?? creature.sprites.baby;
     this.speed = speed;
@@ -38,6 +43,9 @@ export class Pet {
     this.thoughtIcon = scene.add.image(x, y, 'icons', 0).setOrigin(0.5, 0.5).setDepth(DEPTH.EMOTE + 1).setVisible(false);
     // Care visuals (Phase 4): dirt overlay, sick tint, ambient fx. See setCareState().
     this.dirt = scene.add.sprite(x, y, this.dirtKey, 0).setOrigin(0.5, 1).setVisible(false);
+    // Phase 7: wearables, and a pose for tricks (lifted off the floor, turned, squashed)
+    this.outfit = new Outfit(scene, this.sprite, { oneEyed: creature.oneEyed });
+    this.pose = { lift: 0, angle: 0, sx: 1, sy: 1 };
     this.care = { dirt: 0, sick: false, tired: false };
     this.baseSpeed = speed;
     this.careSpeed = 1;
@@ -52,6 +60,12 @@ export class Pet {
     this.sprite.on(Phaser.Animations.Events.ANIMATION_COMPLETE, (a) => {
       const prefix = `${this.spriteDef.key}:`;
       if (a.key.startsWith(prefix)) this.anim.handleComplete(a.key.slice(prefix.length));
+    });
+    // footsteps: the walk clip says on which of its frames a foot lands ("steps")
+    this.onStep = null;
+    const steps = new Set(creature.animations.walk?.steps ?? []);
+    this.sprite.on(Phaser.Animations.Events.ANIMATION_UPDATE, (a, frame) => {
+      if (this.onStep && this.isMoving && a.key === animKey(this.spriteDef.key, 'walk') && steps.has(frame.index - 1)) this.onStep();
     });
     this.face(facing);
     this.anim.set('idle');
@@ -191,11 +205,29 @@ export class Pet {
     const x = Math.round(this.x);
     const y = Math.round(this.y);
     const depth = this.depthOverride ?? DEPTH.WORLD + y;
-    this.sprite.setPosition(x, y).setDepth(depth + 0.5);
+    const { lift, angle, sx, sy } = this.pose;
+    const turn = Phaser.Math.DegToRad(angle);
+    // turning happens around the middle of the body, not around the feet
+    const mid = angle ? this.height * 0.34 : 0;
+    this.sprite.setPosition(x - Math.sin(turn) * mid, y - lift - mid + Math.cos(turn) * mid).setDepth(depth + 0.5)
+      .setRotation(turn).setScale(sx, sy);
     this.shadow.setPosition(x, y - 1).setDepth(depth + 0.4);
     this.emote.setPosition(x + this.facing * 6, y - this.height + 5);
     this.thoughtIcon.setPosition(this.emote.x, this.emote.y - 11);
-    this.dirt.setPosition(x, y).setDepth(depth + 0.6).setFlipX(this.sprite.flipX);
+    this.dirt.setPosition(this.sprite.x, this.sprite.y).setDepth(depth + 0.6).setFlipX(this.sprite.flipX).setRotation(turn).setScale(sx, sy);
+    this.outfit.sync();
+  }
+
+  /** Dress the pet: { head, face, neck } item ids. */
+  setOutfit(outfit) {
+    if (this.destroyed) return;
+    this.bell = outfit?.neck === 'bell_collar';
+    this.outfit.set(outfit);
+  }
+
+  resetPose() {
+    Object.assign(this.pose, { lift: 0, angle: 0, sx: 1, sy: 1 });
+    this.sync();
   }
 
   /** Fade the whole pet (sprite + shadow), e.g. when stepping through a doorway. */
@@ -205,6 +237,7 @@ export class Pet {
     this.sprite.setAlpha(a);
     this.shadow.setAlpha(a);
     this.dirt.setAlpha(a);
+    this.outfit.sync();
     return this;
   }
 
@@ -233,6 +266,7 @@ export class Pet {
   careFx() {
     if (this.destroyed || this.alpha < 1 || !this.sprite.visible) return;
     const { dirt, sick, tired } = this.care;
+    if (this.bell && this.isMoving) sfx('coin', { volume: 0.35, rate: 1.7 });
     if (dirt >= 2 && Math.random() < 0.7) this.burst(Math.random() < 0.5 ? 'stink' : 'fly', 1, { spread: 7, rise: 10 });
     else if (dirt === 1 && Math.random() < 0.25) this.burst('dust', 1, { spread: 6, rise: 6 });
     if (sick && Math.random() < 0.35) {
@@ -268,6 +302,11 @@ export class Pet {
     this.scene.tweens.add({ targets: e, alpha: 0, delay: duration, duration: 220, onComplete: () => e.setVisible(false) });
   }
 
+  /** The creature's own little sound. mood: happy | asking | sad | sleepy | neutral. */
+  speak(mood = 'neutral', volume = 1) {
+    if (this.creature.voice) sfx(this.creature.voice, { rate: voiceRate((this.record ?? gameState.pet)?.stage, mood), volume });
+  }
+
   /** Floating particles (hearts, sparkles, notes, z's) that drift up and fade. */
   burst(fx, count = 3, { spread = 10, rise = 18, delayStep = 120 } = {}) {
     if (this.destroyed) return;
@@ -297,5 +336,6 @@ export class Pet {
     this.emote.destroy();
     this.thoughtIcon.destroy();
     this.dirt.destroy();
+    this.outfit.destroy();
   }
 }

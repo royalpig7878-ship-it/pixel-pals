@@ -229,6 +229,81 @@ const ICONS = {
     ],
     pal: { k: INK, c: CREAM.base, g: WOOD.mid },
   },
+  // decorate mode (Phase 7)
+  brush: {
+    rows: [
+      '........kk',
+      '.......kwk',
+      '......kwk.',
+      '.....kwk..',
+      '....kgk...',
+      '..kkgk....',
+      '.krrk.....',
+      'krrrk.....',
+      'krrk......',
+      'kkk.......',
+    ],
+    pal: { k: INK, w: WOOD.light, g: GOLD.base, r: ROSE.base },
+  },
+  box: {
+    rows: [
+      '..........',
+      'kkkkkkkkkk',
+      'kllllllllk',
+      'kkkkkkkkkk',
+      '.kwwggwwk.',
+      '.kwwggwwk.',
+      '.kwwwwwwk.',
+      '.kwwwwwwk.',
+      '.kkkkkkkk.',
+    ],
+    pal: { k: INK, l: WOOD.hi, w: WOOD.light, g: GOLD.base },
+  },
+  // journal, photos and settings (Phase 8)
+  egg: {
+    rows: ['...kkk....', '..kwwwk...', '.kwwwwwk..', '.kwpwwwk..', 'kwwwwwpwk.', 'kwwpwwwwk.', 'kwwwwpwsk.', '.kwwwwsk..', '..kkkkk...'],
+    pal: { k: INK, w: CREAM.hi, p: ROSE.base, s: CREAM.shade },
+  },
+  cake: {
+    rows: ['....y.....', '....r.....', '....r.....', '.kkkkkkk..', 'kpppppppk.', 'kpwpwpwpk.', 'kcccccccck', 'krrrrrrrrk', 'kcccccccck', '.kkkkkkkk.'],
+    pal: { k: INK, y: GOLD.base, r: RED.base, p: ROSE.hi, w: WHITE, c: CREAM.base },
+  },
+  camera: {
+    rows: ['..........', '...kkkk...', 'kkkgggkkkk', 'kgggkkgggk', 'kggkbbkgyk', 'kgkblbbkgk', 'kgkbbbbkgk', 'kggkbbkggk', 'kkkkkkkkkk'],
+    pal: { k: INK, g: PLUM.hi, b: SKY.base, l: '#ffffff', y: GOLD.base },
+  },
+  gear: {
+    rows: ['...kkkk...', '.kkksskkk.', '.ksssssssk', 'kksskkssk.', 'kssk..kssk', 'kssk..kssk', 'kksskkssk.', '.kssssssk.', '.kkksskkk.', '...kkkk...'],
+    pal: { k: INK, s: '#b8acbd' },
+  },
+  game: {
+    rows: ['..........', '.kkkkkkkk.', 'kggggggggk', 'kgwggggrgk', 'kwwwggyggk', 'kgwggggbgk', 'kgggkkgggk', 'kggk..kggk', '.kk....kk.'],
+    pal: { k: INK, g: PLUM.base, w: WHITE, r: RED.base, y: GOLD.base, b: SKY.base },
+  },
+  leaf: {
+    rows: ['......kkkk', '...kkklllk', '..kllllhlk', '.klllhhllk', '.kllhllllk', 'kllhllllk.', 'klhllllk..', '.kllkkk...', 'ksk.......', 'kk........'],
+    pal: { k: INK, l: LEAF.base, h: LEAF.hi, s: WOOD.mid },
+  },
+  sick: {
+    rows: ['.......kk.', '......kwrk', '.....kwrk.', '....kwrk..', '...kwrk...', '..kwrk....', '.krrk.....', 'krrrk.....', 'krrk......', '.kk.......'],
+    pal: { k: INK, w: WHITE, r: RED.base },
+  },
+  grow: {
+    rows: ['....kk....', '...kggk...', '..kglggk..', '.kglgggsk.', 'kkkkggkkkk', '...kggk...', '...kggk...', '...kssk...', '...kkkk...'],
+    pal: { k: INK, g: MINT.base, l: MINT.hi, s: MINT.shade },
+  },
+  bath: {
+    rows: ['..kk..k...', '.kwbkkwk..', '.kbbk.k...', '..kk......', 'kkkkkkkkkk', 'kwwwwwwwsk', 'kwwwwwwwsk', '.kwwwwwsk.', '..kkkkkk..', '..k....k..'],
+    pal: { k: INK, w: WHITE, b: SKY.hi, s: SKY.hi },
+  },
+  hat: {
+    rows: ['..........', '..kkkkk...', '..kpppk...', '..kpppk...', '..kpppk...', '..kyyyk...', 'kkkpppkkk.', 'kppppppsk.', '.kkkkkkk..'],
+    pal: { k: INK, p: PLUM.base, y: GOLD.base, s: PLUM.hi },
+  },
+  gem: {
+    rows: ['..........', '.kkkkkkkk.', 'kllbblbbdk', 'klbbbbbbdk', '.kbbbbbdk.', '..kbbbdk..', '...kbdk...', '....kk....'],
+    pal: { k: INK, b: SKY.base, l: '#ffffff', d: SKY.shade },
+  },
 };
 export const ICON_ORDER = Object.keys(ICONS);
 
@@ -297,6 +372,8 @@ const FX = {
   crumb: { rows: ['........', '........', '...cc...', '..cdc...', '...c....'], pal: { c: '#c98448', d: '#8e5530' } },
   stink: { rows: ['..g.....', '.g......', '..g.....', '...g....', '..g.....', '.g......'], pal: { g: LEAF.hi } },
   fly: { rows: ['........', '.w.w....', '..k.....', '........'], pal: { w: '#e6eef4', k: INK } },
+  leaf: { rows: ['........', '....ll..', '..llhl..', '..lhll..', '..ll....', '.s......'], pal: { l: LEAF.base, h: LEAF.hi, s: LEAF.shade } },
+  petal: { rows: ['........', '...pp...', '..phpp..', '..pppp..', '...pr...'], pal: { p: ROSE.base, h: ROSE.hi, r: ROSE.shade } },
 };
 export const FX_ORDER = Object.keys(FX);
 

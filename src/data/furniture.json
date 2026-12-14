@@ -40,7 +40,12 @@
       "rest",
       "soft"
     ],
-    "hideBehind": true
+    "hideBehind": true,
+    "size": [
+      76,
+      48
+    ],
+    "description": "A warm place to sleep."
   },
   "window_curtained": {
     "name": "Curtained Window",
@@ -71,7 +76,12 @@
     "tags": [
       "view",
       "light"
-    ]
+    ],
+    "size": [
+      72,
+      56
+    ],
+    "description": "Lets the sunshine in."
   },
   "bookshelf_oak": {
     "name": "Oak Bookshelf",
@@ -103,7 +113,12 @@
       "books"
     ],
     "snoopable": true,
-    "hideBehind": true
+    "hideBehind": true,
+    "size": [
+      40,
+      62
+    ],
+    "description": "Good for storing things."
   },
   "wardrobe_oak": {
     "name": "Oak Wardrobe",
@@ -122,7 +137,8 @@
       10
     ],
     "actions": {
-      "primary": "inspect",
+      "primary": "dress",
+      "dress": {},
       "inspect": {
         "emotes": [
           "question",
@@ -134,7 +150,19 @@
       "outfits"
     ],
     "snoopable": true,
-    "hideBehind": true
+    "hideBehind": true,
+    "size": [
+      48,
+      62
+    ],
+    "description": "Hats, glasses and scarves for your pet.",
+    "activities": [
+      {
+        "id": "dress",
+        "label": "Change outfit...",
+        "action": "dress"
+      }
+    ]
   },
   "nightstand_lamp": {
     "name": "Nightstand Lamp",
@@ -175,7 +203,12 @@
     },
     "tags": [
       "light"
-    ]
+    ],
+    "size": [
+      28,
+      50
+    ],
+    "description": "Tap to switch the lights."
   },
   "plant_monstera": {
     "name": "Monstera Plant",
@@ -212,7 +245,12 @@
       "plant",
       "nature"
     ],
-    "knockable": true
+    "knockable": true,
+    "size": [
+      26,
+      40
+    ],
+    "description": "Green and leafy."
   },
   "rug_oval_rose": {
     "name": "Rose Oval Rug",
@@ -225,7 +263,12 @@
     "actions": {},
     "tags": [
       "soft"
-    ]
+    ],
+    "size": [
+      112,
+      30
+    ],
+    "description": "Soft under the paws."
   },
   "picture_landscape": {
     "name": "Landscape Painting",
@@ -247,7 +290,12 @@
     },
     "tags": [
       "art"
-    ]
+    ],
+    "size": [
+      28,
+      22
+    ],
+    "description": "Something nice to look at."
   },
   "toy_ball": {
     "name": "Bouncy Ball",
@@ -278,7 +326,12 @@
     "tags": [
       "toy",
       "ball"
-    ]
+    ],
+    "size": [
+      12,
+      12
+    ],
+    "description": "Fun to play with."
   },
   "door_wood": {
     "name": "Wooden Door",
@@ -300,7 +353,12 @@
     },
     "tags": [
       "door"
-    ]
+    ],
+    "size": [
+      38,
+      60
+    ],
+    "description": "Leads to another room."
   },
   "door_white": {
     "name": "Painted Door",
@@ -322,7 +380,12 @@
     },
     "tags": [
       "door"
-    ]
+    ],
+    "size": [
+      38,
+      60
+    ],
+    "description": "Leads to another room."
   },
   "bathtub_claw": {
     "name": "Clawfoot Bathtub",
@@ -388,6 +451,22 @@
     "tags": [
       "hygiene",
       "water"
+    ],
+    "size": [
+      84,
+      44
+    ],
+    "description": "Bubbly baths happen here.",
+    "ambientFx": [
+      {
+        "fx": "steam",
+        "offset": [
+          0,
+          -34
+        ],
+        "spread": 34,
+        "whileActive": true
+      }
     ]
   },
   "sink_mirror": {
@@ -441,6 +520,23 @@
     },
     "tags": [
       "hygiene"
+    ],
+    "size": [
+      34,
+      66
+    ],
+    "description": "For brushing teeth.",
+    "ambientFx": [
+      {
+        "fx": "drop",
+        "offset": [
+          0,
+          -34
+        ],
+        "spread": 0,
+        "every": 4200,
+        "fall": true
+      }
     ]
   },
   "towel_rack": {
@@ -453,7 +549,31 @@
     },
     "approachFloorY": 180,
     "actions": {
-      "primary": "inspect",
+      "primary": "dry",
+      "dry": {
+        "anim": "groom",
+        "duration": [
+          2200,
+          3000
+        ],
+        "hopEvery": 900,
+        "fx": "heart",
+        "fxEvery": 900,
+        "needs": {
+          "hygiene": 6,
+          "affection": 2,
+          "happiness": 2
+        },
+        "emoteStart": "note",
+        "emoteEnd": "heart",
+        "sound": "brush",
+        "loopSound": "brush",
+        "loopSoundEvery": 800,
+        "memory": {
+          "type": "first_towel",
+          "text": "{name} disappeared into a fluffy towel."
+        }
+      },
       "inspect": {
         "emotes": [
           "heart",
@@ -464,6 +584,18 @@
     "tags": [
       "hygiene",
       "soft"
+    ],
+    "size": [
+      30,
+      28
+    ],
+    "description": "Warm, fluffy towels.",
+    "activities": [
+      {
+        "id": "towel",
+        "label": "Dry off",
+        "action": "dry"
+      }
     ]
   },
   "bath_shelf": {
@@ -490,7 +622,12 @@
     "tags": [
       "hygiene"
     ],
-    "snoopable": true
+    "snoopable": true,
+    "size": [
+      42,
+      24
+    ],
+    "description": "Medicine is kept here."
   },
   "bath_mat": {
     "name": "Bath Mat",
@@ -503,7 +640,12 @@
     "actions": {},
     "tags": [
       "soft"
-    ]
+    ],
+    "size": [
+      58,
+      14
+    ],
+    "description": "Soft under the paws."
   },
   "toy_duck": {
     "name": "Rubber Duck",
@@ -534,7 +676,12 @@
     "tags": [
       "toy",
       "water"
-    ]
+    ],
+    "size": [
+      12,
+      12
+    ],
+    "description": "Fun to play with."
   },
   "wall_sconce": {
     "name": "Wall Sconce",
@@ -563,7 +710,12 @@
     },
     "tags": [
       "light"
-    ]
+    ],
+    "size": [
+      16,
+      22
+    ],
+    "description": "Tap to switch the lights."
   },
   "fridge_mint": {
     "name": "Fridge",
@@ -617,7 +769,12 @@
       "food",
       "storage"
     ],
-    "snoopable": true
+    "snoopable": true,
+    "size": [
+      36,
+      68
+    ],
+    "description": "Cold snacks inside."
   },
   "counter_stove": {
     "name": "Counter & Stove",
@@ -636,7 +793,8 @@
       10
     ],
     "actions": {
-      "primary": "inspect",
+      "primary": "cook",
+      "cook": {},
       "inspect": {
         "emotes": [
           "question",
@@ -650,7 +808,29 @@
       "cooking"
     ],
     "snoopable": true,
-    "hideBehind": true
+    "hideBehind": true,
+    "size": [
+      76,
+      48
+    ],
+    "description": "Cook something nice from what you have.",
+    "activities": [
+      {
+        "id": "cook",
+        "label": "Cook a meal...",
+        "action": "cook"
+      }
+    ],
+    "ambientFx": [
+      {
+        "fx": "steam",
+        "offset": [
+          16,
+          -48
+        ],
+        "spread": 6
+      }
+    ]
   },
   "wall_cabinet": {
     "name": "Wall Cabinet",
@@ -663,7 +843,12 @@
     "actions": {},
     "tags": [
       "storage"
-    ]
+    ],
+    "size": [
+      66,
+      26
+    ],
+    "description": "Good for storing things."
   },
   "food_bowl": {
     "name": "Food Bowl",
@@ -703,7 +888,12 @@
     },
     "tags": [
       "food"
-    ]
+    ],
+    "size": [
+      22,
+      12
+    ],
+    "description": "Meals are served here."
   },
   "table_chairs": {
     "name": "Dining Table",
@@ -733,7 +923,12 @@
     "tags": [
       "food"
     ],
-    "hideBehind": true
+    "hideBehind": true,
+    "size": [
+      72,
+      40
+    ],
+    "description": "A place to gather."
   },
   "pendant_lamp": {
     "name": "Pendant Lamp",
@@ -762,7 +957,12 @@
     },
     "tags": [
       "light"
-    ]
+    ],
+    "size": [
+      26,
+      46
+    ],
+    "description": "Tap to switch the lights."
   },
   "kitchen_mat": {
     "name": "Gingham Mat",
@@ -773,7 +973,12 @@
       "url": "assets/furniture/kitchen_mat.png"
     },
     "actions": {},
-    "tags": []
+    "tags": [],
+    "size": [
+      50,
+      12
+    ],
+    "description": "Soft under the paws."
   },
   "sofa_peach": {
     "name": "Peach Sofa",
@@ -798,7 +1003,7 @@
           8,
           -17
         ],
-        "anim": "idle",
+        "anim": "sit",
         "duration": [
           6000,
           8000
@@ -827,7 +1032,12 @@
       "rest",
       "soft"
     ],
-    "hideBehind": true
+    "hideBehind": true,
+    "size": [
+      98,
+      46
+    ],
+    "description": "Room for two."
   },
   "tv_retro": {
     "name": "Retro TV",
@@ -872,7 +1082,7 @@
     "actions": {
       "primary": "watch",
       "watch": {
-        "anim": "idle",
+        "anim": "sit",
         "face": "furniture",
         "state": "on",
         "after": "off",
@@ -899,6 +1109,24 @@
     "tags": [
       "fun",
       "screen"
+    ],
+    "size": [
+      54,
+      56
+    ],
+    "description": "Cartoons, mostly.",
+    "ambientFx": [
+      {
+        "fx": "note",
+        "offset": [
+          0,
+          -40
+        ],
+        "spread": 12,
+        "every": 1500,
+        "whileActive": true,
+        "rise": true
+      }
     ]
   },
   "floor_lamp": {
@@ -935,7 +1163,12 @@
     },
     "tags": [
       "light"
-    ]
+    ],
+    "size": [
+      22,
+      64
+    ],
+    "description": "Tap to switch the lights."
   },
   "toy_yarn": {
     "name": "Yarn Ball",
@@ -967,7 +1200,12 @@
     "tags": [
       "toy",
       "yarn"
-    ]
+    ],
+    "size": [
+      12,
+      12
+    ],
+    "description": "Fun to play with."
   },
   "scratch_post": {
     "name": "Scratching Post",
@@ -1028,7 +1266,12 @@
     "tags": [
       "toy",
       "claws"
-    ]
+    ],
+    "size": [
+      30,
+      52
+    ],
+    "description": "For sharp claws."
   },
   "rug_rect_sage": {
     "name": "Sage Rug",
@@ -1041,7 +1284,12 @@
     "actions": {},
     "tags": [
       "soft"
-    ]
+    ],
+    "size": [
+      128,
+      30
+    ],
+    "description": "Soft under the paws."
   },
   "picture_portrait": {
     "name": "Pet Portrait",
@@ -1063,7 +1311,12 @@
     },
     "tags": [
       "art"
-    ]
+    ],
+    "size": [
+      32,
+      26
+    ],
+    "description": "Something nice to look at."
   },
   "toy_basket": {
     "name": "Toy Basket",
@@ -1108,7 +1361,12 @@
     "tags": [
       "toy",
       "play"
-    ]
+    ],
+    "size": [
+      34,
+      30
+    ],
+    "description": "Fun to play with."
   },
   "arcade_cabinet": {
     "name": "Arcade Cabinet",
@@ -1167,7 +1425,12 @@
       "fun",
       "screen"
     ],
-    "hideBehind": true
+    "hideBehind": true,
+    "size": [
+      38,
+      64
+    ],
+    "description": "Mini-games!"
   },
   "toy_chest": {
     "name": "Toy Chest",
@@ -1205,7 +1468,12 @@
       "toy",
       "storage"
     ],
-    "snoopable": true
+    "snoopable": true,
+    "size": [
+      44,
+      40
+    ],
+    "description": "Fun to play with."
   },
   "beanbag": {
     "name": "Beanbag",
@@ -1230,7 +1498,7 @@
           0,
           -12
         ],
-        "anim": "idle",
+        "anim": "sit",
         "duration": [
           6000,
           8000
@@ -1259,7 +1527,12 @@
       "rest",
       "soft"
     ],
-    "hideBehind": true
+    "hideBehind": true,
+    "size": [
+      44,
+      30
+    ],
+    "description": "Squishy and comfortable."
   },
   "toy_blocks": {
     "name": "Toy Blocks",
@@ -1289,7 +1562,12 @@
     },
     "tags": [
       "toy"
-    ]
+    ],
+    "size": [
+      30,
+      26
+    ],
+    "description": "Fun to play with."
   },
   "trophy_shelf": {
     "name": "Trophy Shelf",
@@ -1343,6 +1621,23 @@
         10,
         "t4"
       ]
+    ],
+    "size": [
+      60,
+      30
+    ],
+    "description": "Fills up with your achievements.",
+    "ambientFx": [
+      {
+        "fx": "sparkle",
+        "offset": [
+          0,
+          -14
+        ],
+        "spread": 18,
+        "every": 3600,
+        "twinkle": true
+      }
     ]
   },
   "rug_rainbow": {
@@ -1356,6 +1651,1805 @@
     "actions": {},
     "tags": [
       "soft"
+    ],
+    "size": [
+      120,
+      34
+    ],
+    "description": "Soft under the paws."
+  },
+  "bed_canopy": {
+    "name": "Canopy Bed",
+    "description": "A bed fit for a tiny royal.",
+    "category": "bed",
+    "layer": "floor",
+    "theme": "candy",
+    "texture": {
+      "key": "furn_bed_canopy",
+      "url": "assets/furniture/bed_canopy.png"
+    },
+    "footprint": {
+      "w": 80,
+      "h": 18
+    },
+    "approach": [
+      -10,
+      4
+    ],
+    "actions": {
+      "primary": "nap",
+      "nap": {
+        "spot": [
+          8,
+          -22
+        ],
+        "emote": "sleep"
+      },
+      "inspect": {
+        "emotes": [
+          "sleep",
+          "heart"
+        ]
+      },
+      "bedtime": {
+        "refuseAbove": 85,
+        "lightsOut": true
+      }
+    },
+    "activities": [
+      {
+        "id": "sleep",
+        "label": "Go to bed",
+        "action": "bedtime"
+      },
+      {
+        "id": "nap",
+        "label": "Quick nap",
+        "action": "nap"
+      }
+    ],
+    "tags": [
+      "sleep",
+      "rest",
+      "soft"
+    ],
+    "hideBehind": true,
+    "size": [
+      84,
+      78
+    ]
+  },
+  "pet_cushion": {
+    "name": "Pet Cushion",
+    "description": "A small bed that fits anywhere.",
+    "category": "bed",
+    "layer": "floor",
+    "theme": "forest",
+    "texture": {
+      "key": "furn_pet_cushion",
+      "url": "assets/furniture/pet_cushion.png"
+    },
+    "footprint": {
+      "w": 44,
+      "h": 12
+    },
+    "approach": [
+      0,
+      6
+    ],
+    "actions": {
+      "primary": "nap",
+      "nap": {
+        "spot": [
+          0,
+          -7
+        ],
+        "emote": "sleep"
+      },
+      "inspect": {
+        "emotes": [
+          "sleep",
+          "heart"
+        ]
+      },
+      "bedtime": {
+        "refuseAbove": 85,
+        "lightsOut": true
+      }
+    },
+    "activities": [
+      {
+        "id": "sleep",
+        "label": "Go to bed",
+        "action": "bedtime"
+      },
+      {
+        "id": "nap",
+        "label": "Quick nap",
+        "action": "nap"
+      }
+    ],
+    "tags": [
+      "sleep",
+      "rest",
+      "soft"
+    ],
+    "size": [
+      50,
+      22
+    ]
+  },
+  "armchair_sea": {
+    "name": "Sea Armchair",
+    "description": "Soft as a wave.",
+    "category": "seat",
+    "layer": "floor",
+    "theme": "ocean",
+    "texture": {
+      "key": "furn_armchair_sea",
+      "url": "assets/furniture/armchair_sea.png"
+    },
+    "footprint": {
+      "w": 46,
+      "h": 12
+    },
+    "approach": [
+      0,
+      6
+    ],
+    "actions": {
+      "primary": "rest",
+      "rest": {
+        "spot": [
+          0,
+          -14
+        ],
+        "anim": "sit",
+        "duration": [
+          6000,
+          8000
+        ],
+        "fx": "heart",
+        "fxEvery": 2600,
+        "settle": "sleep",
+        "needs": {
+          "energy": 8,
+          "happiness": 4
+        },
+        "emoteStart": "heart",
+        "emoteEnd": "sparkle"
+      },
+      "inspect": {
+        "emotes": [
+          "heart"
+        ]
+      }
+    },
+    "activities": [
+      {
+        "id": "armchair",
+        "label": "Rest in the armchair",
+        "action": "rest"
+      }
+    ],
+    "tags": [
+      "rest",
+      "soft"
+    ],
+    "hideBehind": true,
+    "size": [
+      52,
+      48
+    ]
+  },
+  "stool_mushroom": {
+    "name": "Mushroom Stool",
+    "description": "Bouncy forest seating.",
+    "category": "seat",
+    "layer": "floor",
+    "theme": "forest",
+    "texture": {
+      "key": "furn_stool_mushroom",
+      "url": "assets/furniture/stool_mushroom.png"
+    },
+    "footprint": {
+      "w": 18,
+      "h": 6
+    },
+    "approach": [
+      -16,
+      4
+    ],
+    "actions": {
+      "primary": "rest",
+      "rest": {
+        "spot": [
+          0,
+          -17
+        ],
+        "anim": "sit",
+        "duration": [
+          4500,
+          6000
+        ],
+        "fx": "note",
+        "fxEvery": 2600,
+        "needs": {
+          "energy": 2,
+          "happiness": 6
+        },
+        "emoteStart": "heart",
+        "emoteEnd": "sparkle",
+        "hopEvery": 1800
+      },
+      "inspect": {
+        "emotes": [
+          "question",
+          "sparkle"
+        ]
+      }
+    },
+    "activities": [
+      {
+        "id": "stool",
+        "label": "Bounce on the stool",
+        "action": "rest"
+      }
+    ],
+    "tags": [
+      "fun",
+      "nature"
+    ],
+    "size": [
+      34,
+      30
+    ]
+  },
+  "teepee": {
+    "name": "Play Teepee",
+    "description": "The best hiding spot in the house.",
+    "category": "seat",
+    "layer": "floor",
+    "theme": "forest",
+    "texture": {
+      "key": "furn_teepee",
+      "url": "assets/furniture/teepee.png"
+    },
+    "footprint": {
+      "w": 52,
+      "h": 10
+    },
+    "approach": [
+      0,
+      6
+    ],
+    "actions": {
+      "primary": "rest",
+      "rest": {
+        "spot": [
+          0,
+          -5
+        ],
+        "anim": "sit",
+        "duration": [
+          6000,
+          8000
+        ],
+        "fx": "heart",
+        "fxEvery": 2600,
+        "settle": "sleep",
+        "needs": {
+          "energy": 6,
+          "happiness": 7
+        },
+        "emoteStart": "heart",
+        "emoteEnd": "sparkle",
+        "memory": {
+          "type": "first_teepee",
+          "text": "{name} made a den in the teepee."
+        }
+      },
+      "inspect": {
+        "emotes": [
+          "exclaim",
+          "heart"
+        ]
+      }
+    },
+    "activities": [
+      {
+        "id": "teepee",
+        "label": "Camp in the teepee",
+        "action": "rest"
+      }
+    ],
+    "tags": [
+      "rest",
+      "fun"
+    ],
+    "hideBehind": true,
+    "size": [
+      58,
+      66
+    ]
+  },
+  "fish_tank": {
+    "name": "Fish Tank",
+    "description": "Two fish and a castle. Very calming.",
+    "category": "aquarium",
+    "layer": "floor",
+    "theme": "ocean",
+    "texture": {
+      "key": "furn_fish_tank",
+      "url": "assets/furniture/fish_tank.png",
+      "frameWidth": 56,
+      "frameHeight": 54
+    },
+    "frames": {
+      "swim": 0
+    },
+    "animations": {
+      "swim": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "frameRate": 3
+      }
+    },
+    "initialState": "swim",
+    "footprint": {
+      "w": 48,
+      "h": 6
+    },
+    "approach": [
+      0,
+      10
+    ],
+    "light": {
+      "offset": [
+        0,
+        -34
+      ],
+      "radius": 34,
+      "texture": "glow_cool"
+    },
+    "actions": {
+      "primary": "gaze",
+      "gaze": {
+        "emotes": [
+          "heart",
+          "sparkle",
+          "exclaim"
+        ]
+      }
+    },
+    "activities": [
+      {
+        "id": "fish",
+        "label": "Watch the fish",
+        "action": "gaze"
+      }
+    ],
+    "tags": [
+      "view",
+      "water"
+    ],
+    "hideBehind": true,
+    "size": [
+      56,
+      54
+    ],
+    "ambientFx": [
+      {
+        "fx": "bubble",
+        "offset": [
+          0,
+          -16
+        ],
+        "spread": 10,
+        "every": 1600,
+        "rise": true
+      }
+    ]
+  },
+  "telescope": {
+    "name": "Telescope",
+    "description": "For serious stargazing.",
+    "category": "gadget",
+    "layer": "floor",
+    "theme": "space",
+    "texture": {
+      "key": "furn_telescope",
+      "url": "assets/furniture/telescope.png"
+    },
+    "footprint": {
+      "w": 28,
+      "h": 6
+    },
+    "approach": [
+      -22,
+      6
+    ],
+    "actions": {
+      "primary": "gaze",
+      "gaze": {
+        "emotes": [
+          "sparkle",
+          "question",
+          "exclaim"
+        ]
+      }
+    },
+    "activities": [
+      {
+        "id": "telescope",
+        "label": "Look at the stars",
+        "action": "gaze"
+      }
+    ],
+    "tags": [
+      "view",
+      "space"
+    ],
+    "size": [
+      42,
+      56
+    ]
+  },
+  "rocket_ride": {
+    "name": "Rocket Ride",
+    "description": "3... 2... 1... wheee!",
+    "category": "toy",
+    "layer": "floor",
+    "theme": "space",
+    "texture": {
+      "key": "furn_rocket_ride",
+      "url": "assets/furniture/rocket_ride.png",
+      "frameWidth": 46,
+      "frameHeight": 64
+    },
+    "frames": {
+      "parked": 0,
+      "fly": 1
+    },
+    "animations": {
+      "fly": {
+        "frames": [
+          1,
+          2
+        ],
+        "frameRate": 8
+      }
+    },
+    "footprint": {
+      "w": 36,
+      "h": 8
+    },
+    "approach": [
+      0,
+      8
+    ],
+    "actions": {
+      "primary": "ride",
+      "ride": {
+        "spot": [
+          0,
+          -24
+        ],
+        "anim": "idle",
+        "state": "fly",
+        "after": "parked",
+        "duration": [
+          4500,
+          6000
+        ],
+        "fx": "star",
+        "fxEvery": 500,
+        "hopEvery": 1500,
+        "wobbleFurniture": true,
+        "play": true,
+        "needs": {
+          "happiness": 12,
+          "energy": -4
+        },
+        "emoteStart": "exclaim",
+        "emoteEnd": "sparkle",
+        "memory": {
+          "type": "first_rocket",
+          "text": "{name} blasted off in the rocket ride."
+        }
+      },
+      "inspect": {
+        "emotes": [
+          "exclaim",
+          "question"
+        ]
+      }
+    },
+    "activities": [
+      {
+        "id": "rocket",
+        "label": "Ride the rocket",
+        "action": "ride"
+      }
+    ],
+    "tags": [
+      "fun",
+      "space"
+    ],
+    "size": [
+      46,
+      64
+    ]
+  },
+  "toy_piano": {
+    "name": "Toy Piano",
+    "description": "Every paw can play it.",
+    "category": "music",
+    "layer": "floor",
+    "theme": "candy",
+    "texture": {
+      "key": "furn_toy_piano",
+      "url": "assets/furniture/toy_piano.png",
+      "frameWidth": 58,
+      "frameHeight": 46
+    },
+    "frames": {
+      "quiet": 0,
+      "playing": 1
+    },
+    "animations": {
+      "playing": {
+        "frames": [
+          1,
+          2
+        ],
+        "frameRate": 4
+      }
+    },
+    "footprint": {
+      "w": 52,
+      "h": 8
+    },
+    "approach": [
+      0,
+      8
+    ],
+    "actions": {
+      "primary": "jam",
+      "jam": {
+        "anim": "dance",
+        "face": "furniture",
+        "state": "playing",
+        "after": "quiet",
+        "duration": [
+          5000,
+          7000
+        ],
+        "fx": "note",
+        "fxEvery": 420,
+        "hopEvery": 1700,
+        "loopSound": "pop",
+        "loopSoundEvery": 420,
+        "needs": {
+          "happiness": 10,
+          "energy": -2
+        },
+        "emoteStart": "note",
+        "emoteEnd": "heart",
+        "memory": {
+          "type": "first_piano",
+          "text": "{name} composed a song on the toy piano."
+        }
+      },
+      "inspect": {
+        "emotes": [
+          "note",
+          "question"
+        ]
+      }
+    },
+    "activities": [
+      {
+        "id": "piano",
+        "label": "Play the piano",
+        "action": "jam"
+      }
+    ],
+    "tags": [
+      "fun",
+      "music"
+    ],
+    "size": [
+      58,
+      46
+    ]
+  },
+  "gumball_machine": {
+    "name": "Gumball Machine",
+    "description": "For looking at, not for chewing.",
+    "category": "decoration",
+    "layer": "floor",
+    "theme": "candy",
+    "texture": {
+      "key": "furn_gumball_machine",
+      "url": "assets/furniture/gumball_machine.png"
+    },
+    "footprint": {
+      "w": 20,
+      "h": 6
+    },
+    "approach": [
+      -18,
+      6
+    ],
+    "actions": {
+      "primary": "inspect",
+      "inspect": {
+        "emotes": [
+          "exclaim",
+          "heart",
+          "question"
+        ]
+      },
+      "nudge": {
+        "emotes": [
+          "note",
+          "exclaim"
+        ]
+      }
+    },
+    "tags": [
+      "candy"
+    ],
+    "snoopable": true,
+    "size": [
+      30,
+      54
+    ],
+    "ambientFx": [
+      {
+        "fx": "sparkle",
+        "offset": [
+          0,
+          -30
+        ],
+        "spread": 6,
+        "every": 5000,
+        "twinkle": true
+      }
+    ]
+  },
+  "plant_cactus": {
+    "name": "Potted Cactus",
+    "description": "Please do not hug.",
+    "category": "plant",
+    "layer": "floor",
+    "theme": "cozy",
+    "texture": {
+      "key": "furn_plant_cactus",
+      "url": "assets/furniture/plant_cactus.png"
+    },
+    "footprint": {
+      "w": 16,
+      "h": 5
+    },
+    "approach": [
+      -16,
+      6
+    ],
+    "actions": {
+      "primary": "inspect",
+      "inspect": {
+        "emotes": [
+          "exclaim",
+          "question"
+        ]
+      },
+      "nudge": {
+        "emotes": [
+          "exclaim"
+        ]
+      }
+    },
+    "tags": [
+      "plant",
+      "nature"
+    ],
+    "knockable": true,
+    "size": [
+      24,
+      36
+    ]
+  },
+  "plant_flowers": {
+    "name": "Flower Pot",
+    "description": "Three cheerful blooms.",
+    "category": "plant",
+    "layer": "floor",
+    "theme": "cozy",
+    "texture": {
+      "key": "furn_plant_flowers",
+      "url": "assets/furniture/plant_flowers.png"
+    },
+    "footprint": {
+      "w": 16,
+      "h": 5
+    },
+    "approach": [
+      -16,
+      6
+    ],
+    "actions": {
+      "primary": "inspect",
+      "inspect": {
+        "emotes": [
+          "heart",
+          "sparkle"
+        ]
+      },
+      "nudge": {
+        "emotes": [
+          "exclaim",
+          "note"
+        ]
+      }
+    },
+    "tags": [
+      "plant",
+      "nature"
+    ],
+    "knockable": true,
+    "size": [
+      28,
+      38
+    ],
+    "ambientFx": [
+      {
+        "fx": "petal",
+        "offset": [
+          0,
+          -20
+        ],
+        "spread": 6,
+        "every": 9000,
+        "drift": true
+      }
+    ]
+  },
+  "lamp_moon": {
+    "name": "Moon Lamp",
+    "description": "Your own little full moon.",
+    "category": "light",
+    "layer": "floor",
+    "theme": "space",
+    "texture": {
+      "key": "furn_lamp_moon",
+      "url": "assets/furniture/lamp_moon.png",
+      "frameWidth": 30,
+      "frameHeight": 46
+    },
+    "frames": {
+      "on": 0,
+      "off": 1
+    },
+    "footprint": {
+      "w": 20,
+      "h": 5
+    },
+    "approach": [
+      0,
+      10
+    ],
+    "light": {
+      "offset": [
+        0,
+        -30
+      ],
+      "radius": 56
+    },
+    "actions": {
+      "primary": "toggleLight"
+    },
+    "tags": [
+      "light"
+    ],
+    "size": [
+      30,
+      46
+    ]
+  },
+  "lamp_glowshroom": {
+    "name": "Glowshroom",
+    "description": "Glows softly after dark.",
+    "category": "light",
+    "layer": "floor",
+    "theme": "forest",
+    "texture": {
+      "key": "furn_lamp_glowshroom",
+      "url": "assets/furniture/lamp_glowshroom.png",
+      "frameWidth": 34,
+      "frameHeight": 40
+    },
+    "frames": {
+      "on": 0,
+      "off": 1
+    },
+    "footprint": {
+      "w": 28,
+      "h": 6
+    },
+    "approach": [
+      0,
+      10
+    ],
+    "light": {
+      "offset": [
+        0,
+        -26
+      ],
+      "radius": 48,
+      "texture": "glow_cool"
+    },
+    "actions": {
+      "primary": "toggleLight"
+    },
+    "tags": [
+      "light",
+      "nature"
+    ],
+    "size": [
+      34,
+      40
+    ]
+  },
+  "lights_fairy": {
+    "name": "Fairy Lights",
+    "description": "A string of coloured bulbs.",
+    "category": "light",
+    "layer": "wall",
+    "theme": "candy",
+    "texture": {
+      "key": "furn_lights_fairy",
+      "url": "assets/furniture/lights_fairy.png",
+      "frameWidth": 104,
+      "frameHeight": 18
+    },
+    "frames": {
+      "on": 0,
+      "off": 1
+    },
+    "approachFloorY": 180,
+    "light": {
+      "offset": [
+        0,
+        -6
+      ],
+      "radius": 60
+    },
+    "actions": {
+      "primary": "toggleLight"
+    },
+    "tags": [
+      "light"
+    ],
+    "size": [
+      104,
+      18
+    ],
+    "outdoor": true
+  },
+  "clock_cuckoo": {
+    "name": "Cuckoo Clock",
+    "description": "Ticks, but is never on time.",
+    "category": "decoration",
+    "layer": "wall",
+    "theme": "cozy",
+    "texture": {
+      "key": "furn_clock_cuckoo",
+      "url": "assets/furniture/clock_cuckoo.png"
+    },
+    "approachFloorY": 180,
+    "actions": {
+      "primary": "inspect",
+      "inspect": {
+        "emotes": [
+          "question",
+          "exclaim"
+        ]
+      }
+    },
+    "tags": [
+      "art"
+    ],
+    "size": [
+      26,
+      34
+    ]
+  },
+  "poster_space": {
+    "name": "Space Poster",
+    "description": "Visit Saturn this summer!",
+    "category": "decoration",
+    "layer": "wall",
+    "theme": "space",
+    "texture": {
+      "key": "furn_poster_space",
+      "url": "assets/furniture/poster_space.png"
+    },
+    "approachFloorY": 180,
+    "actions": {
+      "primary": "inspect",
+      "inspect": {
+        "emotes": [
+          "sparkle",
+          "question"
+        ]
+      }
+    },
+    "tags": [
+      "art"
+    ],
+    "size": [
+      34,
+      42
+    ]
+  },
+  "bunting_party": {
+    "name": "Party Bunting",
+    "description": "Every day is a party.",
+    "category": "decoration",
+    "layer": "wall",
+    "theme": "candy",
+    "texture": {
+      "key": "furn_bunting_party",
+      "url": "assets/furniture/bunting_party.png"
+    },
+    "approachFloorY": 180,
+    "actions": {
+      "primary": "inspect",
+      "inspect": {
+        "emotes": [
+          "note",
+          "heart"
+        ]
+      }
+    },
+    "tags": [
+      "art"
+    ],
+    "size": [
+      104,
+      22
+    ],
+    "outdoor": true
+  },
+  "plant_hanging": {
+    "name": "Hanging Plant",
+    "description": "Safely out of paw reach.",
+    "category": "plant",
+    "layer": "wall",
+    "theme": "forest",
+    "texture": {
+      "key": "furn_plant_hanging",
+      "url": "assets/furniture/plant_hanging.png"
+    },
+    "approachFloorY": 180,
+    "actions": {
+      "primary": "inspect",
+      "inspect": {
+        "emotes": [
+          "question",
+          "sparkle"
+        ]
+      }
+    },
+    "tags": [
+      "plant",
+      "nature"
+    ],
+    "size": [
+      28,
+      42
+    ]
+  },
+  "window_porthole": {
+    "name": "Porthole",
+    "description": "A window to the bottom of the sea.",
+    "category": "window",
+    "sunbeam": false,
+    "layer": "wall",
+    "theme": "ocean",
+    "texture": {
+      "key": "furn_window_porthole",
+      "url": "assets/furniture/window_porthole.png",
+      "frameWidth": 48,
+      "frameHeight": 48
+    },
+    "frames": {
+      "day": 0,
+      "sunset": 1,
+      "night": 2
+    },
+    "approachFloorY": 182,
+    "actions": {
+      "primary": "gaze",
+      "gaze": {
+        "emotes": [
+          "exclaim",
+          "sparkle",
+          "heart"
+        ]
+      }
+    },
+    "activities": [
+      {
+        "id": "porthole",
+        "label": "Watch the sea",
+        "action": "gaze"
+      }
+    ],
+    "tags": [
+      "view",
+      "water"
+    ],
+    "size": [
+      48,
+      48
+    ]
+  },
+  "rug_wave": {
+    "name": "Wave Rug",
+    "description": "Dry waves, for indoor use.",
+    "category": "rug",
+    "layer": "decal",
+    "theme": "ocean",
+    "texture": {
+      "key": "furn_rug_wave",
+      "url": "assets/furniture/rug_wave.png"
+    },
+    "tags": [
+      "soft"
+    ],
+    "size": [
+      112,
+      32
+    ]
+  },
+  "rug_leaf": {
+    "name": "Leaf Rug",
+    "description": "One very large leaf.",
+    "category": "rug",
+    "layer": "decal",
+    "theme": "forest",
+    "texture": {
+      "key": "furn_rug_leaf",
+      "url": "assets/furniture/rug_leaf.png"
+    },
+    "tags": [
+      "soft"
+    ],
+    "size": [
+      100,
+      34
+    ]
+  },
+  "rug_heart": {
+    "name": "Heart Rug",
+    "description": "Love underfoot.",
+    "category": "rug",
+    "layer": "decal",
+    "theme": "candy",
+    "texture": {
+      "key": "furn_rug_heart",
+      "url": "assets/furniture/rug_heart.png"
+    },
+    "tags": [
+      "soft"
+    ],
+    "size": [
+      84,
+      36
+    ]
+  },
+  "rug_galaxy": {
+    "name": "Galaxy Rug",
+    "description": "A hundred billion stars, machine washable.",
+    "category": "rug",
+    "layer": "decal",
+    "theme": "space",
+    "texture": {
+      "key": "furn_rug_galaxy",
+      "url": "assets/furniture/rug_galaxy.png"
+    },
+    "tags": [
+      "soft"
+    ],
+    "size": [
+      112,
+      34
+    ]
+  },
+  "gate_garden": {
+    "name": "Garden Gate",
+    "description": "Roses over a little white gate.",
+    "category": "door",
+    "layer": "wall",
+    "texture": {
+      "key": "furn_gate_garden",
+      "url": "assets/furniture/gate_garden.png",
+      "frameWidth": 46,
+      "frameHeight": 66
+    },
+    "size": [
+      46,
+      66
+    ],
+    "frames": {
+      "closed": 0,
+      "open": 1
+    },
+    "approachFloorY": 180,
+    "actions": {
+      "primary": "enter"
+    },
+    "tags": [
+      "door"
+    ]
+  },
+  "tree_apple": {
+    "name": "Apple Tree",
+    "description": "Give it a shake. Something may fall out.",
+    "category": "plant",
+    "layer": "floor",
+    "texture": {
+      "key": "furn_tree_apple",
+      "url": "assets/furniture/tree_apple.png"
+    },
+    "size": [
+      84,
+      112
+    ],
+    "outdoor": "only",
+    "theme": "garden",
+    "footprint": {
+      "w": 26,
+      "h": 6
+    },
+    "approach": [
+      -26,
+      4
+    ],
+    "hideBehind": true,
+    "actions": {
+      "primary": "shake",
+      "shake": {
+        "anim": "idle",
+        "duration": [
+          2400,
+          3000
+        ],
+        "hopEvery": 800,
+        "wobbleFurniture": true,
+        "fx": "leaf",
+        "fxEvery": 260,
+        "sound": "rustle",
+        "loopSound": "rustle",
+        "loopSoundEvery": 900,
+        "needs": {
+          "happiness": 4,
+          "energy": -2
+        },
+        "emoteStart": "exclaim",
+        "emoteEnd": "sparkle",
+        "findItem": "tree",
+        "memory": {
+          "type": "first_tree",
+          "text": "{name} shook the apple tree to see what falls out."
+        }
+      },
+      "inspect": {
+        "emotes": [
+          "question",
+          "note"
+        ]
+      }
+    },
+    "activities": [
+      {
+        "id": "tree",
+        "label": "Shake the tree",
+        "action": "shake"
+      }
+    ],
+    "tags": [
+      "plant",
+      "nature"
+    ],
+    "ambientFx": [
+      {
+        "fx": "leaf",
+        "offset": [
+          0,
+          -62
+        ],
+        "spread": 26,
+        "every": 3800,
+        "drift": true
+      }
+    ]
+  },
+  "garden_bed": {
+    "name": "Vegetable Bed",
+    "description": "Plant seeds, water them and pick what grows.",
+    "category": "garden",
+    "layer": "floor",
+    "texture": {
+      "key": "furn_garden_bed",
+      "url": "assets/furniture/garden_bed.png"
+    },
+    "size": [
+      100,
+      30
+    ],
+    "outdoor": "only",
+    "theme": "garden",
+    "footprint": {
+      "w": 94,
+      "h": 14
+    },
+    "approach": [
+      0,
+      9
+    ],
+    "plots": [
+      [
+        -31,
+        -13
+      ],
+      [
+        1,
+        -13
+      ],
+      [
+        32,
+        -13
+      ]
+    ],
+    "actions": {
+      "primary": "garden",
+      "garden": {},
+      "inspect": {
+        "emotes": [
+          "question",
+          "heart"
+        ]
+      }
+    },
+    "activities": [
+      {
+        "id": "garden",
+        "label": "Tend the garden...",
+        "action": "garden"
+      }
+    ],
+    "tags": [
+      "plant",
+      "nature"
+    ]
+  },
+  "flower_patch": {
+    "name": "Flower Patch",
+    "description": "Something is always in bloom.",
+    "category": "plant",
+    "layer": "floor",
+    "texture": {
+      "key": "furn_flower_patch",
+      "url": "assets/furniture/flower_patch.png"
+    },
+    "size": [
+      50,
+      34
+    ],
+    "outdoor": "only",
+    "theme": "garden",
+    "footprint": {
+      "w": 44,
+      "h": 6
+    },
+    "approach": [
+      0,
+      9
+    ],
+    "actions": {
+      "primary": "smell",
+      "smell": {
+        "anim": "sit",
+        "lookFirst": true,
+        "duration": [
+          2400,
+          3200
+        ],
+        "fx": "petal",
+        "fxEvery": 420,
+        "needs": {
+          "happiness": 5
+        },
+        "emoteStart": "question",
+        "emoteEnd": "heart",
+        "memory": {
+          "type": "first_flowers",
+          "text": "{name} stopped to smell the flowers."
+        }
+      },
+      "inspect": {
+        "emotes": [
+          "heart",
+          "sparkle"
+        ]
+      }
+    },
+    "activities": [
+      {
+        "id": "flowers",
+        "label": "Smell the flowers",
+        "action": "smell"
+      }
+    ],
+    "tags": [
+      "plant",
+      "nature"
+    ],
+    "ambientFx": [
+      {
+        "fx": "petal",
+        "offset": [
+          0,
+          -14
+        ],
+        "spread": 16,
+        "every": 5200,
+        "drift": true
+      }
+    ]
+  },
+  "garden_pond": {
+    "name": "Lily Pond",
+    "description": "Cool water, one goldfish, two lily pads.",
+    "category": "pond",
+    "layer": "floor",
+    "texture": {
+      "key": "furn_garden_pond",
+      "url": "assets/furniture/garden_pond.png",
+      "frameWidth": 98,
+      "frameHeight": 34
+    },
+    "size": [
+      98,
+      34
+    ],
+    "frames": {
+      "calm": 0
+    },
+    "outdoor": "only",
+    "theme": "garden",
+    "animations": {
+      "ripples": {
+        "frames": [
+          0,
+          1,
+          2,
+          1
+        ],
+        "frameRate": 3
+      }
+    },
+    "initialState": "ripples",
+    "footprint": {
+      "w": 90,
+      "h": 20
+    },
+    "approach": [
+      -52,
+      2
+    ],
+    "actions": {
+      "primary": "paddle",
+      "paddle": {
+        "spot": [
+          -16,
+          -11
+        ],
+        "ring": true,
+        "anim": "idle",
+        "duration": [
+          4500,
+          6000
+        ],
+        "hopEvery": 1300,
+        "fx": "drop",
+        "fxEvery": 320,
+        "sound": "splash",
+        "loopSound": "splash",
+        "loopSoundEvery": 1300,
+        "needs": {
+          "happiness": 9,
+          "hygiene": 10,
+          "energy": -4
+        },
+        "play": true,
+        "emoteStart": "exclaim",
+        "emoteEnd": "heart",
+        "shakeOff": true,
+        "memory": {
+          "type": "first_paddle",
+          "text": "{name} went for a paddle in the pond. Splash!"
+        }
+      },
+      "gaze": {
+        "emotes": [
+          "heart",
+          "exclaim"
+        ]
+      }
+    },
+    "activities": [
+      {
+        "id": "paddle",
+        "label": "Paddle in the pond",
+        "action": "paddle"
+      },
+      {
+        "id": "pond_fish",
+        "label": "Watch the goldfish",
+        "action": "gaze"
+      }
+    ],
+    "tags": [
+      "water",
+      "nature"
+    ]
+  },
+  "garden_hammock": {
+    "name": "Hammock",
+    "description": "Gently swinging in the breeze.",
+    "category": "seat",
+    "layer": "floor",
+    "texture": {
+      "key": "furn_garden_hammock",
+      "url": "assets/furniture/garden_hammock.png"
+    },
+    "size": [
+      92,
+      52
+    ],
+    "outdoor": "only",
+    "theme": "garden",
+    "footprint": {
+      "w": 84,
+      "h": 6
+    },
+    "approach": [
+      0,
+      9
+    ],
+    "actions": {
+      "primary": "rest",
+      "rest": {
+        "spot": [
+          0,
+          -17
+        ],
+        "anim": "sit",
+        "duration": [
+          6500,
+          9000
+        ],
+        "fx": "note",
+        "fxEvery": 2400,
+        "settle": "sleep",
+        "needs": {
+          "energy": 10,
+          "happiness": 5
+        },
+        "emoteStart": "heart",
+        "emoteEnd": "sparkle",
+        "memory": {
+          "type": "first_hammock",
+          "text": "{name} dozed off in the hammock."
+        }
+      },
+      "inspect": {
+        "emotes": [
+          "heart"
+        ]
+      }
+    },
+    "activities": [
+      {
+        "id": "hammock",
+        "label": "Lie in the hammock",
+        "action": "rest"
+      }
+    ],
+    "tags": [
+      "rest",
+      "soft"
+    ]
+  },
+  "garden_lantern": {
+    "name": "Garden Lantern",
+    "description": "Warm light for late evenings outside.",
+    "category": "light",
+    "layer": "floor",
+    "texture": {
+      "key": "furn_garden_lantern",
+      "url": "assets/furniture/garden_lantern.png",
+      "frameWidth": 22,
+      "frameHeight": 54
+    },
+    "size": [
+      22,
+      54
+    ],
+    "frames": {
+      "on": 0,
+      "off": 1
+    },
+    "outdoor": "only",
+    "theme": "garden",
+    "footprint": {
+      "w": 12,
+      "h": 5
+    },
+    "approach": [
+      0,
+      9
+    ],
+    "light": {
+      "offset": [
+        0,
+        -40
+      ],
+      "radius": 56,
+      "strength": 0.75
+    },
+    "actions": {
+      "primary": "toggleLight"
+    },
+    "tags": [
+      "light"
+    ]
+  },
+  "stepping_stones": {
+    "name": "Stepping Stones",
+    "description": "Keeps the paws dry.",
+    "category": "rug",
+    "layer": "decal",
+    "texture": {
+      "key": "furn_stepping_stones",
+      "url": "assets/furniture/stepping_stones.png"
+    },
+    "size": [
+      92,
+      24
+    ],
+    "outdoor": "only",
+    "theme": "garden",
+    "actions": {},
+    "tags": [
+      "nature"
+    ]
+  },
+  "shower_stall": {
+    "name": "Walk-in Shower",
+    "description": "Quicker than a bath, and great for singing.",
+    "category": "bath",
+    "layer": "floor",
+    "texture": {
+      "key": "furn_shower_stall",
+      "url": "assets/furniture/shower_stall.png",
+      "frameWidth": 56,
+      "frameHeight": 92
+    },
+    "size": [
+      56,
+      92
+    ],
+    "frames": {
+      "off": 0
+    },
+    "animations": {
+      "running": {
+        "frames": [
+          1,
+          2
+        ],
+        "frameRate": 7
+      }
+    },
+    "footprint": {
+      "w": 50,
+      "h": 8
+    },
+    "approach": [
+      0,
+      9
+    ],
+    "hideBehind": true,
+    "actions": {
+      "primary": "shower",
+      "shower": {
+        "spot": [
+          0,
+          -9
+        ],
+        "anim": "idle",
+        "duration": [
+          3600,
+          4600
+        ],
+        "state": "running",
+        "after": "off",
+        "hopEvery": 1500,
+        "fx": "bubble",
+        "fxEvery": 420,
+        "needs": {
+          "hygiene": 35,
+          "happiness": 3,
+          "energy": 3
+        },
+        "emoteStart": "exclaim",
+        "emoteEnd": "sparkle",
+        "shakeOff": true,
+        "sound": "water",
+        "loopSound": "water",
+        "loopSoundEvery": 1100,
+        "memory": {
+          "type": "first_shower",
+          "text": "{name} took a shower and sang the whole time."
+        }
+      },
+      "inspect": {
+        "emotes": [
+          "question",
+          "sparkle"
+        ]
+      }
+    },
+    "activities": [
+      {
+        "id": "shower",
+        "label": "Take a shower",
+        "action": "shower"
+      }
+    ],
+    "tags": [
+      "hygiene",
+      "water"
+    ],
+    "ambientFx": [
+      {
+        "fx": "steam",
+        "offset": [
+          0,
+          -70
+        ],
+        "spread": 16,
+        "whileActive": true
+      }
+    ]
+  },
+  "mop_bucket": {
+    "name": "Mop & Bucket",
+    "description": "For muddy paw prints. There are always some.",
+    "category": "tool",
+    "layer": "floor",
+    "texture": {
+      "key": "furn_mop_bucket",
+      "url": "assets/furniture/mop_bucket.png"
+    },
+    "size": [
+      26,
+      46
+    ],
+    "footprint": {
+      "w": 18,
+      "h": 5
+    },
+    "approach": [
+      -18,
+      4
+    ],
+    "actions": {
+      "primary": "mop",
+      "mop": {},
+      "inspect": {
+        "emotes": [
+          "question",
+          "dots"
+        ]
+      }
+    },
+    "activities": [
+      {
+        "id": "mop",
+        "label": "Clean the house",
+        "action": "mop"
+      }
+    ],
+    "tags": [
+      "hygiene"
+    ]
+  },
+  "trick_stage": {
+    "name": "Show Stage",
+    "description": "Learn tricks here, then show them off.",
+    "category": "stage",
+    "layer": "floor",
+    "texture": {
+      "key": "furn_trick_stage",
+      "url": "assets/furniture/trick_stage.png"
+    },
+    "size": [
+      64,
+      24
+    ],
+    "footprint": {
+      "w": 56,
+      "h": 10
+    },
+    "approach": [
+      0,
+      9
+    ],
+    "light": {
+      "offset": [
+        0,
+        -34
+      ],
+      "radius": 52,
+      "whenActive": true,
+      "strength": 0.35
+    },
+    "actions": {
+      "primary": "train",
+      "train": {
+        "spot": [
+          0,
+          -15
+        ]
+      },
+      "show": {
+        "spot": [
+          0,
+          -15
+        ]
+      },
+      "inspect": {
+        "emotes": [
+          "sparkle",
+          "exclaim"
+        ]
+      }
+    },
+    "activities": [
+      {
+        "id": "train",
+        "label": "Learn a trick...",
+        "action": "train"
+      },
+      {
+        "id": "show",
+        "label": "Put on a show",
+        "action": "show"
+      }
+    ],
+    "tags": [
+      "fun"
     ]
   }
 }

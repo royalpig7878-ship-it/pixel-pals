@@ -8,14 +8,24 @@ import { BehaviorSystem } from '../systems/BehaviorSystem.js';
 import { dayPhaseFor, DAY_PHASES, formatDuration } from '../systems/TimeSystem.js';
 import { Pet } from '../entities/Pet.js';
 import { EggView } from '../entities/EggView.js';
-import { roomList, roomWithAction } from '../systems/HomeNavigation.js';
+import { Companion, openSpot } from '../entities/Companion.js';
+import { roomList, roomWithAction, findRoute } from '../systems/HomeNavigation.js';
 import { pick } from '../core/Cancel.js';
 import { dirtLevel, isTired } from '../systems/CareSystem.js';
-import { sfx, music } from '../systems/sfx.js';
+import { sfx, music, ambience } from '../systems/sfx.js';
+import { ensureSheets, hasSheet, orBaby } from '../systems/CreatureSheets.js';
+import { registerSheetAnimations } from '../systems/AnimationSystem.js';
+import { composePhoto, memoryStyle } from '../systems/PhotoSystem.js';
+import { soundscapeFor, stepSound } from '../systems/soundscape.js';
+import { findAction } from '../systems/LayoutSystem.js';
+import { DecorMode } from '../systems/DecorMode.js';
+
+const WAND_LIFT = 44; // game pixels between a finger and the feather it holds
 
 /**
- * The player's home. Owns the ONE Pet instance and swaps rooms around it (RoomSystem),
- * so the pet's identity and state never get duplicated per room. Gameplay state is read
+ * The player's home. Owns the ONE Pet instance the player is with and swaps rooms around it
+ * (RoomSystem), so the pet's identity and state never get duplicated per room. The other pets
+ * that are in the room on screen are Companions: they come and go with the room (ADR-40). Gameplay state is read
  * from / written to GameState; this scene only presents it and routes input.
  */
 export class HomeScene extends Phaser.Scene {
@@ -23,12 +33,18 @@ export class HomeScene extends Phaser.Scene {
     super(SCENES.HOME);
   }
 
+  /** The pet's own sprite sheet (only the babies are loaded with the game). */
+  preload() {
+    const def = gameState.isLoaded && gameState.pet ? gameState.spriteDef : null;
+    if (def && !hasSheet(this, def)) this.load.spritesheet(def.key, def.url, { frameWidth: def.frameWidth, frameHeight: def.frameHeight });
+  }
+
   create() {
     if (!gameState.isLoaded) {
       this.scene.start(SCENES.MENU);
       return;
     }
-    music('home');
+    if (gameState.pet && hasSheet(this, gameState.spriteDef)) registerSheetAnimations(this.anims, gameState.spriteDef, gameState.creature.animations);
     this.cameras.main.fadeIn(400, 26, 20, 35);
     this.phaseOverride = null;
     this.lastPetTap = 0;
@@ -36,9 +52,16 @@ export class HomeScene extends Phaser.Scene {
     this.modal = false;
     this.wand = null;
     this.bowlFood = null;
+    this.decor = null; // DecorMode while the player rearranges the room
+    this.decorOpening = false;
+    this.posing = false;
+    this.companions = [];
+    this.switching = false;
+    this.petUid = null; // whose position this.pet shows
+    this.eggTold = false;
 
     // --- room: the view always shows the room the pet is in (ADR-14)
-    this.rooms = new RoomSystem(this, Data);
+    this.rooms = new RoomSystem(this, Data.furniture, () => gameState.rooms);
     const roomId = this.startingRoom();
     gameState.setCurrentRoom(roomId);
     this.rooms.build(roomId, gameState.roomState(roomId));
@@ -53,8 +76,8 @@ export class HomeScene extends Phaser.Scene {
     this.time.addEvent({ delay: AUTOSAVE_INTERVAL_MS, loop: true, callback: () => this.saveNow() });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.shutdown());
 
-    // Before hatching there is no pet yet: the home shows the egg instead (ADR-12).
-    if (gameState.hasEgg) this.createEggMode();
+    // Before the first egg hatches there is no pet yet: the home shows the egg instead (ADR-12).
+    if (gameState.eggOnly) this.createEggMode();
     else this.createPetMode();
     this.scene.launch(SCENES.UI);
   }
@@ -65,7 +88,7 @@ export class HomeScene extends Phaser.Scene {
     const valid = (id) => (Data.rooms[id] ? id : null);
     if (!gameState.pet) return valid(home.currentRoom) ?? roomList(Data.rooms)[0].id;
     const room = valid(gameState.pet.position.room) ?? valid(home.currentRoom) ?? roomList(Data.rooms)[0].id;
-    if (gameState.pet.sleeping) return roomWithAction(Data.rooms, Data.furniture, 'nap', room) ?? room;
+    if (gameState.pet.sleeping) return roomWithAction(gameState.rooms, Data.furniture, 'nap', room) ?? room;
     return room;
   }
 
@@ -73,17 +96,21 @@ export class HomeScene extends Phaser.Scene {
     const roomId = this.rooms.current.id;
     // --- the pet (single persistent instance)
     const petState = gameState.pet;
-    const start = petState.position.room === roomId
+    this.petUid = petState.uid;
+    const start = petState.position.room === roomId && petState.position.x != null
       ? this.rooms.clampToWalkable(petState.position.x, petState.position.y)
       : this.rooms.clampToWalkable(...this.rooms.current.def.spawn);
     this.pet = new Pet(this, {
       creature: gameState.creature,
-      spriteDef: gameState.spriteDef,
+      spriteDef: orBaby(this, gameState.spriteDef, gameState.creature),
       speed: this.petSpeed(),
       x: start.x,
       y: start.y,
       facing: petState.position.facing,
     });
+
+    this.pet.setOutfit(gameState.outfit);
+    this.pet.onStep = () => this.footstep();
 
     this.behavior = new BehaviorSystem(this, {
       pet: this.pet,
@@ -94,8 +121,11 @@ export class HomeScene extends Phaser.Scene {
         passThroughDoor: (door, hop) => this.passThroughDoor(door, hop),
         toast: (text) => gameState.events.emit(EVENTS.TOAST, text, 2600),
         setLights: (on) => this.setLights(on),
-        chooseFood: (t) => this.chooseFood(t),
-        chooseGame: (t) => this.chooseGame(t),
+        chooseFood: (t) => this.ask(EVENTS.FOOD_MENU, t),
+        chooseGame: (t) => this.ask(EVENTS.GAMES_MENU, t),
+        ask: (event, t, info) => this.ask(event, t, info),
+        find: (action) => findAction(gameState.rooms, Data.furniture, action, this.rooms.current.id),
+        standUp: (f) => this.standUp(f),
         playMiniGame: (gameId) => this.playMiniGame(gameId),
         bowlRoom: () => this.bowlRoom(),
         showBowlFood: (bowl, foodId) => this.showBowlFood(bowl, foodId),
@@ -113,17 +143,117 @@ export class HomeScene extends Phaser.Scene {
     ev.on(EVENTS.PET_CONDITION_CHANGED, refreshCare, this);
     refreshCare();
     ev.on(EVENTS.PET_STAGE_CHANGED, (change) => this.onStageChanged(change), this);
+    ev.on(EVENTS.FAMILY_MOVED, (move) => this.onFamilyMoved(move), this);
+    ev.on(EVENTS.SWITCH_PET, (uid) => this.switchTo(uid), this);
     // Phase 6: items used from the bag, trophies on the playroom shelf
     ev.on(EVENTS.USE_ITEM, (id) => this.useItem(id), this);
     ev.on(EVENTS.ACHIEVEMENT_UNLOCKED, () => this.refreshTrophies(), this);
     ev.on(EVENTS.ROOM_CHANGED, () => this.refreshTrophies(), this);
     this.refreshTrophies();
+    ev.on(EVENTS.MEMORY_ADDED, (mem) => this.onMemory(mem), this);
+    ev.on(EVENTS.TAKE_PHOTO, () => this.takePhoto(), this);
+    ev.on(EVENTS.OUTFIT_CHANGED, (outfit) => {
+      this.pet.setOutfit(outfit);
+      for (const c of this.companions) c.view.setOutfit(c.record.outfit); // (it may have been on another head)
+    }, this);
+    ev.on(EVENTS.GARDEN_CHANGED, () => this.rooms.garden?.refresh(), this);
+    ev.on(EVENTS.PRINTS_CHANGED, (id) => id === this.rooms.current.id && this.rooms.refreshPrints(), this);
     ev.on(EVENTS.GO_TO_ROOM, (id) => this.requestRoom(id), this);
+    ev.on(EVENTS.DECOR_OPEN, () => (this.decor ? this.closeDecor() : this.openDecor()), this);
     ev.on(EVENTS.DO_ACTIVITY, (activity) => this.requestActivity(activity), this);
+
+    // big days that happened on the way here (hatching, a birthday while away)
+    const fresh = gameState.data.memories.filter((m) => !m.photo && m.pet === petState.uid && Date.now() - m.at < 120_000 && memoryStyle(Data.memories, m.type).photo);
+    this.time.delayedCall(1200, () => fresh.forEach((m) => this.photograph(m.type, m)));
+
+    this.buildCompany();
+    this.time.addEvent({ delay: 500, loop: true, callback: () => this.refreshEgg() });
 
     if (petState.sleeping) this.behavior.resumeSleep();
     this.behavior.start();
     this.time.delayedCall(700, () => this.greet());
+  }
+
+  // ------------------------------------------------------------------ the other pets & the nest (ADR-40)
+  /** The room was (re)built: the nest if it stands here, and the pets that are here. */
+  buildCompany() {
+    this.clearCompany();
+    const { id } = this.rooms.current;
+    if (gameState.egg && gameState.eggRoom === id) this.createEgg({ showTime: true });
+    for (const record of gameState.companions(id)) this.addCompanion(record);
+  }
+
+  clearCompany() {
+    for (const c of this.companions) c.destroy();
+    this.companions = [];
+    this.egg?.destroy();
+    this.egg = null;
+  }
+
+  async addCompanion(record, door = null) {
+    const room = this.rooms.current;
+    await ensureSheets(this, [gameState.spriteOf(record)], gameState.creatureOf(record));
+    // the room may have changed while the picture was loading
+    if (!this.pet || this.rooms?.current !== room || this.decor || this.switching) return;
+    if (record.position.room !== room.id || record === gameState.pet || this.companions.some((c) => c.uid === record.uid)) return;
+    const { x, y } = record.position;
+    let at = x == null ? null : this.rooms.clampToWalkable(x, y);
+    if (!at || this.crowded(at)) at = openSpot(this.rooms, at ? { near: at, radius: 90 } : {}, (p) => this.crowded(p));
+    const c = new Companion(this, { record, rooms: this.rooms, ...at, getPhase: () => this.phase, others: (me) => this.friendsOf(me) });
+    this.companions.push(c);
+    if (door) c.enter(door);
+  }
+
+  crowded({ x, y }) {
+    return [this.pet, ...this.companions.map((c) => c.view)].some((v) => Math.abs(v.x - x) < 34 && Math.abs(v.y - y) < 16);
+  }
+
+  /** Who a companion can go and see: the player's pet unless it is busy, and the others. */
+  friendsOf(me) {
+    const b = this.behavior;
+    const free = !!this.pet && !b.onBed && !b.onFurniture && !this.wand && !this.transitioning && this.pet.depthOverride === null && !gameState.pet.sleeping;
+    return [{ view: this.pet, uid: null, free }, ...this.companions.filter((c) => c !== me).map((c) => ({ view: c.view, uid: c.uid, free: !c.napping && c.view.alpha === 1 }))];
+  }
+
+  /** One of the others walked into this room, or out of it. */
+  onFamilyMoved({ pet, from, to }) {
+    if (!this.pet || this.decor || this.transitioning) return;
+    const here = this.rooms.current.id;
+    const doorFor = (other) => {
+      const hop = other && findRoute(gameState.rooms, here, other)?.[0];
+      return (hop && this.rooms.byUid(hop.exit)) ?? pick(this.rooms.doors);
+    };
+    if (from === here) {
+      const c = this.companions.find((o) => o.uid === pet.uid);
+      c?.leave(doorFor(to)).then(() => { this.companions = this.companions.filter((o) => o !== c); });
+    } else if (to === here) {
+      this.addCompanion(pet, doorFor(from));
+    }
+  }
+
+  onFriendTapped(uid) {
+    const c = this.companions.find((o) => o.uid === uid);
+    if (!c || c.view.alpha < 1) return;
+    c.hello();
+    gameState.events.emit(EVENTS.HELLO, { pet: c.record, x: c.view.x, y: c.view.y - c.view.height });
+  }
+
+  /** The player wants to be with another pet: a short fade, and the home opens where that pet is. */
+  switchTo(uid) {
+    if (!this.pet || this.switching || this.decorOpening || uid === gameState.pet.uid || !gameState.petByUid(uid)) return;
+    if (this.transitioning) return this.time.delayedCall(200, () => this.switchTo(uid)); // (half-way through a door)
+    if (this.decor) this.closeDecor();
+    this.switching = true;
+    this.cameras.main.fadeOut(220, 26, 20, 35);
+    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+      this.savePosition();
+      gameState.data.flags.justSwitched = true;
+      for (const c of this.companions) c.destroy(); // (writes down where they were)
+      this.companions = [];
+      gameState.switchPet(uid);
+      this.scene.stop(SCENES.UI);
+      this.scene.restart();
+    });
   }
 
   // ------------------------------------------------------------------ rooms & travel
@@ -166,8 +296,13 @@ export class HomeScene extends Phaser.Scene {
       });
       if (!this.sys.isActive() && !this.sys.isPaused()) return;
 
+      this.clearCompany();
       this.rooms.build(hop.to, gameState.roomState(hop.to));
       gameState.setCurrentRoom(hop.to);
+      this.buildCompany();
+      this.time.delayedCall(Phaser.Math.Between(1800, 4200), () => {
+        if (this.pet && this.rooms.current.id === hop.to) gameState.followPet(hop.from, hop.to);
+      });
       this.applyTimeOfDay();
       const arrive = this.rooms.byUid(hop.arrive) ?? this.rooms.doorTo(hop.from);
       const out = arrive ? arrive.approachPoint() : this.rooms.clampToWalkable(...this.rooms.current.def.spawn);
@@ -183,6 +318,7 @@ export class HomeScene extends Phaser.Scene {
       pet.alpha = 0;
       await this.tween({ targets: pet, alpha: 1, duration: 160, onUpdate: () => pet.setAlpha(pet.alpha) });
       const p = this.rooms.clampToWalkable(out.x, out.y + 4);
+      this.arrived(p);
       await this.tween({ targets: pet, x: p.x, y: p.y, duration: 340, ease: 'Sine.Out' });
       pet.play('idle');
       arrive?.setState('closed');
@@ -192,19 +328,94 @@ export class HomeScene extends Phaser.Scene {
     }
   }
 
+  /** The pet stepped into another room: first time outside, or muddy paws on a clean floor. */
+  arrived(p) {
+    const name = gameState.pet.name;
+    if (this.rooms.current.def.outdoor) {
+      if (!gameState.hasMemory('first_garden')) gameState.addMemory('first_garden', `${name} went out into the garden for the first time.`);
+      return;
+    }
+    const steps = [[-3, 2], [5, 9], [-2, 17], [6, 25], [-1, 33], [7, 41]]
+      .map(([dx, dy]) => ({ ...this.rooms.clampToWalkable(p.x + dx, p.y + dy), flip: dx > 0 }));
+    if (gameState.leavePrints(this.rooms.current.id, steps) && !gameState.data.flags.mudTip) {
+      gameState.data.flags.mudTip = true;
+      gameState.events.emit(EVENTS.TOAST, 'Muddy paws! Tap the prints to wipe them away, or use the mop in the bathroom. A shower keeps the paws clean.', 5200);
+    }
+  }
+
+  // ------------------------------------------------------------------ decorating (Phase 7)
+  /** Start rearranging this room. The pet stops what it is doing and waits (or sleeps on). */
+  async openDecor() {
+    if (!this.pet || this.decor || this.decorOpening || this.transitioning) return;
+    this.decorOpening = true;
+    this.setHover(null);
+    await this.behavior.hold();
+    this.decorOpening = false;
+    if (!this.rooms || !this.pet) return; // left the game meanwhile
+    sfx('open');
+    for (const c of this.companions) c.destroy(); // the others wait outside
+    this.companions = [];
+    this.decor = new DecorMode(this, this.rooms, { behavior: this.behavior, pet: this.pet });
+    gameState.events.emit(EVENTS.DECOR_MODE, this.decor);
+  }
+
+  closeDecor() {
+    const decor = this.decor;
+    if (!decor) return;
+    decor.destroy();
+    this.decor = null;
+    sfx('close');
+    gameState.events.emit(EVENTS.DECOR_MODE, null);
+    this.buildCompany(); // (the nest makes room for new furniture)
+    if (!this.behavior.onBed) {
+      // furniture may stand where the pet was waiting
+      const p = this.rooms.clampToWalkable(this.pet.x, this.pet.y);
+      this.pet.setPosition(p.x, p.y);
+    }
+    this.behavior.release();
+    const missing = gameState.missingEssentials;
+    if (missing.length) {
+      gameState.events.emit(EVENTS.TOAST, `The house has no ${missing.join(' and no ')}! ${gameState.pet.name} will miss ${missing.length > 1 ? 'them' : 'it'}.`, 4200);
+    }
+    const last = decor.placed.findLast?.((p) => p.isNew) ?? decor.placed[decor.placed.length - 1];
+    if (last && !gameState.pet.sleeping) this.behavior.admireCommand(last.uid, last.isNew);
+    this.saveNow();
+  }
+
   // ------------------------------------------------------------------ egg phase
-  createEggMode() {
-    const [x, y] = this.rooms.current.def.eggSpot ?? this.rooms.current.def.spawn;
-    this.egg = new EggView(this, { eggDef: gameState.eggDef, x, y });
+  createEgg(options) {
+    const p = this.rooms.clampToWalkable(...(this.rooms.current.def.eggSpot ?? this.rooms.current.def.spawn));
+    this.egg = new EggView(this, { eggDef: gameState.eggDef, ...p, ...options });
     this.hatching = false;
+    if (this.pet) {
+      this.rooms.setObstacles([this.egg.footprint]);
+      if (!this.behavior?.onBed && !this.behavior?.onFurniture && !this.transitioning && !gameState.pet.sleeping) {
+        const at = this.rooms.clampToWalkable(this.pet.x, this.pet.y);
+        this.pet.setPosition(at.x, at.y);
+      }
+    }
     this.refreshEgg();
+  }
+
+  createEggMode() {
+    this.createEgg();
     this.time.addEvent({ delay: 500, loop: true, callback: () => this.refreshEgg() });
     this.time.delayedCall(700, () => this.greetEgg());
   }
 
   refreshEgg() {
     const status = gameState.eggStatus(Date.now());
-    if (!status || !this.egg) return;
+    if (!status) return;
+    if (this.pet) {
+      // the player may be in another room when it is ready
+      if (status.ready && !this.eggTold) {
+        this.eggTold = true;
+        gameState.events.emit(EVENTS.TOAST, this.egg ? 'The egg is ready to hatch! Tap it.' : `The egg in the ${Data.rooms[gameState.eggRoom].name.toLowerCase()} is ready to hatch!`, 4500);
+      }
+      this.egg?.setProgress(status);
+      return;
+    }
+    if (!this.egg) return;
     const wasReady = this.egg.ready;
     this.egg.setProgress(status);
     if (status.ready && !wasReady && this.eggGreeted) {
@@ -242,7 +453,7 @@ export class HomeScene extends Phaser.Scene {
   /** Hand over to the hatching overlay; Home and the HUD pause underneath it. */
   startHatch() {
     this.hatching = true;
-    gameState.save();
+    this.saveNow();
     this.scene.pause(SCENES.UI);
     this.scene.setVisible(false, SCENES.UI);
     this.scene.pause();
@@ -262,6 +473,22 @@ export class HomeScene extends Phaser.Scene {
   applyTimeOfDay() {
     const lampOn = gameState.roomState(this.rooms.current.id).lampOn !== false;
     this.rooms.applyLighting(this.phase, { lampOn });
+    this.applySoundscape();
+  }
+
+  /** Music and background sound for this room and time of day (rooms.json "soundscape"). */
+  applySoundscape() {
+    const s = soundscapeFor(this.rooms.current.def, this.phase, { music: 'home' });
+    music(s.music);
+    ambience(s.ambience);
+  }
+
+  /** The pet put a foot down: what does this spot sound like? */
+  footstep() {
+    const { x, y } = this.pet;
+    const onRug = this.rooms.furniture.some((f) => f.def.category === 'rug' && f.covers(x, y));
+    const floor = Data.surfaces.floor[this.rooms.current.def.surfaces.floor.texture];
+    sfx(stepSound({ creature: gameState.creature, onRug: onRug && !this.rooms.current.def.outdoor, floor }));
   }
 
   /** Turn the current room's lights on/off. Returns true if it changed anything. */
@@ -284,13 +511,18 @@ export class HomeScene extends Phaser.Scene {
    * The pet grew into a new stage (or evolved): a short glow-and-sparkle moment, then the new
    * sheet. Runs as an uninterruptible behaviour command so the pet stands still for it.
    */
-  onStageChanged({ to, form }) {
+  onStageChanged({ to, form, pet: uid }) {
     if (!this.pet || !this.behavior) return;
+    if (uid && uid !== gameState.pet.uid) return this.onFriendGrew(uid, form);
     const run = async (t) => {
       const pet = this.pet;
+      await ensureSheets(this, [gameState.spriteDef], gameState.creature);
+      if (!this.pet || pet.destroyed) return; // left the game meanwhile
+      const look = hasSheet(this, gameState.spriteDef) ? gameState.spriteDef : pet.spriteDef;
       if (gameState.pet.sleeping) {
         // asleep: just swap quietly, it will wake up bigger
-        pet.setLook(gameState.spriteDef, this.petSpeed());
+        pet.setLook(look, this.petSpeed());
+        this.photograph(form ? 'evolution' : 'grew');
         return;
       }
       pet.play('idle');
@@ -304,7 +536,7 @@ export class HomeScene extends Phaser.Scene {
       }
       pet.burst('sparkle', 8, { spread: 14, rise: 18, delayStep: 40 });
       pet.burst('star', 4, { spread: 12, rise: 22, delayStep: 70 });
-      pet.setLook(gameState.spriteDef, this.petSpeed());
+      pet.setLook(look, this.petSpeed());
       this.refreshCareVisuals();
       this.cameras.main.flash(240, 255, 250, 230);
       await new Promise((r) => this.time.delayedCall(250, r));
@@ -313,9 +545,112 @@ export class HomeScene extends Phaser.Scene {
       const name = gameState.pet.name;
       const label = gameState.evo.stages[to]?.label ?? to;
       gameState.events.emit(EVENTS.TOAST, form ? `${name} evolved into a ${gameState.formName}!` : `${name} is now ${/^[aeiou]/i.test(label) ? 'an' : 'a'} ${label.toLowerCase()}!`, 4200);
+      this.photograph(form ? 'evolution' : 'grew');
       await new Promise((r) => this.time.delayedCall(1200, r));
     };
     this.behavior.command(run, { uninterruptible: true });
+  }
+
+  /** One of the others grew up: the same glow if it is in this room. */
+  async onFriendGrew(uid, form) {
+    const c = this.companions.find((o) => o.uid === uid);
+    if (!c) return;
+    await ensureSheets(this, [gameState.spriteOf(c.record)], c.view.creature);
+    if (!c.running || c.view.destroyed) return;
+    c.view.burst('sparkle', 8, { spread: 14, rise: 18, delayStep: 40 });
+    c.view.burst('star', 4, { spread: 12, rise: 22, delayStep: 70 });
+    c.refreshLook();
+    if (!c.napping) c.hello(1500);
+    this.time.delayedCall(700, () => c.running && this.photograph(form ? 'evolution' : 'grew', undefined, { who: c }));
+  }
+
+  // ------------------------------------------------------------------ photos (ADR-36)
+  /** A special moment goes into the album (growing up waits for the new look, see onStageChanged). */
+  onMemory(mem) {
+    if (!memoryStyle(Data.memories, mem.type).photo || ['grew', 'evolution', 'photo'].includes(mem.type)) return;
+    if (mem.pet && mem.pet !== gameState.pet?.uid) {
+      const who = this.companions.find((c) => c.uid === mem.pet);
+      if (who) this.time.delayedCall(300, () => who.running && this.photograph(mem.type, mem, { who }));
+      return;
+    }
+    if (this.scene.isPaused()) this.photograph(mem.type, mem); // (a mini-game is on top)
+    else this.time.delayedCall(300, () => this.photograph(mem.type, mem));
+  }
+
+  /**
+   * Photograph the pet as it stands there now, for `mem` or its latest memory of that type.
+   * who = a Companion when the moment belongs to one of the others.
+   */
+  photograph(type, mem, { sound = 0.4, who = null } = {}) {
+    const pet = who ? who.view : this.pet;
+    if (!pet || !this.rooms?.current || pet.destroyed || pet.alpha < 1) return null;
+    const record = who ? who.record : gameState.pet;
+    mem ??= gameState.data.memories.findLast((m) => m.type === type && m.pet === record.uid);
+    if (!mem) return null;
+    const style = memoryStyle(Data.memories, type);
+    const inView = (v, outfit) => ({ x: v.x, y: v.y, sprite: v.spriteDef.key, flip: v.sprite.flipX, outfit, depth: v.sprite.depth, frame: Number(v.sprite.frame.name) || 0 });
+    const company = [...(who ? [inView(this.pet, gameState.outfit)] : []), ...this.companions.filter((c) => c !== who && c.view.alpha === 1).map((c) => inView(c.view, c.record.outfit))];
+    const { id, def } = this.rooms.current;
+    // keep what the pet is doing if it is settled, otherwise strike a pose
+    const settled = ['sleep', 'sit', 'groom', 'dance', 'eat', 'wave'].includes(pet.currentAnim);
+    const [anim, column] = Data.memories.poses[style.photo] ?? Data.memories.poses.idle;
+    const clip = pet.creature.animations[anim];
+    const photo = composePhoto({
+      room: { id, surfaces: def.surfaces },
+      phase: this.phase,
+      lampOn: gameState.roomState(id).lampOn !== false,
+      party: !!style.party,
+      friends: company,
+      pet: {
+        ...inView(pet, record.outfit),
+        frame: settled || !clip ? Number(pet.sprite.frame.name) || 0 : clip.row * pet.spriteDef.columns + column,
+      },
+      furniture: this.rooms.furniture.map((f) => ({
+        id: f.id, x: f.x, y: f.y, width: f.sprite.width, height: f.sprite.height, depth: f.sprite.depth, angle: f.sprite.angle, frame: Number(f.sprite.frame.name) || 0,
+      })),
+    });
+    if (sound) sfx('shutter', { volume: sound });
+    return gameState.attachPhoto(mem.id, photo);
+  }
+
+  /** The player's own photo (journal > Album, or F): the pet looks up and poses. */
+  async takePhoto() {
+    if (!this.pet || this.transitioning || this.decor || this.posing) return;
+    this.posing = true;
+    const token = { asleep: gameState.pet.sleeping };
+    const snap = () => {
+      this.posing = false;
+      if (!this.pet) return;
+      const name = gameState.pet.name;
+      const where = this.rooms.current.def.name.toLowerCase();
+      this.cameras.main.flash(160, 255, 255, 255);
+      const mem = gameState.addMemory('photo', token.asleep ? `${name}, fast asleep in the ${where}.` : `${name} in the ${where}.`);
+      this.photograph('photo', mem, { sound: 1 });
+    };
+    if (token.asleep || this.behavior.onFurniture) return this.time.delayedCall(300, snap); // don't disturb
+    this.behavior.command(async (t) => {
+      this.pet.play('idle');
+      await this.gatherForPhoto();
+      if (!this.pet) return (this.posing = false);
+      const pose = pick(['wave', 'sit', 'happy']);
+      if (pose === 'sit') this.pet.play('sit');
+      else this.pet.playOnce(pose);
+      await new Promise((r) => this.time.delayedCall(pose === 'sit' ? 700 : 350, r));
+      snap();
+      if (!this.pet) return;
+      this.pet.play('idle');
+      if (!t.cancelled) await new Promise((r) => this.time.delayedCall(600, r));
+    }, { uninterruptible: true });
+  }
+
+  /** Everybody who is in the room joins the picture, left and right of the pet. */
+  gatherForPhoto() {
+    const { x, y } = this.pet;
+    const awake = this.companions.filter((c) => !c.napping && c.view.alpha === 1);
+    const spots = [[-27, -2], [27, -2], [-14, -11]].map(([dx, dy]) => this.rooms.clampToWalkable(x + dx, y + dy));
+    if (!awake.length) return null;
+    const there = Promise.all(awake.map((c, i) => c.pose(spots[i] ?? spots[0])));
+    return Promise.race([there, new Promise((r) => this.time.delayedCall(2600, r))]);
   }
 
   // ------------------------------------------------------------------ care (Phase 4)
@@ -332,39 +667,24 @@ export class HomeScene extends Phaser.Scene {
     });
   }
 
-  /** Ask the UI for a food; resolves with a food id or null (also null if the pet is interrupted). */
-  chooseFood(token) {
+  /**
+   * Ask the player something: emits a menu event (EVENTS.FOOD_MENU, GARDEN_MENU...) with a resolve
+   * function. Resolves with the choice, or null when cancelled or when the pet is interrupted.
+   */
+  ask(event, token, info = {}) {
     return new Promise((resolve) => {
       let done = false;
-      const finish = (id) => {
+      const finish = (choice) => {
         if (done) return;
         done = true;
         off();
-        resolve(id);
+        resolve(choice);
       };
       const off = token.onCancel(() => {
-        gameState.events.emit(EVENTS.FOOD_MENU, null);
+        gameState.events.emit(event, null);
         finish(null);
       });
-      gameState.events.emit(EVENTS.FOOD_MENU, { resolve: finish });
-    });
-  }
-
-  /** Ask the UI for a mini-game at the arcade; resolves with a game id or null. */
-  chooseGame(token) {
-    return new Promise((resolve) => {
-      let done = false;
-      const finish = (id) => {
-        if (done) return;
-        done = true;
-        off();
-        resolve(id);
-      };
-      const off = token.onCancel(() => {
-        gameState.events.emit(EVENTS.GAMES_MENU, null);
-        finish(null);
-      });
-      gameState.events.emit(EVENTS.GAMES_MENU, { resolve: finish });
+      gameState.events.emit(event, { ...info, resolve: finish });
     });
   }
 
@@ -376,7 +696,7 @@ export class HomeScene extends Phaser.Scene {
       this.scene.setVisible(false, SCENES.UI);
       this.scene.pause();
       gameState.events.once(EVENTS.MINIGAME_DONE, (result) => {
-        music('home');
+        this.applySoundscape();
         this.scene.resume();
         this.scene.resume(SCENES.UI);
         this.scene.setVisible(true, SCENES.UI);
@@ -389,10 +709,7 @@ export class HomeScene extends Phaser.Scene {
 
   /** The room with the food bowl (where meals from the bag are served). */
   bowlRoom() {
-    for (const [id, room] of Object.entries(Data.rooms)) {
-      if (room.furniture.some((p) => Data.furniture[p.id]?.actions?.eat?.select === 'food')) return id;
-    }
-    return null;
+    return findAction(gameState.rooms, Data.furniture, 'eat', this.rooms.current.id)?.room ?? null;
   }
 
   /** An item chosen in the bag: food goes in the bowl, the rest is used on the spot. */
@@ -400,6 +717,8 @@ export class HomeScene extends Phaser.Scene {
     if (!this.pet || !this.behavior) return;
     const def = gameState.itemDef(id);
     if (def?.kind === 'food') this.behavior.feedCommand(id);
+    else if (def?.category === 'seed') this.behavior.plantCommand(id);
+    else if (def?.category === 'accessory') this.behavior.wearCommand(id);
     else this.behavior.itemCommand(id);
   }
 
@@ -444,6 +763,18 @@ export class HomeScene extends Phaser.Scene {
     gameState.events.emit(EVENTS.WAND_MODE, false);
   }
 
+  /** The player has had enough: the pet finishes its pounce, then playTogether() ends as usual. */
+  endWand() {
+    if (!this.wand) return false;
+    this.wand.setData('done', true).setVisible(false);
+    return true;
+  }
+
+  /** Under a finger the feather (and the pet chasing it) would be hidden: hold it above the finger. */
+  pointWand(pointer) {
+    this.moveWand(pointer.worldX, pointer.worldY - (pointer.wasTouch ? WAND_LIFT : 0));
+  }
+
   moveWand(x, y) {
     if (!this.wand) return;
     const b = this.rooms.walkable;
@@ -462,12 +793,32 @@ export class HomeScene extends Phaser.Scene {
     const name = gameState.pet.name;
     const flags = gameState.data.flags;
     const toast = (text, ms) => gameState.events.emit(EVENTS.TOAST, text, ms);
+    if (flags.justSwitched) {
+      flags.justSwitched = false;
+      if (!gameState.pet.sleeping) {
+        this.pet.play('wave');
+        this.pet.speak('happy');
+        this.pet.burst('heart', 2);
+      }
+      toast(`${name} is happy to see you!`, 2400);
+      return;
+    }
+    if (flags.justGotEgg) {
+      flags.justGotEgg = false;
+      this.pet.showEmote('exclaim', 1600);
+      this.pet.faceTowards(this.egg?.x ?? this.pet.x);
+      toast(`The ${gameState.eggDef.name} is snug in its nest. Tap it to keep it warm!`, 5000);
+      return;
+    }
     if (flags.justHatched || flags.justAdopted) {
       flags.justHatched = false;
       flags.justAdopted = false;
-      this.pet.play('happy');
+      this.pet.play('wave');
+      this.pet.speak('happy');
       this.pet.burst('heart', 3);
-      toast(`Welcome home, ${name}! Tap the floor to walk, tap ${name} to pet.`, 5200);
+      toast(gameState.family.length
+        ? `Welcome home, ${name}! Tap another pet to say hello, or to play with it.`
+        : `Welcome home, ${name}! Tap the floor to walk, tap ${name} to pet.`, 5200);
       return;
     }
     const report = gameState.lastOfflineReport;
@@ -476,11 +827,23 @@ export class HomeScene extends Phaser.Scene {
       const msg = report.sleeping ? `You were away ${away}. ${name} is fast asleep.` : `You were away ${away}. ${name} missed you!`;
       toast(msg, 4500);
       if (!report.sleeping) {
+        this.pet.play('wave');
+        this.pet.speak('happy');
         this.pet.showEmote('heart', 1800);
         this.pet.burst('heart', 2);
       }
     } else {
       toast(`Welcome back! ${name} is happy to see you.`, 3200);
+      if (!gameState.pet.sleeping) {
+        this.pet.play('wave');
+        this.pet.speak('happy');
+      }
+    }
+    const ripe = [...new Set(gameState.plots().filter((v) => v?.ripe).map((v) => v.def.name.toLowerCase()))];
+    if (ripe.length) toast(`Ripe in the garden: ${ripe.join(', ')}!`, 3600);
+    if (!flags.familyTip && !gameState.family.length && !gameState.egg && gameState.pet.stage !== 'baby') {
+      flags.familyTip = true;
+      toast('There is room for more pets! Journal > Family: the next egg is a present.', 5200);
     }
   }
 
@@ -488,17 +851,20 @@ export class HomeScene extends Phaser.Scene {
   setupInput() {
     const floorTop = this.rooms.current.def.surfaces.floor.top;
     this.input.on(Phaser.Input.Events.POINTER_MOVE, (pointer) => {
-      if (this.wand && !this.blocked) this.moveWand(pointer.worldX, pointer.worldY);
+      if (this.wand && !this.blocked) this.pointWand(pointer);
     });
     this.input.on(Phaser.Input.Events.POINTER_DOWN, (pointer, over) => {
       if (this.scene.isPaused() || this.blocked) return;
       if (this.wand) {
-        this.moveWand(pointer.worldX, pointer.worldY);
+        this.pointWand(pointer);
         return;
       }
       const target = over[0];
       if (target?.getData('kind') === 'egg') return this.onEggTapped();
       if (target?.getData('kind') === 'pet') return this.onPetTapped();
+      if (target?.getData('kind') === 'friend') return this.onFriendTapped(target.getData('uid'));
+      if (target?.getData('kind') === 'print') return this.onPrintTapped(target);
+      if (target?.getData('kind') === 'spot') return this.behavior?.digCommand(target.getData('spot'));
       const furniture = target?.getData('furniture');
       if (furniture) return this.onFurnitureTapped(furniture);
       if (pointer.worldY >= floorTop) this.onFloorTapped(pointer.worldX, pointer.worldY);
@@ -510,14 +876,10 @@ export class HomeScene extends Phaser.Scene {
 
     // (Esc / P pause keys are owned by the UIScene, which keeps running while this scene is paused.)
     this.keys = this.input.keyboard.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D,SPACE,E');
-    const endWand = () => {
-      if (!this.wand) return false;
-      this.wand.setData('done', true);
-      return true;
-    };
-    this.keys.SPACE.on('down', () => !this.blocked && !endWand() && (this.egg ? this.onEggTapped() : this.onPetTapped()));
-    this.keys.E.on('down', () => !this.blocked && !endWand() && (this.egg ? this.onEggTapped() : this.interactNearest()));
-    // 1-4: go to a room (in menu order)
+    gameState.events.on(EVENTS.WAND_STOP, () => this.endWand(), this);
+    this.keys.SPACE.on('down', () => !this.blocked && !this.endWand() && (!this.pet ? this.onEggTapped() : this.onPetTapped()));
+    this.keys.E.on('down', () => !this.blocked && !this.endWand() && (!this.pet ? this.onEggTapped() : this.interactNearest()));
+    // 1-6: go to a room (in menu order)
     const rooms = roomList(Data.rooms);
     ['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX'].slice(0, rooms.length).forEach((name, i) => {
       this.input.keyboard.addKey(name).on('down', () => !this.blocked && this.requestRoom(rooms[i].id));
@@ -531,7 +893,7 @@ export class HomeScene extends Phaser.Scene {
 
   /** World input is ignored while a popup menu is open or a door transition is running. */
   get blocked() {
-    return this.modal || this.transitioning;
+    return this.modal || this.transitioning || this.switching || this.decorOpening || !!this.decor;
   }
 
   setHover(furniture) {
@@ -586,12 +948,25 @@ export class HomeScene extends Phaser.Scene {
     this.behavior.furnitureCommand(f);
   }
 
-  /** The player stands a knocked-over plant back up. */
-  tidyUp(f) {
+  /** The player wipes a muddy paw print off the floor. */
+  onPrintTapped(img) {
+    const { x, y } = img;
+    sfx('brush');
+    gameState.wipePrints(this.rooms.current.id, img.getData('index'));
+    const shine = this.add.image(x, y - 2, 'fx', frameIndex('fx', 'sparkle')).setDepth(DEPTH.FX);
+    this.tweens.add({ targets: shine, y: y - 12, alpha: 0, duration: 600, onComplete: () => shine.destroy() });
+  }
+
+  standUp(f) {
     f.setKnocked(false);
     sfx('tidy');
     const state = gameState.roomState(this.rooms.current.id);
     if (state.objects[f.uid]) delete state.objects[f.uid].knocked;
+  }
+
+  /** The player stands a knocked-over plant back up. */
+  tidyUp(f) {
+    this.standUp(f);
     this.pet.showEmote(pick(['question', 'dots']), 1000);
     gameState.events.emit(EVENTS.TOAST, `You put the ${f.def.name.toLowerCase()} back. ${gameState.pet.name} looks innocent.`, 2600);
   }
@@ -622,7 +997,7 @@ export class HomeScene extends Phaser.Scene {
       gameState.agePet(Math.max(0, hours));
     });
     k.H.on('down', () => {
-      if (!this.egg) return;
+      if (!gameState.egg) return;
       gameState.debugFinishEgg(Date.now());
       this.refreshEgg();
     });
@@ -641,8 +1016,10 @@ export class HomeScene extends Phaser.Scene {
   }
 
   update(time, delta) {
-    if (this.egg) return this.egg.update(delta);
+    this.rooms?.garden?.update(delta);
+    this.egg?.update(delta);
     if (!this.pet) return;
+    for (const c of this.companions) c.update(delta);
     if (this.blocked) {
       this.pet.update(delta);
       return;
@@ -662,18 +1039,28 @@ export class HomeScene extends Phaser.Scene {
 
   saveNow() {
     if (!gameState.isLoaded) return;
-    // (egg phase: nothing positional to record, but warmth/pats still need saving)
-    if (this.pet && !this.behavior.onBed && !this.behavior.onFurniture && !this.transitioning) gameState.setPetPosition(this.rooms.current.id, this.pet.x, this.pet.y, this.pet.facing);
+    this.savePosition();
     gameState.save();
+  }
+
+  savePosition() {
+    // (egg phase: nothing positional to record. After a switch or a hatching gameState.pet is
+    // already another pet than the one on screen.)
+    if (this.pet && gameState.pet?.uid === this.petUid && !this.behavior.onBed && !this.behavior.onFurniture && !this.transitioning) gameState.setPetPosition(this.rooms.current.id, this.pet.x, this.pet.y, this.pet.facing);
   }
 
   shutdown() {
     this.saveNow();
     if (this.pet) this.pet.destroyed = true; // sprites are already gone at this point
+    for (const c of this.companions) c.view.destroyed = true;
     this.behavior?.stop();
     this.stopWand();
+    this.decor?.destroy();
+    this.decor = null;
     this.bowlFood?.destroy();
     this.bowlFood = null;
+    for (const c of this.companions) c.destroy();
+    this.companions = [];
     this.pet?.destroy();
     this.egg?.destroy();
     this.rooms?.destroy();

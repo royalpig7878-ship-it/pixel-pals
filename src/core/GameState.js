@@ -1,10 +1,11 @@
 // The single source of truth for the player's game. Scenes and entities READ from here and
 // WRITE through its methods; they never keep their own copy of pet state. This is what lets
 // the same pet persist across rooms, scene restarts and browser sessions.
+import { trimPhotos } from '../systems/PhotoSystem.js';
 import { EventBus } from './EventBus.js';
-import { EVENTS } from '../config/constants.js';
+import { EVENTS, SAVE_VERSION } from '../config/constants.js';
 import { createInitialNeeds, tickNeeds, simulateOffline, clampNeed } from '../systems/NeedsSystem.js';
-import { createEggRecord, eggProgress, warmEgg, rollCreature, sanitizeName } from '../systems/EggSystem.js';
+import { createEggRecord, eggProgress, warmEgg, rollCreature, rollEggOffer, sanitizeName } from '../systems/EggSystem.js';
 import { itemDef, addItem, consumeItem, countOf, starterInventory, weightedItem } from '../systems/InventorySystem.js';
 import {
   createCareRecord, createConditionRecord, feedResult, recordMeal, activityGain, scaleHappiness, updateCondition,
@@ -12,11 +13,11 @@ import {
 } from '../systems/CareSystem.js';
 import {
   createEvolutionRecord, recordCare, growthSteps, chooseForm, formName, dueBirthdays, birthdayText,
-  recordPastimeCategory, spriteFor,
+  recordPastimeCategory, spriteFor, growFromFood
 } from '../systems/EvolutionSystem.js';
 import {
   createPersonalityRecord, pickSecondary, secondaryFromUid, personalityRates, combineRates, observeBehavior,
-  kindOf, enjoyment, recordPastime, createRelationship, markInteraction, streakBonus,
+  kindOf, enjoyment, recordPastime, createRelationship, markInteraction, streakBonus, revealClue
 } from '../systems/PersonalitySystem.js';
 import { earn, spend, ensureWallet } from '../systems/CurrencySystem.js';
 import { buy, shopDay } from '../systems/ShopSystem.js';
@@ -25,6 +26,20 @@ import {
 } from '../systems/ProgressionSystem.js';
 import { cannotPlay, gameRewards, recordGame, playsToday } from '../systems/MiniGameSystem.js';
 import { dayKey } from '../systems/TimeSystem.js';
+import {
+  effectiveRooms, editableItems, placementProblem, clampPlacement, newUid, findSpot, defaultItems, missingEssentials, placedCount, findAction,
+  roomMismatch, addNewContent,
+} from '../systems/LayoutSystem.js';
+import {
+  createGardenRecord, plotView, plant, water, harvest, growSpots, removeSpot, rollDig, addPrints, ripenAll, markSpots
+} from '../systems/GardenSystem.js';
+import { recipeList, cook } from '../systems/CookingSystem.js';
+import {
+  allPets, swapPet, restNeeds, petsIn, roam, spread, eggPrice, eggForFamily, seededRandom, recordInBook, bookProgress,
+} from '../systems/FamilySystem.js';
+import { trickList, learnedTricks, cannotTrain, lesson, showReward, trainingDay } from '../systems/TrainingSystem.js';
+
+const MAX_MUD = 6;
 
 const uid = (prefix) => `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
 
@@ -48,6 +63,10 @@ export function createPetRecord({ creature, personalityId, secondaryId = null, n
     birthdays: [],
     position: { room: roomId, x: spawn[0], y: spawn[1], facing: 1 },
     stats: { timesPetted: 0, interactions: 0 },
+    outfit: { head: null, face: null, neck: null },
+    tricks: {}, // trickId -> { xp, learnedAt }
+    training: null, // { day, lessons, shown }
+    mud: 0, // muddy paw prints still to leave indoors
   };
 }
 
@@ -56,22 +75,24 @@ function createBaseData({ now, roomId, inventory = {} }) {
   return {
     meta: { createdAt: now, lastActive: now, lastTick: now, playSeconds: 0 },
     egg: null,
-    pet: null,
-    player: { coins: 50, inventory, stats: {}, ledger: [], achievements: {}, daily: null, shop: null, minigames: {} },
-    home: { currentRoom: roomId, rooms: {} },
+    pet: null, // the pet the player is with
+    family: [], // the other pets of the home (ADR-40)
+    player: { coins: 50, inventory, stats: {}, ledger: [], achievements: {}, daily: null, shop: null, minigames: {}, collection: {}, worn: [], book: {} },
+    home: { currentRoom: roomId, rooms: {}, layouts: {}, garden: null, contentVersion: SAVE_VERSION },
     memories: [],
     settings: { ...DEFAULT_SETTINGS },
     flags: {},
   };
 }
 
-export const DEFAULT_SETTINGS = Object.freeze({ musicVolume: 0.6, sfxVolume: 0.8, showHints: true });
+export const DEFAULT_SETTINGS = Object.freeze({ musicVolume: 0.6, sfxVolume: 0.8, ambienceVolume: 0.7, batterySaver: false, fullscreen: null });
 
 /** Direct adoption (no egg). Used by tests and debug tools. */
 export function createNewGameData({ creature, personalityId, secondaryId, name, now, needsConfig, roomId, spawn, inventory }) {
   const data = createBaseData({ now, roomId, inventory });
   data.pet = createPetRecord({ creature, personalityId, secondaryId, name, now, needsConfig, roomId, spawn });
-  data.memories.push({ id: uid('mem'), type: 'adopted', at: now, text: `${name} came home for the first time.` });
+  recordInBook(data.player.book, data.pet, { hatched: true });
+  data.memories.push({ id: uid('mem'), type: 'adopted', at: now, text: `${name} came home for the first time.`, pet: data.pet.uid });
   return data;
 }
 
@@ -131,6 +152,30 @@ export const MIGRATIONS = {
       minigames: data.player?.minigames ?? {},
     },
   }),
+  // v5 -> v6 (Phase 7): customised rooms. No entry = the room's default layout from rooms.json,
+  // so existing homes look exactly as before.
+  5: (data) => ({ ...data, home: { ...data.home, layouts: { ...(data.home?.layouts ?? {}) } } }),
+  // v6 -> v7: the garden, wearables, tricks, cooking. contentVersion 6 makes load() bring the new
+  // furniture and the garden door into rooms the player had already rearranged.
+  6: (data) => ({
+    ...data,
+    player: { ...data.player, collection: data.player?.collection ?? {}, worn: data.player?.worn ?? [], needsSeeds: true },
+    home: { ...data.home, garden: data.home?.garden ?? null, contentVersion: 6 },
+    pet: data.pet ? { ...data.pet, outfit: { head: null, face: null, neck: null, ...(data.pet.outfit ?? {}) }, tricks: data.pet.tricks ?? {}, training: data.pet.training ?? null, mud: data.pet.mud ?? 0 } : null,
+  }),
+  // v7 -> v8: a family of pets and the collection book. Every memory so far is about the one pet
+  // there was, and that pet is the first page of the book.
+  7: (data) => {
+    const book = { ...(data.player?.book ?? {}) };
+    if (data.pet && !book[data.pet.creatureId]) recordInBook(book, data.pet, { hatched: true });
+    return {
+      ...data,
+      family: data.family ?? [],
+      egg: data.egg ? { ...data.egg, room: data.egg.room ?? data.home?.currentRoom ?? 'bedroom' } : null,
+      memories: (data.memories ?? []).map((m) => (data.pet && !m.pet && m.type !== 'egg_chosen' ? { ...m, pet: data.pet.uid } : m)),
+      player: { ...data.player, book },
+    };
+  },
 };
 
 const aOrAn = (w) => (/^[aeiou]/i.test(w) ? `an ${w}` : `a ${w}`);
@@ -143,6 +188,7 @@ export class GameStateStore {
     this.content = null;
     this.timeScale = 1; // debug only: accelerates needs simulation
     this.lastOfflineReport = null;
+    this.roomCache = null; // { data, rooms }: see `rooms`
   }
 
   /** @param {{saveSystem:SaveSystem, content:{needs,creatures,personalities,eggs}}} deps */
@@ -154,9 +200,10 @@ export class GameStateStore {
 
   get isLoaded() { return this.data !== null; }
   get pet() { return this.data?.pet ?? null; }
-  /** The incubating egg, or null once hatched. While an egg exists there is no pet yet. */
+  /** The incubating egg, or null. The very first one is all there is; later ones lie beside the pets. */
   get egg() { return this.data?.egg ?? null; }
-  get hasEgg() { return !!this.data?.egg; }
+  /** Nothing but an egg yet: the home waits for its first pet. */
+  get eggOnly() { return !!this.egg && !this.pet; }
   get eggDef() { return this.egg ? this.content.eggs.eggs[this.egg.type] : null; }
   get creature() { return this.content.creatures[this.pet.creatureId]; }
   get personality() { return this.content.personalities[this.pet.personality.primary]; }
@@ -165,7 +212,156 @@ export class GameStateStore {
   get stageDef() { return this.evo?.stages[this.pet.stage] ?? null; }
   /** Sprite for the pet's current stage/form. */
   get spriteDef() { return spriteFor(this.creature, this.pet); }
-  get formName() { return formName(this.creature, this.pet.evolution?.form, this.evo); }
+  get formName() { return this.formNameOf(this.pet); }
+
+  // ------------------------------------------------------------------ the family (ADR-40)
+  /** The pets the player is not with right now. */
+  get family() { return this.data ? (this.data.family ??= []) : []; }
+  /** Every pet of the home, oldest first. */
+  get pets() { return allPets(this.data); }
+  petByUid(id) { return this.pets.find((p) => p.uid === id) ?? null; }
+  creatureOf(pet) { return this.content.creatures[pet.creatureId]; }
+  spriteOf(pet) { return spriteFor(this.creatureOf(pet), pet); }
+  formNameOf(pet) { return formName(this.creatureOf(pet), pet.evolution?.form, this.evo); }
+  /** The others in a room right now. */
+  companions(roomId) { return petsIn(this.family, roomId); }
+
+  /** Be with another pet. The one the player was with stays where it is and joins the others. */
+  switchPet(id, now = Date.now()) {
+    const was = this.pet;
+    const next = swapPet(this.data, id);
+    if (!next) return false;
+    was.sleeping = false;
+    was.roamAt = null;
+    delete next.roamAt;
+    // a pet that was out exploring comes to where the player is
+    next.position.room ??= this.data.home.currentRoom;
+    this.data.home.currentRoom = next.position.room;
+    this.#gather();
+    this.markInteraction(now);
+    this.track('switched', 1, now);
+    this.save(now);
+    this.events.emit(EVENTS.PET_CHANGED, this.pet);
+    return true;
+  }
+
+  /** Company, but no crowd: someone joins the player when nobody else is in the room. */
+  #gather() {
+    if (this.content.family && this.content.rooms) spread(this.family, Object.keys(this.content.rooms), this.content.family);
+    const here = this.pet?.position.room;
+    if (!this.family.length || !here || petsIn(this.family, here).length) return;
+    const pet = this.family[Math.floor(Math.random() * this.family.length)];
+    pet.position = { ...pet.position, room: here, x: null, y: null };
+    pet.roamAt = null;
+  }
+
+  /** Somebody tags along when the player's pet goes to another room. Returns the pet, or null. */
+  followPet(from, to, now = Date.now(), random = Math.random) {
+    const cfg = this.content.family?.roam;
+    if (!cfg || petsIn(this.family, to).length >= cfg.perRoom) return null;
+    const pet = petsIn(this.family, from)[0];
+    if (!pet || random() > cfg.followChance) return null;
+    pet.position = { ...pet.position, room: to, x: null, y: null };
+    pet.roamAt = now + cfg.minutes[0] * 60_000;
+    this.events.emit(EVENTS.FAMILY_MOVED, { pet, from, to });
+    return pet;
+  }
+
+  /** Time passes for the others: they rest, get well, and wander through the house. */
+  #tickFamily(seconds, now) {
+    const cfg = this.content.family;
+    if (!cfg || !this.family.length) return;
+    for (const pet of this.family) {
+      pet.needs = restNeeds(pet.needs, seconds, cfg);
+      if (pet.condition?.sick) updateCondition(pet, this.content.needs, now);
+    }
+    if (!this.content.rooms) return;
+    for (const move of roam(this.family, Object.keys(this.content.rooms), { here: this.pet.position.room }, cfg, now)) {
+      this.events.emit(EVENTS.FAMILY_MOVED, move);
+    }
+  }
+
+  /** The player says hello to one of the others. Returns false when it just had a cuddle. */
+  sayHello(id, now = Date.now()) {
+    const pet = this.family.find((p) => p.uid === id);
+    const cfg = this.content.family.hello;
+    if (!pet || now - (pet.helloAt ?? 0) < cfg.cooldownSeconds * 1000) return false;
+    pet.helloAt = now;
+    for (const [k, n] of Object.entries(cfg.needs)) pet.needs[k] = clampNeed((pet.needs[k] ?? 0) + n);
+    pet.stats.timesPetted += 1;
+    this.markInteraction(now);
+    this.track('hellos', 1, now);
+    return true;
+  }
+
+  /** The pet and one of the others had a moment together. Returns false when they just did. */
+  friendsMeet(id, now = Date.now()) {
+    const other = this.family.find((p) => p.uid === id);
+    const cfg = this.content.family.friends;
+    if (!other || now - (other.friendAt ?? 0) < cfg.cooldownSeconds * 1000) return false;
+    other.friendAt = now;
+    for (const [k, n] of Object.entries(cfg.needs)) other.needs[k] = clampNeed((other.needs[k] ?? 0) + n);
+    this.adjustNeeds(cfg.needs, 'friends');
+    this.track('friends', 1, now);
+    const pair = [this.pet.uid, other.uid];
+    if (!this.data.memories.some((m) => m.type === 'friends' && pair.includes(m.pet) && pair.includes(m.with))) {
+      this.addMemory('friends', `${this.pet.name} and ${other.name} became friends.`, { with: other.uid }, now);
+    }
+    return true;
+  }
+
+  // ------------------------------------------------------------------ eggs beside the pets
+  /** The room with the nest. */
+  get eggRoom() {
+    return this.egg?.room ?? Object.keys(this.content.rooms ?? {}).find((id) => this.content.rooms[id].eggSpot) ?? this.data.home.currentRoom;
+  }
+
+  get firstExtraEgg() { return !this.data.flags.extraEggs; }
+  eggPrice(eggType) {
+    return eggPrice(this.content.family, this.content.eggs.eggs[eggType], { free: this.firstExtraEgg });
+  }
+
+  /** The eggs on offer today: they stay the same until tomorrow or until one was taken. */
+  eggOffer(now = Date.now()) {
+    return rollEggOffer(this.content.eggs, seededRandom(`eggs:${dayKey(now)}:${this.data.flags.extraEggs ?? 0}:${this.data.meta.createdAt}`));
+  }
+
+  /** Put another egg in the nest. Nothing else changes. Returns { ok } or { ok:false, reason }. */
+  addEgg({ eggType, now = Date.now(), random = Math.random }) {
+    const eggDef = this.content.eggs.eggs[eggType];
+    if (!eggDef) throw new Error(`Unknown egg '${eggType}'`);
+    if (!this.pet || this.egg) return { ok: false, reason: 'egg' };
+    const price = this.eggPrice(eggType);
+    if (price > this.coins || (price && !this.spend(price, `egg:${eggType}`, now))) return { ok: false, reason: 'coins' };
+    this.data.flags.extraEggs = (this.data.flags.extraEggs ?? 0) + 1;
+    const creatureId = rollCreature(eggForFamily(this.content.family, eggDef, this.book), this.content.creatures, this.content.eggs.rarities, random);
+    const room = this.eggRoom;
+    // the pet goes along to look at the nest
+    const [x, y] = this.content.rooms?.[room]?.eggSpot ?? [250, 222];
+    Object.assign(this.pet.position, { room, x: x - 50, y, facing: 1 });
+    this.data.home.currentRoom = room;
+    this.data.egg = { ...createEggRecord({ eggType, eggDef, creatureId, now, uid: uid('egg') }), room };
+    this.addMemory('egg_chosen', `You chose a ${eggDef.name}.`, { egg: eggType }, now);
+    this.save(now);
+    this.events.emit(EVENTS.EGG_CHANGED, this.egg);
+    return { ok: true, price };
+  }
+
+  // ------------------------------------------------------------------ the collection book
+  get book() { return (this.player.book ??= {}); }
+  get bookProgress() { return bookProgress(this.book, this.content.creatures, this.evo?.formOrder ?? []); }
+
+  /** Write a pet in the book; something new is worth coins (but not the very first pet). */
+  #discover(pet, { hatched = false, now = Date.now() } = {}) {
+    const found = recordInBook(this.book, pet, { hatched });
+    const cfg = this.content.family?.book;
+    if (!cfg) return;
+    const reward = (found.creature && this.pets.length > 1 ? cfg.creature[this.creatureOf(pet).rarity] ?? 0 : 0) + (found.form ? cfg.form : 0);
+    if (!reward) return;
+    const what = found.form ? this.formNameOf(pet) : this.creatureOf(pet).name;
+    this.events.emit(EVENTS.BOOK_NEW, { what, reward, ...found });
+    this.earn(reward, `book:${pet.creatureId}${found.form ? `:${found.form}` : ''}`, now);
+  }
 
   hasSave() { return this.saveSystem.hasSave(); }
 
@@ -185,6 +381,11 @@ export class GameStateStore {
   setSetting(key, value) {
     this.settings[key] = value;
     if (this.data) this.save();
+    else if (this.saveSystem.hasSave()) {
+      // title screen: only the settings change, the pet's "last seen" time must stay as it is
+      const stored = this.saveSystem.load();
+      if (stored.ok) this.saveSystem.save({ ...stored.data, settings: { ...this.settings } }, stored.savedAt);
+    }
     this.events.emit(EVENTS.SETTINGS_CHANGED, key, value);
   }
 
@@ -222,7 +423,7 @@ export class GameStateStore {
     const settings = { ...this.settings };
     this.data = createBaseData({ now, roomId, inventory: this.#starter() });
     this.#keepSettings(settings);
-    this.data.egg = createEggRecord({ eggType, eggDef, creatureId, now, uid: uid('egg') });
+    this.data.egg = { ...createEggRecord({ eggType, eggDef, creatureId, now, uid: uid('egg') }), room: roomId };
     this.data.memories.push({ id: uid('mem'), type: 'egg_chosen', at: now, text: `You chose a ${eggDef.name}.`, egg: eggType });
     this.lastOfflineReport = null;
     this.save(now);
@@ -262,7 +463,13 @@ export class GameStateStore {
     const creature = this.content.creatures[egg.creatureId];
     const pool = creature.personalityPool;
     const personalityId = pool[Math.floor(random() * pool.length)];
-    const roomId = this.data.home.currentRoom;
+    const roomId = egg.room ?? this.data.home.currentRoom;
+    const was = this.pet;
+    if (was) {
+      was.sleeping = false;
+      this.family.push(was);
+    }
+    this.data.home.currentRoom = roomId;
     this.data.pet = createPetRecord({
       creature, personalityId, secondaryId: pickSecondary(pool, personalityId, random), name: clean, now, needsConfig: this.content.needs, roomId, spawn,
       origin: { egg: egg.type, laidAt: egg.laidAt, pats: egg.pats },
@@ -270,7 +477,10 @@ export class GameStateStore {
     this.data.egg = null;
     this.data.meta.lastTick = now;
     const eggName = this.content.eggs.eggs[egg.type]?.name ?? 'egg';
-    this.data.memories.push({ id: uid('mem'), type: 'hatched', at: now, text: `${clean} the ${creature.name} hatched from a ${eggName}.`, creature: creature.id });
+    this.data.memories.push({ id: uid('mem'), type: 'hatched', at: now, text: `${clean} the ${creature.name} hatched from a ${eggName}.`, creature: creature.id, pet: this.pet.uid });
+    this.#gather();
+    this.#discover(this.pet, { hatched: true, now });
+    this.#progress(now);
     this.save(now);
     this.events.emit(EVENTS.EGG_CHANGED, null);
     this.events.emit(EVENTS.PET_CHANGED, this.pet);
@@ -291,8 +501,42 @@ export class GameStateStore {
       const starter = this.#starter();
       for (const [id, n] of Object.entries(starter)) this.data.player.inventory[id] = (this.data.player.inventory[id] ?? 0) + n;
     }
+    if (this.data.player.needsSeeds) {
+      // older save: the packets of seeds a new game starts with (v2 saves got them with the pantry)
+      delete this.data.player.needsSeeds;
+      for (const [id, n] of Object.entries(this.content.garden?.starterSeeds ?? {})) this.data.player.inventory[id] ??= n;
+    }
+    this.#deliverNewContent();
+    this.#gather();
     this.lastOfflineReport = this.pet ? this.#catchUp(now) : null;
     return { ...res, offline: this.lastOfflineReport };
+  }
+
+  /** Furniture and doors added to the game since this save was made (LayoutSystem.addNewContent). */
+  #deliverNewContent() {
+    const home = this.data.home;
+    const from = home.contentVersion ?? SAVE_VERSION;
+    home.contentVersion = SAVE_VERSION;
+    if (from >= SAVE_VERSION || !this.content.rooms) return;
+    for (const id of addNewContent(this.content.rooms, this.content.furniture, this.layouts, from)) addItem(this.data.player.inventory, this.content, id, 1);
+    this.roomCache = null;
+  }
+
+  // ------------------------------------------------------------------ save files (backup, other device)
+  /** The whole save as text, for a file the player keeps. */
+  exportSave(now = Date.now()) {
+    return this.saveSystem.exportString(this.data, now);
+  }
+
+  /** Replace the stored save with one from a file. Nothing changes unless it is a valid save. */
+  importSave(text, now = Date.now()) {
+    const res = this.saveSystem.importString(String(text ?? ''));
+    if (!res.ok) return /newer version/.test(res.error) ? res : { ok: false, error: 'This is not a Pixel Pals save' };
+    const { pet, egg, family = [] } = res.data;
+    const known = family.some((p) => !this.content.creatures[p.creatureId]) ? null : pet ? this.content.creatures[pet.creatureId] : egg ? this.content.eggs.eggs[egg.type] : null;
+    if (!known || !res.data.home || !res.data.player) return { ok: false, error: 'This is not a Pixel Pals save' };
+    if (!this.saveSystem.save(res.data, res.savedAt || now)) return { ok: false, error: 'There is no room to store it' };
+    return { ok: true, name: pet?.name ?? null };
   }
 
   save(now = Date.now()) {
@@ -329,8 +573,10 @@ export class GameStateStore {
     if (this.evo) recordCare(this.pet, this.pet.needs, elapsed * this.timeScale, this.evo);
     this.events.emit(EVENTS.NEEDS_CHANGED, this.pet.needs, before);
     this.#checkCondition(now);
+    this.#tickFamily(elapsed * this.timeScale, now);
     this.checkGrowth(now);
     this.startDay(now);
+    this.tickGarden(now);
   }
 
   /** Need-rate multipliers: creature x personality x growth stage x sickness. */
@@ -340,6 +586,9 @@ export class GameStateStore {
       personalityRates(this.content.personalities, this.pet.personality),
       this.stageDef?.needRates,
     );
+    // muddy paw prints in the room make the pet grubby faster
+    const prints = this.data.home.rooms[this.pet.position.room]?.prints?.length ?? 0;
+    if (prints) base.hygiene = (base.hygiene ?? 1) * (1 + prints * 0.08);
     return needRateMultipliers(base, this.pet, this.content.needs);
   }
 
@@ -347,31 +596,48 @@ export class GameStateStore {
   /**
    * Grow the pet to the stage its age calls for (one step at a time, so a long absence still
    * records every stage) and choose the evolution form on reaching adulthood. Also celebrates
-   * birthdays. Returns the stages grown through.
+   * birthdays. The whole family grows. Returns the stages the player's pet grew through.
    */
   checkGrowth(now = Date.now()) {
     if (!this.pet || !this.evo) return [];
-    const steps = growthSteps(this.creature, this.pet, now);
+    const steps = this.#grow(this.pet, now);
+    for (const pet of this.family) this.#grow(pet, now);
+    return steps;
+  }
+
+  #grow(pet, now) {
+    const creature = this.creatureOf(pet);
+    const steps = growthSteps(creature, pet, now);
     for (const stage of steps) {
-      const from = this.pet.stage;
-      this.pet.stage = stage;
+      const from = pet.stage;
+      pet.stage = stage;
       const def = this.evo.stages[stage];
       let form = null;
-      if (def?.evolves && !this.pet.evolution.form) {
-        form = chooseForm(this.pet, this.creature, this.evo, now);
-        this.pet.evolution.form = form;
-        this.pet.evolution.evolvedAt = now;
-        this.addMemory('evolution', `${this.pet.name} evolved into a ${this.formName}!`, { stage, form }, now);
+      if (def?.evolves && !pet.evolution.form) {
+        form = chooseForm(pet, creature, this.evo, now);
+        pet.evolution.form = form;
+        pet.evolution.evolvedAt = now;
+        this.addMemory('evolution', `${pet.name} evolved into a ${this.formNameOf(pet)}!`, { stage, form, pet: pet.uid }, now);
+        this.#discover(pet, { now });
       } else {
-        this.addMemory('grew', `${this.pet.name} grew into ${aOrAn(def?.label ?? stage)}!`, { stage }, now);
+        this.addMemory('grew', `${pet.name} grew into ${aOrAn(def?.label ?? stage)}!`, { stage, pet: pet.uid }, now);
       }
-      this.events.emit(EVENTS.PET_STAGE_CHANGED, { from, to: stage, form });
+      this.events.emit(EVENTS.PET_STAGE_CHANGED, { from, to: stage, form, pet: pet.uid });
     }
-    for (const days of dueBirthdays(this.pet, this.evo, now)) {
-      this.pet.birthdays.push(days);
-      this.addMemory('birthday', birthdayText(this.pet.name, days), { days }, now);
+    for (const days of dueBirthdays(pet, this.evo, now)) {
+      pet.birthdays.push(days);
+      this.addMemory('birthday', birthdayText(pet.name, days), { days, pet: pet.uid }, now);
     }
     return steps;
+  }
+
+  renamePet(name) {
+    const clean = sanitizeName(name);
+    if (!this.pet || !clean || clean === this.pet.name) return false;
+    this.pet.name = clean;
+    this.save();
+    this.events.emit(EVENTS.PET_RENAMED, clean);
+    return true;
   }
 
   /** Debug / tests: make the pet older by `hours` (moves its birth time back). */
@@ -423,7 +689,11 @@ export class GameStateStore {
   /** Personality clue from a behaviour the pet chose itself. */
   observeBehavior(behavior, now = Date.now()) {
     if (!this.evo) return null;
-    const res = observeBehavior(this.pet.personality, this.content.personalities, behavior, this.personalityConfig, now);
+    return this.#personalityClue(observeBehavior(this.pet.personality, this.content.personalities, behavior, this.personalityConfig, now), now);
+  }
+
+  /** Turn a personality discovery into a memory and tell the UI. */
+  #personalityClue(res, now) {
     if (!res || res.event === 'clue') return res;
     const p = this.content.personalities[res.trait];
     if (res.event === 'reveal') this.addMemory('personality', `You figured ${this.pet.name} out: ${p.name.toLowerCase()}! (${p.hint})`, { trait: res.trait }, now);
@@ -432,9 +702,10 @@ export class GameStateStore {
     return res;
   }
 
-  /** Care streak: the player looked after the pet today. */
+  /** Care streak: the player was here today. A day with one pet counts for the whole family. */
   markInteraction(now = Date.now()) {
     if (!this.evo) return null;
+    for (const p of this.family) markInteraction((p.relationship ??= createRelationship()), this.evo.relationship, now);
     this.pet.relationship ??= createRelationship();
     const res = markInteraction(this.pet.relationship, this.evo.relationship, now);
     if (res?.milestone) {
@@ -510,6 +781,7 @@ export class GameStateStore {
     if (!consumeItem(this.inventory, this.content, foodId)) return { ...result, refused: 'none', food };
     this.adjustNeeds(result.deltas, `eat:${foodId}`);
     recordMeal(this.pet, food, result, this.content.food, now);
+    result.growth = growFromFood(this.pet, food, this.content.food.growth, dayKey(now));
     this.pet.stats.interactions += 1;
     if (this.content.progression) {
       bump(this.player.stats, 'meals');
@@ -550,12 +822,34 @@ export class GameStateStore {
   applyActivity(activityId, deltas, { share = 1, now = Date.now(), kind = null, byPlayer = true } = {}) {
     const boredom = activityGain(this.pet, activityId, this.content.needs, now);
     const joy = this.enjoyment(kind);
-    let d = scaleHappiness(deltas, boredom * joy.multiplier);
+    const toy = /^(?:play|toy):(.+)$|^(wand)$/.exec(activityId);
+    const fond = toy && this.#playedWith(toy[1] ?? toy[2], Boolean(kind), now) ? this.content.preferences.favoriteToy.multiplier : 1;
+    let d = scaleHappiness(deltas, boredom * joy.multiplier * fond);
     if (share !== 1) d = Object.fromEntries(Object.entries(d).map(([k, v]) => [k, Math.round(v * share * 10) / 10]));
     this.adjustNeeds(d, activityId);
     this.pet.stats.interactions += 1;
     const noted = this.noteActivity(kind, { byPlayer, now });
     return { deltas: d, boredom, enjoyment: joy.multiplier, favorite: joy.favorite, discovered: noted.discovered };
+  }
+
+  /** Count a game with a toy; the one it plays with most becomes its favourite. True = it is the favourite. */
+  #playedWith(toy, count, now) {
+    const cfg = this.content.preferences?.favoriteToy;
+    if (!cfg) return false;
+    const prefs = this.pet.preferences;
+    const plays = (prefs.toys ??= {});
+    if (!count) return prefs.favoriteToy === toy; // (later rounds of the same game)
+    const n = bump(plays, toy);
+    if (!prefs.favoriteToy && n >= cfg.plays && Object.entries(plays).every(([id, k]) => id === toy || k < n)) {
+      prefs.favoriteToy = toy;
+      this.addMemory('favorite_toy', `${this.pet.name} has a favourite toy: the ${this.toyName(toy).toLowerCase()}!`, { toy }, now);
+    }
+    return prefs.favoriteToy === toy;
+  }
+
+  toyName(toy) {
+    if (toy === 'wand') return 'Feather Wand';
+    return itemDef(this.content, toy)?.name ?? this.content.furniture?.[toy]?.name ?? toy;
   }
 
   /** The need the pet wants to ask about right now (or null), marking it as asked. */
@@ -607,8 +901,364 @@ export class GameStateStore {
     return this.data.home.rooms[roomId];
   }
 
+  // ------------------------------------------------------------------ customization (Phase 7)
+  /**
+   * The house as the player arranged it: rooms.json with the saved layouts applied. Everything
+   * that asks "what is in which room?" must read this instead of the raw rooms.json.
+   */
+  get rooms() {
+    const { rooms, furniture, surfaces } = this.content;
+    if (!this.data || !rooms) return rooms ?? {};
+    if (this.roomCache?.data !== this.data) {
+      this.roomCache = { data: this.data, rooms: effectiveRooms(rooms, furniture, surfaces, (this.data.home.layouts ??= {})) };
+    }
+    return this.roomCache.rooms;
+  }
+
+  get layouts() { return (this.data.home.layouts ??= {}); }
+
+  #layoutChanged(roomId) {
+    this.roomCache = null;
+    this.events.emit(EVENTS.LAYOUT_CHANGED, roomId);
+  }
+
+  /** Why a piece can't stand at (x, y) in a room (null = it can). `uid` is null for a new piece. */
+  placementProblem(roomId, id, x, y, uid = null) {
+    return placementProblem(this.rooms[roomId], this.content.furniture, this.rooms[roomId].furniture, { uid, id, x, y });
+  }
+
+  /** Nearest allowed wall / floor position for a piece type. */
+  clampPlacement(roomId, id, x, y) {
+    return clampPlacement(this.rooms[roomId], this.content.furniture[id], x, y);
+  }
+
+  findSpot(roomId, id, wish) {
+    const room = this.rooms[roomId];
+    return findSpot(room, this.content.furniture, room.furniture, id, wish);
+  }
+
+  /** Take a piece out of storage and stand it in a room. */
+  placeFurniture(roomId, id, x, y, now = Date.now()) {
+    if (this.itemCount(id) < 1) return { ok: false, reason: 'none' };
+    const reason = this.placementProblem(roomId, id, x, y);
+    if (reason) return { ok: false, reason };
+    const isNew = !this.player.placedTypes?.includes(id) && !Object.values(this.content.rooms).some((r) => r.furniture.some((p) => p.id === id));
+    const items = editableItems(this.content.rooms[roomId], this.layouts, roomId);
+    const uid = newUid(this.content.rooms[roomId], items, id);
+    consumeItem(this.inventory, this.content, id);
+    items.push({ uid, id, x, y });
+    delete this.roomState(roomId).objects[uid];
+    this.#layoutChanged(roomId);
+    this.events.emit(EVENTS.INVENTORY_CHANGED, id, this.itemCount(id));
+    if (isNew) {
+      // counted once per type, so moving the same chair in and out earns nothing
+      (this.player.placedTypes ??= []).push(id);
+      this.track('decorated', 1, now);
+    }
+    return { ok: true, uid, isNew };
+  }
+
+  moveFurniture(roomId, uid, x, y) {
+    const piece = this.rooms[roomId].furniture.find((p) => p.uid === uid);
+    if (!piece || piece.door) return { ok: false, reason: 'fixed' };
+    const reason = this.placementProblem(roomId, piece.id, x, y, uid);
+    if (reason) return { ok: false, reason };
+    const item = editableItems(this.content.rooms[roomId], this.layouts, roomId).find((p) => p.uid === uid);
+    Object.assign(item, { x, y });
+    const state = this.roomState(roomId).objects;
+    if (state[uid]) { delete state[uid].x; delete state[uid].y; }
+    this.#layoutChanged(roomId);
+    return { ok: true };
+  }
+
+  /** Put a placed piece away into storage. */
+  storeFurniture(roomId, uid) {
+    const piece = this.rooms[roomId].furniture.find((p) => p.uid === uid);
+    if (!piece || piece.door) return { ok: false, reason: 'fixed' };
+    const items = editableItems(this.content.rooms[roomId], this.layouts, roomId);
+    items.splice(items.findIndex((p) => p.uid === uid), 1);
+    delete this.roomState(roomId).objects[uid];
+    this.#layoutChanged(roomId);
+    this.addItem(piece.id, 1);
+    return { ok: true, id: piece.id };
+  }
+
+  /** Use an owned wallpaper, panel or floor in a room. */
+  setSurface(roomId, id, now = Date.now()) {
+    const def = itemDef(this.content, id);
+    if (def?.kind !== 'surface') return { ok: false, reason: 'unknown' };
+    if (this.itemCount(id) < 1) return { ok: false, reason: 'none' };
+    if (!!def.outdoor !== !!this.rooms[roomId].outdoor) return { ok: false, reason: 'outdoor' };
+    if (this.surfaceIn(roomId, def.slot) === id) return { ok: true, changed: false };
+    (this.layouts[roomId] ??= {})[def.slot] = id;
+    this.#layoutChanged(roomId);
+    this.track('surfaces', 1, now);
+    return { ok: true, changed: true };
+  }
+
+  /** Does a piece or surface belong in this room (indoors / outdoors)? */
+  fitsRoom(roomId, id) {
+    const def = itemDef(this.content, id);
+    const room = this.rooms[roomId];
+    return def?.kind === 'surface' ? !!def.outdoor === !!room.outdoor : !roomMismatch(room, def);
+  }
+
+  /** Id of the wallpaper / panel / floor a room is using. */
+  surfaceIn(roomId, slot) {
+    const key = { wallpaper: 'wallpaper', panel: 'wainscot', floor: 'floor' }[slot];
+    const texture = this.rooms[roomId].surfaces[key]?.texture;
+    return Object.entries(this.content.surfaces[slot]).find(([, s]) => s.texture === texture)?.[0] ?? null;
+  }
+
+  /**
+   * Back to the room's original look. Added pieces go to storage; original pieces come back out
+   * of storage. Returns how many originals are missing because they stand in another room.
+   */
+  resetRoom(roomId) {
+    const room = this.content.rooms[roomId];
+    const moved = this.rooms[roomId].furniture.filter((p) => !p.door);
+    for (const p of moved) addItem(this.inventory, this.content, p.id, 1);
+    const items = [];
+    let missing = 0;
+    for (const p of defaultItems(room)) {
+      if (consumeItem(this.inventory, this.content, p.id)) items.push(p);
+      else missing += 1;
+    }
+    if (missing) this.layouts[roomId] = { items };
+    else delete this.layouts[roomId];
+    this.roomState(roomId).objects = {};
+    this.#layoutChanged(roomId);
+    this.events.emit(EVENTS.INVENTORY_CHANGED, null, 0);
+    return { missing };
+  }
+
+  /** Essential furniture that stands nowhere in the house, e.g. ['bed']. */
+  get missingEssentials() { return missingEssentials(this.rooms, this.content.furniture); }
+
+  /** Name of the room where something can be done ('medicine' -> 'Bathroom'), or null. */
+  whereIs(action) {
+    const at = findAction(this.rooms, this.content.furniture, action);
+    return at ? this.rooms[at.room].name : null;
+  }
+
+  /** How many of a furniture type stand somewhere in the house. */
+  placedCount(id) { return placedCount(this.rooms, id); }
+
+  // ------------------------------------------------------------------ the garden (ADR-29)
+  get gardenCfg() { return this.content.garden ?? null; }
+  get garden() {
+    return this.gardenCfg ? (this.data.home.garden ??= createGardenRecord(this.gardenCfg, this.data.meta.lastTick)) : null;
+  }
+  #gardenChanged() { this.events.emit(EVENTS.GARDEN_CHANGED); }
+
+  /** What grows in each plot of the vegetable bed (null = bare soil). */
+  plots(now = Date.now()) {
+    return this.garden ? this.garden.plots.map((p) => plotView(this.gardenCfg, p, now)) : [];
+  }
+
+  /** Seeds the player has: [{ id, def, count }]. */
+  get seeds() {
+    return Object.values(this.gardenCfg?.crops ?? {})
+      .map((c) => ({ id: c.seed, def: itemDef(this.content, c.seed), count: this.itemCount(c.seed) }))
+      .filter((s) => s.count > 0);
+  }
+
+  /** New dig spots appear with time. */
+  tickGarden(now = Date.now(), random = Math.random) {
+    if (!this.garden || !this.pet) return;
+    if (growSpots(this.gardenCfg, this.garden, now, random)) this.#gardenChanged();
+  }
+
+  /**
+   * Work in the vegetable bed. action: 'plant' (plot, seed), 'water' or 'harvest' (plot, or every
+   * plot that needs it when plot is null). Returns { count, items: {id: n} }; count 0 = nothing to do.
+   */
+  tendGarden(action, { plot = null, seed = null } = {}, now = Date.now(), random = Math.random) {
+    const cfg = this.gardenCfg, garden = this.garden;
+    const which = plot === null ? garden.plots.map((_, i) => i) : [plot];
+    const out = { count: 0, items: {} };
+    for (const i of which) {
+      if (action === 'plant') {
+        if (this.itemCount(seed) < 1 || !plant(cfg, garden, i, seed, now)) continue;
+        consumeItem(this.inventory, this.content, seed);
+        this.events.emit(EVENTS.INVENTORY_CHANGED, seed, this.itemCount(seed));
+        out.count += 1;
+        break;
+      } else if (action === 'water') {
+        if (water(cfg, garden, i, now)) out.count += 1;
+      } else {
+        const got = harvest(cfg, garden, i, now, random);
+        if (!got) continue;
+        this.addItem(got.item, got.count);
+        out.items[got.item] = (out.items[got.item] ?? 0) + got.count;
+        out.count += 1;
+      }
+    }
+    if (!out.count) return out;
+    this.applyActivity('gardening', cfg.care[action] ?? {}, { kind: this.kindOf('garden', 'garden_bed'), now });
+    if (action !== 'water') this.addMud(1);
+    this.track({ plant: 'planted', water: 'watered', harvest: 'harvested' }[action], out.count, now);
+    if (action === 'harvest' && !this.hasMemory('first_harvest')) {
+      this.addMemory('first_harvest', `${this.pet.name} helped to bring in the first harvest from the garden.`, {}, now);
+    }
+    this.#gardenChanged();
+    return out;
+  }
+
+  /** The pet digs up a spot. Returns { type, id?, def?, amount?, isNew?, rarity?, coins? } or null. */
+  digSpot(id, { byPlayer = false, now = Date.now(), random = Math.random } = {}) {
+    if (!this.garden || !removeSpot(this.gardenCfg, this.garden, id, now)) return null;
+    const first = !this.player.stats.dug;
+    const find = rollDig(this.gardenCfg, { first, owns: (s) => this.itemCount(s) > 0 }, random);
+    const out = { ...find };
+    if (find.type === 'coins') out.coins = this.earn(find.amount, 'dig', now);
+    else if (find.type === 'treasure') Object.assign(out, this.#collect(find.id, now));
+    else {
+      out.def = itemDef(this.content, find.id);
+      this.addItem(find.id, 1);
+      if (find.type === 'special') this.addMemory('special_find', `${this.pet.name} dug up something special: a ${out.def.name.toLowerCase()}!`, { item: find.id }, now);
+    }
+    this.applyActivity('dig', this.gardenCfg.spots.needs, { kind: this.kindOf('dig'), byPlayer, now });
+    this.addMud(2);
+    this.track('dug', 1, now);
+    this.#gardenChanged();
+    return out;
+  }
+
+  /** A treasure for the collection in the journal. The first of its kind is worth more. */
+  #collect(id, now) {
+    const def = this.gardenCfg.treasures[id];
+    const rarity = this.gardenCfg.rarities[def.rarity];
+    const col = this.collection;
+    const isNew = !col[id];
+    col[id] = (col[id] ?? 0) + 1;
+    const coins = this.earn(isNew ? rarity.reward : rarity.duplicate, `treasure:${id}`, now);
+    if (isNew) this.addMemory('treasure', `${this.pet.name} found a treasure: ${def.name}!`, { treasure: id }, now);
+    return { def, isNew, rarity: def.rarity, coins };
+  }
+
+  get collection() { return (this.player.collection ??= {}); }
+
+  /** Something may fall out of the tree (garden.json "finds"). Returns an item id or null. */
+  findAt(source, now = Date.now(), random = Math.random) {
+    const cfg = this.gardenCfg?.finds[source];
+    if (!cfg) return null;
+    const last = (this.garden.finds ??= {});
+    if (now - (last[source] ?? 0) < cfg.cooldownMinutes * 60_000) return null;
+    const id = weightedItem(cfg.pool, random);
+    if (id) {
+      last[source] = now;
+      this.addItem(id, 1);
+    }
+    return id;
+  }
+
+  // ------------------------------------------------------------------ muddy paws & cleaning
+  addMud(n) { this.pet.mud = Math.min(MAX_MUD, (this.pet.mud ?? 0) + n); }
+  washMud() { this.pet.mud = 0; }
+
+  /** The pet walks into a room with muddy paws: prints along `points`. Returns how many. */
+  leavePrints(roomId, points) {
+    if (!this.pet.mud || !this.gardenCfg) return 0;
+    const n = addPrints(this.gardenCfg, this.roomState(roomId), points.slice(0, this.pet.mud));
+    this.pet.mud = Math.max(0, this.pet.mud - Math.max(1, n));
+    if (n) this.events.emit(EVENTS.PRINTS_CHANGED, roomId);
+    return n;
+  }
+
+  /** Wipe away one print (or all of them when index is null). */
+  wipePrints(roomId, index = null, now = Date.now()) {
+    const prints = this.roomState(roomId).prints ?? [];
+    const gone = index === null ? prints.splice(0) : prints.splice(index, 1);
+    if (!gone.length) return 0;
+    this.track('cleaned', gone.length, now);
+    this.events.emit(EVENTS.PRINTS_CHANGED, roomId);
+    return gone.length;
+  }
+
+  /** Rooms with muddy prints or something knocked over. */
+  get messyRooms() {
+    return Object.entries(this.data.home.rooms)
+      .filter(([id, r]) => this.content.rooms?.[id] && (r.prints?.length || Object.values(r.objects ?? {}).some((o) => o.knocked)))
+      .map(([id]) => id);
+  }
+
+  // ------------------------------------------------------------------ outfits (ADR-30)
+  get outfit() { return (this.pet.outfit ??= { head: null, face: null, neck: null }); }
+
+  /** The others that are wearing an accessory. */
+  wearers(id) {
+    const slot = itemDef(this.content, id)?.slot;
+    return this.family.filter((p) => p.outfit?.[slot] === id);
+  }
+
+  /** Put an owned accessory on, or take it off when it is already worn. */
+  toggleWear(id, now = Date.now()) {
+    const def = itemDef(this.content, id);
+    if (def?.category !== 'accessory' || this.itemCount(id) < 1) return { ok: false };
+    const on = this.outfit[def.slot] !== id;
+    // a hat can only be on one head at a time
+    const wearers = on ? this.wearers(id) : [];
+    if (wearers.length >= this.itemCount(id)) wearers[0].outfit[def.slot] = null;
+    this.outfit[def.slot] = on ? id : null;
+    const worn = (this.player.worn ??= []);
+    const isNew = on && !worn.includes(id);
+    if (isNew) {
+      worn.push(id);
+      this.track('worn', 1, now);
+      if (!this.hasMemory('first_outfit')) this.addMemory('first_outfit', `${this.pet.name} dressed up for the first time: ${def.name.toLowerCase()}!`, { item: id }, now);
+    }
+    this.events.emit(EVENTS.OUTFIT_CHANGED, this.outfit);
+    return { ok: true, on, slot: def.slot, isNew };
+  }
+
+  // ------------------------------------------------------------------ cooking (ADR-31)
+  get recipes() { return recipeList(this.content, this.inventory); }
+
+  /** Finish a dish: ingredients are used now, the food goes to the pantry. */
+  cook(recipeId, now = Date.now()) {
+    const res = cook(this.content, this.inventory, recipeId);
+    if (!res) return null;
+    for (const i of res.used) this.events.emit(EVENTS.INVENTORY_CHANGED, i.id, this.itemCount(i.id));
+    this.events.emit(EVENTS.INVENTORY_CHANGED, res.id, this.itemCount(res.id));
+    this.applyActivity('cook', this.content.recipes.needs, { kind: this.kindOf('cook', 'counter_stove'), now });
+    this.track('cooked', 1, now);
+    if (!this.hasMemory('first_cooking')) this.addMemory('first_cooking', `${this.pet.name} helped to cook: ${res.def.name}!`, { food: res.id }, now);
+    return res;
+  }
+
+  // ------------------------------------------------------------------ tricks (ADR-32)
+  get tricks() { return trickList(this.content.tricks, this.pet); }
+  get learnedTricks() { return this.content.tricks ? learnedTricks(this.content.tricks, this.pet) : []; }
+  get lessonsLeft() { return this.content.tricks.lessonsPerDay - trainingDay(this.pet, dayKey()).lessons; }
+  cannotTrain(id, now = Date.now()) { return cannotTrain(this.content.tricks, this.pet, id, dayKey(now)); }
+
+  /** One lesson on the show stage: { gain, xp, learned } or null. */
+  teachTrick(id, now = Date.now(), random = Math.random) {
+    const cfg = this.content.tricks;
+    const res = lesson(cfg, this.pet, id, dayKey(now), now, random);
+    if (!res) return null;
+    this.applyActivity('train', cfg.needs, { kind: this.kindOf('train', 'trick_stage'), now });
+    this.track('lessons', 1, now);
+    if (res.learned) this.addMemory('trick', `${this.pet.name} learned a new trick: ${cfg.tricks[id].name}!`, { trick: id }, now);
+    return res;
+  }
+
+  /** The show is over: applause, and coins for the first one each day. */
+  finishShow(now = Date.now()) {
+    const cfg = this.content.tricks;
+    const day = dayKey(now);
+    const reward = showReward(cfg, this.pet, day);
+    if (reward) trainingDay(this.pet, day).shown = true;
+    this.applyActivity('show', cfg.show.needs, { kind: this.kindOf('show', 'trick_stage'), now });
+    const coins = reward ? this.earn(reward, 'show', now) : 0;
+    this.track('shows', 1, now);
+    if (!this.hasMemory('first_show')) this.addMemory('first_show', `${this.pet.name} gave a show on the stage. Encore!`, {}, now);
+    return { coins };
+  }
+
   addMemory(type, text, extra = {}, now = Date.now()) {
-    const mem = { id: uid('mem'), type, at: now, text, ...extra };
+    const mem = { id: uid('mem'), type, at: now, text, pet: this.pet?.uid, ...extra };
     this.data.memories.push(mem);
     this.events.emit(EVENTS.MEMORY_ADDED, mem);
     // discoveries and special events (growing up, birthdays...) earn coins
@@ -620,8 +1270,31 @@ export class GameStateStore {
     return mem;
   }
 
+  /** Put a photo (PhotoSystem recipe) with a memory; the oldest photos make room. */
+  attachPhoto(memoryId, photo) {
+    const mem = this.data.memories.find((m) => m.id === memoryId);
+    const cfg = this.content.memories;
+    if (!mem || !photo || !cfg) return null;
+    mem.photo = photo;
+    const dropped = trimPhotos(this.data.memories, cfg.maxPhotos, (m) => cfg.milestones.some((s) => s.types.includes(m.type)));
+    // a photo the player took is nothing without its picture
+    this.data.memories = this.data.memories.filter((m) => m.type !== 'photo' || !dropped.includes(m));
+    this.events.emit(EVENTS.PHOTO_ADDED, mem);
+    return mem;
+  }
+
+  /** Throw a photo away. A photo the player took goes completely, other memories keep their text. */
+  removePhoto(memoryId) {
+    const i = this.data.memories.findIndex((m) => m.id === memoryId);
+    if (i < 0) return;
+    if (this.data.memories[i].type === 'photo') this.data.memories.splice(i, 1);
+    else delete this.data.memories[i].photo;
+  }
+
+  /** Has the pet the player is with had this moment? Every pet has its own first times. */
   hasMemory(type) {
-    return this.data.memories.some((m) => m.type === type);
+    const id = this.pet?.uid;
+    return this.data.memories.some((m) => m.type === type && (m.pet ?? id) === id);
   }
 
   // ------------------------------------------------------------------ progression (Phase 6)
@@ -679,7 +1352,7 @@ export class GameStateStore {
           earn(this.player, def.reward, `achievement:${def.id}`, now, prog.currency);
           this.events.emit(EVENTS.COINS_CHANGED, this.coins, def.reward, `achievement:${def.id}`);
           if (this.pet) {
-            const mem = { id: uid('mem'), type: 'achievement', at: now, text: `Achievement: ${def.name}! (${def.text})`, achievement: def.id };
+            const mem = { id: uid('mem'), type: 'achievement', at: now, text: `Achievement: ${def.name}! (${def.text})`, achievement: def.id, pet: this.pet.uid };
             this.data.memories.push(mem);
             this.events.emit(EVENTS.MEMORY_ADDED, mem);
           }
@@ -722,11 +1395,33 @@ export class GameStateStore {
     const item = itemDef(this.content, id);
     if (!item?.usable) return { refused: 'unusable' };
     if (item.cures) return this.giveMedicine(id, now);
+    if (item.use) return this.#useSpecial(id, item, now);
     if (!consumeItem(this.inventory, this.content, id)) return { refused: 'none' };
     this.adjustNeeds(item.effects ?? {}, `item:${id}`);
     this.markInteraction(now);
     this.events.emit(EVENTS.INVENTORY_CHANGED, id, this.itemCount(id));
     return { used: true, deltas: item.effects };
+  }
+
+  /** Special items (items.json "use"): nothing is used up when there is nothing to do. */
+  #useSpecial(id, item, now) {
+    if (this.itemCount(id) < 1) return { refused: 'none' };
+    const out = { used: true, use: item.use };
+    if (item.use === 'map') {
+      out.count = this.garden ? markSpots(this.gardenCfg, this.garden, now) : 0;
+      if (!out.count) return { refused: 'nothing', use: item.use };
+    } else if (item.use === 'grow') {
+      out.count = this.garden ? ripenAll(this.gardenCfg, this.garden, now) : 0;
+      if (!out.count) return { refused: 'nothing', use: item.use };
+    } else if (item.use === 'clue') {
+      out.clue = this.#personalityClue(this.evo ? revealClue(this.pet.personality, this.content.personalities, this.personalityConfig, now) : null, now);
+      if (!out.clue) return { refused: 'nothing', use: item.use };
+    }
+    consumeItem(this.inventory, this.content, id);
+    this.markInteraction(now);
+    this.events.emit(EVENTS.INVENTORY_CHANGED, id, this.itemCount(id));
+    if (item.use !== 'clue') this.#gardenChanged();
+    return out;
   }
 
   /** Why the pet can't play a mini-game right now (null = it can). */
@@ -776,8 +1471,10 @@ export class GameStateStore {
     }
     this.events.emit(EVENTS.NEEDS_CHANGED, this.pet.needs, before, 'offline');
     this.#checkCondition(now);
+    this.#tickFamily(awaySeconds, now);
     this.checkGrowth(now);
     this.startDay(now);
+    this.tickGarden(now);
     return { awaySeconds, before, after: sim.needs, wasSleeping, sleeping: sim.sleeping };
   }
 }

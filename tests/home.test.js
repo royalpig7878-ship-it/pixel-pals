@@ -13,10 +13,12 @@ import { FX_ORDER, ICON_ORDER } from '../tools/art/ui.mjs';
 
 const PHASE3_ROOMS = ['bedroom', 'bathroom', 'kitchen', 'living_room'];
 // Things the BehaviorSystem knows how to do (generic timed activities need a "duration").
-const BUILT_IN_ACTIONS = new Set(['inspect', 'gaze', 'nudge', 'toggleLight', 'nap', 'play', 'enter', 'bedtime', 'medicine', 'wand', 'games', 'toys']);
+const BUILT_IN_ACTIONS = new Set(['inspect', 'gaze', 'nudge', 'toggleLight', 'nap', 'play', 'enter', 'bedtime', 'medicine', 'wand', 'games', 'toys', 'garden', 'cook', 'train', 'show', 'dress', 'mop']);
+// Activities without furniture (room.activities[].behavior): methods of the BehaviorSystem.
+const BEHAVIOR_ACTIVITIES = new Set(['forage', 'chase']);
 
-test('the Phase 3 rooms and the Phase 6 playroom exist, in menu order', () => {
-  assert.deepEqual(roomList(rooms).map((r) => r.id), ['bedroom', 'bathroom', 'living_room', 'kitchen', 'playroom']);
+test('every room of the brief exists, in menu order', () => {
+  assert.deepEqual(roomList(rooms).map((r) => r.id), ['bedroom', 'bathroom', 'living_room', 'kitchen', 'playroom', 'garden']);
   for (const id of PHASE3_ROOMS) assert.ok(rooms[id], id);
 });
 
@@ -48,7 +50,7 @@ test('findRoute: shortest chain of doors', () => {
 });
 
 test('findRoute: unknown or locked rooms', () => {
-  assert.equal(findRoute(rooms, 'bedroom', 'garden'), null);
+  assert.equal(findRoute(rooms, 'bedroom', 'attic'), null);
   const locked = structuredClone(rooms);
   locked.kitchen.unlocked = false;
   assert.equal(findRoute(locked, 'bedroom', 'kitchen'), null);
@@ -74,7 +76,8 @@ test('every room surface texture is a loaded asset', () => {
   const images = new Set(assets.images.map((i) => i.key));
   for (const [id, room] of Object.entries(rooms)) {
     const s = room.surfaces;
-    for (const t of [s.wallpaper.texture, s.wainscot?.texture, s.molding?.texture, s.baseboard?.texture, s.floor.texture, s.shading]) {
+    assert.ok(room.outdoor ? s.sky.day && s.sky.sunset && s.sky.night : s.wallpaper, `${id}: something behind the furniture`);
+    for (const t of [s.wallpaper?.texture, ...Object.values(s.sky ?? {}), s.wainscot?.texture, s.molding?.texture, s.baseboard?.texture, s.floor.texture, s.shading]) {
       if (t) assert.ok(images.has(t), `${id}: texture '${t}' not in assets.json`);
     }
     const w = room.walkable;
@@ -102,6 +105,10 @@ test('furniture actions are all implemented', () => {
 test('room activities point at real furniture with that action', () => {
   for (const [id, room] of Object.entries(rooms)) {
     for (const a of room.activities ?? []) {
+      if (a.behavior) {
+        assert.ok(BEHAVIOR_ACTIVITIES.has(a.behavior), `${id}/${a.id}: ${a.behavior}`);
+        continue;
+      }
       const p = room.furniture.find((f) => f.uid === a.furniture);
       assert.ok(p, `${id}/${a.id}: furniture ${a.furniture} not in room`);
       const actions = furniture[p.id].actions;
@@ -110,14 +117,14 @@ test('room activities point at real furniture with that action', () => {
   }
   // the brief's core activities are covered
   const all = Object.values(rooms).flatMap((r) => r.activities.map((a) => a.action));
-  for (const need of ['nap', 'bathe', 'brush', 'eat', 'watch', 'rest', 'play']) assert.ok(all.includes(need), need);
+  for (const need of ['nap', 'bathe', 'shower', 'mop', 'brush', 'eat', 'cook', 'watch', 'rest', 'play', 'games', 'train', 'show', 'dress', 'garden']) assert.ok(all.includes(need), need);
 });
 
 test('contextual activity menu: current room first, the rest labelled', () => {
   const cat = { category: 'cats' };
   const dog = { category: 'dogs' };
   const m = activityMenu(rooms, furniture, 'bathroom', cat);
-  assert.deepEqual(m.here.map((a) => a.id), ['bath', 'brush', 'medicine', 'duck']);
+  assert.deepEqual(m.here.map((a) => a.id), ['bath', 'shower', 'brush', 'medicine', 'duck', 'towel', 'mop']);
   assert.ok(m.here.every((a) => a.here && a.room === 'bathroom'));
   assert.ok(m.elsewhere.every((a) => !a.here && a.room !== 'bathroom' && a.roomName));
   const scratchCat = activityMenu(rooms, furniture, 'living_room', cat).here.find((a) => a.id === 'scratch');

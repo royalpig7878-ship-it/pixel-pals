@@ -1,9 +1,10 @@
 # Pixel Pals – Development Guide
 
 A pixel-art virtual pet simulator built with **Phaser 3.90**, **Vite 8** and plain JavaScript (ES modules).
-Internal resolution **480×270**, scaled by whole numbers where possible.
+Internal resolution **480×270**, scaled by whole numbers on computers and to the full height on phones.
 
-Current status: **Phase 6 (Progression) complete.** See `TODO.md` for what comes next.
+Current status: **all 8 phases complete, plus the pet family and collection book, version 1.1.0**. What is left needs real devices or final
+assets; see `TODO.md`.
 
 ---
 
@@ -25,8 +26,9 @@ npm run assets:preview   # writes asset-preview.png: an enlarged contact sheet o
 Add `?debug` to the URL for the debug overlay and keys (see below).
 
 **Playable build on GitHub Pages:** `docs/` is a generated copy of the built game, served by
-GitHub Pages from the `main` branch, `/docs` folder. To update the online version, rebuild it with
-`npx vite build --outDir docs`, then commit and push. Never edit files in `docs/` by hand.
+GitHub Pages from the `main` branch, `/docs` folder. Saved to a phone's home screen it opens like an app and
+works offline (ADR-37). To update the online version, rebuild it with
+`npx vite build --outDir docs --emptyOutDir`, then commit and push. Never edit files in `docs/` by hand.
 
 ### Controls
 
@@ -37,20 +39,33 @@ GitHub Pages from the `main` branch, `/docs` folder. To update the online versio
 | Name your pet | On-screen keyboard | Type; Backspace; Esc clears; arrows + Enter drive the on-screen keys |
 | Walk somewhere | Tap the floor | Arrows / WASD (direct control) |
 | Pet your creature | Tap the creature | Space |
+| Say hello to another pet, play with it | Tap it, then the "Play with ..." button | Journal > Family |
+| Family, new eggs, collection book | Journal > Family; New Egg on the title screen also adds a pet | J, Right; Up/Down choose, Enter plays with that pet |
+| Start all over | Title screen > Settings > Start over | Same, with arrows + Enter |
 | Use furniture | Tap it (a pointer appears on hover) | E (nearest object) |
-| Go to another room | Tap a door, or the house button (bottom left) | 1–5, or M for the room menu |
+| Go to another room | Tap a door, or the house button (bottom left) | 1–6, or M for the room menu |
 | Activities menu | Paw button (bottom left); `<` `>` browse other rooms | Q; Left/Right browse rooms; Esc closes |
 | Pick a food (feeding) | Tap a food in the pantry grid; "Not now" cancels | Arrows + Enter/Space/E; Esc cancels |
-| Play together (feather wand) | Move / drag the pointer | Arrows / WASD move the feather; Space or E stops |
-| Pet journal (profile, memories, likes, awards) | Book button (bottom left); tabs; `<` `>` turn pages | J; Left/Right tabs; Up/Down pages; Esc closes |
+| Play together (feather wand) | Move / drag the pointer; Put away button stops | Arrows / WASD move the feather; Space or E stops |
+| Pet journal (profile, family, memories, album, likes, finds, awards) | Book button (bottom left); tabs; `<` `>` turn pages; tap a stamp, a memory or a photo | J; Left/Right tabs; Up/Down pages; Esc closes |
+| Take a photo | Journal > Album > Take a photo | F |
+| Rename your pet | Journal > Profile > Rename | Same, or type the name |
 | Bag (use food, care items, toys) | Bag button (bottom left); tabs; tap an item, then Feed / Use / Play | B; Tab / Q / E switch tabs; arrows + Enter; Esc closes |
-| Shop | Shop button (bottom left) or the coin counter | C; same keys as the bag |
+| Shop | Shop button (bottom left) or the coin counter; "Home shop" / "Pet shop" switches section | C; same keys as the bag |
+| Decorate the room | Brush button (bottom left); drag furniture (by touch: tap it, then drag from anywhere); Put away; Storage / Walls / Floor drawers; Done | V; Tab cycles pieces, arrows move, Enter sets down, Delete puts away; arrows + Enter in a drawer; Esc closes |
 | Mini-games | Tap the arcade in the Playroom, pick a game | Choose with arrows + Enter; Esc quits a game |
-| Berry Catch | Tap / drag where the pet should go | Left/Right or A/D |
+| Berry Catch | Drag anywhere to move the pet along, or tap a spot | Left/Right or A/D |
 | Memory Match | Tap cards | Arrows move the cursor, Enter/Space turns a card |
 | Hop Hop | Tap anywhere to jump | Space / Up / W |
+| Ball Catch | Drag anywhere to move the pet along, or tap a spot | Left/Right or A/D |
+| Treasure Hunt | Tap a patch of sand to dig; the number is the steps to the nearest chest | Arrows move the cursor, Enter/Space digs |
+| Garden, cooking, lesson and wardrobe menus | Tap a choice; tap outside to stop | Arrows + Enter; Esc stops |
+| Dig where the soil is disturbed (garden) | Tap the spot | Q menu: Go exploring |
+| Wipe a muddy paw print | Tap it | Q menu: mop the floors |
+| Back up / move your pet | Pause menu: Back up save; title screen: Load save file | Same, with arrows + Enter |
 | Tidy up a knocked-over plant | Tap it | E when nearby |
-| Pause menu (sound and music volume, fullscreen, save & quit) | Menu button (bottom right) | Esc or P |
+| Pause menu (settings, back up, save & quit) | Menu button (bottom right) | Esc or P |
+| Settings (sounds, music, room sounds, battery saver, fullscreen) | Title screen or pause menu; tap or drag the bars | Up/Down choose, Left/Right change, Esc closes |
 | Menus | Tap buttons | Arrows + Enter/Space |
 
 Furniture actions: **bed** = nap (menu: "Go to bed" for a full night's sleep), **bathtub** = bath
@@ -61,10 +76,19 @@ Furniture actions: **bed** = nap (menu: "Go to bed" for a full night's sleep), *
 **lamps / sconce / pendant** = light switch, **window** = gaze outside, **doors** = go to the next room,
 everything else = investigate. Tapping a sleeping pet wakes it (it is grumpy about it).
 
+**Bought furniture** (Phase 7) works too: canopy bed and pet cushion = nap, armchair / mushroom stool /
+teepee = rest, rocket = ride, piano = play music, telescope / fish tank / porthole = gaze, moon,
+glowshroom and fairy lights = light switch. Menus always list what is really in each room.
+
 **Arcade cabinet** = mini-games, **toy chest** = play with an owned toy, **beanbag** = rest
 (Playroom, Phase 6).
 
-Rooms: Bedroom ↔ Bathroom, Bedroom ↔ Living Room ↔ Kitchen ↔ Playroom. Choosing a room or an activity in
+**Shower** = quick wash, also gets the mud off the paws, **mop bucket** = wipe up paw prints in the whole
+house, **wardrobe** = change outfits, **stove** = cook, **show stage** = lessons and shows, **apple tree** =
+shake it for a find, **vegetable bed** = plant, water, harvest, **pond** = paddle, **hammock** = rest,
+**flower patch** = sniff.
+
+Rooms: Bedroom ↔ Bathroom, Bedroom ↔ Living Room ↔ Kitchen ↔ Playroom ↔ Garden. Choosing a room or an activity in
 another room makes the pet walk there door by door.
 
 ### Debug mode (`?debug`)
@@ -100,7 +124,8 @@ src/
   config/
     constants.js            Resolution, depth layers, scene keys, event names, colours
     gameConfig.js           Phaser config (pixelArt, roundPixels, FIT into integer container)
-    scaling.js              Integer / device-pixel-aware scaling
+    scaling.js              Integer / device-pixel-aware scaling; phones fill the height (ADR-39)
+    backdrop.js             Soft glow in the room's colours beside the game on long screens
     debug.js                ?debug flag
   core/
     GameState.js            THE single source of truth (pet, needs, rooms, memories, settings)
@@ -116,13 +141,19 @@ src/
     preferences.json        Pastime kinds (which furniture actions count as what), favourite discovery rules
     needs.json              Need rates, colours, icons, health/sleep/offline rules, care/sickness/dirt/request rules
     food.json               Foods (category, icon, effects, tags), categories, starter pantry, fridge finds
-    items.json              Care items (medicine, vitamins) and toys (squeaky mouse, bubble wand)
-    shop.json               Shop tabs, prices, daily limits for rare foods, daily special discount
+    items.json              Care items, toys, seeds, accessories (slot head/face/neck) and special items (`use`)
+    garden.json             Crops, dig odds, dig spots, 16 treasures with rarities, tree finds, mud rules
+    recipes.json            Home cooking: ingredients and servings
+    tricks.json             Tricks as steps, lesson and show rules
+    pet-anchors.json        GENERATED: where hats, glasses and scarves sit on every animation frame
+    surfaces.json           Wallpapers, wall panels and floors (texture, theme set, `starter` = free)
+    decor-icons.js          Order of the furniture/surface thumbnails in ui/decor_icons.png
+    shop.json               Shop tabs (pet / home section), prices, daily limits for rare foods, daily special discount
     progression.json        Coin rewards (daily bonus, special events), daily task pool, achievements
     sounds.json             Sound effects + music: file, volume, pitch variation, repeat gap; emote sounds
     minigames.json          Mini-game rules: length, star thresholds, coin rates, need effects, item drops
     furniture.json          Furniture: texture, frames/animations, layer, footprint, approach, actions + activity configs
-    rooms.json              5 rooms: surfaces, walkable area, lighting, ambience, furniture + doors, activities
+    rooms.json              6 rooms: surfaces, walkable area, lighting, ambience, furniture + doors, activities
     assets.json             Shared asset manifest + named frame indices
     index.js                Data export + frameIndex(sheet, name)
   systems/
@@ -131,8 +162,17 @@ src/
     TimeSystem.js           Day phases, duration/age formatting
     AnimationSystem.js      Builds Phaser animations from creature/egg data
     AnimationStateMachine.js  Base/one-shot animation states with priorities (tested)
+    FamilySystem.js         Pure rules for several pets: rest, roaming, switching, egg prices, collection book (tested)
     EggSystem.js            Egg offer, creature odds/rolls, incubation, warming, name rules (tested)
     RoomSystem.js           Builds rooms from data; lighting, glows, steam; walkable area; paths; active furniture
+    LayoutSystem.js         Pure room customization: the player's layout over rooms.json, placement rules (tested)
+    Pathfinder.js           Pure grid A* around furniture (tested)
+    DecorMode.js            Decorate mode in the HomeScene: select, drag, nudge, place, put away
+    GardenSystem.js         Pure garden rules: growth, dig spots, finds, paw prints (tested)
+    CookingSystem.js        Pure recipes over the inventory (tested)
+    TrainingSystem.js       Pure lessons, learned tricks, show rewards (tested)
+    HomeActivities.js       Pet behaviours for garden, mop, cooking, wardrobe, lessons, special items
+                            (mixed into BehaviorSystem)
     HomeNavigation.js       Door graph, routes (BFS), activity menu, creature restrictions (tested)
     InventorySystem.js      Pure inventory over player.inventory: counts, staples, add/consume, food list (tested)
     CareSystem.js           Pure care rules: feeding, boredom, dirt, sickness, medicine, requests (tested)
@@ -147,6 +187,9 @@ src/
     BehaviorSystem.js       Autonomous pet AI, player commands, activities, feeding/bath/bedtime/medicine/wand flows, travel
   entities/
     Pet.js                  On-screen view of the pet (sprite, shadow, emotes, thought bubbles, care look, movement)
+    Companion.js            Another pet in the room: its own small behaviours around a Pet view (ADR-40)
+    Outfit.js               Accessories that follow the head, eyes and neck of each frame
+    GardenView.js           Crops, dig spots, butterflies / fireflies and paw prints
     EggView.js              On-screen egg in its nest (cracks, wobbles, warming, ready state)
     Furniture.js            Placed furniture (hit areas, approach points, states/animations, doors, toy rolling)
   scenes/
@@ -154,7 +197,7 @@ src/
     PreloadScene.js         Loads everything the data files reference; registers animations
     MainMenuScene.js        Title screen, Continue / Get an Egg / Fullscreen
     EggSelectScene.js       Pick one of the offered eggs (rarity, description, hatch time)
-    HomeScene.js            The home: egg phase OR one pet, room + door transitions, AI, input, lighting, autosave
+    HomeScene.js            The home: egg, the player's pet and its company, room + door transitions, AI, input, lighting, autosave
     UIScene.js              HUD overlay: name/age, needs or incubation, room/activity buttons, banners, toasts, pause
     HatchScene.js           Hatching cutscene + creature reveal over the paused home
     NamingScene.js          Name entry (on-screen + physical keyboard); performs the hatch
@@ -163,6 +206,8 @@ src/
     BerryCatch.js           Catch falling fruit, dodge pebbles
     MemoryMatch.js          Turn over cards, find the 6 pairs
     HopHop.js               Auto-runner: jump over blocks, grab stars, 3 hearts
+    BallCatch.js            Run and jump to catch balls; catches in a row count more
+    TreasureHunt.js         Dig up islands: numbers tell the distance to the nearest chest
   ui/
     PixelText.js            Crisp bitmap text with drop shadow, whole-pixel alignment
     NineSlice.js            Renderer-agnostic 9-slice panels
@@ -172,10 +217,15 @@ src/
     RarityStars.js          1-4 star rarity display
     HomeMenus.js            Room picker + contextual activity menu popups
     FoodMenu.js             Food picker grid (feeding); favourites ♥, known dislikes x
-    Journal.js              Pet journal: profile, memories, likes, awards (daily tasks + achievements)
+    FamilyPages.js          Journal's Family tab: the pets, the nest, the collection book
+    Journal.js              Pet journal: profile, family, memories, likes, awards (daily tasks + achievements)
     ItemBrowser.js          Shared item-grid modal (tabs, info box, action button) for the bag and shop
     BagMenu.js              Inventory: feed, use or play with what you own
     ShopMenu.js             Shop: prices, daily special, sold out / owned / too expensive
+    DecorPanel.js           Decorate-mode controls: top bar, storage / walls / floor drawer, selected piece
+    ActivityMenus.js        Garden, cooking and lesson menus ("ask" menus the pet waits for)
+    WardrobeMenu.js         Outfits with a live portrait
+    saveFile.js             Back up the save to a file, pick a save file
     GameMenu.js             Arcade game picker (bests, fewer-coins notice)
 ```
 
@@ -227,7 +277,8 @@ This keeps behaviours readable (walk → wait → emote) while staying instantly
 ### ADR-7: Pixel-perfect rendering
 `pixelArt: true` + `roundPixels: true`, internal 480×270. `scaling.js` sizes the container to the
 largest whole multiple **in device pixels** (correct on 125%/150% Windows scaling), falling back to
-fill-the-screen when a whole multiple would waste > 25% of the space (phones in portrait).
+fill-the-screen when a whole multiple would waste > 25% of the space. Phones always fill the screen, see
+ADR-39.
 Text is a generated bitmap font (5×7 glyphs); UI panels use a custom 9-slice built from plain
 Images so it also works with the Canvas renderer.
 
@@ -393,8 +444,8 @@ a favourite or the personality, streak milestones), so they reward caring, not g
 The shop sells what Phase 6 can use: foods, treats, care items, toys. Staples (kibble, apples) stay
 free and unlimited; rare foods are limited per day; toys are bought once and never wear out. One
 food/treat a day is the special at half price (picked from a hash of the local date, so it is the
-same all day and the same after a reload). Furniture, wallpaper, flooring, decorations and
-accessories go in with Phase 7 customization. The bag shows everything owned: foods are served in
+same all day and the same after a reload). Furniture, decorations, wallpapers and floors are sold in
+the home section since Phase 7 (ADR-26). The bag shows everything owned: foods are served in
 the kitchen bowl (the pet walks there), care items are used on the spot, toys are played anywhere.
 
 ### ADR-23: Daily tasks and achievements derive from stats (Phase 6)
@@ -424,9 +475,157 @@ settings (pause menu: Off / Low / Mid / High) times each sound's `volume` in `so
 `minGap` stops rapid repeats and `vary` gives small pitch changes so repeated sounds feel alive.
 Settings can be read before a save is loaded (title screen) and a new game keeps them.
 Browsers block audio until the first tap/click: music asked for earlier starts at that moment.
-All 45 effects and both music loops (cozy home tune, upbeat mini-game tune) are generated by
-`npm run sounds` as WAV files (~2.4 MB), like the placeholder art; final audio can replace each
-file without code changes. A missing sound only logs a warning; the game still starts.
+All 53 effects and both music loops (cozy home tune, upbeat mini-game tune) are generated by
+`npm run sounds`, like the placeholder art; final audio can replace each file without code
+changes. A missing sound only logs a warning; the game still starts. (Extended in ADR-34.)
+
+### ADR-26: Room layouts and decorate mode (Phase 7)
+`rooms.json` stays the default home and is never changed. A save stores only what the player changed,
+per room: `home.layouts[roomId] = { items?, wallpaper?, panel?, floor? }`. `LayoutSystem.effectiveRoom`
+merges the two, and everything (RoomSystem, AI, activity menu, navigation) reads
+`gameState.rooms`, so moved or bought furniture works everywhere without special cases. An unchanged
+room still follows later edits to `rooms.json`; ids that no longer exist are skipped.
+- **Ownership:** a piece is either in a layout or in `player.inventory` ("storage"), never both, so it
+  cannot be lost or duplicated. Surfaces are bought once and usable in every room; the original ones
+  are free. Doors always come from `rooms.json` and cannot be moved.
+- **Activities follow furniture:** each definition lists its `activities`; a room offers what its
+  furniture can do. Needs requests look for an action (`eat`, `bathe`, `medicine`...) anywhere in the
+  house. Putting the only bed, bowl, bath or medicine shelf away is allowed, with a warning; the
+  pet copes (naps on the floor, asks for it).
+- **Placement rules** (`placementProblem`): `zone` (wall things on the wall, floor things on the
+  floor), `door` (doorways stay clear), `overlap` (footprints; rugs go under anything) and `blocks`
+  (every door and every piece must stay reachable). Dragging clamps to the zone, tints red while
+  not allowed, and snaps back with the reason. A test checks the default rooms against the same rules.
+- **Decorate mode:** `DecorMode` (HomeScene) owns the interaction, `DecorPanel` (UIScene) the
+  controls, GameState the rules and saving. The pet is paused with `behavior.hold()`; a sleeping pet
+  stays asleep and moves with its bed. Afterwards it walks over and inspects a new piece.
+- **Themed sets:** ocean, forest, candy and space: a wallpaper, panel, floor and furniture each,
+  tagged with `theme` (shown in the shop).
+
+### ADR-27: Path-finding on a grid (Phase 7)
+`Pathfinder` runs A* on 6 px cells over the walkable area minus furniture footprints, then removes
+needless corners. An unreachable goal leads to the closest reachable point, so the pet never gets
+stuck. It replaces the old "detour in front of furniture" rule, and the `blocks` placement rule uses
+the same grid. Loose toys are not obstacles; if furniture lands on one it rolls out of the way.
+
+### ADR-29: The garden runs on timestamps and is one more room
+The garden is a normal `rooms.json` room (door in the playroom) with an outdoor flag, so the AI,
+menus, decorate mode and navigation work there unchanged; only the sky, ambience and `GardenView`
+are new. `GardenSystem` is pure: a plot stores how much it has grown and since when, so crops grow
+while the game is closed. Watered soil grows at full speed, dry soil at 40 %, and **nothing ever
+dies**: the garden should be a reason to come back, not a punishment for staying away.
+Dig spots appear every 15 minutes (3 at most). Digging finds treasures (16, four rarities, journal tab
+"Finds"), seeds, food, coins or rarely the flower crown, which cannot be bought. The first dig
+always finds a treasure. Playing outside makes the paws muddy; prints are left indoors and make the
+pet grubby faster until they are wiped (tap them, or the mop). A shower or bath cleans the paws.
+
+### ADR-30: Outfits are drawn on top of the pet, per frame
+Three slots (head, face, neck). Accessories are 32x32 images; the creature generator writes
+`pet-anchors.json` with the head, eye and neck position of every animation frame, and `Outfit.sync()`
+places the pieces on it. So one hat fits every species, stage and form, and bounces with the
+animation. One-eyed creatures get a monocle-style version of glasses. Final creature art must come
+with its own anchors. The outfit also shows in mini-games, growth scenes and the journal.
+
+### ADR-31: Cooking turns ingredients into better food
+`recipes.json` uses up ingredients from the pantry at the stove and gives servings of home-cooked
+dishes, which then go through the normal feeding rules. Ingredients are taken only when the dish is
+finished, so an interrupted cook loses nothing. Garden -> kitchen -> bowl is the intended loop.
+
+### ADR-32: Tricks are data, lessons need repetition
+A trick is a list of small steps (jump, spin, roll, squash, pose, emote), so new tricks need no new art.
+A lesson adds progress depending on personality and mood; 4-6 lessons teach a trick, 8 lessons a day
+at most. A learned trick is also done by the pet on its own. The first full show of the day earns coins.
+
+### ADR-33: Special items, food and growth, favourite toy, save files
+- **Special items** (`items.json` `use`): treasure map (marks dig spots), plant food (crops ripen now),
+  crystal ball (the next step in discovering the personality). Nothing is used up when it would do nothing.
+- **Growth:** good food adds minutes to the growing age (`food.json` `growth`, at most 90 a day).
+  `growthHours()` = real age + that bonus and decides life stages; birthdays and the displayed age
+  stay on real time.
+- **Favourite toy:** the first toy played with 4 times (and more than any other) becomes the favourite,
+  with a memory and a small happiness bonus.
+- **Save files:** the pause menu writes the save to a text file (share sheet on phones, download
+  elsewhere) and the title screen loads one. The file is checked before the old save is replaced.
+
+### ADR-34: Three sound channels, FLAC files, a soundscape per room (Phase 8)
+Effects, music and room sounds ("ambience") are separate channels with their own volume. Which tune and
+which background a room has at which time of day is data (`soundscape` in `rooms.json`) and is looked up
+by the pure `soundscape.js`; footsteps come from the floor (`step` in `surfaces.json`, rugs are soft) and
+are timed by the walk animation (`steps` frames); every creature has a `voice` whose pitch follows its age.
+Loops are loaded when first needed, cross-fade, and at most three stay decoded. Files are FLAC, written by
+our own small encoder (`tools/audio/flac.mjs`): all browsers play it, loops have no gap as MP3 would, and
+the files are a fraction of the WAV size without adding a dependency.
+
+### ADR-35: More poses, and habits as data (Phase 8)
+The creature sheets have 16 rows: sit, groom, stretch, pounce, wave, dance, shake and sneeze were added
+at the end, so older frame numbers did not change. What a pet does when idle comes from `idleHabits` in
+`personalities.json`; what it does in a certain room from `quirks` in `rooms.json`; steam, drips, falling
+leaves, bubbles and the like from `ambientFx` in `furniture.json`. Adding one is a data change.
+
+### ADR-36: Photos are recipes, not images (Phase 8)
+A journal photo stores what was in view (room, surfaces, nearby furniture, the pet's sheet, frame and
+outfit: about 350 bytes), and `PhotoView` draws it again from the game's own art. A picture of the canvas
+would be 10-50 times larger and fill the 5 MB of localStorage. Consequence: if art is replaced, old
+photos show the new art. Which memories get a photo, their icons and the milestone stamps are in
+`memories.json`. The album holds 48; the oldest ordinary photos go first, then milestones, the player's
+own last. Memories keep their text when a photo goes.
+
+### ADR-37: Installable and offline, without a library (Phase 8)
+`tools/pwa.mjs` (a Vite plugin) writes `sw.js` with the list of built files and a version made from their
+contents. The service worker keeps one complete version and serves only that, so files of two versions
+never mix and the game runs offline after the first visit. A new version downloads in the background and
+takes over when the player taps "Update the game" on the title screen, or the next time the app starts.
+**After publishing, a phone therefore shows the new version on the second start at the latest.**
+`manifest.webmanifest` and the Apple tags make it open full screen and sideways from the home screen.
+The service worker is not used by `npm run dev`.
+
+### ADR-38: Creature sheets load when needed (Phase 8)
+Loading all 104 creature sheets up front cost most of the memory. Only the babies come with the game (eggs,
+title screen); `CreatureSheets.js` loads the others for the pet that needs them: before the home opens,
+before a pet grows, and for photos of younger days. If a sheet cannot be loaded the baby's is used.
+
+### ADR-39: Filling a phone screen (Phase 8)
+- **Size:** whole multiples left 8-16% of a phone's height unused. From 2 device pixels per CSS pixel on
+  (`FINE_SCREEN`) an uneven game pixel is too small to see, so the game takes the full height there.
+- **Sides:** phones are longer than 16:9. `backdrop.js` shows a 32x18 copy of the picture, twice a second,
+  stretched and blurred beside the game instead of black bars (about 0.1 ms per copy).
+- **Fullscreen:** tapping Continue or New Egg on a phone also enters fullscreen and turns the screen sideways
+  (browsers only allow it from a tap). `settings.fullscreen` is `null` until the player uses the switch in
+  Settings; then that choice counts. iPhone browsers cannot do it for a web page: Settings explains Add to
+  Home Screen instead, and the installed app shows no switch because it is full screen already.
+- **Notch:** the same margin left and right, so the game stays in the middle.
+- **Fingers cannot hover:** in the shop, bag, stove and food menu a first tap shows what something is, a
+  second tap on it (or the button) buys or uses it. `TOUCH` texts leave out the keyboard.
+
+### ADR-40: The pet family and the collection book
+- **One active pet, the rest is a list.** `data.pet` stays the pet the player is with, so every older system
+  works unchanged; `data.family` holds the other full pet records. `switchPet` swaps a record; HomeScene then
+  restarts behind a short fade in the room where that pet is.
+- **Others look after themselves.** Their needs drift towards a calm level (`family.json > rest`) and they never
+  get sick. Having many pets is not more chores. They do grow up, have birthdays and find their adult form.
+- **Companions** (`Companion.js`) walk, rest, nap (longer at night), visit each other and romp. They never use
+  furniture, so they are never in the way of the player's pet. `roam` moves them between rooms every 2-5
+  minutes, at most 3 others per room; somebody is usually in the player's room, and one may follow through a door.
+- **Eggs:** one nest, in the bedroom. The first extra egg is a present, later ones cost 80-300 coins by rarity.
+  The offer stays the same all day. Creatures the player never had are 3 times as likely (`eggs.newWeight`).
+- **Shared and separate:** coins, bag, home, tasks and awards belong to the player. Needs, memories, outfit,
+  tricks, likes and streak belong to the pet; memories carry the pet's `uid`. A hat sits on one head at a time.
+- **Book:** `player.book` remembers every creature and adult form, even after the pet's data changes. 8 creatures
+  x 5 forms; unknown ones are silhouettes with a hint. New entries pay coins (20 / 35 / 60, form 40).
+- **Photos** include the others in the room; they gather around the pet first.
+- **New Egg** on the title adds to the family. Erasing everything moved to title Settings > Start over.
+
+### ADR-8h: Save version 8
+`SAVE_VERSION` is 8. `MIGRATIONS[7]` adds an empty `family`, gives the egg a room, marks older memories as the
+current pet's and fills the book with that pet's creature and form.
+
+### ADR-8g: Save version 7
+`SAVE_VERSION` is 7. `MIGRATIONS[6]` adds the treasure collection, starter seeds, garden, outfit, tricks
+and mud. `home.contentVersion` lets `LayoutSystem.addNewContent` add new default pieces (shower, mop,
+stage...) to rooms the player has already rearranged, without moving anything.
+
+### ADR-8f: Save version 6
+`SAVE_VERSION` is 6. `MIGRATIONS[5]` adds an empty `home.layouts`: older homes look the same as before.
 
 ### ADR-8e: Save version 5
 `SAVE_VERSION` is 5. `MIGRATIONS[4]` adds `player.stats`, `ledger`, `achievements`, `daily`, `shop`
@@ -462,12 +661,19 @@ For a placeholder, add a spec to `SPECIES` in `tools/art/creatures.mjs` and run 
 `hatchMinutes`, warming rules, sprite, `shellColor`, `pool`). Placeholder art: add a design to
 `EGG_DESIGNS` in `tools/art/eggs.mjs`.
 
-**Add furniture:** add an entry to `furniture.json` (texture, `layer`: wall/floor/decal,
+**Add furniture:** add an entry to `furniture.json` (name, `description`, texture, `size` in pixels,
+`layer`: wall/floor/decal, optional `theme` and `activities` for the menu,
 `footprint` for floor items, `approach` offset, `actions` with a `primary`), then place it in a
 room's `furniture` list in `rooms.json`. Built-in actions: `inspect, nap, play, gaze, nudge,
 toggleLight, enter, bedtime, medicine, wand`; an action with `"select": "food"` opens the food
 picker (the bowl); any other action is a timed activity configured in JSON (ADR-15, see
 `bathtub_claw` for a full example). Multi-frame items declare `frames` (and optional `animations`).
+To sell it, add it to `shop.json` `stock` under a home tab (at most 14 items per tab) and run
+`npm run assets` so it gets a thumbnail. `tests/customization.test.js` checks sizes, thumbnails and ids.
+
+**Add a wallpaper, wall panel or floor:** draw a tile in `tools/art/decor.mjs`, save it in
+`tools/generate-assets.mjs`, list the image in `assets.json`, add it to `surfaces.json` (`name`,
+`texture`, `theme`; `starter: true` = free for everyone) and price it in `shop.json`.
 
 **Add a food:** add an entry to `food.json` `foods` (name, `category`, `icon`, `effects`, `tags`,
 optional `staple` / `messy` / `description`), draw its icon in `tools/art/food.mjs` (the key order
@@ -497,13 +703,30 @@ custom end message), register it in `MiniGameScene`'s `GAMES` map and add its ru
 
 **Add a sound:** add a generator to `SFX` in `tools/audio/sounds.mjs`, run `npm run sounds`, add the
 key to `sounds.json` (`volume`, optional `minGap`, `vary`) and call `sfx('key')` where it happens,
-or give a furniture action `"sound"` / `"loopSound"`. To use a real recording instead, drop the file
-into `public/assets/audio/sfx/` and point the `url` at it. `tests/audio.test.js` checks that every
+or give a furniture action `"sound"` / `"loopSound"`. Music is in `tools/audio/music.mjs`, room sounds in
+`tools/audio/ambience.mjs`. To use a real recording instead, drop the file (any format browsers play)
+into `public/assets/audio/` and point the `url` at it. `tests/audio.test.js` checks that every
 `sfx('...')` call, emote and furniture sound exists.
 
 **Add a daily task or achievement:** add an entry to `progression.json` (`stat`, `goal`, `reward`,
 text). Stats are counted in GameState (`track()`); `tests/progression.test.js` checks ids and
 game names.
+
+**Add a crop:** add it to `crops` in `garden.json` (`seed`, `row`, `growMinutes`, `yields`), a row of growth
+stages in `tools/art/garden.mjs` (`CROP_ORDER`), the seed in `items.json` + `shop.json` and the food it gives.
+
+**Add a treasure:** add it to `treasures` in `garden.json` and its icon to `tools/art/food.mjs`.
+
+**Add a recipe:** add the dish to `food.json` (tag `cooked`) and the recipe to `recipes.json`.
+
+**Add a trick:** add it to `tricks.json` with `steps` (see `_doc` there for the step types).
+
+**Add an accessory:** draw it in `tools/art/accessories.mjs`, then add it to `items.json` (`category`
+`accessory`, `slot`) and `shop.json`. **New icons always go at the end** of the sheet, because the data
+refers to icons by number. `tests/activities.test.js` checks all of the above.
+
+**Add a memory:** call `this.remember('type', text)` (once ever) or `gameState.addMemory()`, and add the type
+to `memories.json` for its icon and, if it should be photographed, the pose.
 
 **Add a room:** add an entry to `rooms.json` with `name`, `order`, `surfaces` (tile textures),
 `walkable`, `spawn`, `lighting`, `furniture` and `activities`. Connect it by placing a door in it
@@ -519,7 +742,7 @@ Everything in `public/assets/` is generated placeholder pixel art:
 
 | File | What it is |
 | --- | --- |
-| `pets/<creature>_baby.png` | 8 creature sheets (32×32 frames, 8 animation rows incl. `eat`, shared body plan). |
+| `pets/<creature>_baby.png` | 8 creature sheets (32×32 frames, 16 animation rows, shared body plan). |
 | `pets/<creature>_child.png`, `_teen.png`, `_adult_<form>.png`, `_elder_<form>.png` (Phase 5) | 12 more sheets per species: child 32×32, teen/adult/elder 40×40; bigger bodies, longer legs; forms add a tint, a mark (star, gem), an accessory (bandana, bow, tufts); elders are greyed with brows. Generated from the same body plan. |
 | `pets/overlay_dirt_40.png` | Dirt overlay for the 40×40 sheets |
 | `eggs/egg_<type>.png` | 4 egg designs: wobble frames, 3 crack stages, shell halves |
@@ -536,8 +759,11 @@ Everything in `public/assets/` is generated placeholder pixel art:
 | `rooms/wallpaper_stars.png`, `floor_foam.png` | Playroom surfaces |
 | `backgrounds/minigame_meadow.png`, `minigame_ground.png`, `minigame_cloth.png` | Mini-game backdrops (meadow, scrolling ground tile, tablecloth tile) |
 | `ui/cards.png`, `ui/game_props.png` | Memory cards (back/face/matched); berry, golden berry, pebble, star, toy block |
+| `furniture/*.png`, `rooms/*_ocean/forest/candy/space.png`, `floor_sand/moss/wafer/moon.png` (Phase 7, `tools/art/decor.mjs`) | 24 shop pieces (beds, seats, toys, plants, lamps, rugs, wall decor) and 12 themed surfaces |
+| `ui/decor_icons.png` (Phase 7) | 40×32 thumbnails of all furniture and surfaces, made from the art above |
 | `fonts/pixel*.png/.xml` | 5×7 bitmap font (generated) |
-| `audio/sfx/*.wav`, `audio/music/*.wav` | 45 chiptune sound effects and 2 music loops (generated by `tools/audio/`) |
+| `audio/sfx/*.flac`, `audio/music/*.flac`, `audio/ambience/*.flac` | 69 chiptune sound effects, 5 music loops, 6 room sounds (generated by `tools/audio/`) |
+| `ui/app_icon_*.png`, `ui/rotate.png` (Phase 8) | Home screen icons; "turn your phone" hint |
 
 No emojis or vector art are used in game; all visuals are PNG pixel art on one shared palette
 (`tools/art/palette.mjs`).
@@ -828,15 +1054,172 @@ Bugs found and fixed during testing:
 
 ---
 
+## Phase 7 – completed features
+
+- Decorate mode in every room: drag and drop (mouse, touch, keyboard), put away, storage drawer,
+  reset to the original look. Layouts are saved per room.
+- 24 new furniture pieces, decorations, lights and rugs; almost all do something for the pet.
+- 9 wallpapers, 7 wall panels and 9 floors (the original ones are free), in 4 themed sets.
+- Home section in the shop with thumbnails, descriptions and "in the house / in storage" counts.
+- Real path-finding; the AI, activity menu and need requests follow the player's furniture.
+- Three achievements (decorating and painting); the pet inspects new furniture.
+- Save version 6.
+
+### Phase 7 test log (2026-12-12)
+132 unit tests pass (23 new in `tests/customization.test.js`). Browser checks:
+- A v5 save upgrades and looks unchanged; a decorated room survives a reload.
+- Bed dragged; plant on the bookshelf refused ("Something is already there.") and snapped back.
+- All home shop tabs; 10 purchases; storage, walls and floor drawers; keyboard nudge, set down, delete.
+- All 24 new pieces placed and used by the pet one by one: no errors.
+- No bed in the house: warning on leaving, floor nap. Sleeping pet: stays asleep on a moved bed, the
+  bed cannot be put away.
+- Walk through all 5 rooms with extra furniture in the way; decorating while the pet is walking;
+  pausing while decorating; touch drag at phone size (844×390).
+
+Bugs found and fixed during testing:
+- Messages covered the drawer; they now drop in under the top bar while decorating.
+- The wallpaper drawer opened on the first entry instead of the one in use.
+- An interrupted floor nap was still written to the memories.
+- The underwater porthole would have cast a sunbeam.
+
+---
+
+## Completing Phases 1-7 (2026-12-12, version 0.8.0)
+
+A check of the whole brief against the game found features that had been put off in earlier phases.
+All of them are built now:
+
+| Brief | Built |
+| --- | --- |
+| Garden: exploring, collectibles, playing outdoors, plants, special items | 6th room: digging, 16 treasures, butterflies, pond, hammock, tree, vegetable bed with 5 crops |
+| Bathroom: showering, cleaning | Shower; muddy paw prints and a mop |
+| Bedroom: changing outfits. Shop: accessories | Wardrobe, 14 accessories in 3 slots |
+| Kitchen: preparing meals | Cooking at the stove, 8 recipes |
+| Playroom: training, special activities | Show stage, 7 tricks, daily show |
+| Mini-games: ball catching, treasure hunting | Ball Catch and Treasure Hunt (5 games in the arcade) |
+| Shop: special items | Treasure map, magic plant food, crystal ball |
+| Food influences growth | Good food brings the next life stage closer |
+| Journal: favourite toy discovery | Found by playing; shown under Likes |
+| Export and import save data | Back up save / Load save file |
+
+### Test log (2026-12-12)
+158 unit tests pass (26 in `tests/activities.test.js`). Browser checks, no errors:
+- A version 6 save upgrades and keeps its layouts; new egg, hatch, Save & Quit, Continue.
+- Every new activity by menu and by tapping; being interrupted in the garden, while cooking and mid-trick.
+- Both new mini-games to the results screen; wardrobe on a one-eyed creature; shop, bag and journal tabs.
+- Decorating outdoors; the crops move with the vegetable bed. Phone landscape size (844x390).
+- Special items; save file made, loaded back, and a broken file refused.
+- 3-4 minutes unattended, twice: varied behaviour, nothing stuck.
+
+Bugs found and fixed during testing:
+- The home crashed when it was opened a second time in one visit (old coin counter reference).
+- A request made while the pet was dozing on the floor, or in the middle of a meal, was silently dropped:
+  the pet stayed in the sleeping / eating pose, which refuses other animations. The pose now always ends.
+- The stage light washed out the pet; crops stayed behind while dragging the bed; Treasure Hunt's
+  numbers were too small; seven shop tabs did not fit; long walks through the house were slow (it trots now).
+
+---
+
+## Phase 8 – completed features (2026-12-13, version 1.0.0)
+
+| Brief | Built |
+| --- | --- |
+| Pet journal | Framed portrait, page-turn animation and sound, Rename; new Album tab |
+| Memories | Icons, 12 milestone stamps that find their memory, 48 photos taken at special moments or by the player, tap to enlarge |
+| Sound effects | 69: footsteps per floor, a voice per species, page, camera, birthday |
+| Music | 5 loops: title, home, night, garden, mini-games |
+| Room sounds | Garden birds, night crickets, kitchen hum, clock, bathroom drips, playroom |
+| Animations | 8 new poses, smoother walk, sleep and sad; habits per personality; quirks per room; moving details on furniture; reacts to sounds by looking where they came from |
+| Interface | Current room always visible; settings screen on the title and in the pause menu |
+| Mobile optimization | Bigger buttons on touch screens, notch margins, turn-your-phone hint, home screen app, offline play, battery saver |
+| Performance testing | See below |
+
+### Performance (desktop, development server, same test before and after)
+| | Before Phase 8 | After |
+| --- | --- | --- |
+| Texture memory | 45.1 MB | 11.0 MB (sheets now have twice the rows, but load when needed) |
+| Textures | 268 | 170 |
+| Audio files | 2.8 MB for 47 sounds | 3.1 MB for 80 |
+| Decoded audio | 10.6 MB | 18.5 MB (longer loops; at most 3 are kept) |
+| Game step per frame | ~0.2 ms | ~0.24 ms (a frame lasts 16.7 ms) |
+| Draw calls | 4 | 3.4-5.9 |
+
+Opening and closing every menu and walking through all rooms over and over leaves objects, timers,
+listeners and graphics memory at the same level. Battery saver gives 30 pictures a second on 30, 60, 90
+and 120 Hz screens, with the game at normal speed. **Not measured on a real low-end phone.**
+
+### Test log (2026-12-13)
+182 unit tests pass. Browser checks, no errors:
+- New egg, hatch, naming, home and journal by tapping at phone size (740x360); portrait 375x812.
+- All 35 activities in all 6 rooms; all 5 mini-games to the results; decorating; sleeping.
+- All 8 species as adults; one pet through every life stage, then reloaded; photos of younger days.
+- Settings by tap and key, on the title screen and in the game; renaming.
+- The built game on a plain web server: 2.9 MB in 240 files until the title screen; then played with the
+  server switched off, including a creature whose sheet had not been used before; an update was offered,
+  installed with the button and kept the save.
+  (Test offline play with a plain server, e.g. `python -m http.server --directory docs`: the Vite
+  development server answers with CSS in a form that cannot be cached.)
+
+Bugs found and fixed during testing:
+- Mini-games crashed on opening (missing import from this phase's sound work).
+- Every menu left an endless pointer animation behind; after hours of play they would have added up
+  (an older bug).
+- The first meal was only remembered if the pet finished eating undisturbed (an older bug).
+- Battery saver gave 20 instead of 30 pictures a second on 60 Hz screens.
+- Offline, scripts and styles were not found in the offline copy (response header `Vary`).
+
+### Phone and polish pass (2026-12-13)
+Every screen looked at in phone size (760x350 at 2 device pixels; also 667x375, 375x740 upright, and with
+notch margins). Changed:
+- The game fills the height; glowing sides; fullscreen on Continue / New Egg (ADR-39).
+- Messages drop in under the top bar; they used to cover the buttons at the bottom.
+- One tap in the shop bought the item at once, one tap in the food menu served it: now the first tap selects.
+- Shop, bag and food cells are bigger, with prices and amounts under the icons instead of on top of them.
+- Grey notes on cream panels had a smeared shadow (`COLORS.mutedInk`, `dangerInk` without shadow now).
+- No keyboard hints on phones; clearer turn-your-phone hint.
+- Feather wand: held 44 px above a finger (`WAND_LIFT`) so the finger does not hide it, and a Put away button
+  takes the place of the bottom buttons while playing. On a phone there was no way to stop before.
+- Berry Catch and Ball Catch: a finger drags the pet along from anywhere (`SideDrag.js`), a tap still sends it
+  to that spot. Decorate: the selected piece can be dragged from any free spot.
+  (Checked all other activities: they are tapped, not dragged, and a tap on the floor stops them.)
+
+## Pet family and collection book (2026-12-13, version 1.1.0)
+- Hatch more eggs without losing anything; the others live in the home; switch by tapping a pet or in the journal.
+- Journal > Family: pet cards, nest, collection book. 8 achievements (41 in all) and 2 daily tasks.
+- Save version 8 with migration; `tests/family.test.js`.
+
+### Test log (2026-12-13)
+198 unit tests pass. Browser checks, no errors:
+- A version 7 save upgraded; free egg, bought egg, warming, hatching and naming beside other pets; 8 pets.
+- Tapping a pet and switching, by tap and by keyboard; journal pages at 760x350; home at 375x740 and 1280x720.
+- A pet following through a door; naps at night; the garden; photos with friends; decorating; the wardrobe swap.
+- 73 simulated minutes with 7 others and room changes: at most 4 in a room, nothing piles up in memory.
+- Start over, then a first egg and pet as a new player.
+
+Bugs found and fixed during testing:
+- All pets stood on one spot after hatching; a room could hold the whole family. Now they spread out.
+- Pets stopped behind the buttons at the bottom, where nobody could see or tap them.
+- The egg screen's details line and the "Start over" question ran out of their boxes.
+
+---
+
 ## Known issues / limitations
+
+- Family balance is first-pass: egg prices, odds for new creatures, roaming times (`family.json`).
+- The collection book's two pages (Pets / Collection book) are switched by pointer only.
 
 - Mini-game balance (star thresholds, coin rates, prices) is first-pass; tune in `minigames.json`,
   `shop.json` and `progression.json` after real play.
-- The shop sells no furniture, wallpaper, flooring, decorations or accessories yet (Phase 7).
-- The garden from the brief is not built yet; the playroom came first because it hosts the
-  mini-games (garden planned with Phase 7 customization).
-- Sounds and music are generated chiptune placeholders (see ADR-25); WAV files are large-ish
-  (~2.4 MB). Final audio should be OGG/MP3/M4A to cut download size.
+- Growth times, dig odds, recipe effects and lesson speed are first-pass values (`garden.json`,
+  `recipes.json`, `tricks.json`, `food.json`).
+- Sharing a save file was tested as a download on desktop; the phone share sheet needs a check on a
+  real phone.
+- Furniture cannot be rotated or sold back, and there is no undo besides Reset.
+- Furniture prices are first-pass values (25–240 coins).
+- Sounds and music are generated chiptune placeholders (see ADR-25 and ADR-34).
+- The home screen app, offline play, notch margins and fullscreen were checked in a desktop browser and by
+  unit tests, not on a real phone. The test browser never answered the request for fullscreen, so only the
+  request itself is proven there.
 - Sound was checked by data (levels, loop points, which sounds fire) and in the browser, but the
   mix should be judged by ear on real devices, especially phone speakers.
 - "Lights out" makes no visible difference in daytime, so bedtime only switches lights off after dark.
@@ -846,13 +1229,9 @@ Bugs found and fixed during testing:
   balance pass with real play over several days (evolution.json / creatures.json only).
 - Child/teen/adult/elder art is generated from the shared body plan: forms differ by tint, marks and
   accessories, not by silhouette (final art can replace the sheets one by one).
-- Path-finding is a simple "detour in front of furniture" rule, fine for furniture against the
-  back wall; a proper grid/A* planner is needed once furniture can be placed freely (Phase 7).
-- Phones in portrait get a small letterboxed view; a rotate-device prompt is planned (Phase 8).
+- Phones in portrait get a small letterboxed view with a hint to turn the phone.
 - Synthetic key presses from the browser-automation tool were sometimes dropped or doubled when
   sent in quick bursts. Single presses and real typing behaved correctly, and the logic was verified
   step by step, so this looks like a test-harness timing artifact. Worth a re-check on real devices.
 - Hatch times (3–8 min) are prototype values; tune in `eggs.json` before release.
-- The egg selection offer is re-drawn every time the screen opens.
-- The on-screen keyboard has no digits (the name rules allow them; physical keyboards can type them).
 - Phaser is ~1.2 MB minified (318 KB gzipped) in its own cacheable chunk.

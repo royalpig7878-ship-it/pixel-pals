@@ -1,18 +1,23 @@
 import Phaser from 'phaser';
+import { orBaby } from '../systems/CreatureSheets.js';
 import { SCENES, EVENTS, GAME_WIDTH, GAME_HEIGHT, COLORS } from '../config/constants.js';
 import { frameIndex } from '../data/index.js';
 import { gameState } from '../core/GameState.js';
 import { animKey } from '../systems/AnimationSystem.js';
 import { fillName } from '../systems/ProgressionSystem.js';
-import { sfx, music } from '../systems/sfx.js';
+import { sfx, music, ambience } from '../systems/sfx.js';
+import { TOUCH } from '../config/device.js';
 import { NineSlice } from '../ui/NineSlice.js';
 import { PixelText } from '../ui/PixelText.js';
 import { PixelButton, MenuList } from '../ui/PixelButton.js';
 import { BerryCatch } from '../minigames/BerryCatch.js';
 import { MemoryMatch } from '../minigames/MemoryMatch.js';
 import { HopHop } from '../minigames/HopHop.js';
+import { BallCatch } from '../minigames/BallCatch.js';
+import { TreasureHunt } from '../minigames/TreasureHunt.js';
+import { Outfit } from '../entities/Outfit.js';
 
-const GAMES = { berry_catch: BerryCatch, memory_match: MemoryMatch, hop_hop: HopHop };
+const GAMES = { berry_catch: BerryCatch, memory_match: MemoryMatch, hop_hop: HopHop, ball_catch: BallCatch, treasure_hunt: TreasureHunt };
 const SHORT = { hunger: 'Food', happiness: 'Joy', energy: 'Energy', hygiene: 'Clean', health: 'Health', affection: 'Love' };
 
 /**
@@ -39,11 +44,12 @@ export class MiniGameScene extends Phaser.Scene {
   create() {
     this.cameras.main.fadeIn(250, 26, 20, 35);
     music('games');
+    ambience(null);
     const name = gameState.pet.name;
     const ctx = {
       def: this.def,
       petName: name,
-      spriteDef: gameState.spriteDef,
+      spriteDef: orBaby(this, gameState.spriteDef, gameState.creature),
       makePet: (x, y) => this.makePet(x, y),
       addPoints: (n, x, y) => this.addPoints(n, x, y),
       setStatus: (text) => this.statusText.setText(text),
@@ -57,7 +63,7 @@ export class MiniGameScene extends Phaser.Scene {
     this.titleText = new PixelText(this, 12, 10, this.def.name, { color: COLORS.white });
     this.scoreText = new PixelText(this, GAME_WIDTH / 2, 10, 'Score 0', { color: COLORS.gold, origin: [0.5, 0] });
     this.statusText = new PixelText(this, GAME_WIDTH - 32, 10, '', { color: COLORS.white, origin: [1, 0] });
-    const quit = new PixelButton(this, GAME_WIDTH - 15, 14, 16, 14, 'x', () => this.quit());
+    const quit = new PixelButton(this, GAME_WIDTH - 16, 14, 20, 18, 'x', () => this.quit());
     this.hud.add([bar, this.titleText, this.scoreText, this.statusText, quit]);
 
     try {
@@ -78,7 +84,7 @@ export class MiniGameScene extends Phaser.Scene {
   // ------------------------------------------------------------------ shared helpers for games
   /** The player's pet as a plain sprite (with the same art and animations as at home). */
   makePet(x, y) {
-    const def = gameState.spriteDef;
+    const def = orBaby(this, gameState.spriteDef, gameState.creature);
     const s = this.add.sprite(x, y, def.key, 0).setOrigin(0.5, 1).setDepth(20);
     const nativeRight = def.facing !== 'left';
     s.face = (dir) => s.setFlipX(nativeRight ? dir < 0 : dir > 0);
@@ -87,6 +93,11 @@ export class MiniGameScene extends Phaser.Scene {
       if (this.anims.exists(key)) s.play(key, ignoreIfPlaying);
     };
     s.anim('idle');
+    // it plays in whatever it is wearing at home
+    const outfit = new Outfit(this, s, { oneEyed: gameState.creature.oneEyed }).set(gameState.outfit);
+    const follow = () => outfit.sync();
+    this.events.on(Phaser.Scenes.Events.POST_UPDATE, follow);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.events.off(Phaser.Scenes.Events.POST_UPDATE, follow));
     return s;
   }
 
@@ -107,10 +118,10 @@ export class MiniGameScene extends Phaser.Scene {
     const bg = new NineSlice(this, x, y, W, H, 'panels', 0);
     const title = new PixelText(this, GAME_WIDTH / 2, y + 9, this.def.name, { ink: true, origin: [0.5, 0] });
     const desc = new PixelText(this, GAME_WIDTH / 2, y + 26, fillName(this.def.description, name), { ink: true, origin: [0.5, 0], maxWidth: W - 24, align: 'center' });
-    const ctrl = new PixelText(this, GAME_WIDTH / 2, y + 58, this.def.controls, { color: COLORS.muted, origin: [0.5, 0] });
+    const ctrl = new PixelText(this, GAME_WIDTH / 2, y + 58, TOUCH ? this.def.controlsTouch : this.def.controls, { color: COLORS.mutedInk, shadow: false, origin: [0.5, 0] });
     const best = gameState.player.minigames?.[this.gameId]?.best ?? 0;
-    const bestT = new PixelText(this, GAME_WIDTH / 2, y + 70, `Best: ${best}   Stars at ${this.def.stars.join(' / ')}`, { color: COLORS.muted, origin: [0.5, 0] });
-    const go = new PixelButton(this, GAME_WIDTH / 2, y + H - 14, 80, 17, 'Start!', () => this.countdown());
+    const bestT = new PixelText(this, GAME_WIDTH / 2, y + 71, `Best: ${best}   Stars at ${this.def.stars.join(' / ')}`, { color: COLORS.mutedInk, shadow: false, origin: [0.5, 0] });
+    const go = new PixelButton(this, GAME_WIDTH / 2, y + H - 16, 100, 20, 'Start!', () => this.countdown());
     c.add([dim, bg, title, desc, ctrl, bestT, go]);
     this.intro = c;
     this.introMenu = new MenuList(this, [go]);
@@ -186,8 +197,8 @@ export class MiniGameScene extends Phaser.Scene {
       ly += 12;
     }
     const needs = Object.entries(r.needs).filter(([, v]) => v).map(([k, v]) => `${SHORT[k] ?? k} ${v > 0 ? '+' : ''}${v}`).join('  ');
-    c.add(new PixelText(this, x + 14, ly, needs, { color: COLORS.muted }));
-    const ok = new PixelButton(this, GAME_WIDTH / 2, y + H - 14, 80, 17, 'Continue', () => this.close());
+    c.add(new PixelText(this, x + 14, ly, needs, { color: COLORS.mutedInk, shadow: false }));
+    const ok = new PixelButton(this, GAME_WIDTH / 2, y + H - 16, 100, 20, 'Continue', () => this.close());
     c.add(ok);
     this.resultMenu = new MenuList(this, [ok]);
   }

@@ -3,6 +3,7 @@ import { GAME_WIDTH, GAME_HEIGHT, COLORS, EVENTS } from '../config/constants.js'
 import { Data } from '../data/index.js';
 import { gameState } from '../core/GameState.js';
 import { roomList, activityMenu } from '../systems/HomeNavigation.js';
+import { TOUCH } from '../config/device.js';
 import { NineSlice } from './NineSlice.js';
 import { PixelText } from './PixelText.js';
 import { PixelButton, MenuList } from './PixelButton.js';
@@ -81,7 +82,7 @@ export class HomeMenus {
     const top = this.panel(height);
     this.layer.add(new PixelText(this.scene, PANEL_X + 8, top + 7, 'Go to...', { ink: true }));
     const buttons = rooms.map((r, i) => {
-      const label = r.id === here ? `${r.name} (here)` : `${i + 1}  ${r.name}`;
+      const label = r.id === here ? `${r.name} (here)` : TOUCH ? r.name : `${i + 1}  ${r.name}`;
       return this.button(PANEL_X + 6, top + 20 + i * (BTN_H + GAP), BTN_W, label, () => this.choose(EVENTS.GO_TO_ROOM, r.id), r.id !== here);
     });
     this.menu = new MenuList(this.scene, buttons, { pointer: false });
@@ -91,7 +92,7 @@ export class HomeMenus {
     this.begin('actions');
     this.viewRoom = roomId;
     const here = gameState.data.home.currentRoom;
-    const menu = activityMenu(Data.rooms, Data.furniture, here, gameState.creature);
+    const menu = activityMenu(gameState.rooms, Data.furniture, here, gameState.creature);
     const list = roomId === here ? menu.here : menu.elsewhere.filter((a) => a.room === roomId);
     const footer = roomId === here ? 0 : 12;
     const height = 24 + list.length * (BTN_H + GAP) + footer + 4;

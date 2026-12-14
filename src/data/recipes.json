@@ -1,0 +1,104 @@
+{
+  "_doc": "Home cooking at the stove (action \"cook\"). needs = ingredients used up from the pantry; staples are free. makes = food id and how many servings.",
+  "seconds": [
+    4200,
+    5200
+  ],
+  "needs": {
+    "happiness": 4,
+    "affection": 3,
+    "energy": -2
+  },
+  "recipes": {
+    "fruit_salad": {
+      "order": 1,
+      "needs": {
+        "apple": 1,
+        "banana": 1,
+        "strawberry": 1
+      },
+      "makes": [
+        "fruit_salad",
+        2
+      ]
+    },
+    "fish_curry": {
+      "order": 2,
+      "needs": {
+        "fish_bites": 1,
+        "spicy_pepper": 1
+      },
+      "makes": [
+        "fish_curry",
+        1
+      ]
+    },
+    "veggie_soup": {
+      "order": 3,
+      "needs": {
+        "carrot": 1,
+        "tomato": 1
+      },
+      "makes": [
+        "veggie_soup",
+        2
+      ]
+    },
+    "berry_pancakes": {
+      "order": 4,
+      "needs": {
+        "strawberry": 2,
+        "warm_milk": 1
+      },
+      "makes": [
+        "berry_pancakes",
+        2
+      ]
+    },
+    "garden_pizza": {
+      "order": 5,
+      "needs": {
+        "tomato": 2,
+        "meat_patty": 1
+      },
+      "makes": [
+        "garden_pizza",
+        2
+      ]
+    },
+    "pumpkin_pie": {
+      "order": 6,
+      "needs": {
+        "pumpkin": 1,
+        "crunchy_biscuit": 1
+      },
+      "makes": [
+        "pumpkin_pie",
+        2
+      ]
+    },
+    "honey_toast": {
+      "order": 7,
+      "needs": {
+        "crunchy_biscuit": 1,
+        "golden_honey": 1
+      },
+      "makes": [
+        "honey_toast",
+        2
+      ]
+    },
+    "rainbow_cake": {
+      "order": 8,
+      "needs": {
+        "strawberry": 2,
+        "warm_milk": 1,
+        "star_candy": 1
+      },
+      "makes": [
+        "rainbow_cake",
+        2
+      ]
+    }
+  }
+}

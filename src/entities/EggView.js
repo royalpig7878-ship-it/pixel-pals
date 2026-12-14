@@ -3,13 +3,16 @@ import { DEPTH } from '../config/constants.js';
 import { frameIndex } from '../data/index.js';
 import { sfx } from '../systems/sfx.js';
 import { animKey, EGG_FRAMES } from '../systems/AnimationSystem.js';
+import { formatCountdown } from '../systems/TimeSystem.js';
+import { PixelText } from '../ui/PixelText.js';
 
 /**
  * The incubating egg in the home (view only; the egg record lives in GameState).
  * It shows progress through cracks and increasingly frequent wobbles, and reacts to warming.
  */
 export class EggView {
-  constructor(scene, { eggDef, x, y }) {
+  /** showTime: a small countdown over the egg (the very first egg has one in the HUD instead). */
+  constructor(scene, { eggDef, x, y, showTime = false }) {
     this.scene = scene;
     this.def = eggDef;
     this.key = eggDef.sprite.key;
@@ -31,11 +34,13 @@ export class EggView {
     this.sprite.once(Phaser.GameObjects.Events.DESTROY, () => { this.destroyed = true; });
     this.emote = scene.add.image(this.x, this.y - 36, 'emotes', frameIndex('emotes', 'exclaim'))
       .setOrigin(0.5, 1).setDepth(DEPTH.EMOTE).setVisible(false);
+    this.time = showTime ? new PixelText(scene, this.x, this.y - 45, '', { origin: [0.5, 0] }).setDepth(DEPTH.EMOTE) : null;
   }
 
   /** Apply incubation progress from EggSystem.eggProgress(). */
-  setProgress({ crack, ready, progress }) {
+  setProgress({ crack, ready, progress, remainingMs }) {
     this.progress = progress;
+    this.time?.setText(ready ? '' : formatCountdown(remainingMs));
     if (crack !== this.crack) {
       if (this.crack >= 0 && crack > this.crack) sfx('crack');
       this.crack = crack;
@@ -119,10 +124,13 @@ export class EggView {
     }
   }
 
+  /** Floor the nest covers. */
+  get footprint() { return new Phaser.Geom.Rectangle(this.x - 17, this.y - 9, 34, 11); }
+
   get worldTop() { return { x: this.x, y: this.y - 30 }; }
 
   destroy() {
     this.destroyed = true;
-    for (const o of [this.nest, this.glow, this.sprite, this.emote]) o.destroy();
+    for (const o of [this.nest, this.glow, this.sprite, this.emote, this.time]) o?.destroy();
   }
 }

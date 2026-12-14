@@ -15,12 +15,24 @@ import progression from './progression.json';
 import minigames from './minigames.json';
 import sounds from './sounds.json';
 import rooms from './rooms.json';
+import surfaces from './surfaces.json';
+import memories from './memories.json';
+import garden from './garden.json';
+import recipes from './recipes.json';
+import tricks from './tricks.json';
+import family from './family.json';
+import petAnchors from './pet-anchors.json';
 import assets from './assets.json';
 import { resolveCreatures } from './resolve.js';
+import { decorIconOrder } from './decor-icons.js';
 
 const creatures = resolveCreatures(rawCreatures, animationSets, evolution);
 
-export const Data = Object.freeze({ creatures, animationSets, personalities, needs, eggs, furniture, rooms, assets, food, items, evolution, preferences, shop, progression, minigames, sounds });
+export const Data = Object.freeze({ creatures, animationSets, personalities, needs, eggs, furniture, rooms, surfaces, assets, food, items, evolution, preferences, shop, progression, minigames, sounds, garden, recipes, tricks, petAnchors, memories, family });
+
+const decorIcons = new Map(decorIconOrder(furniture, surfaces).map((id, i) => [id, i]));
+/** Frame of a furniture piece or surface in the 'decor_icons' thumbnail sheet. */
+export const decorIcon = (id) => decorIcons.get(id) ?? 0;
 
 /** Index of a named frame in a UI sheet, e.g. frameIndex('emotes', 'heart'). */
 export function frameIndex(sheet, name) {

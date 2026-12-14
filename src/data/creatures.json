@@ -94,7 +94,8 @@
         "wild",
         "mystic"
       ]
-    }
+    },
+    "voice": "voice_cat"
   },
   "puddle_pup": {
     "id": "puddle_pup",
@@ -191,7 +192,8 @@
         "wild",
         "mystic"
       ]
-    }
+    },
+    "voice": "voice_dog"
   },
   "clover_bun": {
     "id": "clover_bun",
@@ -288,7 +290,8 @@
         "wild",
         "mystic"
       ]
-    }
+    },
+    "voice": "voice_rabbit"
   },
   "maple_fox": {
     "id": "maple_fox",
@@ -385,7 +388,8 @@
         "wild",
         "mystic"
       ]
-    }
+    },
+    "voice": "voice_fox"
   },
   "sprout_drake": {
     "id": "sprout_drake",
@@ -482,7 +486,8 @@
         "wild",
         "mystic"
       ]
-    }
+    },
+    "voice": "voice_dragon"
   },
   "jelly_slime": {
     "id": "jelly_slime",
@@ -579,7 +584,9 @@
         "wild",
         "mystic"
       ]
-    }
+    },
+    "voice": "voice_slime",
+    "step": "step_squish"
   },
   "zibbit": {
     "id": "zibbit",
@@ -676,7 +683,8 @@
         "wild",
         "mystic"
       ]
-    }
+    },
+    "voice": "voice_alien"
   },
   "gloomling": {
     "id": "gloomling",
@@ -773,6 +781,8 @@
         "wild",
         "mystic"
       ]
-    }
+    },
+    "oneEyed": true,
+    "voice": "voice_monster"
   }
 }

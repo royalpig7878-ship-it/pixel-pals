@@ -75,6 +75,7 @@ export function canPerform(actionCfg, creature) {
  */
 export function activityMenu(rooms, furnitureDefs, currentRoom, creature) {
   const entry = (roomId, a) => {
+    // (activities with a `behavior` are things the pet does without furniture, e.g. exploring the garden)
     const placement = rooms[roomId].furniture.find((p) => p.uid === a.furniture);
     const cfg = furnitureDefs[placement?.id]?.actions?.[a.action];
     return { ...a, room: roomId, roomName: rooms[roomId].name, here: roomId === currentRoom, available: canPerform(cfg, creature) };

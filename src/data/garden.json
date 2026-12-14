@@ -1,0 +1,263 @@
+{
+  "_doc": "The garden: crops for the vegetable bed, buried finds, and the treasure collection shown in the journal. Crops grow in real time, also while the game is closed. Watered soil grows at full speed for wetMinutes, dry soil at drySpeed; nothing ever dies.",
+  "plots": 3,
+  "wetMinutes": 90,
+  "drySpeed": 0.4,
+  "starterSeeds": {
+    "carrot_seeds": 2,
+    "strawberry_seeds": 2
+  },
+  "crops": {
+    "carrot": {
+      "name": "Carrots",
+      "seed": "carrot_seeds",
+      "row": 0,
+      "growMinutes": 20,
+      "yields": {
+        "item": "carrot",
+        "min": 2,
+        "max": 3
+      }
+    },
+    "strawberry": {
+      "name": "Strawberries",
+      "seed": "strawberry_seeds",
+      "row": 1,
+      "growMinutes": 45,
+      "yields": {
+        "item": "strawberry",
+        "min": 2,
+        "max": 4
+      }
+    },
+    "tomato": {
+      "name": "Tomatoes",
+      "seed": "tomato_seeds",
+      "row": 2,
+      "growMinutes": 90,
+      "yields": {
+        "item": "tomato",
+        "min": 2,
+        "max": 4
+      }
+    },
+    "pumpkin": {
+      "name": "Pumpkin",
+      "seed": "pumpkin_seeds",
+      "row": 3,
+      "growMinutes": 240,
+      "yields": {
+        "item": "pumpkin",
+        "min": 1,
+        "max": 2
+      }
+    },
+    "moonflower": {
+      "name": "Moonflower",
+      "seed": "moonflower_seeds",
+      "row": 4,
+      "growMinutes": 480,
+      "yields": {
+        "item": "moon_berry",
+        "min": 1,
+        "max": 2
+      }
+    }
+  },
+  "care": {
+    "plant": {
+      "happiness": 2,
+      "hygiene": -2,
+      "energy": -1
+    },
+    "water": {
+      "happiness": 2,
+      "energy": -1
+    },
+    "harvest": {
+      "happiness": 6,
+      "hygiene": -2,
+      "energy": -1
+    }
+  },
+  "spots": {
+    "max": 3,
+    "everyMinutes": 15,
+    "needs": {
+      "happiness": 5,
+      "energy": -2,
+      "hygiene": -4
+    }
+  },
+  "dig": {
+    "treasure": 60,
+    "seed": 18,
+    "food": 12,
+    "coins": 8,
+    "special": 2
+  },
+  "digSeeds": {
+    "carrot_seeds": 4,
+    "strawberry_seeds": 4,
+    "tomato_seeds": 3,
+    "pumpkin_seeds": 2,
+    "moonflower_seeds": 0.5
+  },
+  "digFoods": {
+    "carrot": 4,
+    "mushroom_stew": 1,
+    "clover_salad": 2,
+    "banana": 1
+  },
+  "digCoins": [
+    6,
+    15
+  ],
+  "special": [
+    "flower_crown"
+  ],
+  "rarities": {
+    "common": {
+      "label": "Common",
+      "weight": 60,
+      "reward": 5,
+      "duplicate": 2
+    },
+    "uncommon": {
+      "label": "Uncommon",
+      "weight": 28,
+      "reward": 10,
+      "duplicate": 4
+    },
+    "rare": {
+      "label": "Rare",
+      "weight": 10,
+      "reward": 25,
+      "duplicate": 8
+    },
+    "legendary": {
+      "label": "Legendary",
+      "weight": 2,
+      "reward": 75,
+      "duplicate": 25
+    }
+  },
+  "treasures": {
+    "smooth_pebble": {
+      "name": "Smooth Pebble",
+      "icon": 41,
+      "rarity": "common",
+      "description": "Perfect for skipping. Or keeping forever."
+    },
+    "blue_feather": {
+      "name": "Blue Feather",
+      "icon": 42,
+      "rarity": "common",
+      "description": "Somebody flew past in a hurry."
+    },
+    "acorn": {
+      "name": "Little Acorn",
+      "icon": 43,
+      "rarity": "common",
+      "description": "A whole oak tree, very tightly packed."
+    },
+    "snail_shell": {
+      "name": "Snail Shell",
+      "icon": 44,
+      "rarity": "common",
+      "description": "The owner has moved to a bigger place."
+    },
+    "old_button": {
+      "name": "Old Button",
+      "icon": 45,
+      "rarity": "common",
+      "description": "From a coat nobody remembers."
+    },
+    "glass_marble": {
+      "name": "Glass Marble",
+      "icon": 46,
+      "rarity": "uncommon",
+      "description": "There is a tiny swirl of galaxy inside."
+    },
+    "lucky_clover": {
+      "name": "Lucky Clover",
+      "icon": 47,
+      "rarity": "uncommon",
+      "description": "Four leaves. Count them again."
+    },
+    "ladybug_charm": {
+      "name": "Ladybug Charm",
+      "icon": 48,
+      "rarity": "uncommon",
+      "description": "Not a real ladybug. Probably."
+    },
+    "sea_glass": {
+      "name": "Sea Glass",
+      "icon": 49,
+      "rarity": "uncommon",
+      "description": "How did the sea get here?"
+    },
+    "tiny_key": {
+      "name": "Tiny Key",
+      "icon": 52,
+      "rarity": "uncommon",
+      "description": "Opens something tiny."
+    },
+    "ancient_coin": {
+      "name": "Ancient Coin",
+      "icon": 50,
+      "rarity": "rare",
+      "description": "The shop will not accept it."
+    },
+    "amber_bug": {
+      "name": "Amber",
+      "icon": 51,
+      "rarity": "rare",
+      "description": "Someone has been napping in here for ages."
+    },
+    "dino_tooth": {
+      "name": "Dino Tooth",
+      "icon": 53,
+      "rarity": "rare",
+      "description": "Do not tell your pet what it is."
+    },
+    "fossil_shell": {
+      "name": "Fossil",
+      "icon": 54,
+      "rarity": "rare",
+      "description": "The garden used to be an ocean."
+    },
+    "star_shard": {
+      "name": "Star Shard",
+      "icon": 55,
+      "rarity": "legendary",
+      "description": "Still warm. It hums at night."
+    },
+    "golden_acorn": {
+      "name": "Golden Acorn",
+      "icon": 56,
+      "rarity": "legendary",
+      "description": "Squirrels tell stories about this one."
+    }
+  },
+  "finds": {
+    "tree": {
+      "cooldownMinutes": 30,
+      "place": "under the tree",
+      "pool": {
+        "banana": 3,
+        "clover_salad": 2,
+        "crunchy_biscuit": 1,
+        "golden_honey": 0.5,
+        "strawberry": 2,
+        "carrot_seeds": 2,
+        "strawberry_seeds": 2,
+        "tomato_seeds": 1.5
+      }
+    }
+  },
+  "mess": {
+    "maxPrints": 6,
+    "maxTotal": 18
+  }
+}

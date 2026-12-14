@@ -2,6 +2,10 @@ import Phaser from 'phaser';
 import { NineSlice } from './NineSlice.js';
 import { PixelText } from './PixelText.js';
 import { sfx } from '../systems/sfx.js';
+import { TOUCH } from '../config/device.js';
+
+// Small buttons react a little outside their edges on touch screens (game pixels).
+const MIN_TOUCH_W = 26, MIN_TOUCH_H = 22;
 
 const FRAME = { normal: 0, hover: 1, pressed: 2, disabled: 3 };
 
@@ -27,7 +31,9 @@ export class PixelButton extends Phaser.GameObjects.Container {
     }
     this.layoutContent(width, height);
 
-    this.hit = scene.add.zone(0, 0, width, height).setOrigin(0, 0).setInteractive({ useHandCursor: true });
+    const padX = TOUCH ? Math.max(0, Math.ceil((MIN_TOUCH_W - width) / 2)) : 0;
+    const padY = TOUCH ? Math.max(0, Math.ceil((MIN_TOUCH_H - height) / 2)) : 0;
+    this.hit = scene.add.zone(-padX, -padY, width + padX * 2, height + padY * 2).setOrigin(0, 0).setInteractive({ useHandCursor: true });
     this.add(this.hit);
     this.hit.on('pointerover', () => this.refresh(true));
     this.hit.on('pointerout', () => { this.pressed = false; this.refresh(false); });
@@ -110,7 +116,6 @@ export class MenuList {
     this.keys.SPACE.on('down', this.confirm);
     for (const [i, b] of buttons.entries()) b.hit.on('pointerover', () => this.focus(i));
     this.focus(this.index);
-    this.tween = this.pointer && scene.tweens.add({ targets: this.pointer, x: '-=2', duration: 400, yoyo: true, repeat: -1 });
   }
 
   move(dir) {

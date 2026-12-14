@@ -3,19 +3,18 @@
 
 export const animKey = (spriteKey, name) => `${spriteKey}:${name}`;
 
-export function registerCreatureAnimations(scene, creature) {
-  for (const sprite of Object.values(creature.sprites)) {
-    for (const [name, a] of Object.entries(creature.animations)) {
-      const key = animKey(sprite.key, name);
-      if (scene.anims.exists(key)) continue;
-      const indices = a.sequence ?? Array.from({ length: a.frames }, (_, i) => i);
-      scene.anims.create({
-        key,
-        frames: indices.map((i) => ({ key: sprite.key, frame: a.row * sprite.columns + i })),
-        frameRate: a.frameRate,
-        repeat: a.repeat ?? -1,
-      });
-    }
+/** All animations of one creature sheet. anims = the game's animation manager. */
+export function registerSheetAnimations(anims, sprite, animations) {
+  for (const [name, a] of Object.entries(animations)) {
+    const key = animKey(sprite.key, name);
+    if (anims.exists(key)) continue;
+    const indices = a.sequence ?? Array.from({ length: a.frames }, (_, i) => i);
+    anims.create({
+      key,
+      frames: indices.map((i) => ({ key: sprite.key, frame: a.row * sprite.columns + i })),
+      frameRate: a.frameRate,
+      repeat: a.repeat ?? -1,
+    });
   }
 }
 

@@ -20,7 +20,7 @@ export const gameConfig = {
   roundPixels: true, // snap rendering to whole pixels
   antialias: false,
   scale: {
-    mode: Phaser.Scale.FIT, // fits the integer-sized container from scaling.js
+    mode: Phaser.Scale.FIT, // fits the container sized by scaling.js
     autoCenter: Phaser.Scale.NO_CENTER,
     width: GAME_WIDTH,
     height: GAME_HEIGHT,

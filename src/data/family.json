@@ -1,0 +1,12 @@
+{
+  "_doc": "Several pets in one home and the collection book (ADR-40). rest: needs of the pets you are not with drift to 'calm' by 'perHour' points an hour, so they never go hungry or get ill. roam: they change rooms every min..max minutes; at most perRoom of them are in one room, the others are out exploring. The last one in the player's room stays with 'stayChance', and one tags along through a door with 'followChance'. eggs: the first egg beside a pet is free, later ones cost 'prices' by the egg's rarity; creatures the player never had are 'newWeight' times as likely. book: coins for a creature (by its rarity) or an adult form seen for the first time.",
+  "rest": {
+    "perHour": 8,
+    "calm": { "hunger": 65, "happiness": 70, "energy": 85, "hygiene": 65, "health": 90 }
+  },
+  "roam": { "minutes": [2, 5], "perRoom": 3, "followWeight": 2.5, "followChance": 0.6, "stayChance": 0.75 },
+  "friends": { "cooldownSeconds": 120, "needs": { "happiness": 3 } },
+  "hello": { "cooldownSeconds": 20, "needs": { "affection": 1.5, "happiness": 3 } },
+  "eggs": { "newWeight": 3, "prices": { "common": 80, "uncommon": 130, "rare": 200, "legendary": 300 } },
+  "book": { "creature": { "common": 20, "uncommon": 35, "rare": 60 }, "form": 40 }
+}

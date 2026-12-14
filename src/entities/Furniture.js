@@ -78,6 +78,20 @@ export class Furniture {
     return new Phaser.Geom.Rectangle(this.x - f.w / 2, this.y - f.h, f.w, f.h);
   }
 
+  /** Put the piece somewhere else straight away (decorate mode, toys pushed out from under furniture). */
+  moveTo(x, y) {
+    this.x = x;
+    this.y = y;
+    this.sprite.setPosition(x, y);
+    this.updateDepth();
+  }
+
+  /** Is this floor point on top of the piece (rugs)? */
+  covers(x, y) {
+    const { width: w, height: h } = this.sprite;
+    return Math.abs(x - this.x) < w / 2 - 2 && y > this.y - h && y < this.y;
+  }
+
   get topCenter() {
     return { x: this.x, y: this.y - this.sprite.height };
   }

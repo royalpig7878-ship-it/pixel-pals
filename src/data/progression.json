@@ -1,5 +1,5 @@
 {
-  "_doc": "Currency and progression rules (Phase 6). Stat keys: player.stats counters (meals, games, bought, coinsEarned, pastime:<kind>, player:<kind>, meal:<category>, played, stars3, dailyAll), 'memory:<type>' (memories of that type), 'best:<game>' (mini-game best score), 'streak' (best care streak). Join keys with + to add them.",
+  "_doc": "Currency and progression rules (Phase 6). Stat keys: player.stats counters (meals, games, bought, coinsEarned, pastime:<kind>, player:<kind>, meal:<category>, played, stars3, dailyAll, decorated, surfaces, planted, watered, harvested, dug, cooked, lessons, shows, cleaned, worn), 'memory:<type>' (memories of that type), 'best:<game>' (mini-game best score), 'streak' (best care streak), 'treasures' (different treasures found). Join keys with + to add them.",
   "currency": {
     "name": "Coins",
     "ledgerSize": 30
@@ -17,7 +17,10 @@
     "favorite_pastime": 10,
     "personality": 15,
     "personality2": 10,
-    "streak": 15
+    "streak": 15,
+    "trick": 15,
+    "first_harvest": 10,
+    "first_show": 10
   },
   "daily": {
     "count": 3,
@@ -99,6 +102,57 @@
         "stat": "bought",
         "goal": 1,
         "reward": 5
+      },
+      {
+        "id": "water2",
+        "text": "Water 2 plants in the garden",
+        "stat": "watered",
+        "goal": 2,
+        "reward": 10
+      },
+      {
+        "id": "dig1",
+        "text": "Dig something up in the garden",
+        "stat": "dug",
+        "goal": 1,
+        "reward": 10
+      },
+      {
+        "id": "outside",
+        "text": "Play outside with {name}",
+        "stat": "player:outdoors",
+        "goal": 2,
+        "reward": 10
+      },
+      {
+        "id": "cook1",
+        "text": "Cook a meal together",
+        "stat": "cooked",
+        "goal": 1,
+        "reward": 15
+      },
+      {
+        "id": "lesson2",
+        "text": "Practise tricks twice",
+        "stat": "lessons",
+        "goal": 2,
+        "reward": 15
+      },
+      {
+        "id": "hello3",
+        "text": "Say hello to your other pets 3 times",
+        "stat": "hellos",
+        "goal": 3,
+        "reward": 10,
+        "family": true
+      },
+      {
+        "id": "swap1",
+        "text": "Spend time with another pet",
+        "stat": "switched",
+        "goal": 1,
+        "reward": 10,
+        "family": true
       }
     ]
   },
@@ -254,6 +308,182 @@
       "stat": "dailyAll",
       "goal": 5,
       "reward": 60
+    },
+    {
+      "id": "decorator",
+      "name": "Home Maker",
+      "text": "Place 5 new things in your home.",
+      "stat": "decorated",
+      "goal": 5,
+      "reward": 30
+    },
+    {
+      "id": "designer",
+      "name": "Interior Designer",
+      "text": "Place 20 new things in your home.",
+      "stat": "decorated",
+      "goal": 20,
+      "reward": 75
+    },
+    {
+      "id": "painter",
+      "name": "Fresh Paint",
+      "text": "Change a wallpaper or floor.",
+      "stat": "surfaces",
+      "goal": 1,
+      "reward": 15
+    },
+    {
+      "id": "green_paws",
+      "name": "Green Paws",
+      "text": "Pick 10 ripe plants in the garden.",
+      "stat": "harvested",
+      "goal": 10,
+      "reward": 50
+    },
+    {
+      "id": "digger",
+      "name": "Digger",
+      "text": "Dig up 15 spots in the garden.",
+      "stat": "dug",
+      "goal": 15,
+      "reward": 40
+    },
+    {
+      "id": "collector",
+      "name": "Collector",
+      "text": "Find 8 different treasures.",
+      "stat": "treasures",
+      "goal": 8,
+      "reward": 60
+    },
+    {
+      "id": "museum",
+      "name": "Museum Piece",
+      "text": "Find all 16 treasures.",
+      "stat": "treasures",
+      "goal": 16,
+      "reward": 200
+    },
+    {
+      "id": "home_cook",
+      "name": "Home Cook",
+      "text": "Cook 10 meals together.",
+      "stat": "cooked",
+      "goal": 10,
+      "reward": 50
+    },
+    {
+      "id": "good_pet",
+      "name": "Good Pet!",
+      "text": "Teach your pet its first trick.",
+      "stat": "memory:trick",
+      "goal": 1,
+      "reward": 25
+    },
+    {
+      "id": "star_pupil",
+      "name": "Star Pupil",
+      "text": "Teach your pet all 7 tricks.",
+      "stat": "tricks",
+      "goal": 7,
+      "reward": 120
+    },
+    {
+      "id": "fashion",
+      "name": "Dressed Up",
+      "text": "Try on 5 different accessories.",
+      "stat": "worn",
+      "goal": 5,
+      "reward": 40
+    },
+    {
+      "id": "spotless",
+      "name": "Spotless",
+      "text": "Clean up 20 muddy paw prints.",
+      "stat": "cleaned",
+      "goal": 20,
+      "reward": 30
+    },
+    {
+      "id": "catcher",
+      "name": "Safe Paws",
+      "text": "Score 50 in Ball Catch.",
+      "stat": "best:ball_catch",
+      "goal": 50,
+      "reward": 40
+    },
+    {
+      "id": "hunter",
+      "name": "Treasure Hunter",
+      "text": "Score 50 in Treasure Hunt.",
+      "stat": "best:treasure_hunt",
+      "goal": 50,
+      "reward": 40
+    },
+    {
+      "id": "friend",
+      "name": "New Friend",
+      "text": "Have two pets at home.",
+      "stat": "pets",
+      "goal": 2,
+      "reward": 30
+    },
+    {
+      "id": "full_house",
+      "name": "Full House",
+      "text": "Have 6 pets at home.",
+      "stat": "pets",
+      "goal": 6,
+      "reward": 120
+    },
+    {
+      "id": "good_company",
+      "name": "Good Company",
+      "text": "Your pets meet and play 20 times.",
+      "stat": "friends",
+      "goal": 20,
+      "reward": 50
+    },
+    {
+      "id": "hatcher",
+      "name": "Egg Expert",
+      "text": "Hatch 4 different creatures.",
+      "stat": "creatures",
+      "goal": 4,
+      "reward": 80
+    },
+    {
+      "id": "all_creatures",
+      "name": "All Creatures",
+      "text": "Hatch all 8 different creatures.",
+      "stat": "creatures",
+      "goal": 8,
+      "reward": 250
+    },
+    {
+      "id": "forms5",
+      "name": "Shape Shifter",
+      "text": "See 5 different grown-up forms.",
+      "stat": "forms",
+      "goal": 5,
+      "reward": 100
+    },
+    {
+      "id": "forms20",
+      "name": "Half the Book",
+      "text": "See 20 different grown-up forms.",
+      "stat": "forms",
+      "goal": 20,
+      "reward": 300
+    },
+    {
+      "id": "forms40",
+      "name": "The Whole Book",
+      "text": "See all 40 grown-up forms.",
+      "stat": "forms",
+      "goal": 40,
+      "reward": 1000
     }
   ]
 }

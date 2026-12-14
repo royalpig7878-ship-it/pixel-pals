@@ -18,7 +18,10 @@
         "toy_duck:play",
         "scratch_post:scratch",
         "squeaky_mouse",
-        "bubble_wand"
+        "bubble_wand",
+        "rocket_ride:ride",
+        "toy_piano:jam",
+        "stool_mushroom:rest"
       ]
     },
     "play_together": {
@@ -44,7 +47,10 @@
         "*:bedtime",
         "sofa_peach:rest",
         "flop",
-        "beanbag:rest"
+        "beanbag:rest",
+        "armchair_sea:rest",
+        "teepee:rest",
+        "garden_hammock:rest"
       ]
     },
     "tv": {
@@ -85,7 +91,9 @@
       "evolution": "clean",
       "actions": [
         "bathtub_claw:bathe",
-        "sink_mirror:brush"
+        "sink_mirror:brush",
+        "shower_stall:shower",
+        "towel_rack:dry"
       ]
     },
     "minigame": {
@@ -94,6 +102,53 @@
       "actions": [
         "minigame"
       ]
+    },
+    "outdoors": {
+      "label": "Playing outside",
+      "evolution": "explore",
+      "actions": [
+        "chase",
+        "forage",
+        "dig",
+        "tree_apple:shake",
+        "garden_pond:paddle",
+        "flower_patch:smell"
+      ]
+    },
+    "gardening": {
+      "label": "Gardening",
+      "evolution": "attention",
+      "actions": [
+        "garden_bed:garden"
+      ]
+    },
+    "cooking": {
+      "label": "Cooking together",
+      "evolution": "attention",
+      "actions": [
+        "counter_stove:cook"
+      ]
+    },
+    "tricks": {
+      "label": "Doing tricks",
+      "evolution": "play",
+      "actions": [
+        "trick_stage:train",
+        "trick_stage:show",
+        "showOff"
+      ]
+    },
+    "cleaning": {
+      "label": "Cleaning up",
+      "evolution": "clean",
+      "actions": [
+        "mop_bucket:mop"
+      ]
     }
+  },
+  "favoriteToy": {
+    "_doc": "After this many games with one toy (and more than with any other) it becomes the favourite toy; playing with it gives a little more happiness.",
+    "plays": 4,
+    "multiplier": 1.2
   }
 }

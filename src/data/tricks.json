@@ -1,0 +1,179 @@
+{
+  "_doc": "Tricks learned on the show stage (action \"train\"). A lesson adds lessonXp x mood factors; at learnAt the trick is learned and the pet also does it on its own. steps: {anim,ms} {once} {spin} {lift,ms} {roll,ms} {flip,lift,ms} {squash,ms} {emote} {fx,count}.",
+  "learnAt": 100,
+  "lessonXp": 22,
+  "lessonsPerDay": 8,
+  "needs": {
+    "happiness": 3,
+    "energy": -5,
+    "affection": 2
+  },
+  "personality": {
+    "curious": 1.2,
+    "playful": 1.15,
+    "energetic": 1.15,
+    "affectionate": 1.1,
+    "lazy": 0.8,
+    "independent": 0.85,
+    "shy": 0.95,
+    "mischievous": 1
+  },
+  "show": {
+    "coinsPerTrick": 4,
+    "maxCoins": 28,
+    "needs": {
+      "happiness": 8,
+      "affection": 5,
+      "energy": -6
+    }
+  },
+  "tricks": {
+    "sit": {
+      "name": "Sit",
+      "order": 1,
+      "description": "Sit down nicely and stay.",
+      "steps": [
+        {
+          "anim": "sit",
+          "ms": 1300
+        },
+        {
+          "emote": "note"
+        }
+      ]
+    },
+    "spin": {
+      "name": "Spin",
+      "order": 2,
+      "description": "Turn round and round on the spot.",
+      "steps": [
+        {
+          "spin": 6
+        },
+        {
+          "emote": "sparkle"
+        }
+      ]
+    },
+    "high_jump": {
+      "name": "High Jump",
+      "order": 3,
+      "description": "Leap as high as those legs allow.",
+      "steps": [
+        {
+          "squash": 0.8,
+          "ms": 220
+        },
+        {
+          "lift": 38,
+          "ms": 620
+        },
+        {
+          "fx": "dust",
+          "count": 3
+        },
+        {
+          "emote": "exclaim"
+        }
+      ]
+    },
+    "roll_over": {
+      "name": "Roll Over",
+      "order": 4,
+      "description": "All the way over and up again.",
+      "steps": [
+        {
+          "squash": 0.85,
+          "ms": 200
+        },
+        {
+          "roll": 1,
+          "ms": 700
+        },
+        {
+          "fx": "dust",
+          "count": 2
+        },
+        {
+          "emote": "note"
+        }
+      ]
+    },
+    "play_dead": {
+      "name": "Play Dead",
+      "order": 5,
+      "description": "Very dramatic. Deserves a prize.",
+      "steps": [
+        {
+          "emote": "exclaim"
+        },
+        {
+          "once": "look"
+        },
+        {
+          "anim": "sleep",
+          "ms": 1500
+        },
+        {
+          "once": "happy"
+        }
+      ]
+    },
+    "dance": {
+      "name": "Dance",
+      "order": 6,
+      "description": "Hop, twist, hop and bow.",
+      "steps": [
+        {
+          "fx": "note",
+          "count": 2
+        },
+        {
+          "anim": "dance",
+          "ms": 1500
+        },
+        {
+          "spin": 2
+        },
+        {
+          "fx": "note",
+          "count": 2
+        },
+        {
+          "anim": "dance",
+          "ms": 1500
+        },
+        {
+          "once": "happy"
+        }
+      ]
+    },
+    "backflip": {
+      "name": "Backflip",
+      "order": 7,
+      "requires": [
+        "high_jump",
+        "roll_over"
+      ],
+      "description": "The big finish!",
+      "steps": [
+        {
+          "squash": 0.75,
+          "ms": 260
+        },
+        {
+          "flip": -1,
+          "lift": 42,
+          "ms": 760
+        },
+        {
+          "fx": "star",
+          "count": 5
+        },
+        {
+          "emote": "heart"
+        }
+      ]
+    }
+  }
+}

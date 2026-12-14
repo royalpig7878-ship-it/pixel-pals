@@ -26,6 +26,16 @@
       "order": 6
     }
   },
+  "growth": {
+    "_doc": "Good food helps the pet grow: a finished meal brings the next life stage forward by the best matching tag, up to dailyMaxMinutes a day. Birthdays still follow real time.",
+    "minutes": {
+      "healthy": 10,
+      "hearty": 10,
+      "cooked": 15,
+      "golden": 30
+    },
+    "dailyMaxMinutes": 90
+  },
   "icons": {
     "url": "assets/ui/food.png",
     "frameWidth": 16,
@@ -327,6 +337,196 @@
         "healthy"
       ],
       "description": "Every bite tastes different."
+    },
+    "strawberry": {
+      "name": "Strawberry",
+      "category": "fruit",
+      "icon": 24,
+      "effects": {
+        "hunger": 9,
+        "happiness": 5,
+        "health": 2
+      },
+      "tags": [
+        "healthy",
+        "sweet_natural"
+      ],
+      "description": "Sun-warmed and juicy. Grown in the garden."
+    },
+    "tomato": {
+      "name": "Tomato",
+      "category": "vegetable",
+      "icon": 25,
+      "effects": {
+        "hunger": 12,
+        "happiness": 2,
+        "health": 4
+      },
+      "tags": [
+        "healthy"
+      ],
+      "description": "Plump and red. Grown in the garden."
+    },
+    "pumpkin": {
+      "name": "Pumpkin",
+      "category": "vegetable",
+      "icon": 26,
+      "effects": {
+        "hunger": 24,
+        "happiness": 2,
+        "health": 5
+      },
+      "tags": [
+        "healthy",
+        "hearty"
+      ],
+      "description": "Big, round and filling. Grown in the garden."
+    },
+    "moon_berry": {
+      "name": "Moon Berry",
+      "category": "rare",
+      "icon": 27,
+      "effects": {
+        "hunger": 10,
+        "happiness": 12,
+        "energy": 8,
+        "health": 4
+      },
+      "tags": [
+        "rare",
+        "strange"
+      ],
+      "description": "It glows a little. From a moonflower that bloomed."
+    },
+    "fruit_salad": {
+      "name": "Fruit Salad",
+      "category": "meal",
+      "icon": 28,
+      "effects": {
+        "hunger": 28,
+        "happiness": 9,
+        "health": 6
+      },
+      "tags": [
+        "healthy",
+        "cooked"
+      ],
+      "cooked": true,
+      "description": "A bowl of fresh fruit you made together."
+    },
+    "veggie_soup": {
+      "name": "Veggie Soup",
+      "category": "meal",
+      "icon": 29,
+      "effects": {
+        "hunger": 38,
+        "happiness": 5,
+        "health": 8
+      },
+      "tags": [
+        "healthy",
+        "cozy",
+        "cooked"
+      ],
+      "cooked": true,
+      "description": "Warm soup for a chilly day."
+    },
+    "berry_pancakes": {
+      "name": "Berry Pancakes",
+      "category": "meal",
+      "icon": 30,
+      "effects": {
+        "hunger": 36,
+        "happiness": 12,
+        "energy": 5
+      },
+      "tags": [
+        "cozy",
+        "cooked"
+      ],
+      "cooked": true,
+      "description": "A stack with strawberries on top."
+    },
+    "fish_curry": {
+      "name": "Fish Curry",
+      "category": "meal",
+      "icon": 31,
+      "effects": {
+        "hunger": 44,
+        "happiness": 7,
+        "energy": 8,
+        "health": 3
+      },
+      "tags": [
+        "hearty",
+        "spicy",
+        "cooked"
+      ],
+      "cooked": true,
+      "description": "Spicy, golden and very filling."
+    },
+    "pumpkin_pie": {
+      "name": "Pumpkin Pie",
+      "category": "meal",
+      "icon": 32,
+      "effects": {
+        "hunger": 34,
+        "happiness": 13,
+        "health": 2
+      },
+      "tags": [
+        "cozy",
+        "cooked"
+      ],
+      "cooked": true,
+      "description": "Smells like autumn."
+    },
+    "garden_pizza": {
+      "name": "Garden Pizza",
+      "category": "meal",
+      "icon": 33,
+      "effects": {
+        "hunger": 50,
+        "happiness": 11
+      },
+      "tags": [
+        "hearty",
+        "cooked"
+      ],
+      "cooked": true,
+      "description": "Homemade, with tomatoes from the garden."
+    },
+    "honey_toast": {
+      "name": "Honey Toast",
+      "category": "meal",
+      "icon": 34,
+      "effects": {
+        "hunger": 26,
+        "happiness": 14,
+        "energy": 8
+      },
+      "tags": [
+        "cozy",
+        "cooked"
+      ],
+      "cooked": true,
+      "description": "Crunchy, golden and dripping with honey."
+    },
+    "rainbow_cake": {
+      "name": "Rainbow Cake",
+      "category": "meal",
+      "icon": 35,
+      "effects": {
+        "hunger": 30,
+        "happiness": 20,
+        "affection": 4
+      },
+      "tags": [
+        "rare",
+        "cooked"
+      ],
+      "cooked": true,
+      "description": "Layers of joy. Worth every ingredient."
     }
   },
   "starterPantry": {

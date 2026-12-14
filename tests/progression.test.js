@@ -14,6 +14,8 @@ import shop from '../src/data/shop.json' with { type: 'json' };
 import progression from '../src/data/progression.json' with { type: 'json' };
 import minigames from '../src/data/minigames.json' with { type: 'json' };
 import assets from '../src/data/assets.json' with { type: 'json' };
+import furniture from '../src/data/furniture.json' with { type: 'json' };
+import surfaces from '../src/data/surfaces.json' with { type: 'json' };
 import { GameStateStore, MIGRATIONS } from '../src/core/GameState.js';
 import { resolveCreatures } from '../src/data/resolve.js';
 import { SaveSystem } from '../src/systems/SaveSystem.js';
@@ -25,6 +27,7 @@ import {
 import {
   cannotPlay, starsFor, gameRewards, recordGame, memoryBoard, memoryScore, weightedChoice,
 } from '../src/systems/MiniGameSystem.js';
+import { FOOD_ICON_ORDER } from '../tools/art/food.mjs';
 import { dayKey } from '../src/systems/TimeSystem.js';
 import { itemDef } from '../src/systems/InventorySystem.js';
 
@@ -35,7 +38,7 @@ class FakeStorage {
   removeItem(k) { this.m.delete(k); }
 }
 const resolved = resolveCreatures(creatures, animationSets, evolution);
-const content = { needs, creatures: resolved, personalities, eggs, food, items, evolution, preferences, shop, progression, minigames };
+const content = { needs, creatures: resolved, personalities, eggs, food, items, evolution, preferences, shop, progression, minigames, furniture, surfaces };
 const make = (storage = new FakeStorage(), version = 5) =>
   new GameStateStore().init({ saveSystem: new SaveSystem({ key: 'g', version, storage, migrations: MIGRATIONS }), content });
 const T0 = new Date(2026, 5, 1, 12).getTime(); // local noon: day keys are local
@@ -76,7 +79,7 @@ test('progression data is consistent', () => {
   for (const [id, g] of Object.entries(minigames.games)) {
     assert.equal(g.stars.length, 3, id);
     for (const drop of Object.keys(g.drops)) assert.ok(food.foods[drop], `${id}: unknown drop ${drop}`);
-    assert.ok(food.foods[Object.keys(food.foods)[g.icon]], `${id}: icon`);
+    assert.ok(FOOD_ICON_ORDER[g.icon], `${id}: icon`);
   }
   for (const [id, it] of Object.entries(items.items)) {
     if (it.category === 'toy') assert.ok(preferences.kinds.toys.actions.includes(id), `${id}: toy not counted as a pastime`);

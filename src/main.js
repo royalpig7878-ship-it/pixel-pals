@@ -1,19 +1,32 @@
 import Phaser from 'phaser';
 import { gameConfig } from './config/gameConfig.js';
-import { installIntegerScaling } from './config/scaling.js';
+import { installScaling } from './config/scaling.js';
+import { installBackdrop } from './config/backdrop.js';
 import { gameState, MIGRATIONS } from './core/GameState.js';
 import { SaveSystem } from './systems/SaveSystem.js';
 import { Data } from './data/index.js';
-import { SAVE_KEY, SAVE_VERSION } from './config/constants.js';
+import { SAVE_KEY, SAVE_VERSION, EVENTS } from './config/constants.js';
+import { setFrameLimit, installServiceWorker } from './config/device.js';
 import { DEBUG } from './config/debug.js';
 
 gameState.init({
   saveSystem: new SaveSystem({ key: SAVE_KEY, version: SAVE_VERSION, migrations: MIGRATIONS }),
-  content: { needs: Data.needs, creatures: Data.creatures, personalities: Data.personalities, eggs: Data.eggs, food: Data.food, items: Data.items, evolution: Data.evolution, preferences: Data.preferences, shop: Data.shop, progression: Data.progression, minigames: Data.minigames },
+  content: { needs: Data.needs, creatures: Data.creatures, personalities: Data.personalities, eggs: Data.eggs, food: Data.food, items: Data.items, evolution: Data.evolution, preferences: Data.preferences, shop: Data.shop, progression: Data.progression, minigames: Data.minigames, rooms: Data.rooms, furniture: Data.furniture, surfaces: Data.surfaces, garden: Data.garden, recipes: Data.recipes, tricks: Data.tricks, memories: Data.memories, family: Data.family },
 });
 
 const game = new Phaser.Game(gameConfig);
-installIntegerScaling(game, document.getElementById('game-container'));
+const container = document.getElementById('game-container');
+installScaling(game, container);
+installBackdrop(game, document.getElementById('backdrop'), container);
+
+const applyFrameLimit = () => setFrameLimit(game, gameState.settings.batterySaver);
+game.events.once(Phaser.Core.Events.READY, applyFrameLimit);
+gameState.events.on(EVENTS.SETTINGS_CHANGED, applyFrameLimit);
+
+installServiceWorker((apply) => {
+  gameState.applyUpdate = () => { flush(); apply(); };
+  gameState.events.emit(EVENTS.UPDATE_READY);
+});
 
 // Persist on tab hide / close so offline progression starts from an accurate timestamp.
 const flush = () => gameState.isLoaded && gameState.save();

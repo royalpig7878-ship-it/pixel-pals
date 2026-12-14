@@ -95,6 +95,20 @@ export function observeBehavior(record, personalities, behavior, cfg, now = Date
   return null;
 }
 
+/**
+ * Look into the crystal ball: always the next real step (the hint, then the trait, then the
+ * second trait). Same results as observeBehavior; null when there is nothing left to find out.
+ */
+export function revealClue(record, personalities, cfg, now = Date.now()) {
+  const trait = !record.revealed ? record.primary : !record.secondaryRevealed ? record.secondary : null;
+  const behavior = personalities[trait]?.signatures?.[0];
+  if (!behavior) return null;
+  record.lastClueAt = 0;
+  if (record.revealed) record.clues.secondary = cfg.secondaryRevealAt - 1;
+  else record.clues.primary = (record.hinted ? cfg.revealAt : cfg.hintAt) - 1;
+  return observeBehavior(record, personalities, behavior, cfg, now);
+}
+
 /** What the player currently knows, e.g. "???", '??? "Every soft surface is a bed."', "Lazy, a bit Shy". */
 export function personalityLabel(record, personalities) {
   const p = personalities[record.primary];

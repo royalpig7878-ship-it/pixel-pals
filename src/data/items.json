@@ -62,6 +62,212 @@
         "fx": "bubble"
       },
       "description": "Blow bubbles for your pet to chase and pop."
+    },
+    "carrot_seeds": {
+      "name": "Carrot Seeds",
+      "category": "seed",
+      "icon": 36,
+      "description": "Quick and easy. Great for a first harvest."
+    },
+    "strawberry_seeds": {
+      "name": "Strawberry Seeds",
+      "category": "seed",
+      "icon": 37,
+      "description": "Sweet berries for pancakes and fruit salad."
+    },
+    "tomato_seeds": {
+      "name": "Tomato Seeds",
+      "category": "seed",
+      "icon": 38,
+      "description": "Needs a stake and some patience."
+    },
+    "pumpkin_seeds": {
+      "name": "Pumpkin Seeds",
+      "category": "seed",
+      "icon": 39,
+      "description": "Slow, but one pumpkin makes a whole pie."
+    },
+    "moonflower_seeds": {
+      "name": "Moonflower Seeds",
+      "category": "seed",
+      "icon": 40,
+      "description": "Rare. Nobody quite knows what grows from it."
+    },
+    "party_hat": {
+      "name": "Party Hat",
+      "category": "accessory",
+      "icon": 57,
+      "slot": "head",
+      "frame": 0,
+      "durable": true,
+      "maxOwned": 1,
+      "description": "Every day can be a birthday."
+    },
+    "straw_hat": {
+      "name": "Straw Hat",
+      "category": "accessory",
+      "icon": 58,
+      "slot": "head",
+      "frame": 1,
+      "durable": true,
+      "maxOwned": 1,
+      "description": "Made for sunny days in the garden."
+    },
+    "beanie": {
+      "name": "Pompom Beanie",
+      "category": "accessory",
+      "icon": 59,
+      "slot": "head",
+      "frame": 2,
+      "durable": true,
+      "maxOwned": 1,
+      "description": "Soft, warm and a bit too big."
+    },
+    "wizard_hat": {
+      "name": "Wizard Hat",
+      "category": "accessory",
+      "icon": 60,
+      "slot": "head",
+      "frame": 3,
+      "durable": true,
+      "maxOwned": 1,
+      "description": "May or may not be magic."
+    },
+    "crown": {
+      "name": "Golden Crown",
+      "category": "accessory",
+      "icon": 61,
+      "slot": "head",
+      "frame": 4,
+      "durable": true,
+      "maxOwned": 1,
+      "description": "For the true ruler of the house."
+    },
+    "hair_ribbon": {
+      "name": "Big Ribbon",
+      "category": "accessory",
+      "icon": 62,
+      "slot": "head",
+      "frame": 5,
+      "durable": true,
+      "maxOwned": 1,
+      "description": "Tied with a lot of love."
+    },
+    "flower_crown": {
+      "name": "Flower Crown",
+      "category": "accessory",
+      "icon": 63,
+      "slot": "head",
+      "frame": 6,
+      "durable": true,
+      "maxOwned": 1,
+      "found": true,
+      "description": "Only found in the garden. It never wilts."
+    },
+    "round_glasses": {
+      "name": "Round Glasses",
+      "category": "accessory",
+      "icon": 64,
+      "slot": "face",
+      "frame": 7,
+      "durable": true,
+      "maxOwned": 1,
+      "description": "Instantly looks much smarter."
+    },
+    "sunglasses": {
+      "name": "Sunglasses",
+      "category": "accessory",
+      "icon": 65,
+      "slot": "face",
+      "frame": 8,
+      "durable": true,
+      "maxOwned": 1,
+      "description": "Too cool for a bath."
+    },
+    "star_shades": {
+      "name": "Star Shades",
+      "category": "accessory",
+      "icon": 66,
+      "slot": "face",
+      "frame": 9,
+      "durable": true,
+      "maxOwned": 1,
+      "description": "For big performances."
+    },
+    "cozy_scarf": {
+      "name": "Cozy Scarf",
+      "category": "accessory",
+      "icon": 67,
+      "slot": "neck",
+      "frame": 10,
+      "durable": true,
+      "maxOwned": 1,
+      "description": "Hand-knitted and extra long."
+    },
+    "bell_collar": {
+      "name": "Bell Collar",
+      "category": "accessory",
+      "icon": 68,
+      "slot": "neck",
+      "frame": 11,
+      "durable": true,
+      "maxOwned": 1,
+      "description": "Jingles with every step."
+    },
+    "bow_tie": {
+      "name": "Bow Tie",
+      "category": "accessory",
+      "icon": 69,
+      "slot": "neck",
+      "frame": 12,
+      "durable": true,
+      "maxOwned": 1,
+      "description": "Dressed for a fancy dinner."
+    },
+    "flower_lei": {
+      "name": "Flower Lei",
+      "category": "accessory",
+      "icon": 70,
+      "slot": "neck",
+      "frame": 13,
+      "durable": true,
+      "maxOwned": 1,
+      "description": "A holiday around the neck."
+    },
+    "treasure_map": {
+      "name": "Treasure Map",
+      "category": "special",
+      "icon": 71,
+      "usable": true,
+      "use": "map",
+      "description": "Marks new places to dig in the garden."
+    },
+    "plant_food": {
+      "name": "Magic Plant Food",
+      "category": "special",
+      "icon": 72,
+      "usable": true,
+      "use": "grow",
+      "description": "Everything in the vegetable bed is ripe at once."
+    },
+    "crystal_ball": {
+      "name": "Crystal Ball",
+      "category": "special",
+      "icon": 73,
+      "usable": true,
+      "use": "clue",
+      "description": "Look inside for a clue about a personality."
+    }
+  },
+  "slots": {
+    "head": {
+      "label": "Head"
+    },
+    "face": {
+      "label": "Face"
+    },
+    "neck": {
+      "label": "Neck"
     }
   }
 }

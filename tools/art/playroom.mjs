@@ -320,7 +320,30 @@ export function buildGameProps() {
     c.outline(INK);
     return c;
   };
-  return sheet([[berry(false), berry(true), pebble(), star(), block()]], 16, 16);
+  const ball = (P, stripe) => {
+    const c = new PixelCanvas(16, 16);
+    c.circle(8, 8, 6, P.base);
+    c.ellipse(8, 8, 6, 6, P.shade, (nx, ny) => nx + ny > 0.75);
+    if (stripe) { c.ellipse(8, 8, 2.2, 6, stripe); c.ellipse(13, 8, 2, 5, SKY.base, (nx, ny, d, x, y) => (x - 7.5) ** 2 + (y - 7.5) ** 2 < 34); }
+    else c.hline(2, 13, 8, WHITE);
+    c.set(5, 5, P.hi); c.set(6, 4, WHITE); c.set(5, 4, P.hi);
+    c.outline(INK);
+    return c;
+  };
+  const chest = () => {
+    const c = new PixelCanvas(16, 16);
+    c.rect(1, 7, 14, 8, WOOD.mid); c.ellipse(8, 7.5, 7, 5, WOOD.light, (nx, ny) => ny < 0);
+    c.hline(1, 14, 7, GOLD.base); c.vline(3, 3, 14, GOLD.base); c.vline(12, 3, 14, GOLD.base); c.rect(7, 6, 2, 4, GOLD.hi);
+    c.outline(INK);
+    return c;
+  };
+  const coins = () => {
+    const c = new PixelCanvas(16, 16);
+    for (const [x, y] of [[5, 12], [11, 12], [8, 10], [6, 7.5], [10, 7.5]]) { c.ellipse(x, y, 3.4, 2, GOLD.shade); c.ellipse(x, y - 0.8, 3.2, 1.7, GOLD.base); c.set(x - 1, y - 1, GOLD.hi); }
+    c.outline(INK);
+    return c;
+  };
+  return sheet([[berry(false), berry(true), pebble(), star(), block(), ball(RED), ball(GOLD), ball({ hi: WHITE, base: CREAM.base, shade: CREAM.shade }, ROSE.base), chest(), coins()]], 16, 16);
 }
-export const GAME_PROP_ORDER = ['berry', 'golden', 'pebble', 'star', 'block'];
+export const GAME_PROP_ORDER = ['berry', 'golden', 'pebble', 'star', 'block', 'ball', 'ball_gold', 'ball_beach', 'chest', 'coins'];
 

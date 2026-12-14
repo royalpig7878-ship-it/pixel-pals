@@ -1,23 +1,38 @@
 import Phaser from 'phaser';
 import { DEPTH, GAME_WIDTH, GAME_HEIGHT } from '../config/constants.js';
 import { Furniture } from '../entities/Furniture.js';
+import { GardenView } from '../entities/GardenView.js';
 import { registerStripAnimation, registerFrameAnimation } from './AnimationSystem.js';
 import { frameIndex } from '../data/index.js';
+import { createGrid, nearestCell, findPath } from './Pathfinder.js';
+
+const BEAM_DX = -34; // sunbeam position relative to its window
+const BEAM_Y = 116;
 
 /**
- * Builds a room from src/data/rooms.json: tiled surfaces (so wallpaper and flooring can be
- * swapped later), furniture, lighting and ambience. Rooms are built inside the single
+ * Builds a room as the player arranged it (GameState.rooms): tiled surfaces, furniture,
+ * lighting and ambience. Rooms are built inside the single
  * HomeScene and torn down on transition; the pet is NOT part of a room and survives
  * every rebuild.
  */
 export class RoomSystem {
-  constructor(scene, content) {
+  /** getRooms returns the current house (rooms.json plus the saved layouts). */
+  constructor(scene, furnitureDefs, getRooms) {
     this.scene = scene;
-    this.rooms = content.rooms;
-    this.furnitureDefs = content.furniture;
+    this.getRooms = getRooms;
+    this.furnitureDefs = furnitureDefs;
     this.objects = [];
     this.furniture = [];
+    this.obstacles = []; // other things in the way (the nest): rectangles
     this.current = null;
+  }
+
+  get rooms() { return this.getRooms(); }
+
+  /** Build the current room again after its layout changed. */
+  rebuild() {
+    const { id, state } = this.current;
+    return this.build(id, state);
   }
 
   build(roomId, roomState) {
@@ -30,7 +45,9 @@ export class RoomSystem {
     const strip = (tex, top, height, depth) =>
       add(this.scene.add.tileSprite(0, top, GAME_WIDTH, height, tex).setOrigin(0, 0).setDepth(depth));
 
-    strip(s.wallpaper.texture, s.wallpaper.top, s.wallpaper.bottom - s.wallpaper.top, DEPTH.WALL);
+    // outdoors there is sky behind a fence instead of a papered wall
+    if (s.sky) this.sky = add(this.scene.add.image(0, 0, s.sky.day).setOrigin(0, 0).setDepth(DEPTH.WALL));
+    if (s.wallpaper) strip(s.wallpaper.texture, s.wallpaper.top, s.wallpaper.bottom - s.wallpaper.top, DEPTH.WALL);
     if (s.wainscot) strip(s.wainscot.texture, s.wainscot.top, s.wainscot.bottom - s.wainscot.top, DEPTH.WALL + 1);
     if (s.molding) strip(s.molding.texture, s.molding.top, this.scene.textures.get(s.molding.texture).source[0].height, DEPTH.WALL + 2);
     strip(s.floor.texture, s.floor.top, s.floor.bottom - s.floor.top, DEPTH.WALL);
@@ -49,34 +66,58 @@ export class RoomSystem {
       this.furniture.push(new Furniture(this.scene, placement, fdef, saved[placement.uid]));
     }
 
+    this.refreshGrid();
+    for (const f of this.furniture) {
+      // a toy that ended up under newly placed furniture rolls out in front of it
+      if (!f.def.movable || !this.isBlocked(f.x, f.y)) continue;
+      const p = this.clampToWalkable(f.x, f.y);
+      f.moveTo(p.x, p.y);
+    }
     this.buildLighting(def);
-    this.buildAmbience(def);
+    this.buildAmbience();
+    this.refreshPrints();
+    if (def.outdoor) this.garden = new GardenView(this.scene, this);
     return this.current;
   }
 
-  /** Room-specific atmosphere: steam over the stove, steam from a running bath... */
-  buildAmbience(def) {
-    const steam = def.ambient?.steam;
-    this.steam = null;
-    if (!steam) return;
-    const anchor = steam.furniture ? this.byUid(steam.furniture) : null;
-    const x = anchor ? anchor.x : steam.x;
-    const y = anchor ? anchor.y - anchor.sprite.height + 10 : steam.y;
-    const spread = anchor ? anchor.sprite.width / 2 - 8 : 6;
-    this.steam = this.scene.add.particles(0, 0, 'fx', {
-      frame: frameIndex('fx', 'steam'),
-      x: { min: x - spread, max: x + spread },
-      y,
-      lifespan: { min: 1600, max: 2400 },
-      speedX: { min: -4, max: 4 },
-      speedY: { min: -14, max: -8 },
-      scale: { start: 0.8, end: 1.6 },
-      alpha: { start: anchor ? 0.8 : 0.6, end: 0 },
-      frequency: anchor ? 160 : 520,
-      emitting: !steam.whileActive,
-    }).setDepth(DEPTH.LIGHT_BEAM + 2);
-    this.steamAnchor = steam.whileActive ? anchor : null;
-    this.objects.push(this.steam);
+  /**
+   * Things that always move a little: steam over the stove, a dripping tap, falling leaves...
+   * (furniture.json "ambientFx": fx, offset, spread, every, and how it moves: fall | drift | rise |
+   * twinkle, default rising steam; whileActive = only while the piece is in use)
+   */
+  buildAmbience() {
+    this.ambientFx = [];
+    for (const f of this.furniture) {
+      for (const cfg of f.def.ambientFx ?? []) {
+        const x = f.x + cfg.offset[0];
+        const motion = cfg.fall ? { lifespan: 420, speedY: 10, gravityY: 170, alpha: 1 }
+          : cfg.drift ? { lifespan: { min: 3000, max: 4200 }, speedX: { min: -9, max: 3 }, speedY: { min: 9, max: 15 }, alpha: { values: [0, 1, 1, 0], interpolation: 'linear' } }
+          : cfg.rise ? { lifespan: { min: 900, max: 1500 }, speedX: { min: -5, max: 5 }, speedY: { min: -14, max: -9 }, alpha: { start: 0.9, end: 0 } }
+          : cfg.twinkle ? { lifespan: 700, alpha: { values: [0, 1, 0], interpolation: 'linear' } }
+          : { lifespan: { min: 1600, max: 2400 }, speedX: { min: -4, max: 4 }, speedY: { min: -14, max: -8 }, scale: { start: 0.8, end: 1.6 }, alpha: { start: cfg.whileActive ? 0.8 : 0.6, end: 0 } };
+        const emitter = this.scene.add.particles(0, 0, 'fx', {
+          frame: frameIndex('fx', cfg.fx ?? 'steam'),
+          x: { min: x - cfg.spread, max: x + cfg.spread },
+          y: f.y + cfg.offset[1],
+          frequency: cfg.every ?? (cfg.whileActive ? 160 : 520),
+          emitting: !cfg.whileActive,
+          ...motion,
+        }).setDepth(cfg.fx === 'steam' ? DEPTH.LIGHT_BEAM + 2 : f.sprite.depth + 0.3);
+        this.ambientFx.push({ furniture: f, emitter, whileActive: !!cfg.whileActive });
+        this.objects.push(emitter);
+      }
+    }
+  }
+
+  /** Muddy paw prints on the floor (roomState.prints); tapping one wipes it away. */
+  refreshPrints() {
+    for (const p of this.prints ?? []) p.destroy();
+    this.prints = (this.current.state.prints ?? []).map((p, i) => {
+      const img = this.scene.add.image(p.x, p.y, 'mud_print').setDepth(DEPTH.FLOOR_DECAL + 1).setFlipX(p.flip);
+      img.setInteractive(new Phaser.Geom.Rectangle(-5, -5, img.width + 10, img.height + 10), Phaser.Geom.Rectangle.Contains);
+      img.input.cursor = 'pointer';
+      return img.setData('kind', 'print').setData('index', i);
+    });
   }
 
   byUid(uid) {
@@ -99,18 +140,20 @@ export class RoomSystem {
     f.active = active;
     if (state) f.setState(state);
     for (const g of this.glows) if (g.furniture === f && g.whenActive) g.glow.setVisible(active);
-    if (this.steamAnchor === f) this.steam.emitting = active;
+    for (const s of this.ambientFx) if (s.furniture === f && s.whileActive) s.emitter.emitting = active;
   }
 
   buildLighting(def) {
     const L = def.lighting ?? {};
     this.overlay = this.scene.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x000000, 0).setOrigin(0, 0).setDepth(DEPTH.LIGHTING);
     this.objects.push(this.overlay);
-    if (L.lightBeam) {
-      this.beam = this.scene.add.image(L.lightBeam.x, L.lightBeam.y, 'light_beam').setOrigin(0, 0).setDepth(DEPTH.LIGHT_BEAM);
+    // the sunbeam falls from the first real window, wherever the player hung it
+    const window = this.furniture.find((f) => f.def.category === 'window' && f.def.sunbeam !== false);
+    if (L.lightBeam && window) {
+      const b = { x: window.x + BEAM_DX, y: BEAM_Y };
+      this.beam = this.scene.add.image(b.x, b.y, 'light_beam').setOrigin(0, 0).setDepth(DEPTH.LIGHT_BEAM);
       this.objects.push(this.beam);
       if (def.ambient?.dustMotes) {
-        const b = L.lightBeam;
         this.motes = this.scene.add.particles(0, 0, 'mote', {
           x: { min: b.x + 30, max: b.x + 110 },
           y: { min: b.y + 10, max: b.y + 100 },
@@ -138,6 +181,11 @@ export class RoomSystem {
     }
   }
 
+  /** Keep a lamp's glow on the lamp while it is being dragged (decorate mode). */
+  syncGlow(f) {
+    for (const g of this.glows) if (g.furniture === f) g.glow.setPosition(f.x + f.def.light.offset[0], f.y + f.def.light.offset[1]);
+  }
+
   /** Apply the time-of-day look. phase: morning | day | evening | night */
   applyLighting(phase, { lampOn = true } = {}) {
     const L = this.current.def.lighting ?? {};
@@ -148,6 +196,8 @@ export class RoomSystem {
     this.motes?.setVisible(beamOn);
     if (this.motes) this.motes.emitting = beamOn;
 
+    this.sky?.setTexture(this.current.def.surfaces.sky[phase === 'night' ? 'night' : phase === 'evening' ? 'sunset' : 'day']);
+    this.garden?.setPhase(phase);
     const windowFrame = phase === 'night' ? 'night' : phase === 'evening' ? 'sunset' : 'day';
     const dark = phase === 'night' || phase === 'evening';
     for (const f of this.furniture) {
@@ -157,10 +207,12 @@ export class RoomSystem {
     for (const { glow, whenActive, furniture } of this.glows) {
       if (whenActive) {
         glow.setVisible(furniture.active);
-        glow.setAlpha(dark ? 1 : 0.5);
+        glow.setAlpha((dark ? 1 : 0.5) * (furniture.def.light.strength ?? 1));
       } else {
         glow.setVisible(lampOn);
-        glow.setAlpha(dark ? 1 : 0.25);
+        // (a bright evening sky needs less of it)
+        const strength = (furniture.def.light.strength ?? 1) * (this.garden && phase !== 'night' ? 0.6 : 1);
+        glow.setAlpha((dark ? 1 : 0.25) * strength);
       }
     }
   }
@@ -171,7 +223,13 @@ export class RoomSystem {
   }
 
   get footprints() {
-    return this.furniture.map((f) => f.footprint).filter(Boolean);
+    return [...this.furniture.map((f) => f.footprint).filter(Boolean), ...this.obstacles];
+  }
+
+  /** Something that is no furniture stands in the room: everybody walks around it. */
+  setObstacles(rects) {
+    this.obstacles = rects;
+    this.refreshGrid();
   }
 
   isBlocked(x, y) {
@@ -182,8 +240,13 @@ export class RoomSystem {
     const w = this.walkable;
     let cx = Phaser.Math.Clamp(x, w.x1, w.x2);
     let cy = Phaser.Math.Clamp(y, w.y1, w.y2);
-    // push points out of furniture footprints toward the front of the room
+    // push points out of furniture footprints toward the front of the room...
     for (const r of this.footprints) if (r.contains(cx, cy)) cy = Math.min(w.y2, r.bottom + 3);
+    // ...or, when something else stands there, to the nearest free spot
+    if (this.isBlocked(cx, cy)) {
+      const cell = nearestCell(this.grid, cx, cy);
+      if (cell >= 0) ({ x: cx, y: cy } = this.grid.point(cell));
+    }
     return { x: Math.round(cx), y: Math.round(cy) };
   }
 
@@ -198,22 +261,14 @@ export class RoomSystem {
     return this.clampToWalkable(this.current.def.spawn[0], this.current.def.spawn[1]);
   }
 
-  /**
-   * Straight line if clear; otherwise detour in front of the blocking furniture.
-   * (Good enough for single-row furniture against the back wall; a grid/A* planner
-   * is planned for Phase 7 when players can place furniture freely.)
-   */
+  /** The path-finding grid is rebuilt whenever solid furniture appears, moves or goes away. */
+  refreshGrid() {
+    this.grid = createGrid(this.walkable, this.footprints.map((r) => ({ x: r.x, y: r.y, w: r.width, h: r.height })));
+  }
+
+  /** Waypoints around the furniture: a straight line if clear, else A* on the room grid (ADR-27). */
   findPath(from, to) {
-    const dest = this.clampToWalkable(to.x, to.y);
-    const line = new Phaser.Geom.Line(from.x, from.y, dest.x, dest.y);
-    const blockers = this.footprints.filter((r) => Phaser.Geom.Intersects.LineToRectangle(line, r));
-    if (!blockers.length) return [dest];
-    const frontY = Math.min(this.walkable.y2, Math.max(...blockers.map((r) => r.bottom)) + 4);
-    const path = [];
-    if (from.y < frontY) path.push({ x: from.x, y: frontY });
-    path.push({ x: dest.x, y: Math.max(dest.y, frontY) });
-    if (dest.y < frontY) path.push(dest);
-    return path;
+    return findPath(this.grid, from, this.clampToWalkable(to.x, to.y));
   }
 
   furnitureWith(action) {
@@ -227,10 +282,16 @@ export class RoomSystem {
   destroy() {
     for (const f of this.furniture) f.destroy();
     for (const o of this.objects) o.destroy();
+    for (const p of this.prints ?? []) p.destroy();
+    this.garden?.destroy();
+    this.prints = [];
+    this.garden = this.sky = null;
     this.furniture = [];
+    this.obstacles = [];
     this.objects = [];
     this.glows = [];
-    this.beam = this.motes = this.overlay = this.steam = this.steamAnchor = null;
+    this.ambientFx = [];
+    this.beam = this.motes = this.overlay = null;
     this.current = null;
   }
 }

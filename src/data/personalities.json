@@ -35,10 +35,20 @@
       "toys": 1.4,
       "play_together": 1.5,
       "nap": 0.8,
-      "tv": 0.9
+      "tv": 0.9,
+      "outdoors": 1.3,
+      "tricks": 1.2
     },
     "needRates": {
       "happiness": 1.1
+    },
+    "idleHabits": {
+      "idle": 2,
+      "sit": 1,
+      "pounce": 2,
+      "dance": 1.5,
+      "wave": 1,
+      "groom": 0.5
     }
   },
   "lazy": {
@@ -77,11 +87,20 @@
       "nap": 1.5,
       "tv": 1.4,
       "play_together": 0.7,
-      "toys": 0.8
+      "toys": 0.8,
+      "outdoors": 0.8,
+      "tricks": 0.8,
+      "cleaning": 0.6
     },
     "needRates": {
       "energy": 0.85,
       "hunger": 1.05
+    },
+    "idleHabits": {
+      "idle": 1.5,
+      "sit": 4,
+      "stretch": 2.5,
+      "groom": 1.5
     }
   },
   "curious": {
@@ -119,10 +138,20 @@
     "likes": {
       "investigate": 1.5,
       "window_watch": 1.4,
-      "tv": 1.2
+      "tv": 1.2,
+      "outdoors": 1.4,
+      "gardening": 1.2,
+      "cooking": 1.2
     },
     "needRates": {
       "happiness": 1.05
+    },
+    "idleHabits": {
+      "idle": 2,
+      "look": 3,
+      "sit": 2,
+      "groom": 0.5,
+      "stretch": 0.5
     }
   },
   "affectionate": {
@@ -159,10 +188,19 @@
     ],
     "likes": {
       "seek_attention": 1.6,
-      "play_together": 1.4
+      "play_together": 1.4,
+      "cooking": 1.3,
+      "gardening": 1.2
     },
     "needRates": {
       "affection": 1.3
+    },
+    "idleHabits": {
+      "idle": 2,
+      "sit": 2.5,
+      "wave": 2.5,
+      "groom": 1,
+      "dance": 0.5
     }
   },
   "mischievous": {
@@ -200,10 +238,19 @@
     "likes": {
       "mischief": 1.6,
       "toys": 1.2,
-      "bath": 0.7
+      "bath": 0.7,
+      "outdoors": 1.2,
+      "cleaning": 0.6
     },
     "needRates": {
       "hygiene": 1.1
+    },
+    "idleHabits": {
+      "idle": 2,
+      "pounce": 2,
+      "look": 1.5,
+      "sit": 1,
+      "dance": 0.7
     }
   },
   "independent": {
@@ -241,10 +288,18 @@
     "likes": {
       "window_watch": 1.5,
       "investigate": 1.2,
-      "seek_attention": 0.7
+      "seek_attention": 0.7,
+      "outdoors": 1.4,
+      "tricks": 0.8
     },
     "needRates": {
       "affection": 0.6
+    },
+    "idleHabits": {
+      "idle": 1.5,
+      "groom": 3.5,
+      "sit": 2.5,
+      "stretch": 1.5
     }
   },
   "shy": {
@@ -281,9 +336,17 @@
     "likes": {
       "tv": 1.4,
       "nap": 1.2,
-      "play_together": 0.8
+      "play_together": 0.8,
+      "gardening": 1.4,
+      "tricks": 0.8
     },
-    "needRates": {}
+    "needRates": {},
+    "idleHabits": {
+      "idle": 2,
+      "sit": 2.5,
+      "groom": 2,
+      "look": 1.5
+    }
   },
   "energetic": {
     "name": "Energetic",
@@ -320,11 +383,20 @@
       "play_together": 1.5,
       "play_ball": 1.3,
       "tv": 0.6,
-      "nap": 0.7
+      "nap": 0.7,
+      "outdoors": 1.4,
+      "tricks": 1.4
     },
     "needRates": {
       "energy": 1.2,
       "hunger": 1.1
+    },
+    "idleHabits": {
+      "idle": 1,
+      "dance": 2.5,
+      "stretch": 1.5,
+      "pounce": 2,
+      "wave": 0.7
     }
   }
 }

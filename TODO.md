@@ -27,8 +27,8 @@ Legend: [x] done · [ ] to do · (P) placeholder that must not become permanent
 
 ## Phase 2 follow-ups (small, pick up when convenient)
 - [ ] Odds disclosure screen ("possible creatures" list with silhouettes) on egg selection
-- [ ] Keep the same egg offer until one is chosen (store it in the save)
-- [ ] Digits row / page on the on-screen keyboard
+- [x] Keep the same egg offer (it stays the same all day, see the pet family)
+- [x] Digits row on the on-screen keyboard (Phase 8)
 - [ ] Re-check rapid keyboard input on real devices (see DEVELOPMENT.md known issues)
 
 ## Phase 3 – Home environments ✅ (2026-12-10)
@@ -43,10 +43,10 @@ Legend: [x] done · [ ] to do · (P) placeholder that must not become permanent
 
 ## Phase 3 follow-ups
 - [x] Playroom (Phase 6)
-- [ ] Garden (rooms.json + door; brief lists it)
+- [x] Garden (see "Completing Phases 1-7")
 - [x] Autonomous room changes (hungry → kitchen request, exhausted → bed) (Phase 4)
-- [ ] Bathroom/kitchen-specific idle behaviours (splashing the duck, sniffing the fridge)
-- [ ] Shower and outfit-changing (wardrobe) interactions (Phase 4 / Phase 7)
+- [x] Bathroom/kitchen-specific idle behaviours (splashing the duck, sniffing the fridge) (Phase 8)
+- [x] Shower, wardrobe and wearable accessories (see "Completing Phases 1-7")
 - [x] Door sounds (footsteps still to do)
 
 ## Phase 4 – Gameplay systems ✅ (2026-12-11)
@@ -60,7 +60,7 @@ Legend: [x] done · [ ] to do · (P) placeholder that must not become permanent
 - [x] Save v3 migration; 70 unit tests; browser test pass
 
 ## Phase 4 follow-ups
-- [ ] Shower / soap options and a "brush" tie-in to a dental need (brief: "Showering. Brushing. Cleaning.")
+- [x] Showering, brushing, cleaning (see "Completing Phases 1-7")
 - [x] Inventory screen outside feeding (Phase 6 bag)
 - [x] Medicine restock (Phase 6 shop)
 - [ ] Feeding by dragging food onto the pet (alternative to the bowl)
@@ -77,10 +77,11 @@ Legend: [x] done · [ ] to do · (P) placeholder that must not become permanent
 - [x] Save v4 migration; 89 unit tests; browser test pass
 
 ## Phase 5 follow-ups
-- [ ] Rename pet (reuse NamingScene) and a "family tree / origin" entry in the journal
+- [x] Rename pet (Phase 8)
+- [ ] "Family tree / origin" entry in the journal
 - [ ] Balance pass on stage ages and evolution weights after multi-day play
 - [ ] Distinct silhouettes per evolution form (final art)
-- [ ] Sound-reaction startles tied to real sound effects (Phase 8 audio)
+- [x] Sound-reaction startles tied to real sound effects (Phase 8)
 - [ ] Personality-specific furniture reactions for more objects (wardrobe, bath)
 
 ## Phase 6 – Progression ✅ (2026-12-11)
@@ -93,27 +94,62 @@ Legend: [x] done · [ ] to do · (P) placeholder that must not become permanent
 - [x] Save v5 migration; 105 unit tests; browser test pass
 
 ## Phase 6 follow-ups
-- [ ] Ball Catching and Treasure Hunt mini-games (brief's other ideas; Treasure Hunt fits the garden)
+- [x] Ball Catch and Treasure Hunt mini-games (see "Completing Phases 1-7")
 - [ ] Balance pass on prices, coin rates and star thresholds after real play
-- [ ] Shop sections for furniture, wallpaper, flooring, decorations, accessories (Phase 7)
+- [x] Shop sections for furniture, wallpaper, flooring, decorations (Phase 7)
 - [ ] "Special events" calendar (seasonal days with bonus coins / shop items)
 - [x] Mini-game sounds and music (added early, see Phase 8)
 - [ ] Coin ledger view (recent earnings) in the journal
 
-## Phase 7 – Customization
-- [ ] Furniture placement mode with drag-and-drop, move/remove, save layouts
-- [ ] Wallpaper/flooring swapping (surfaces are already tile textures)
-- [ ] Grid/A* path-finding to replace the simple detour in RoomSystem.findPath
-- [ ] Decorations, lighting options, themed sets
+## Phase 7 – Customization ✅ (2026-12-12)
+- [x] Decorate mode with drag-and-drop, move/remove, storage, reset; layouts saved per room
+- [x] Wallpaper, wall panel and floor swapping
+- [x] Grid/A* path-finding (src/systems/Pathfinder.js)
+- [x] 24 pieces of furniture, decorations, lights and rugs; 4 themed sets (ocean, forest, candy, space)
+- [x] Home section in the shop; 3 achievements
+- [x] Save v6 migration; 132 unit tests; browser test pass
 
-## Phase 8 – Polish
-- [ ] Pet journal polish (portrait frames, page-turn animation, photos)
-- [x] Sound effects (45), 2 music loops, Sound/Music volume in the pause menu (added after Phase 6)
-- [ ] Replace placeholder sounds with final audio (smaller OGG/MP3 files), more music (night, garden)
-- [ ] Footsteps, ambient room sounds (rain, fridge hum, birds in the garden)
-- [ ] Settings screen; export/import save UI (SaveSystem already supports strings)
-- [ ] Mobile: rotate-device prompt for portrait, larger touch targets review
-- [ ] Performance pass on low-end phones
+## Phase 7 follow-ups
+- [ ] Rotate/mirror furniture; sell furniture back; several saved layouts per room
+- [ ] Balance pass on furniture prices after real play
+
+## Completing Phases 1-7 ✅ (2026-12-12)
+Everything the brief asks for in Phases 1-7 that had been put off. Rule from now on: what the brief
+lists for a phase is built in that phase, or the user is asked first.
+- [x] Garden: digging, 16 treasures, 5 crops, tree, pond, hammock, butterflies and fireflies, sky by time of day
+- [x] Shower, muddy paws, paw prints, mop
+- [x] Wardrobe and 14 accessories that follow every animation
+- [x] Cooking: 8 recipes from garden and pantry ingredients
+- [x] Training: 7 tricks, lessons, daily show
+- [x] Ball Catch and Treasure Hunt
+- [x] Special items in the shop: treasure map, magic plant food, crystal ball
+- [x] Good food speeds up growth; favourite toy discovery
+- [x] Back up save / Load save file
+- [x] Save v7 migration; 158 unit tests; browser test pass
+
+## Phase 8 – Polish ✅ (2026-12-13)
+- [x] Pet journal: framed portrait, page turns, rename
+- [x] Memories: icons, milestone stamps, photo album (automatic and by the player)
+- [x] 69 sound effects: footsteps, voices, page, camera, birthday; FLAC files
+- [x] 5 music loops (title, home, night, garden, mini-games) and 6 room sounds
+- [x] 8 new poses, smoother walk; habits per personality, quirks per room, ambient details
+- [x] Settings screen; current room in the HUD
+- [x] Mobile: home screen app, offline play, notch margins, bigger touch targets, turn-your-phone hint, battery saver
+- [x] Performance: sheets load when needed (45 -> 11 MB), menu animation leak fixed, long-run check
+- [x] Export/import of the save as a file
+- [x] Phone pass: fills the screen, fullscreen on Continue / New Egg, messages at the top, tap once to select
+
+## Phase 8 follow-ups (need real devices or final assets)
+- [ ] Play it on a real low-end phone; check fullscreen, the home screen app, offline play and the sound mix there
+- [ ] Final art and audio in place of the generated placeholders
+
+## Pet family and collection book ✅ (2026-12-13)
+- [x] Several pets: hatch new eggs beside the others, switch by tapping or in the journal
+- [x] The others live in the home: walk, nap, meet, follow through doors, grow up, join photos
+- [x] Collection book: 8 creatures, 40 adult forms, hints, coin rewards
+- [x] 8 achievements, 2 daily tasks; New Egg keeps the pets, Start over in title Settings
+- [x] Save v8 migration; 198 unit tests; browser test pass
+- [ ] Balance pass on egg prices and roaming after real play
 
 ## Placeholders to replace (P)
 - (P) All art in `public/assets/` is procedurally generated placeholder art (see DEVELOPMENT.md)
@@ -126,9 +162,11 @@ Legend: [x] done · [ ] to do · (P) placeholder that must not become permanent
 - (P) The `eat` animation is a simple head-down chomp on the shared body plan
 - (P) Food/medicine icons, dirt overlay, feather wand and toy basket (tools/art/food.mjs)
 - (P) Playroom furniture/surfaces, mini-game backdrops, cards, game props, toy icons (tools/art/playroom.mjs, food.mjs, ui.mjs)
+- (P) Phase 7 furniture, wallpapers, panels and floors (tools/art/decor.mjs)
+- (P) Garden, shower, stage, accessories, crops, treasures (tools/art/garden.mjs, accessories.mjs, food.mjs)
 - (P) All sounds and music are generated chiptune placeholders (tools/audio/)
 - (P) Prices, coin rewards and mini-game thresholds are prototype values (shop.json, progression.json, minigames.json)
 
 ## Known bugs / tech debt
-- `findPath` only detours around furniture against the back wall (see Phase 7).
-- Portrait phones are letterboxed (see Phase 8).
+- Browser checks by script miss nothing that runs, but a name that is never imported only shows up when its
+  code runs: there is no linter in the project yet.

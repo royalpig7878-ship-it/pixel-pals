@@ -82,3 +82,19 @@ export function memoryBoard(pairs, symbols, random = Math.random) {
 export function memoryScore(matched, tries) {
   return Math.max(0, matched * 10 - Math.max(0, tries - matched) * 2);
 }
+
+// ------------------------------------------------------------------ Treasure Hunt
+/** Where the chests are buried: `chests` different tiles, never side by side. */
+export function treasureIsland(cols, rows, chests, random = Math.random) {
+  const out = [];
+  for (let guard = 0; out.length < chests && guard < 200; guard++) {
+    const i = Math.floor(random() * cols * rows);
+    if (!out.length || stepsToChest(cols, i, out) > 1) out.push(i);
+  }
+  return out;
+}
+
+/** Steps (no diagonals) from a tile to the nearest chest; Infinity when there is none. */
+export function stepsToChest(cols, i, chests) {
+  return Math.min(Infinity, ...chests.map((c) => Math.abs((c % cols) - (i % cols)) + Math.abs(Math.floor(c / cols) - Math.floor(i / cols))));
+}

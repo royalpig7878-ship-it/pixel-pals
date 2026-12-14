@@ -1,0 +1,39 @@
+{
+  "name": "Pixel Pals",
+  "short_name": "Pixel Pals",
+  "description": "A cozy pixel-art pet that lives on your phone.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
+  "orientation": "landscape",
+  "background_color": "#1a1423",
+  "theme_color": "#1a1423",
+  "categories": [
+    "games"
+  ],
+  "icons": [
+    {
+      "src": "assets/ui/app_icon_192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/ui/app_icon_512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/ui/app_icon_512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

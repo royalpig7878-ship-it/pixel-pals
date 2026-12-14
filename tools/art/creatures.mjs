@@ -256,17 +256,43 @@ function drawFeet(spec, ctx) {
     c.ellipse(cx + 6, ground - 2.4, 1.8, 1, P.body);
     return;
   }
+  if (ctx.sitting) {
+    // a folded back leg and the front paws side by side
+    const hx = cx - ctx.rx * 0.5;
+    c.ellipse(hx, ground - 4, 4.2, 3.6, P.shade, (nx, ny, d, x, y) => y < ground);
+    c.ellipse(hx + 0.3, ground - 4.4, 3.5, 3, P.body, (nx, ny, d, x, y) => y < ground);
+    c.ellipse(hx + 2.5, ground - 1.5, 2.8, 1.5, P.shade);
+    c.ellipse(hx + 2.5, ground - 1.9, 2, 1, P.body);
+    for (const x of o.paw ? [cx + 4] : [cx + 3.5, cx + 7]) {
+      c.ellipse(x, ground - 1.6, 2, 1.6, P.shade);
+      c.ellipse(x, ground - 2, 1.4, 1, P.body);
+    }
+    return;
+  }
   const feet = o.feet ?? [0, 0];
   const lift = o.lift ?? [0, 0];
   const fy = ground - 1.5 + bob + (o.tuck ? -1 : 0);
   const legs = spec.legs ?? 0;
   const spread = 4.5 + (spec.legs ? 0.5 : 0);
-  for (const [x, y] of [[cx - spread + feet[0], fy + lift[0]], [cx + spread + feet[1], fy + lift[1]]]) {
+  const both = [[cx - spread + feet[0], fy + lift[0]], [cx + spread + feet[1], fy + lift[1]]];
+  for (const [x, y] of o.paw ? both.slice(0, 1) : both) {
     // older creatures stand on short legs between body and paws
     if (legs >= 1) c.rect(Math.round(x - 1.5), Math.round(y - legs - 1), 3, Math.round(legs) + 1, P.shade);
     c.ellipse(x, y, 2.6, 1.9, P.shade);
     c.ellipse(x, y - 0.4, 1.8, 1.2, P.body);
   }
+}
+
+/** A raised front paw, [dx, dy] from the front of the chest (a slime grows a little arm). */
+function drawPaw(spec, ctx) {
+  const { c, P, cx, cy, rx, o } = ctx;
+  if (!o.paw) return;
+  const sx = cx + rx - 1.5, sy = cy + 2;
+  const x = cx + rx + o.paw[0], y = cy + o.paw[1];
+  for (const [px, py] of samplePath([[sx, sy], [x, y]], 0.2)) c.ellipse(px, py, 1.6, 1.6, P.shade);
+  c.ellipse(x, y, 2.4, 2.2, P.shade);
+  c.ellipse(x - 0.2, y - 0.4, 1.7, 1.5, P.body);
+  if (spec.feet !== false) c.set(x, y, P.earInner ?? P.blush);
 }
 
 function drawMark(spec, ctx) {
@@ -375,6 +401,15 @@ function drawFace(spec, ctx) {
     case 'frown':
       c.set(mx - 1, my + 1, INK); c.set(mx, my, INK); c.set(mx + 1, my + 1, INK);
       break;
+    case 'yawn':
+      c.rect(mx - 1, my - 1, 3, 4, INK);
+      c.hline(mx - 1, mx + 1, my + 1, ROSE.shade);
+      c.set(mx, my + 2, ROSE.base);
+      break;
+    case 'lick':
+      c.set(mx - 1, my, INK); c.set(mx, my + 1, INK); c.set(mx + 1, my, INK);
+      c.rect(mx + 1, my + 1, 2, 2, ROSE.base);
+      break;
     case 'flat':
       c.hline(mx - 1, mx, my + 1, INK);
       break;
@@ -388,19 +423,21 @@ export function drawCreatureFrame(spec, o = {}) {
   const F = spec.frame ?? FRAME;
   const c = new PixelCanvas(F, F);
   const lying = o.pose === 'lie';
+  const sitting = o.pose === 'sit';
   const cx = F / 2 + (lying ? 1 : 0);
   const ground = F - 2;
   const baseRx = spec.size?.rx ?? 9;
   const baseRy = spec.size?.ry ?? 7.5;
-  const rx = (lying ? baseRx + 1.5 : baseRx) + (o.sx ?? 0);
-  const ry = (lying ? baseRy - 2 : baseRy) + (o.sy ?? 0);
-  const footLift = spec.feet === false ? 0.5 : 2.5 + (lying ? 0 : spec.legs ?? 0);
+  // (a slime "sits" by spreading out)
+  const rx = (lying ? baseRx + 1.5 : sitting ? baseRx + (spec.slime ? 1.5 : -0.5) : baseRx) + (o.sx ?? 0);
+  const ry = (lying ? baseRy - 2 : sitting ? baseRy + (spec.slime ? -1.5 : 0.8) : baseRy) + (o.sy ?? 0);
+  const footLift = spec.feet === false ? 0.5 : lying ? 2.5 : sitting ? 1.2 : 2.5 + (spec.legs ?? 0);
   const bob = (o.bob ?? 0) * (o.bob < 0 ? spec.jump ?? 1 : 1);
   const cy = ground - footLift - ry + bob;
   const top = cy - ry;
   const fx = cx + 1 + (o.look ?? 0);
   const ey = Math.round(cy - (lying ? 0.5 : 1.5));
-  const ctx = { c, P: spec.pal, cx, cy, rx, ry, top, ground, lying, o: { ...o, bob }, fx, ey };
+  const ctx = { c, P: spec.pal, cx, cy, rx, ry, top, ground, lying, sitting, o: { ...o, bob }, fx, ey };
 
   drawTail(spec, ctx);
   drawWings(spec, ctx);
@@ -410,11 +447,14 @@ export function drawCreatureFrame(spec, o = {}) {
   drawFeet(spec, ctx);
   drawFrontHead(spec, ctx);
   drawAccessory(spec, ctx);
+  drawPaw(spec, ctx);
   c.outline(INK);
   drawAntennae(spec, ctx);
   drawFace(spec, ctx);
   drawFormMark(spec, ctx);
   if (spec.elder) drawBrows(spec, ctx);
+  // where hats, glasses and scarves go on this frame: [head x, head top, eyes x, eyes y, neck y]
+  c.anchor = [Math.round(cx), Math.round(top), Math.round(fx), ey + (spec.eyes === 'cyclops' ? 2 : 1), ey + (lying ? 5 : 6)];
   return c;
 }
 
@@ -536,11 +576,14 @@ export const ANIMATIONS = {
     { bob: 0.5, sy: -0.5, sx: 0.5, tail: 1 }, { bob: 0, tail: 0.5 }, { bob: 0, tail: 0 },
   ],
   blink: [{ eyes: 'half' }, { eyes: 'closed' }, { eyes: 'half' }],
+  // reach, weight down, pass - twice (a foot lands on frames 1 and 4)
   walk: [
-    { feet: [1.5, -1.5], lift: [0, 0], bob: 0, tail: -0.5, wing: 0 },
-    { feet: [0.5, -0.5], lift: [-1, 0], bob: -1, tail: 0, wing: 1 },
-    { feet: [-1.5, 1.5], lift: [0, 0], bob: 0, tail: 0.5, wing: 0 },
-    { feet: [-0.5, 0.5], lift: [0, -1], bob: -1, tail: 0, wing: 1 },
+    { feet: [2, -2], lift: [0, 0], bob: 0, tail: -0.5, wing: 0 },
+    { feet: [1, -1], lift: [0, 0], bob: 0.5, sy: -0.5, tail: -0.2, wing: 0 },
+    { feet: [-0.5, 0.5], lift: [0, -1.5], bob: -1, tail: 0.2, wing: 1 },
+    { feet: [-2, 2], lift: [0, 0], bob: 0, tail: 0.5, wing: 0 },
+    { feet: [-1, 1], lift: [0, 0], bob: 0.5, sy: -0.5, tail: 0.2, wing: 0 },
+    { feet: [0.5, -0.5], lift: [-1.5, 0], bob: -1, tail: -0.2, wing: 1 },
   ],
   happy: [
     { bob: 1.5, sy: -1.5, sx: 1.5, eyes: 'happy', mouth: 'open', wing: 0 },
@@ -552,6 +595,7 @@ export const ANIMATIONS = {
   ],
   sleep: [
     { pose: 'lie', eyes: 'sleep', mouth: 'none', ears: 'down', wing: 0 },
+    { pose: 'lie', eyes: 'sleep', mouth: 'none', ears: 'down', sy: 0.25, sx: 0.15, tail: 0.5, wing: 0 },
     { pose: 'lie', eyes: 'sleep', mouth: 'none', ears: 'down', sy: 0.5, sx: 0.3, tail: 1, wing: 0 },
   ],
   look: [
@@ -561,6 +605,7 @@ export const ANIMATIONS = {
   sad: [
     { eyes: 'sad', mouth: 'frown', ears: 'down', bob: 0.5, sy: -0.5, wing: 0 },
     { eyes: 'sad', mouth: 'frown', ears: 'down', bob: 1, sy: -1, sx: 0.5, wing: 0 },
+    { eyes: 'closed', mouth: 'frown', ears: 'down', bob: 1, sy: -1, sx: 0.5, wing: 0 },
   ],
   // head down at the bowl, chomping
   eat: [
@@ -569,12 +614,69 @@ export const ANIMATIONS = {
     { bob: 1.5, sy: -1.5, sx: 1, look: 1, eyes: 'closed', mouth: 'open', tuck: true, tail: 0.5 },
     { bob: 1, sy: -1, sx: 0.5, look: 1, eyes: 'happy', mouth: 'smile', tuck: true, tail: 1 },
   ],
+  // ---- Phase 8
+  // on its haunches, tail swishing
+  sit: [
+    { pose: 'sit', tail: 0 }, { pose: 'sit', tail: 0.6, sy: -0.3 }, { pose: 'sit', tail: 1.2, sy: -0.5, sx: 0.3 }, { pose: 'sit', tail: 0.4, eyes: 'closed' },
+  ],
+  // licking a paw and rubbing it over the face
+  groom: [
+    { pose: 'sit', paw: [-2.5, 2.5], eyes: 'closed', mouth: 'lick', look: 1 },
+    { pose: 'sit', paw: [-2.5, 1.5], eyes: 'closed', mouth: 'lick', look: 1, sy: -0.4 },
+    { pose: 'sit', paw: [-1.5, -1], eyes: 'closed', mouth: 'smile', look: 0.5, ears: 'down', tail: 0.5 },
+    { pose: 'sit', paw: [-2.5, -3], eyes: 'closed', mouth: 'smile', look: 0, ears: 'down', tail: 0.5 },
+  ],
+  // a long, low stretch with a yawn, then up on the toes
+  stretch: [
+    { bob: 1, sy: -1, sx: 1, eyes: 'closed', mouth: 'flat', tail: 0.5 },
+    { bob: 1.5, sy: -2, sx: 2, feet: [-1.5, 2.5], eyes: 'closed', mouth: 'yawn', ears: 'down', tail: 1.2, look: 1 },
+    { bob: 1.5, sy: -2.5, sx: 2.5, feet: [-2, 3], eyes: 'closed', mouth: 'yawn', ears: 'down', tail: 1.6, look: 1 },
+    { bob: -1, sy: 1.2, sx: -1, eyes: 'closed', mouth: 'yawn', ears: 'perk', tail: 0, wing: 1 },
+    { bob: 0, sy: 0.5, sx: -0.5, eyes: 'closed', mouth: 'open', tail: 0.3 },
+    { eyes: 'half', mouth: 'smile' },
+  ],
+  // crouch, wiggle, leap
+  pounce: [
+    { bob: 1.5, sy: -2, sx: 1.5, look: 1, ears: 'down', mouth: 'flat', tail: 1.2, feet: [-1, 1], wing: 0 },
+    { bob: 1.5, sy: -2, sx: 1.5, look: 1, ears: 'down', mouth: 'flat', tail: -0.6, feet: [-1.5, 1], wing: 0 },
+    { bob: -2.5, sy: -0.5, sx: 1.5, look: 1, ears: 'perk', mouth: 'open', tail: 0, feet: [-2.5, 2.5], lift: [0, -2.5], wing: 1 },
+    { bob: -3.5, sy: -0.5, sx: 1, look: 1, ears: 'perk', mouth: 'open', tail: 1, feet: [-1.5, 3], lift: [-3, -3], wing: 1 },
+    { bob: 1.5, sy: -1.5, sx: 1.5, look: 1, eyes: 'happy', mouth: 'smile', feet: [-0.5, 2], wing: 0 },
+  ],
+  // hello!
+  wave: [
+    { paw: [0, -0.5], eyes: 'happy', mouth: 'smile', tail: 0.5 },
+    { paw: [1.5, -3.5], eyes: 'happy', mouth: 'open', ears: 'perk', tail: 1, bob: -0.5 },
+    { paw: [0, -5], eyes: 'happy', mouth: 'open', ears: 'perk', tail: 0.3, bob: -0.5 },
+  ],
+  // side to side on the beat
+  dance: [
+    { look: -1, feet: [-0.5, 0], lift: [0, -2], bob: 0, sx: 0.5, eyes: 'happy', mouth: 'open', tail: -0.8, wing: 1 },
+    { look: -1, bob: 1, sy: -1, sx: 1, eyes: 'happy', mouth: 'smile', tail: -0.3, wing: 0 },
+    { look: 0, bob: -1.5, sy: 0.5, sx: -0.5, eyes: 'happy', mouth: 'open', ears: 'perk', tail: 0.3, wing: 1 },
+    { look: 1, feet: [0, 0.5], lift: [-2, 0], bob: 0, sx: 0.5, eyes: 'happy', mouth: 'open', tail: 0.8, wing: 1 },
+    { look: 1, bob: 1, sy: -1, sx: 1, eyes: 'happy', mouth: 'smile', tail: 1.2, wing: 0 },
+    { look: 0, bob: -1.5, sy: 0.5, sx: -0.5, eyes: 'happy', mouth: 'open', ears: 'perk', tail: 0.5, wing: 1 },
+  ],
+  // water flies everywhere
+  shake: [
+    { look: -2, sx: 1, sy: -0.5, bob: 0.5, eyes: 'closed', mouth: 'flat', ears: 'down', tail: -1, wing: 1 },
+    { look: 2, sx: 1, sy: -0.5, bob: 0.5, eyes: 'closed', mouth: 'flat', ears: 'perk', tail: 1.5, wing: 0 },
+    { eyes: 'happy', mouth: 'smile' },
+  ],
+  // ah... ah... choo!
+  sneeze: [
+    { eyes: 'half', mouth: 'flat' },
+    { eyes: 'closed', mouth: 'open', look: -1, bob: -1, sy: 0.5, ears: 'perk' },
+    { eyes: 'closed', mouth: 'open', look: 2, bob: 1.5, sy: -1.5, sx: 1.5, ears: 'down', tail: 1 },
+    { eyes: 'half', mouth: 'frown', bob: 0.5, sy: -0.5 },
+  ],
 };
 
 /** Slimes have no feet: they squash-and-stretch to move. */
 const SLIME_WALK = [
-  { sx: 1.2, sy: -1.2, bob: 0 }, { sx: -0.6, sy: 1, bob: -1 },
-  { sx: 1.2, sy: -1.2, bob: 0, look: 0 }, { sx: -0.6, sy: 1, bob: -1.5 },
+  { sx: 0.6, sy: -0.6 }, { sx: 1.6, sy: -1.6 }, { sx: -0.6, sy: 1, bob: -0.5 },
+  { sx: -0.8, sy: 1, bob: -2 }, { sx: 1.4, sy: -1.4 }, { sx: 0, sy: 0 },
 ];
 
 export function buildCreatureSheet(id, stageDef = null, formDef = null) {
@@ -584,7 +686,47 @@ export function buildCreatureSheet(id, stageDef = null, formDef = null) {
     const list = spec.slime && name === 'walk' ? SLIME_WALK : frames;
     return list.map((f) => drawCreatureFrame(spec, f));
   });
-  return sheet(rows, spec.frame ?? FRAME, spec.frame ?? FRAME, 8);
+  const out = sheet(rows, spec.frame ?? FRAME, spec.frame ?? FRAME, 8);
+  out.anchors = rows.map((row) => row.map((c) => c.anchor)); // see generate-assets.mjs
+  return out;
+}
+
+/** 64x64 app icon: the starter creature on a hill at dusk. The edges are safe to crop (round icons). */
+export function buildAppIcon() {
+  const out = new PixelCanvas(64, 64);
+  const sky = ['#2c2145', '#3f2b5c', '#5f3b74', '#8a4f84', '#c06a86', '#ee9a86'];
+  out.rect(0, 0, 64, 64, sky[0]);
+  sky.forEach((c, i) => out.rect(0, i * 8, 64, 64 - i * 8, c));
+  for (const [x, y] of [[9, 9], [52, 6], [44, 17], [17, 19], [31, 5], [57, 25], [6, 30]]) out.set(x, y, '#fff3c4');
+  out.ellipse(32, 62, 46, 18, '#3c7a52');
+  out.ellipse(32, 64, 46, 18, '#58a866');
+  const pet = drawCreatureFrame(SPECIES.mochi_kit, { eyes: 'happy' });
+  out.ellipse(32, 52, 13, 3, '#3c7a52');
+  const big = pet.scaled(pet.width <= 32 ? 2 : 1);
+  // centre the drawn part of the frame
+  let x0 = big.width, x1 = 0, y1 = 0;
+  for (let y = 0; y < big.height; y++) for (let x = 0; x < big.width; x++) if (big.get(x, y)[3]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+  out.blit(big, Math.round(32 - (x0 + x1 + 1) / 2), 52 - y1);
+  return out;
+}
+
+/** "Turn your phone" hint for the empty space below the game in portrait. */
+export function buildRotateHint(renderText) {
+  const out = new PixelCanvas(150, 46);
+  const ink = '#8a7a99', light = '#ffd2b0';
+  // phone upright -> phone sideways
+  out.rect(38, 2, 14, 24, ink); out.rect(40, 5, 10, 17, '#2a2035'); out.rect(44, 23, 2, 1, '#2a2035');
+  out.rect(88, 8, 24, 14, light); out.rect(91, 10, 17, 10, '#5f3b74'); out.rect(109, 14, 1, 2, '#5f3b74');
+  out.hline(60, 76, 14, ink); out.line(72, 10, 76, 14, ink); out.line(72, 18, 76, 14, ink);
+  const text = renderText('Turn your phone for a bigger view', () => ink);
+  const t2 = text.width <= 150 ? text : null;
+  if (t2) out.blit(t2, Math.round((150 - t2.width) / 2), 34);
+  else {
+    const a = renderText('Turn your phone', () => ink), b = renderText('for a bigger view', () => ink);
+    out.blit(a, Math.round((150 - a.width) / 2), 29);
+    out.blit(b, Math.round((150 - b.width) / 2), 38);
+  }
+  return out;
 }
 
 /** 16x16 favicon: the starter creature's face. */
