@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { DEPTH, GAME_WIDTH } from '../config/constants.js';
+import { DEPTH } from '../config/constants.js';
+import { ROOM_W } from '../config/view.js';
 import { gameState } from '../core/GameState.js';
 import { sfx } from '../systems/sfx.js';
 
@@ -116,7 +117,7 @@ export class GardenView {
     if (this.destroyed) return;
     for (const c of this.clouds) {
       c.x += (c.getData('v') * delta) / 1000;
-      if (c.x > GAME_WIDTH + c.width) c.x = -c.width;
+      if (c.x > ROOM_W + c.width) c.x = -c.width;
     }
     for (const b of this.awake) {
       b.t += delta;

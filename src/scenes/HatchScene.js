@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { SCENES, GAME_WIDTH, GAME_HEIGHT, COLORS } from '../config/constants.js';
+import { SCENES, COLORS } from '../config/constants.js';
+import { view, keepLayout, followView } from '../config/view.js';
 import { Data, frameIndex } from '../data/index.js';
 import { animKey, EGG_FRAMES } from '../systems/AnimationSystem.js';
 import { PixelText } from '../ui/PixelText.js';
@@ -8,8 +9,8 @@ import { PixelButton } from '../ui/PixelButton.js';
 import { NineSlice } from '../ui/NineSlice.js';
 import { RarityStars } from '../ui/RarityStars.js';
 
-const CX = GAME_WIDTH / 2;
-const CY = 128; // egg / creature feet line
+let CX = 240;
+let CY = 128; // egg / creature feet line
 const SCALE = 3; // integer scale keeps the pixels square
 
 /**
@@ -23,6 +24,10 @@ export class HatchScene extends Phaser.Scene {
   }
 
   init(data) {
+    CX = view.w / 2;
+    CY = view.tall ? Math.round(view.h * 0.42) : 128;
+    this.data_ = data;
+    this.leaving = false;
     this.eggDef = Data.eggs.eggs[data.eggType];
     this.creature = Data.creatures[data.creatureId];
     this.from = data.from ?? { x: CX, y: CY };
@@ -31,13 +36,31 @@ export class HatchScene extends Phaser.Scene {
   }
 
   create() {
-    this.dim = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, COLORS.night, 0).setOrigin(0, 0).setInteractive();
+    this.dim = this.add.rectangle(0, 0, view.w, view.h, COLORS.night, 0).setOrigin(0, 0).setInteractive();
     this.rays = this.add.sprite(CX, CY - 48, 'reveal_rays', 0).setAlpha(0).setScale(2);
     this.glow = this.add.image(CX, CY - 48, 'glow_warm').setBlendMode(Phaser.BlendModes.ADD).setAlpha(0).setScale(1.2);
     this.egg = this.add.sprite(this.from.x, this.from.y, this.eggDef.sprite.key, EGG_FRAMES.whole).setOrigin(0.5, 1);
-    this.flash = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0xffffff, 0).setOrigin(0, 0).setDepth(50);
-    this.hint = new PixelText(this, CX, GAME_HEIGHT - 14, 'Something is happening...', { origin: [0.5, 0], color: COLORS.muted }).setAlpha(0);
-    this.run();
+    this.flash = this.add.rectangle(0, 0, view.w, view.h, 0xffffff, 0).setOrigin(0, 0).setDepth(50);
+    this.hint = new PixelText(this, CX, view.h - 14, 'Something is happening...', { origin: [0.5, 0], color: COLORS.muted }).setAlpha(0);
+    // turned while it hatches: the show goes on as it is; afterwards it is drawn again to fit
+    if (this.data_.revealed) return this.reveal();
+    const layout = keepLayout(this);
+    const again = () => layout.changed && this.revealed && !this.leaving && this.scene.restart({ ...this.data_, revealed: true });
+    followView(this, again);
+    this.run().then(again);
+  }
+
+  /** The end of the show at once. */
+  reveal() {
+    followView(this, () => !this.leaving && this.scene.restart(this.data_));
+    this.dim.fillAlpha = 0.78;
+    this.egg.setVisible(false);
+    this.rays.setAlpha(1).play('reveal_rays:spin');
+    this.glow.setAlpha(0.5);
+    const { key } = this.creature.sprites.baby;
+    this.pet = this.add.sprite(CX, CY, key, 0).setOrigin(0.5, 1).setScale(SCALE).setDepth(12);
+    this.pet.play(animKey(key, 'idle'));
+    this.showInfo();
   }
 
   /** Promise-based tween/delay helpers make the cutscene read top-to-bottom. */
@@ -100,7 +123,7 @@ export class HatchScene extends Phaser.Scene {
     const bottom = this.add.sprite(CX, CY, this.eggDef.sprite.key, EGG_FRAMES.bottomShell).setOrigin(0.5, 1).setScale(SCALE).setDepth(10);
     const top = this.add.sprite(CX, CY, this.eggDef.sprite.key, EGG_FRAMES.topShell).setOrigin(0.5, 1).setScale(SCALE).setDepth(11);
     this.tweens.add({ targets: top, y: CY - 70, x: CX + 50, angle: 90, duration: 420, ease: 'Quad.Out',
-      onComplete: () => this.tweens.add({ targets: top, y: GAME_HEIGHT + 60, angle: 200, duration: 600, ease: 'Quad.In' }) });
+      onComplete: () => this.tweens.add({ targets: top, y: view.h + 60, angle: 200, duration: 600, ease: 'Quad.In' }) });
     this.tweens.add({ targets: bottom, alpha: 0, y: CY + 12, delay: 500, duration: 500 });
 
     // 4. reveal
@@ -133,14 +156,15 @@ export class HatchScene extends Phaser.Scene {
     this.revealed = true;
     const c = this.creature;
     const rarity = Data.eggs.rarities[c.rarity];
-    const w = 300, h = 74, x = CX - w / 2, y = CY + 12;
+    const { tall } = view;
+    const w = tall ? 258 : 300, h = tall ? 92 : 74, x = CX - w / 2, y = CY + (tall ? 24 : 12);
     const layer = this.add.container(0, 12).setAlpha(0).setDepth(40);
     const panel = new NineSlice(this, x, y, w, h, 'panels', 0);
     const title = new PixelText(this, x + 10, y + 8, `It's a ${c.name}!`, { ink: true });
     const stars = new RarityStars(this, x + w - 10 - 43, y + 7, rarity);
     const label = new PixelText(this, x + w - 58, y + 8, rarity.label, { ink: true, origin: [1, 0] });
     const desc = new PixelText(this, x + 10, y + 22, c.description, { ink: true, maxWidth: w - 20 });
-    const btn = new PixelButton(this, CX, y + h - 4, 96, 20, 'Name it!', () => this.toNaming());
+    const btn = new PixelButton(this, CX, y + h - (tall ? 0 : 4), tall ? 130 : 96, tall ? 30 : 20, 'Name it!', () => this.toNaming());
     btn.setFocused(true);
     layer.add([panel, title, stars, label, desc, btn]);
     this.tweens.add({ targets: layer, alpha: 1, y: 0, duration: 350, ease: 'Back.Out' });

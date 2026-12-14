@@ -15,6 +15,7 @@ import progression from './progression.json';
 import minigames from './minigames.json';
 import sounds from './sounds.json';
 import rooms from './rooms.json';
+import lighting from './lighting.json';
 import surfaces from './surfaces.json';
 import memories from './memories.json';
 import garden from './garden.json';
@@ -28,7 +29,7 @@ import { decorIconOrder } from './decor-icons.js';
 
 const creatures = resolveCreatures(rawCreatures, animationSets, evolution);
 
-export const Data = Object.freeze({ creatures, animationSets, personalities, needs, eggs, furniture, rooms, surfaces, assets, food, items, evolution, preferences, shop, progression, minigames, sounds, garden, recipes, tricks, petAnchors, memories, family });
+export const Data = Object.freeze({ creatures, animationSets, personalities, needs, eggs, furniture, rooms, lighting, surfaces, assets, food, items, evolution, preferences, shop, progression, minigames, sounds, garden, recipes, tricks, petAnchors, memories, family });
 
 const decorIcons = new Map(decorIconOrder(furniture, surfaces).map((id, i) => [id, i]));
 /** Frame of a furniture piece or surface in the 'decor_icons' thumbnail sheet. */

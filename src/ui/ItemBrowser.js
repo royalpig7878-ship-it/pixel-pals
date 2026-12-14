@@ -1,17 +1,19 @@
 import Phaser from 'phaser';
-import { GAME_WIDTH, GAME_HEIGHT, COLORS, EVENTS } from '../config/constants.js';
+import { COLORS, EVENTS } from '../config/constants.js';
+import { view } from '../config/view.js';
 import { gameState } from '../core/GameState.js';
 import { frameIndex } from '../data/index.js';
 import { NineSlice } from './NineSlice.js';
 import { PixelText } from './PixelText.js';
 import { PixelButton } from './PixelButton.js';
 
-const H = 196;
-// Two grid sizes: small item icons, and bigger furniture thumbnails, both two rows of 36 px.
-export const ITEM_GRID = { width: 340, cols: 9, cellW: 36, cellH: 36, sheet: 'food' };
-/** One row of recipes; the ingredients go underneath. */
-export const RECIPE_GRID = { width: 340, cols: 8, cellW: 38, cellH: 30, sheet: 'food' };
-export const HOME_GRID = { width: 340, cols: 7, cellW: 46, cellH: 36, sheet: 'decor_icons' };
+const PANEL_H = 196;
+// Two grid sizes: small item icons, and bigger furniture thumbnails, both two rows of 36 px. `tall`
+// is the number of columns on an upright phone, where as many rows are shown as fit.
+export const ITEM_GRID = { width: 340, cols: 9, cellW: 36, cellH: 36, sheet: 'food', tall: 7 };
+/** One row of recipes (two upright); the ingredients go underneath (`below`). */
+export const RECIPE_GRID = { width: 340, cols: 8, cellW: 38, cellH: 30, sheet: 'food', tall: 6, rows: 2, below: 48 };
+export const HOME_GRID = { width: 340, cols: 7, cellW: 46, cellH: 36, sheet: 'decor_icons', tall: 5 };
 
 /**
  * Modal item grid with tabs, an info box and one action button: the base of the shop and the
@@ -19,58 +21,72 @@ export const HOME_GRID = { width: 340, cols: 7, cellW: 46, cellH: 36, sheet: 'de
  * (plus `frame` when the thumbnail is not `def.icon`) and `act(entry)`. Read-only over GameState; actions go through GameState / BehaviorSystem.
  */
 export class ItemBrowser {
-  constructor(scene, { title, tabs, grid = ITEM_GRID, shift = 0 }) {
+  constructor(scene, { title, tabs, grid = ITEM_GRID, shift = 0, above = 0 }) {
     this.scene = scene;
-    this.grid = grid;
+    const tall = view.tall;
+    this.grid = grid = tall ? { ...grid, width: 262, cols: grid.tall } : grid;
     const { width: W, cols: COLS, cellW } = grid;
+    // the text below the grid needs more lines on a narrow panel, and long tab bars two rows
+    const letters = tabs.reduce((n, tb) => n + tb.label.length + 2, 0);
+    const bars = tall && letters * 6 > W - 16 ? 2 : 1;
+    const tabH = tall ? 20 : 15;
+    const gridTop = tall ? 24 + (tabs.length > 1 ? bars * (tabH + 2) : 0) + 4 : 42;
+    const infoH = tall ? 66 : 48, foot = tall ? 34 : 28;
+    const most = Math.floor((view.h - 12 - above - gridTop - infoH - foot - 6 - (grid.below ?? 0)) / grid.cellH);
+    this.gridRows = tall ? Math.max(1, Math.min(most, grid.rows ?? (above ? 3 : 5))) : Math.floor(72 / grid.cellH);
+    const gridH = tall ? this.gridRows * grid.cellH + (grid.below ?? 0) : 72;
+    const H = tall ? gridTop + gridH + 6 + infoH + foot : PANEL_H;
     this.tabs = tabs;
     this.tab = tabs[0].id;
     this.index = 0;
     gameState.events.emit(EVENTS.UI_MODAL, true);
-    this.perPage = COLS * Math.floor(72 / grid.cellH);
-    const x = (this.x = Math.round((GAME_WIDTH - W) / 2) + shift);
-    const y = (this.y = Math.round((GAME_HEIGHT - H) / 2) - 8);
+    this.perPage = COLS * this.gridRows;
+    const x = (this.x = Math.round((view.w - W) / 2) + (tall ? 0 : shift));
+    const y = (this.y = tall ? Math.round((view.h - H - above) / 2) + above : Math.round((view.h - H) / 2) - 8);
     this.layer = scene.add.container(0, 0).setDepth(95);
-    const dim = scene.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, COLORS.night, 0.45).setOrigin(0).setInteractive();
+    const dim = scene.add.rectangle(0, 0, view.w, view.h, COLORS.night, 0.45).setOrigin(0).setInteractive();
     dim.on('pointerdown', () => this.close());
     const bg = new NineSlice(scene, x, y, W, H, 'panels', 0);
     bg.setInteractive(new Phaser.Geom.Rectangle(0, 0, W, H), Phaser.Geom.Rectangle.Contains);
     this.layer.add([dim, bg]);
     this.titleText = new PixelText(scene, x + 9, y + 8, title, { ink: true });
     this.layer.add(this.titleText);
-    // coins, top right
-    this.layer.add(scene.add.image(x + W - 52, y + 12, 'icons', frameIndex('icons', 'coin')));
-    this.coinText = new PixelText(scene, x + W - 44, y + 8, '', { ink: true });
-    this.layer.add(this.coinText);
-    this.layer.add(new PixelButton(scene, x + W - 12, y + 12, 16, 16, 'x', () => this.close()));
+    // coins, top right: they end at the close button, however rich the player is
+    this.coinIcon = scene.add.image(0, y + 12, 'icons', frameIndex('icons', 'coin'));
+    this.coinText = new PixelText(scene, x + W - (tall ? 30 : 26), y + 8, '', { ink: true, origin: [1, 0] });
+    this.layer.add([this.coinIcon, this.coinText]);
+    this.layer.add(new PixelButton(scene, x + W - (tall ? 14 : 12), y + (tall ? 14 : 12), tall ? 20 : 16, tall ? 20 : 16, 'x', () => this.close()));
     // tabs share the width, longer labels get a bit more of it
-    const letters = tabs.reduce((n, tb) => n + tb.label.length + 2, 0);
+    const perBar = Math.ceil(tabs.length / bars);
     let tx = x + 8;
-    this.tabButtons = tabs.map((tb) => {
-      const tw = Math.floor(((W - 16) * (tb.label.length + 2)) / letters);
+    this.tabButtons = tabs.map((tb, i) => {
+      const bar = Math.floor(i / perBar);
+      if (i % perBar === 0) tx = x + 8;
+      const share = tabs.slice(bar * perBar, (bar + 1) * perBar).reduce((n, o) => n + o.label.length + 2, 0);
+      const tw = Math.floor(((W - 16) * (tb.label.length + 2)) / share);
       const cx = tx + Math.floor(tw / 2);
       tx += tw;
-      const b = new PixelButton(scene, cx, y + 30, tw - 3, 15, tb.label, () => this.showTab(tb.id));
+      const b = new PixelButton(scene, cx, tall ? y + 26 + tabH / 2 + bar * (tabH + 2) : y + 30, tw - 3, tabH, tb.label, () => this.showTab(tb.id));
       b.setVisible(tabs.length > 1); // a single tab needs no button
       this.layer.add(b);
       return { id: tb.id, b };
     });
     this.gridX = x + Math.round((W - COLS * cellW) / 2);
-    this.gridY = y + 42;
+    this.gridY = y + gridTop;
     this.content = scene.add.container(0, 0);
     this.layer.add(this.content);
     this.cursor = scene.add.rectangle(0, 0, cellW, grid.cellH).setOrigin(0).setStrokeStyle(2, COLORS.gold).setVisible(false);
     this.layer.add(this.cursor);
-    const infoY = y + 42 + 72 + 6;
-    this.infoBg = scene.add.rectangle(x + 8, infoY, W - 16, 48, 0xfff6ea).setOrigin(0).setStrokeStyle(1, 0xdcae84);
+    const infoY = this.gridY + gridH + 6;
+    this.infoBg = scene.add.rectangle(x + 8, infoY, W - 16, infoH, 0xfff6ea).setOrigin(0).setStrokeStyle(1, 0xdcae84);
     this.nameText = new PixelText(scene, x + 14, infoY + 5, '', { ink: true });
-    this.line1 = new PixelText(scene, x + 14, infoY + 16, '', { ink: true });
+    this.line1 = new PixelText(scene, x + 14, infoY + 16, '', { ink: true, maxWidth: tall ? W - 28 : 0 });
     this.line2 = new PixelText(scene, x + 14, infoY + 27, '', { ink: true, maxWidth: W - 34 });
-    this.actionButton = new PixelButton(scene, x + W / 2, y + H - 15, 100, 20, 'Buy', () => this.doAction());
+    this.actionButton = new PixelButton(scene, x + W / 2 - (tall ? 10 : 0), y + H - (tall ? 18 : 15), 100, tall ? 26 : 20, 'Buy', () => this.doAction());
     this.layer.add([this.infoBg, this.nameText, this.line1, this.line2, this.actionButton]);
     // more than one screenful: page buttons beside the action button
-    this.pageText = new PixelText(scene, x + W - 42, y + H - 19, '', { ink: true, origin: [0.5, 0] });
-    this.pageButtons = [-1, 1].map((d) => new PixelButton(scene, x + W - 42 + d * 24, y + H - 15, 20, 18, d < 0 ? '<' : '>', () => this.turn(d)));
+    this.pageText = new PixelText(scene, x + W - 42, y + H - (tall ? 22 : 19), '', { ink: true, origin: [0.5, 0] });
+    this.pageButtons = [-1, 1].map((d) => new PixelButton(scene, x + W - 42 + d * (tall ? 25 : 24), y + H - (tall ? 18 : 15), 20, tall ? 24 : 18, d < 0 ? '<' : '>', () => this.turn(d)));
     this.layer.add([this.pageText, ...this.pageButtons]);
 
     const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -COLS, ArrowDown: COLS };
@@ -115,6 +131,7 @@ export class ItemBrowser {
     if (this.closed) return;
     for (const { id, b } of this.tabButtons) b.setAlpha(id === this.tab ? 1 : 0.65);
     this.coinText.setText(String(gameState.coins));
+    this.coinIcon.x = this.coinText.x - this.coinText.textWidth - 8;
     this.content.removeAll(true);
     this.list = this.entries(this.tab);
     const s = this.scene;
@@ -140,7 +157,7 @@ export class ItemBrowser {
       if (e.badge != null) this.content.add(this.badge(cx, cy, e));
     });
     if (!this.list.length) {
-      this.content.add(new PixelText(s, this.x + W / 2, this.gridY + 30, this.emptyText ?? 'Nothing here yet.', { ink: true, origin: [0.5, 0] }));
+      this.content.add(new PixelText(s, this.x + W / 2, this.gridY + 30, this.emptyText ?? 'Nothing here yet.', { ink: true, origin: [0.5, 0], maxWidth: W - 20, align: 'center' }));
     }
     this.select(Math.min(this.index, Math.max(0, this.list.length - 1)));
   }
@@ -175,6 +192,7 @@ export class ItemBrowser {
     this.nameText.setText(e.def.name);
     this.line1.setText(e.lines?.[0] ?? '');
     this.line2.setText(e.lines?.[1] ?? e.def.description ?? '');
+    if (view.tall) this.line2.y = this.line1.y + (this.line1.mainText.text ? this.line1.textHeight + 3 : 0);
     this.actionButton.setVisible(!!e.action);
     this.actionButton.setLabel?.(e.action ?? '');
     this.actionButton.setEnabled?.(e.enabled !== false);

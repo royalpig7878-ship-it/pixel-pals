@@ -1,15 +1,17 @@
-// Sizing. The canvas always renders at 480x270; its container is sized to fit the window.
+// Sizing. The canvas renders at the size of the view (480x270 sideways, 270x400-620 upright, see
+// view.js); its container is sized to fit the window.
 // On ordinary screens that is the largest whole multiple in *device* pixels, so it stays crisp on
 // 125%/150% Windows scaling too. Phone screens are so fine that uneven pixels cannot be seen, and a
 // whole multiple would leave bars above and below: there the game fills the full height (or width).
 // When a whole multiple would waste too much of an ordinary screen, it fills as well.
-import { GAME_WIDTH, GAME_HEIGHT } from './constants.js';
+import { view, chooseView, setView, announceView } from './view.js';
 
 export const MIN_INTEGER_FILL = 0.75;
 export const FINE_SCREEN = 2; // device pixels per CSS pixel
+const TURN_DELAY = 120; // ms: phones report a few sizes while they turn
 
-export function computeScale(viewW, viewH, dpr = 1) {
-  const fit = Math.min(viewW / GAME_WIDTH, viewH / GAME_HEIGHT);
+export function computeScale(viewW, viewH, dpr = 1, size = view) {
+  const fit = Math.min(viewW / size.w, viewH / size.h);
   if (dpr >= FINE_SCREEN) return fit;
   const deviceFit = fit * dpr;
   const whole = Math.floor(deviceFit);
@@ -17,18 +19,46 @@ export function computeScale(viewW, viewH, dpr = 1) {
   return fit;
 }
 
+/** The space for the game: the window inside the notch margins (style.css). */
+function space(container) {
+  const vv = window.visualViewport;
+  const css = getComputedStyle(container.parentElement);
+  const inset = (a, b) => (parseFloat(css[a]) || 0) + (parseFloat(css[b]) || 0);
+  return {
+    w: (vv ? vv.width : window.innerWidth) - inset('paddingLeft', 'paddingRight'),
+    h: (vv ? vv.height : window.innerHeight) - inset('paddingTop', 'paddingBottom'),
+  };
+}
+
+/** Before the engine starts: the view for the way the phone is held now. */
+export function startView(container) {
+  const { w, h } = space(container);
+  setView(chooseView(w, h));
+}
+
 export function installScaling(game, container) {
-  const apply = () => {
-    const vv = window.visualViewport;
-    // the space inside the notch margins (style.css)
-    const css = getComputedStyle(container.parentElement);
-    const inset = (a, b) => (parseFloat(css[a]) || 0) + (parseFloat(css[b]) || 0);
-    const w = (vv ? vv.width : window.innerWidth) - inset('paddingLeft', 'paddingRight');
-    const h = (vv ? vv.height : window.innerHeight) - inset('paddingTop', 'paddingBottom');
+  let turning = null;
+  const turn = () => {
+    turning = null;
+    const { w, h } = space(container);
+    if (setView(chooseView(w, h))) {
+      game.scale.setGameSize(view.w, view.h);
+      size();
+      announceView();
+    }
+  };
+  const size = () => {
+    const { w, h } = space(container);
     const scale = computeScale(w, h, window.devicePixelRatio || 1);
-    container.style.width = `${GAME_WIDTH * scale}px`;
-    container.style.height = `${GAME_HEIGHT * scale}px`;
+    container.style.width = `${view.w * scale}px`;
+    container.style.height = `${view.h * scale}px`;
+    game.scale.getParentBounds(); // (refresh alone keeps counting on the old size)
     game.scale.refresh();
+  };
+  const apply = () => {
+    size();
+    clearTimeout(turning);
+    turning = setTimeout(turn, TURN_DELAY);
   };
   // phones report the new size a moment after turning or entering fullscreen: look again
   const settle = () => {

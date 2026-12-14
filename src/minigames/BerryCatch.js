@@ -1,11 +1,19 @@
 import Phaser from 'phaser';
-import { GAME_WIDTH } from '../config/constants.js';
+import { view } from '../config/view.js';
 import { frameIndex } from '../data/index.js';
 import { SideDrag } from './SideDrag.js';
 
-const GROUND = 238; // pet's feet
-const SPEED = 170; // px/s
-const MIN_X = 24, MAX_X = GAME_WIDTH - 24;
+const TOP = 30;
+
+/**
+ * The field: GROUND = the pet's feet, SPEED in px/s. Upright it is half as wide and twice as high: the
+ * fruit falls faster (FALL), so it is under way about as long, and the pet needs less speed.
+ */
+function field() {
+  const { w, h, tall } = view;
+  const GROUND = tall ? h - 84 : 238;
+  return { GROUND, SPEED: tall ? 135 : 170, MIN_X: 24, MAX_X: w - 24, FALL: (GROUND - TOP) / 208 };
+}
 
 /**
  * Berry Catch (Phase 6): move the pet left/right under falling fruit. Berry +1, golden +3,
@@ -15,10 +23,12 @@ export class BerryCatch {
   constructor(scene, ctx) {
     this.scene = scene;
     this.ctx = ctx;
+    const { GROUND, MIN_X, MAX_X } = (this.field = field());
     this.seconds = ctx.def.seconds;
     this.left = this.seconds * 1000;
-    scene.add.image(0, 0, 'minigame_meadow').setOrigin(0).setDepth(0);
-    this.pet = ctx.makePet(GAME_WIDTH / 2, GROUND);
+    if (view.tall) scene.add.image(0, view.h, 'minigame_meadow_tall').setOrigin(0, 1).setDepth(0);
+    else scene.add.image(0, 0, 'minigame_meadow').setOrigin(0).setDepth(0);
+    this.pet = ctx.makePet(view.w / 2, GROUND);
     this.shadow = scene.add.ellipse(this.pet.x, GROUND - 1, 22, 5, 0x000000, 0.18).setDepth(1);
     this.items = [];
     this.dazed = 0;
@@ -39,18 +49,20 @@ export class BerryCatch {
 
   spawn() {
     const t = 1 - this.left / (this.seconds * 1000); // 0 -> 1 over the game
+    const { MIN_X, MAX_X, FALL } = this.field;
     const r = Math.random();
     const kind = r < 0.07 ? 'golden' : r < 0.07 + 0.16 + t * 0.14 ? 'pebble' : 'berry';
     const x = Phaser.Math.Between(MIN_X, MAX_X);
-    const s = this.scene.add.image(x, 30, 'game_props', frameIndex('game_props', kind)).setDepth(10);
+    const s = this.scene.add.image(x, TOP, 'game_props', frameIndex('game_props', kind)).setDepth(10);
     s.kind = kind;
-    s.vy = Phaser.Math.Between(55, 75) + t * 70;
+    s.vy = (Phaser.Math.Between(55, 75) + t * 70) * FALL;
     s.spin = kind === 'pebble' ? Phaser.Math.FloatBetween(-4, 4) : 0;
     this.items.push(s);
   }
 
   update(dt) {
     if (!this.running) return;
+    const { GROUND, SPEED, MIN_X, MAX_X } = this.field;
     this.left -= dt;
     this.ctx.setStatus(`${Math.ceil(Math.max(0, this.left) / 1000)}s`);
     if (this.left <= 0) return this.ctx.finish();

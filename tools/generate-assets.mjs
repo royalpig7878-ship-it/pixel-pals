@@ -9,8 +9,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { buildFont, renderText } from './art/font.mjs';
-import { SPECIES, buildCreatureSheet, buildFavicon, buildAppIcon, buildRotateHint, ANIMATIONS, FRAME } from './art/creatures.mjs';
+import { buildFont } from './art/font.mjs';
+import { SPECIES, buildCreatureSheet, buildFavicon, buildAppIcon, ANIMATIONS, FRAME } from './art/creatures.mjs';
 import { EGG_DESIGNS, buildEggSheet, buildNest, buildCushion, buildRevealRays } from './art/eggs.mjs';
 import {
   buildBed, buildWindowSheet, buildBookshelf, buildWardrobe, buildNightstandSheet,
@@ -48,6 +48,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'public', 'assets');
 
 const written = [];
+const TALL = [270, 620]; // backgrounds for phones held upright (see src/config/view.js)
 const saved = new Map(); // every canvas by path, for the thumbnail sheet
 function save(rel, canvas) {
   saved.set(`assets/${rel}`, canvas);
@@ -100,7 +101,6 @@ save('ui/favicon.png', buildFavicon());
 const appIcon = buildAppIcon();
 save('ui/app_icon_192.png', appIcon.scaled(3)); // home screen icons (manifest.webmanifest, index.html)
 save('ui/app_icon_512.png', appIcon.scaled(8));
-save('ui/rotate.png', buildRotateHint(renderText));
 
 // Eggs and hatching props
 for (const id of Object.keys(EGG_DESIGNS)) save(`eggs/egg_${id}.png`, buildEggSheet(id));
@@ -165,6 +165,7 @@ save('rooms/shadow_small.png', buildShadow());
 
 // Backgrounds
 save('backgrounds/menu_dusk.png', buildMenuBackground());
+save('backgrounds/menu_dusk_tall.png', buildMenuBackground(...TALL));
 save('backgrounds/cloud.png', buildCloud());
 save('backgrounds/mote.png', buildMote());
 
@@ -195,6 +196,7 @@ save('furniture/rug_rainbow.png', buildRainbowRug());
 save('rooms/wallpaper_stars.png', buildWallpaperStars());
 save('rooms/floor_foam.png', buildFloorFoam());
 save('backgrounds/minigame_meadow.png', buildMeadow());
+save('backgrounds/minigame_meadow_tall.png', buildMeadow(...TALL, 100));
 save('backgrounds/minigame_ground.png', buildGroundTile());
 save('backgrounds/minigame_cloth.png', buildClothTile());
 save('ui/cards.png', buildCardSheet());
@@ -264,7 +266,9 @@ save('garden/butterfly.png', garden.buildButterflySheet());
 save('garden/mud_print.png', garden.buildMudPrint());
 save('garden/water_ring.png', garden.buildWaterRing());
 save('backgrounds/minigame_park.png', garden.buildPark());
+save('backgrounds/minigame_park_tall.png', garden.buildPark(...TALL, 110));
 save('backgrounds/minigame_beach.png', garden.buildBeach());
+save('backgrounds/minigame_beach_tall.png', garden.buildBeach(...TALL));
 save('ui/treasure_tiles.png', garden.buildTreasureTiles());
 
 // Thumbnails for the home shop and the decorate drawer: one per furniture type and surface,
@@ -323,8 +327,8 @@ ${Object.keys(EVOLUTION.forms).join(', ')}. Same row layout as the baby sheet.
 ## pets/overlay_dirt.png (32x32) and overlay_dirt_40.png (40x40), same anchor as creature sheets
 0: grubby, 1: filthy
 
-## ui/app_icon_192.png, app_icon_512.png, rotate.png (Phase 8)
-Home screen icons (keep the edges free, phones crop them round) and the "turn your phone" hint
+## ui/app_icon_192.png, app_icon_512.png (Phase 8)
+Home screen icons (keep the edges free, phones crop them round)
 
 ## ui/fx.png - 8x8 frames
 ${FX_ORDER.map((k, i) => `${i}: ${k}`).join(', ')}
@@ -390,7 +394,10 @@ src/data/pet-anchors.json, which is regenerated with the creature sheets.
 Tiles: wallpapers and floors any size that repeats (480 wide and 112 high areas), panels 36 high.
 
 ## backgrounds/minigame_*.png (Phase 6)
-minigame_meadow.png 480x270 (grass top at y 222); minigame_ground.png and minigame_cloth.png are tiles
+minigame_meadow.png 480x270 (grass top at y 222);
+*_tall.png (and menu_dusk_tall.png) are for phones held upright: 270x620, drawn from the bottom of the screen
+(meadow: grass top 100 above the bottom edge, park: lawn 110 above it); the beach is drawn from the top.
+ minigame_ground.png and minigame_cloth.png are tiles
 
 ## furniture/nightstand_lamp.png - 28x50 frames
 0: lamp on, 1: lamp off

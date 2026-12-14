@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { GAME_WIDTH, GAME_HEIGHT, COLORS, EVENTS } from '../config/constants.js';
+import { COLORS, EVENTS } from '../config/constants.js';
+import { view } from '../config/view.js';
 import { gameState } from '../core/GameState.js';
 import { availableFoods } from '../systems/InventorySystem.js';
 import { TOUCH } from '../config/device.js';
@@ -7,9 +8,8 @@ import { NineSlice } from './NineSlice.js';
 import { PixelText } from './PixelText.js';
 import { PixelButton } from './PixelButton.js';
 
-const COLS = 9;
-const CELL = 30;
-const W = COLS * CELL + 14;
+/** Upright: fewer, bigger squares. */
+const grid = () => (view.tall ? { COLS: 7, CELL: 35 } : { COLS: 9, CELL: 30 });
 const SHORT = { hunger: 'Food', happiness: 'Joy', energy: 'Energy', hygiene: 'Clean', health: 'Health', affection: 'Love' };
 
 /**
@@ -26,14 +26,16 @@ export class FoodMenu {
     this.foods = availableFoods(gameState.inventory, gameState.content);
     gameState.events.emit(EVENTS.UI_MODAL, true);
 
+    const { COLS, CELL } = grid();
+    const W = COLS * CELL + 14, lines = view.tall ? 26 : 0; // (long texts wrap on the narrow panel)
     const rows = Math.max(1, Math.ceil(this.foods.length / COLS));
-    const H = 20 + rows * CELL + 34 + 30;
-    const x = Math.round((GAME_WIDTH - W) / 2);
-    const y = Math.round((GAME_HEIGHT - H) / 2) - 6;
+    const H = 20 + rows * CELL + 34 + lines + 30;
+    const x = Math.round((view.w - W) / 2);
+    const y = Math.round((view.h - H) / 2) - 6;
     this.layer = scene.add.container(0, 0).setDepth(95);
-    const catcher = scene.add.zone(0, 0, GAME_WIDTH, GAME_HEIGHT).setOrigin(0).setInteractive();
+    const catcher = scene.add.zone(0, 0, view.w, view.h).setOrigin(0).setInteractive();
     catcher.on('pointerdown', () => this.finish(null));
-    const dim = scene.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, COLORS.night, 0.35).setOrigin(0);
+    const dim = scene.add.rectangle(0, 0, view.w, view.h, COLORS.night, 0.35).setOrigin(0);
     const bg = new NineSlice(scene, x, y, W, H, 'panels', 0);
     bg.setInteractive(new Phaser.Geom.Rectangle(0, 0, W, H), Phaser.Geom.Rectangle.Contains);
     this.layer.add([dim, catcher, bg]);
@@ -43,7 +45,7 @@ export class FoodMenu {
     this.cells = this.foods.map((f, i) => {
       const cx = gx + (i % COLS) * CELL, cy = gy + Math.floor(i / COLS) * CELL;
       const slot = scene.add.rectangle(cx + 1, cy + 1, CELL - 2, CELL - 2, 0xfff1dc).setOrigin(0).setStrokeStyle(1, 0xdcae84);
-      const icon = scene.add.image(cx + CELL / 2, cy + 11, 'food', f.icon);
+      const icon = scene.add.image(cx + CELL / 2, cy + CELL / 2 - 4, 'food', f.icon);
       const parts = [slot, icon];
       if (!f.staple) parts.push(new PixelText(scene, cx + CELL / 2, cy + CELL - 10, `x${f.count}`, { ink: true, origin: [0.5, 0] }));
       if (gameState.pet.preferences?.discoveredFoods?.includes(f.id)) {
@@ -67,15 +69,21 @@ export class FoodMenu {
     this.layer.add(this.cursor);
 
     const infoY = gy + rows * CELL + 3;
-    this.nameText = new PixelText(scene, x + 8, infoY, '', { ink: true });
-    this.effectText = new PixelText(scene, x + 8, infoY + 11, '', { ink: true });
-    this.descText = new PixelText(scene, x + 8, infoY + 22, '', { ink: true });
+    const wrap = { ink: true, maxWidth: view.tall ? W - 16 : 0 };
+    this.nameText = new PixelText(scene, x + 8, infoY, '', wrap);
+    this.effectText = new PixelText(scene, x + 8, infoY + 11, '', wrap);
+    this.descText = new PixelText(scene, x + 8, infoY + 22, '', wrap);
+    this.stackText = () => {
+      if (!view.tall) return;
+      this.effectText.y = this.nameText.y + this.nameText.textHeight + 3;
+      this.descText.y = this.effectText.y + this.effectText.textHeight + 3;
+    };
     this.layer.add([this.nameText, this.effectText, this.descText]);
     if (!this.foods.length) this.nameText.setText('The pantry is empty!');
 
-    const any = this.foods.length > 0;
-    this.layer.add(new PixelButton(scene, x + W / 2 + (any ? 44 : 0), y + H - 14, 80, 18, 'Not now', () => this.finish(null)));
-    if (any) this.layer.add(new PixelButton(scene, x + W / 2 - 44, y + H - 14, 80, 18, 'Feed', () => this.finish(this.foods[this.index].id)));
+    const any = this.foods.length > 0, btnH = view.tall ? 22 : 18;
+    this.layer.add(new PixelButton(scene, x + W / 2 + (any ? 44 : 0), y + H - 14, 80, btnH, 'Not now', () => this.finish(null)));
+    if (any) this.layer.add(new PixelButton(scene, x + W / 2 - 44, y + H - 14, 80, btnH, 'Feed', () => this.finish(this.foods[this.index].id)));
 
     // (raw keydown, not addKeys: Key objects are shared with other UI in this scene)
     const move = (d) => this.foods.length && this.select(Phaser.Math.Clamp(this.index + d, 0, this.foods.length - 1));
@@ -107,6 +115,7 @@ export class FoodMenu {
     }
     const disliked = gameState.pet.preferences?.dislikedFoods?.includes(f.id);
     this.descText.setText(disliked ? `${gameState.pet.name} doesn't like this one.` : f.description ?? '');
+    this.stackText();
   }
 
   finish(foodId) {

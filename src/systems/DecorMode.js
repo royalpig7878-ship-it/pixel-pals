@@ -33,13 +33,20 @@ export class DecorMode {
     this.outline = scene.add.graphics().setDepth(5000);
 
     const input = scene.input;
-    this.onDown = (p) => !scene.modal && this.pointerDown(p.worldX, p.worldY, p.wasTouch);
+    const { roomView } = scene; // upright: a finger on an empty spot looks around the room
+    this.onDown = (p) => {
+      if (scene.modal) return;
+      const { x, y } = roomView.toRoom(p);
+      this.pointerDown(x, y, p.wasTouch);
+      if (!this.drag) roomView.grab(p);
+    };
     this.onMove = (p) => {
-      if (!this.drag) return;
-      if (p.isDown) this.pointerMove(p.worldX, p.worldY);
+      if (!this.drag) return roomView.pull(p);
+      const { x, y } = roomView.toRoom(p);
+      if (p.isDown) this.pointerMove(x, y);
       else this.pointerUp(); // the release happened outside the game
     };
-    this.onUp = () => this.drag && this.pointerUp();
+    this.onUp = (p) => (this.drag ? this.pointerUp() : roomView.letGo(p));
     input.on(Phaser.Input.Events.POINTER_DOWN, this.onDown);
     input.on(Phaser.Input.Events.POINTER_MOVE, this.onMove);
     input.on(Phaser.Input.Events.POINTER_UP, this.onUp);
@@ -83,6 +90,7 @@ export class DecorMode {
     if (!list.length) return;
     const i = list.findIndex((f) => f.uid === this.selected);
     this.select(list[(i + dir + list.length) % list.length].uid);
+    this.scene.roomView.show(this.piece.x);
     sfx('click');
   }
 
@@ -172,7 +180,8 @@ export class DecorMode {
       gameState.events.emit(EVENTS.TOAST, def.outdoor ? WHY.outside : WHY.inside, 2000);
       return false;
     }
-    const wish = { wall: { x: 240, y: 90 }, decal: { x: 240, y: 225 } }[def.layer] ?? { x: 240, y: 200 };
+    const x = Math.round(this.scene.roomView.middle); // where the player is looking
+    const wish = { wall: { x, y: 90 }, decal: { x, y: 225 } }[def.layer] ?? { x, y: 200 };
     const spot = gameState.findSpot(this.roomId, id, wish);
     const res = spot ? gameState.placeFurniture(this.roomId, id, spot.x, spot.y) : { ok: false };
     if (!res.ok) {
@@ -185,6 +194,7 @@ export class DecorMode {
     this.selected = res.uid;
     this.refresh();
     const f = this.piece;
+    this.scene.roomView.show(f.x);
     this.scene.tweens.add({ targets: f.sprite, scaleY: { from: 0.7, to: 1 }, scaleX: { from: 1.15, to: 1 }, duration: 220, ease: 'Back.Out' });
     return true;
   }

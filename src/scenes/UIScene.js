@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { SCENES, EVENTS, GAME_WIDTH, GAME_HEIGHT, COLORS } from '../config/constants.js';
+import { SCENES, EVENTS, COLORS } from '../config/constants.js';
+import { view, onViewChange } from '../config/view.js';
 import { DEBUG } from '../config/debug.js';
 import { Data, frameIndex } from '../data/index.js';
 import { gameState } from '../core/GameState.js';
@@ -9,6 +10,7 @@ import { PixelText } from '../ui/PixelText.js';
 import { PixelButton, MenuList } from '../ui/PixelButton.js';
 import { NeedsHud } from '../ui/NeedsHud.js';
 import { IncubationHud } from '../ui/IncubationHud.js';
+import { HomeControls } from '../ui/HomeControls.js';
 import { HomeMenus } from '../ui/HomeMenus.js';
 import { FoodMenu } from '../ui/FoodMenu.js';
 import { Journal } from '../ui/Journal.js';
@@ -23,6 +25,7 @@ import { TOUCH } from '../config/device.js';
 import { DecorPanel } from '../ui/DecorPanel.js';
 import { personalityLabel } from '../systems/PersonalitySystem.js';
 import { moodOf } from '../systems/NeedsSystem.js';
+import { findAction } from '../systems/LayoutSystem.js';
 
 const MOOD_LABEL = { unwell: 'unwell', exhausted: 'exhausted', starving: 'starving', sad: 'sad', happy: 'happy', content: 'content' };
 
@@ -30,7 +33,7 @@ const STAGE_LABEL = { egg: 'Egg', baby: 'Baby', child: 'Child', teen: 'Teen', ad
 
 /** HUD overlay that runs on top of HomeScene. Reads GameState; never owns game data. */
 const NAV_W = TOUCH ? 28 : 22, NAV_H = TOUCH ? 26 : 20;
-const NAV_Y = GAME_HEIGHT - 5 - NAV_H / 2;
+const navY = () => view.h - 5 - NAV_H / 2;
 
 export class UIScene extends Phaser.Scene {
   constructor() {
@@ -39,6 +42,9 @@ export class UIScene extends Phaser.Scene {
 
   create() {
     this.leaving = false;
+    const keep = this.keep; // what was open when the phone was turned
+    this.keep = null;
+    this.drawnFor = `${view.w}x${view.h}`;
     // Scene instances are reused by Phaser: clear references left by a previous run.
     this.homeMenus = null;
     this.foodMenu = null;
@@ -52,20 +58,23 @@ export class UIScene extends Phaser.Scene {
     this.roomPanel = this.roomText = null;
     this.coinPanel = this.coinText = this.coinIcon = null;
     this.needsHud = this.incubationHud = null;
+    this.controls = null; // the panel under the room (upright)
+    this.request = null; // the menu the pet is waiting for: [event, req]
     this.banner = null;
     this.toastQueue = [];
     this.toastActive = false;
     this.paused = false;
 
+    if (view.tall) this.createControls();
     this.createNamePanel();
     this.createTooltip();
     if (gameState.eggOnly) this.createIncubationHud();
     else {
-      this.needsHud = new NeedsHud(this, GAME_WIDTH - 4, 4, Data.needs, (m, hud, tap) => this.showNeedTooltip(m, hud, tap));
+      this.needsHud = new NeedsHud(this, view.w - 4, 4, Data.needs, (m, hud, tap) => this.showNeedTooltip(m, hud, tap), this.controls && this.underRoom());
       this.needsHud.update(gameState.pet.needs);
     }
 
-    this.menuButton = new PixelButton(this, GAME_WIDTH - 4 - NAV_W / 2, NAV_Y, NAV_W, NAV_H, null, () => this.togglePause(), {
+    this.menuButton = this.controls ? null : new PixelButton(this, view.w - 4 - NAV_W / 2, navY(), NAV_W, NAV_H, null, () => this.togglePause(), {
       icon: frameIndex('icons', 'menu'),
     });
 
@@ -77,11 +86,17 @@ export class UIScene extends Phaser.Scene {
     if (gameState.eggOnly) this.showRoomBanner(Data.rooms[gameState.data.home.currentRoom].name);
 
     const ev = gameState.events;
-    ev.on(EVENTS.NEEDS_CHANGED, (needs) => this.needsHud?.update(needs), this);
+    ev.on(EVENTS.NEEDS_CHANGED, (needs) => {
+      this.needsHud?.update(needs);
+      this.refreshDay();
+    }, this);
     ev.on(EVENTS.EGG_CHANGED, () => this.incubationHud?.update(gameState.eggStatus()), this);
     ev.on(EVENTS.TOAST, (text, ms) => this.toast(text, ms), this);
     ev.on(EVENTS.PAUSE_TOGGLE, () => this.togglePause(), this);
-    ev.on(EVENTS.PET_SLEEP_CHANGED, () => this.refreshNamePanel(), this);
+    ev.on(EVENTS.PET_SLEEP_CHANGED, () => {
+      this.refreshNamePanel();
+      this.refreshDay();
+    }, this);
     ev.on(EVENTS.PET_CONDITION_CHANGED, (_, change) => {
       this.refreshNamePanel();
       const name = gameState.pet.name;
@@ -89,6 +104,7 @@ export class UIScene extends Phaser.Scene {
     }, this);
     // feeding: the pet is at the bowl, open the food picker (null = close it)
     ev.on(EVENTS.FOOD_MENU, (req) => {
+      this.request = req && [EVENTS.FOOD_MENU, req];
       this.foodMenu?.finish(null);
       this.foodMenu = null;
       if (!req) return;
@@ -96,6 +112,7 @@ export class UIScene extends Phaser.Scene {
       this.hideTooltip();
       this.foodMenu = new FoodMenu(this, (id) => {
         this.foodMenu = null;
+        this.request = null;
         req.resolve(id);
       });
     }, this);
@@ -107,12 +124,14 @@ export class UIScene extends Phaser.Scene {
     for (const [event, Menu] of Object.entries(menus)) {
       ev.on(event, (req) => {
         this.closePopup();
+        this.request = req && [event, req];
         if (!req) return;
         this.homeMenus?.close();
         this.hideTooltip();
         if (this.journal) this.toggleJournal();
         this.popup = new Menu(this, (choice) => {
           this.popup = null;
+          this.request = null;
           req.resolve(choice);
         }, req);
       }, this);
@@ -124,6 +143,7 @@ export class UIScene extends Phaser.Scene {
     ev.on(EVENTS.COINS_CHANGED, (coins, delta) => this.updateCoins(coins, delta), this);
     ev.on(EVENTS.ACHIEVEMENT_UNLOCKED, (def) => this.toast(`Achievement: ${def.name}! +${def.reward} coins`, 3600), this);
     ev.on(EVENTS.DAILY_TASK_DONE, (def, info) => {
+      this.refreshDay();
       if (def) this.toast(`Daily task done: ${def.text.replaceAll('{name}', gameState.pet.name)} +${def.reward} coins`, 3200);
       if (info?.allDone) this.toast(`All daily tasks done! Bonus +${info.bonus} coins`, 3400);
     }, this);
@@ -168,7 +188,19 @@ export class UIScene extends Phaser.Scene {
     this.time.addEvent({ delay: 10_000, loop: true, callback: () => this.refreshNamePanel() });
     if (DEBUG) this.createDebugOverlay();
 
+    // the phone was turned: draw everything again in its new place, with the same things open
+    const turned = () => {
+      if (this.leaving) return;
+      if (this.drawnFor !== `${view.w}x${view.h}`) this.turnScreen();
+      else this.layoutCoins(); // (they may have changed during a mini-game while the phone was the other way)
+    };
+    const off = onViewChange(() => this.sys.isActive() && turned());
+    this.events.on(Phaser.Scenes.Events.RESUME, turned);
+    if (keep) this.reopen(keep);
+
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      off();
+      this.events.off(Phaser.Scenes.Events.RESUME, turned);
       gameState.events.offContext(this);
       this.settings?.destroy();
       this.settings = null;
@@ -186,9 +218,94 @@ export class UIScene extends Phaser.Scene {
     });
   }
 
+  // ------------------------------------------------------------------ turning the phone (ADR-41)
+  turnScreen() {
+    const { journal, popup, request } = this;
+    this.keep = {
+      journal: journal?.bookmark ?? null,
+      shop: popup instanceof ShopMenu ? [popup.section, popup.tab, popup.index] : null,
+      bag: popup instanceof BagMenu ? [popup.tab, popup.index] : null,
+      request,
+      decor: this.decorPanel?.decor ?? null,
+      wand: !!this.wandButton,
+      paused: this.paused,
+      settings: !!this.settings,
+      toasts: this.toastQueue,
+    };
+    // the pet keeps waiting for an answer: the menu only moves
+    if (request && popup) popup.onDone = null;
+    this.scene.restart();
+  }
+
+  reopen({ journal, shop, bag, request, decor, wand, paused, settings, toasts }) {
+    if (decor) this.setDecorMode(decor);
+    if (wand) this.setWandMode(true, true);
+    if (request) gameState.events.emit(...request);
+    if (shop) {
+      this.toggleShop(shop[0]);
+      this.popup.showTab(shop[1]);
+      this.popup.select(shop[2]);
+    } else if (bag) {
+      this.toggleBag();
+      this.popup.showTab(bag[0]);
+      this.popup.select(Math.min(bag[1], Math.max(0, this.popup.list.length - 1)));
+    }
+    if (journal) {
+      this.toggleJournal();
+      this.journal.turnTo(journal);
+    }
+    if (paused) this.pauseGame();
+    if (settings) this.openSettings();
+    for (const { text, duration } of toasts) this.toast(text, duration);
+  }
+
+  /** The panel under the room: what the small buttons do sideways, in reach of the thumb. */
+  createControls() {
+    const menu = ['menu', 'Menu', () => this.togglePause()];
+    if (gameState.eggOnly) {
+      this.controls = new HomeControls(this, [menu]);
+      const { rowsY, rowH, gap } = this.controls.place;
+      const [b] = this.controls.buttons;
+      b.setPosition(Math.round((view.w - b.bg.panelWidth) / 2), rowsY + rowH + gap);
+      const w = view.w - 8;
+      this.warmButton = new PixelButton(this, view.w / 2, rowsY + rowH / 2, w, rowH, 'Warm the egg', () => gameState.events.emit(EVENTS.EGG_TAP), { icon: frameIndex('icons', 'egg'), stack: true });
+      return;
+    }
+    this.controls = new HomeControls(this, [
+      ['hunger', 'Feed', () => this.feed()],
+      ['paw', 'Play', () => this.homeMenus.toggle('actions')],
+      ['home', 'Rooms', () => this.homeMenus.toggle('rooms')],
+      ['bag', 'Bag', () => this.toggleBag()],
+      ['shop', 'Shop', () => this.toggleShop()],
+      ['book', 'Journal', () => this.toggleJournal()],
+      ['brush', 'Decorate', () => this.openDecor()],
+      menu,
+    ], { onDay: () => { this.toggleJournal(); this.journal?.show('awards'); } });
+  }
+
+  /** The strip of the lower panel where the needs (or the egg's progress) go. */
+  underRoom() {
+    const t = this.controls.place;
+    return { x: 4, y: t.needsY, w: view.w - 8, h: t.needsH };
+  }
+
+  /** The Feed button: the pet walks to its bowl, wherever that is. */
+  feed() {
+    const bowl = findAction(gameState.rooms, Data.furniture, 'eat', gameState.data.home.currentRoom);
+    if (!bowl) return this.toast('There is no food bowl in the house! Look in your storage (Decorate).', 3000);
+    gameState.events.emit(EVENTS.DO_ACTIVITY, { room: bowl.room, furniture: bowl.uid, action: 'eat' });
+  }
+
+  refreshDay() {
+    const pet = gameState.pet;
+    if (!this.controls || !pet) return;
+    this.controls.refreshDay(pet.sleeping ? `${pet.name} is fast asleep.` : gameState.isSick ? `${pet.name} is sick (${gameState.sickness.label.toLowerCase()}).` : `${pet.name} feels ${MOOD_LABEL[moodOf(pet.needs)] ?? 'fine'}.`);
+  }
+
   // ------------------------------------------------------------------ room navigation & activities
   createNavButtons() {
     this.homeMenus = new HomeMenus(this);
+    if (this.controls) return this.refreshDay();
     const nav = [
       ['home', 'Rooms (M, 1-6)', () => this.homeMenus.toggle('rooms')],
       ['paw', 'Activities (Q)', () => this.homeMenus.toggle('actions')],
@@ -198,8 +315,8 @@ export class UIScene extends Phaser.Scene {
       ['brush', 'Decorate (V)', () => this.openDecor()],
     ];
     this.navButtons = nav.map(([icon, tip, fn], i) => {
-      const b = new PixelButton(this, 4 + NAV_W / 2 + i * (NAV_W + 3), NAV_Y, NAV_W, NAV_H, null, fn, { icon: frameIndex('icons', icon) });
-      b.hit.on('pointerover', () => !TOUCH && !this.homeMenus.isOpen && this.showTooltip(tip, 4, GAME_HEIGHT - 41, { align: 'left' }));
+      const b = new PixelButton(this, 4 + NAV_W / 2 + i * (NAV_W + 3), navY(), NAV_W, NAV_H, null, fn, { icon: frameIndex('icons', icon) });
+      b.hit.on('pointerover', () => !TOUCH && !this.homeMenus.isOpen && this.showTooltip(tip, 4, view.h - 41, { align: 'left' }));
       b.hit.on('pointerout', () => this.hideTooltip());
       b.hit.on('pointerdown', () => this.hideTooltip());
       return b;
@@ -208,8 +325,8 @@ export class UIScene extends Phaser.Scene {
 
   /** Which room we are in, bottom right next to the menu. Tapping it opens the room list. */
   createRoomPanel() {
-    this.roomPanel = new NineSlice(this, 0, GAME_HEIGHT - 23, 60, 16, 'panels', 1);
-    this.roomText = new PixelText(this, 0, GAME_HEIGHT - 19, '', { color: COLORS.cream });
+    this.roomPanel = new NineSlice(this, 0, view.h - 23, 60, 16, 'panels', 1);
+    this.roomText = new PixelText(this, 0, this.controls ? 32 : view.h - 19, '', { color: COLORS.cream });
     this.roomPanel.setInteractive({ hitArea: new Phaser.Geom.Rectangle(0, -4, 60, 24), hitAreaCallback: Phaser.Geom.Rectangle.Contains, useHandCursor: true });
     this.roomPanel.on('pointerup', () => this.homeMenus?.toggle('rooms'));
     this.refreshRoomPanel();
@@ -219,7 +336,8 @@ export class UIScene extends Phaser.Scene {
     if (!this.roomPanel) return;
     this.roomText.setText(Data.rooms[roomId].name);
     const w = this.roomText.textWidth + 14;
-    const x = GAME_WIDTH - 7 - NAV_W - w;
+    const x = this.controls ? view.w - 4 - w : view.w - 7 - NAV_W - w;
+    if (this.controls) this.roomPanel.y = this.roomText.y - 4; // (top right, under the coins)
     this.roomPanel.x = x;
     this.roomPanel.resize(w, 16);
     this.roomPanel.input.hitArea.width = w;
@@ -253,8 +371,8 @@ export class UIScene extends Phaser.Scene {
 
   layoutCoins() {
     if (!this.coinPanel || !this.namePanel) return;
-    const x = this.namePanel.x + this.namePanel.width + 3;
     const w = this.coinText.textWidth + 22;
+    const x = this.controls ? view.w - 4 - w : this.namePanel.x + this.namePanel.width + 3;
     this.coinPanel.x = x;
     this.coinPanel.resize(w, 20);
     this.coinPanel.input && (this.coinPanel.input.hitArea.width = w);
@@ -303,6 +421,7 @@ export class UIScene extends Phaser.Scene {
   setDecorMode(decor) {
     const hud = [this.namePanel, this.nameText, this.ageText, this.coinPanel, this.coinIcon, this.coinText, this.needsHud, this.menuButton, this.roomPanel, this.roomText, ...(this.navButtons ?? [])];
     for (const o of hud) o?.setVisible(!decor);
+    this.controls?.setVisible(!decor);
     this.hideTooltip();
     this.banner?.destroy();
     this.decorPanel?.destroy();
@@ -310,15 +429,20 @@ export class UIScene extends Phaser.Scene {
   }
 
   /** Playing with the feather: one button to put it away takes the place of the others, which would be in the way. */
-  setWandMode(on) {
+  setWandMode(on, quiet = false) {
     if (on) this.homeMenus?.close();
     for (const o of [this.roomPanel, this.roomText, ...(this.navButtons ?? [])]) o?.setVisible(!on && !this.decorPanel);
+    this.controls?.setVisible(!on && !this.decorPanel, { solid: !on });
     this.hideTooltip();
     this.wandButton?.destroy();
     this.wandButton = null;
     if (!on) return;
-    this.wandButton = new PixelButton(this, 4 + 42, NAV_Y, 84, NAV_H, 'Put away', () => gameState.events.emit(EVENTS.WAND_STOP));
-    this.toast(TOUCH ? 'Drag your finger to wave the feather!' : 'Move the feather with the mouse or arrow keys! Space to stop.', 3000);
+    const stop = () => gameState.events.emit(EVENTS.WAND_STOP);
+    const at = this.controls?.place;
+    this.wandButton = at
+      ? new PixelButton(this, view.w / 2, view.h - 8 - Math.min(48, at.rowH) / 2, 140, Math.min(48, at.rowH), 'Put away', stop)
+      : new PixelButton(this, 4 + 42, navY(), 84, NAV_H, 'Put away', stop);
+    if (!quiet) this.toast(TOUCH ? 'Drag your finger to wave the feather!' : 'Move the feather with the mouse or arrow keys! Space to stop.', 3000);
   }
 
   /** One of the other pets was tapped: for a moment a button over it lets the player be with it. */
@@ -327,7 +451,7 @@ export class UIScene extends Phaser.Scene {
     this.hideTooltip();
     const label = `Play with ${pet.name}`;
     const w = label.length * 6 + 18;
-    const bx = Phaser.Math.Clamp(x, w / 2 + 4, GAME_WIDTH - w / 2 - 4);
+    const bx = Phaser.Math.Clamp(x, w / 2 + 4, view.w - w / 2 - 4);
     const button = (this.helloButton = new PixelButton(this, bx, Math.max(40, y - 22), w, TOUCH ? 24 : 20, label, () => {
       this.closeHello();
       gameState.events.emit(EVENTS.SWITCH_PET, pet.uid);
@@ -407,7 +531,7 @@ export class UIScene extends Phaser.Scene {
       this.nameText.setText(def.name);
       this.ageText.setText(`${'•'} ${Data.eggs.rarities[def.rarity].label}`);
       this.ageText.x = this.nameText.x + this.nameText.textWidth + 5;
-      this.namePanel.resize(this.ageText.x + this.ageText.textWidth - 4 + 8, 20);
+      this.resizeNamePanel();
       return;
     }
     if (!pet) return;
@@ -416,15 +540,21 @@ export class UIScene extends Phaser.Scene {
     const status = pet.sleeping ? ' zZ' : gameState.isSick ? ' (sick)' : '';
     this.ageText.setText(`${'•'} ${STAGE_LABEL[pet.stage]} ${age}${status}`);
     this.ageText.x = this.nameText.x + this.nameText.textWidth + 5;
-    this.namePanel.resize(this.ageText.x + this.ageText.textWidth - 4 + 8, 20);
+    this.resizeNamePanel();
     this.layoutCoins();
+  }
+
+  resizeNamePanel() {
+    const w = this.ageText.x + this.ageText.textWidth - 4 + 8;
+    this.namePanel.resize(w, 20);
+    this.namePanel.input.hitArea.width = w;
   }
 
   // ------------------------------------------------------------------ tooltips
   createTooltip() {
     this.tooltip = this.add.container(0, 0).setDepth(50).setVisible(false);
     this.tooltipBg = new NineSlice(this, 0, 0, 60, 16, 'panels', 0);
-    this.tooltipText = new PixelText(this, 5, 4, '', { ink: true });
+    this.tooltipText = new PixelText(this, 5, 4, '', { ink: true, maxWidth: view.w - 20 });
     this.tooltip.add([this.tooltipBg, this.tooltipText]);
   }
 
@@ -434,8 +564,8 @@ export class UIScene extends Phaser.Scene {
     const h = this.tooltipText.textHeight + 8;
     this.tooltipBg.resize(w, h);
     let tx = align === 'center' ? Math.round(x - w / 2) : Math.round(x);
-    tx = Phaser.Math.Clamp(tx, 2, GAME_WIDTH - w - 2);
-    this.tooltip.setPosition(tx, Math.round(y)).setVisible(true);
+    tx = Phaser.Math.Clamp(tx, 2, view.w - w - 2);
+    this.tooltip.setPosition(tx, Math.round(Math.min(y, view.h - h - 2))).setVisible(true);
     this.tooltipTimer?.remove(false);
     if (autoHide) this.tooltipTimer = this.time.delayedCall(1800, () => this.hideTooltip());
   }
@@ -452,17 +582,21 @@ export class UIScene extends Phaser.Scene {
   }
 
   createIncubationHud() {
-    this.incubationHud = new IncubationHud(this, GAME_WIDTH - 4, 4);
+    this.incubationHud = new IncubationHud(this, view.w - 4, 4, this.controls && this.underRoom());
     const show = (tap) => {
       const s = gameState.eggStatus();
       const text = s.ready ? 'Ready! Tap the egg to hatch it.' : 'Incubating. Tap the egg to warm it.';
-      this.showTooltip(text, this.incubationHud.x + 64, 28, { autoHide: tap });
+      this.showTooltip(text, this.incubationHud.x + this.incubationHud.panel.panelWidth / 2, this.incubationHud.y + this.incubationHud.panel.panelHeight + 4, { autoHide: tap });
     };
     this.incubationHud.zone.on('pointerover', () => show(false));
     this.incubationHud.zone.on('pointerdown', () => show(true));
     this.incubationHud.zone.on('pointerout', () => this.hideTooltip());
     this.incubationHud.update(gameState.eggStatus());
-    this.time.addEvent({ delay: 250, loop: true, callback: () => this.incubationHud.update(gameState.eggStatus()) });
+    this.time.addEvent({ delay: 250, loop: true, callback: () => {
+      const status = gameState.eggStatus();
+      this.incubationHud.update(status);
+      if (status && this.controls) this.warmButton.setLabel(status.ready ? 'Hatch it!' : 'Warm the egg');
+    } });
   }
 
   showNameTooltip(tap = false) {
@@ -481,9 +615,9 @@ export class UIScene extends Phaser.Scene {
 
   // ------------------------------------------------------------------ banners & toasts
   showRoomBanner(name) {
-    const t = new PixelText(this, GAME_WIDTH / 2, 34, name, { origin: [0.5, 0], color: COLORS.cream });
+    const t = new PixelText(this, view.w / 2, 34, name, { origin: [0.5, 0], color: COLORS.cream });
     const w = t.textWidth + 20;
-    const bg = new NineSlice(this, GAME_WIDTH / 2 - w / 2, 29, w, 18, 'panels', 1);
+    const bg = new NineSlice(this, view.w / 2 - w / 2, 29, w, 18, 'panels', 1);
     this.banner?.destroy();
     const banner = (this.banner = this.add.container(0, -8, [bg, t]).setAlpha(0));
     this.tweens.add({ targets: banner, alpha: 1, y: 0, duration: 300, ease: 'Back.Out' });
@@ -503,7 +637,7 @@ export class UIScene extends Phaser.Scene {
       return;
     }
     this.toastActive = true;
-    const maxW = 330;
+    const maxW = Math.min(330, view.w - 24);
     const t = new PixelText(this, 0, 0, item.text, { ink: true, maxWidth: maxW, align: 'center', origin: [0.5, 0] });
     const w = Math.min(maxW, t.textWidth) + 16;
     const h = t.textHeight + 10;
@@ -512,8 +646,8 @@ export class UIScene extends Phaser.Scene {
     const hiddenY = -h;
     // hurry a little when more are waiting, but leave time to read
     const stay = this.toastQueue.length > 1 ? Math.min(item.duration, Math.max(1800, item.text.length * 45)) : item.duration;
-    const restY = this.decorPanel ? 33 : 32;
-    const c = this.add.container(GAME_WIDTH / 2, hiddenY, [bg, t]).setDepth(this.decorPanel ? 29 : 40);
+    const restY = this.controls ? this.controls.place.roomY + (this.decorPanel ? 8 : this.controls.place.roomY ? 30 : 52) : this.decorPanel ? 33 : 32;
+    const c = this.add.container(view.w / 2, hiddenY, [bg, t]).setDepth(this.decorPanel ? 29 : 40);
     this.tweens.add({ targets: c, y: restY, duration: 260, ease: 'Back.Out' });
     this.tweens.add({
       targets: c, y: hiddenY, delay: stay, duration: 240, ease: 'Quad.In',
@@ -538,19 +672,22 @@ export class UIScene extends Phaser.Scene {
     this.paused = true;
     this.scene.pause(SCENES.HOME);
     this.hideTooltip();
-    const cx = GAME_WIDTH / 2;
+    // upright: bigger buttons, low enough for a thumb
+    const { tall } = view;
+    const [W, H, bw, bh, step] = tall ? [180, 176, 150, 28, 35] : [140, 138, 112, 20, 26];
+    const cx = view.w / 2, y0 = Math.round((view.h - H) / 2) - 4, row = (i) => y0 + (tall ? 42 : 36) + i * step;
     const layer = this.add.container(0, 0).setDepth(100);
-    const dim = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, COLORS.night, 0.55).setOrigin(0).setInteractive();
-    const panel = new NineSlice(this, cx - 70, 62, 140, 138, 'panels', 0);
-    const title = new PixelText(this, cx, 71, 'Paused', { ink: true, origin: [0.5, 0] });
-    const resume = new PixelButton(this, cx, 98, 112, 20, 'Resume', () => this.resumeGame());
-    const settings = new PixelButton(this, cx, 124, 112, 20, 'Settings', () => this.openSettings());
-    const backup = new PixelButton(this, cx, 150, 112, 20, 'Back up save', async () => {
+    const dim = this.add.rectangle(0, 0, view.w, view.h, COLORS.night, 0.55).setOrigin(0).setInteractive();
+    const panel = new NineSlice(this, cx - W / 2, y0, W, H, 'panels', 0);
+    const title = new PixelText(this, cx, y0 + 9, 'Paused', { ink: true, origin: [0.5, 0] });
+    const resume = new PixelButton(this, cx, row(0), bw, bh, 'Resume', () => this.resumeGame());
+    const settings = new PixelButton(this, cx, row(1), bw, bh, 'Settings', () => this.openSettings());
+    const backup = new PixelButton(this, cx, row(2), bw, bh, 'Back up save', async () => {
       gameState.save();
       const how = await backUpSave();
       if (backup.active) backup.setLabel(how === 'cancelled' ? 'Back up save' : 'Save file made!');
     });
-    const quit = new PixelButton(this, cx, 176, 112, 20, 'Save & Quit', () => this.quitToMenu());
+    const quit = new PixelButton(this, cx, row(3), bw, bh, 'Save & Quit', () => this.quitToMenu());
     const buttons = [resume, settings, backup, quit];
     layer.add([dim, panel, title, ...buttons]);
     this.pauseMenu = {

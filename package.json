@@ -1,6 +1,6 @@
 {
   "name": "pixel-pals",
-  "version": "1.1.2",
+  "version": "1.2.0",
   "private": true,
   "description": "Pixel Pals - a pixel-art virtual pet simulator built with Phaser 3",
   "type": "module",

@@ -1,4 +1,5 @@
 import { COLORS } from '../config/constants.js';
+import { view } from '../config/view.js';
 import { gameState } from '../core/GameState.js';
 import { animKey } from '../systems/AnimationSystem.js';
 import { Outfit } from '../entities/Outfit.js';
@@ -8,7 +9,8 @@ import { NineSlice } from './NineSlice.js';
 import { PixelText } from './PixelText.js';
 import { ItemBrowser } from './ItemBrowser.js';
 
-const SIDE = 96; // width of the mirror next to the panel
+const SIDE = 96; // width of the mirror next to the panel (upright: above it)
+const MIRROR_H = 118;
 
 /**
  * A live picture of a pet in its outfit, for menus (default: the pet the player is with). Returns
@@ -43,11 +45,12 @@ export function addPortrait(scene, container, x, y, scale = 2, pet = gameState.p
 export class WardrobeMenu extends ItemBrowser {
   constructor(scene, onDone) {
     const slots = gameState.content.items.slots;
-    super(scene, { title: 'Wardrobe', tabs: Object.entries(slots).map(([id, s]) => ({ id, label: s.label })), shift: SIDE / 2 });
+    super(scene, { title: 'Wardrobe', tabs: Object.entries(slots).map(([id, s]) => ({ id, label: s.label })), shift: SIDE / 2, above: MIRROR_H + 2 });
     this.onDone = onDone;
     this.emptyText = 'Nothing yet. The shop sells accessories.';
-    const mx = this.x - SIDE - 2, my = this.y + 20;
-    this.layer.add(new NineSlice(scene, mx, my, SIDE, 118, 'panels', 0));
+    const mx = view.tall ? Math.round((view.w - SIDE) / 2) : this.x - SIDE - 2;
+    const my = view.tall ? this.y - MIRROR_H - 2 : this.y + 20;
+    this.layer.add(new NineSlice(scene, mx, my, SIDE, MIRROR_H, 'panels', 0));
     this.layer.add(scene.add.rectangle(mx + 8, my + 8, SIDE - 16, 88, 0xcfe6f2).setOrigin(0).setStrokeStyle(1, 0x8fb4cc));
     this.layer.add(scene.add.ellipse(mx + SIDE / 2, my + 90, 56, 9, 0xb4d2e2));
     this.portrait = addPortrait(scene, this.layer, mx + SIDE / 2, my + 91);

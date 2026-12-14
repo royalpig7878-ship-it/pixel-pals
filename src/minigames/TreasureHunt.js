@@ -1,10 +1,10 @@
 import Phaser from 'phaser';
 import { COLORS } from '../config/constants.js';
+import { view } from '../config/view.js';
 import { treasureIsland, stepsToChest } from '../systems/MiniGameSystem.js';
 import { PixelText } from '../ui/PixelText.js';
 
 const TW = 44, TH = 36;
-const X0 = 16, Y0 = 52;
 const CHEST = 10, LEFTOVER = 2;
 const HEAT = [0xef4f64, 0xef4f64, 0xff9a4a, 0xffd23f, 0x7cc48b]; // by distance, then blue
 
@@ -16,11 +16,16 @@ export class TreasureHunt {
   constructor(scene, ctx) {
     this.scene = scene;
     this.ctx = ctx;
-    const { cols, rows } = ctx.def;
+    // upright the same island lies on its side
+    const { tall } = view;
+    const { cols, rows } = tall ? { cols: ctx.def.rows, rows: ctx.def.cols } : ctx.def;
+    const X0 = tall ? (view.w - cols * TW) / 2 : 16;
+    const Y0 = tall ? Math.round(48 + (view.h - 48 - 74 - rows * TH) * 0.4) : 52;
+    const [px, py] = (this.petAt = tall ? [view.w / 2, Math.round((Y0 + rows * TH + view.h) / 2 + 30)] : [424, 208]);
     this.cols = cols;
     this.rows = rows;
     this.left = ctx.def.seconds * 1000;
-    scene.add.image(0, 0, 'minigame_beach').setOrigin(0).setDepth(0);
+    scene.add.image(0, 0, tall ? 'minigame_beach_tall' : 'minigame_beach').setOrigin(0).setDepth(0);
     this.tiles = Array.from({ length: cols * rows }, (_, i) => {
       const t = scene.add.image(X0 + (i % cols) * TW, Y0 + Math.floor(i / cols) * TH, 'treasure_tiles', 0).setOrigin(0).setDepth(5);
       t.setInteractive({ useHandCursor: true });
@@ -29,8 +34,8 @@ export class TreasureHunt {
       t.label = new PixelText(scene, t.x + TW / 2, t.y + TH / 2, '', { origin: [0.5, 0.5] }).setScale(2).setDepth(6);
       return t;
     });
-    scene.add.ellipse(424, 206, 60, 12, 0xd8b878).setDepth(1);
-    this.pet = ctx.makePet(424, 208);
+    scene.add.ellipse(px, py - 2, 60, 12, 0xd8b878).setDepth(1);
+    this.pet = ctx.makePet(px, py);
     this.pet.setScale(2);
     this.pet.face(-1);
     this.cursor = scene.add.rectangle(0, 0, TW - 2, TH - 2).setOrigin(0).setStrokeStyle(2, COLORS.gold).setDepth(15).setVisible(false);
@@ -115,7 +120,7 @@ export class TreasureHunt {
   /** The island is done: spare digs count, missed chests are shown, then on to the next one. */
   next(won) {
     this.busy = true;
-    if (won && this.digs > 0) this.scene.time.delayedCall(350, () => this.running && this.ctx.addPoints(this.digs * LEFTOVER, 424, 130));
+    if (won && this.digs > 0) this.scene.time.delayedCall(350, () => this.running && this.ctx.addPoints(this.digs * LEFTOVER, this.petAt[0], this.petAt[1] - 78));
     if (!won) {
       this.ctx.sfx('aww', { volume: 0.5 });
       this.cheer('sad');

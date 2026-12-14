@@ -197,41 +197,42 @@ export function buildRainbowRug() {
 
 // ---------------------------------------------------------------- mini-games
 /** Daylight meadow for Berry Catch and Hop Hop (480x270). Grass starts at y=222. */
-export function buildMeadow() {
-  const W = 480, H = 270;
+export function buildMeadow(W = 480, H = 270, foot = 48) {
+  const D = H - foot - 222; // upright phones: more sky, and more ground for the finger
   const c = new PixelCanvas(W, H);
   const sky = ['#9ed8ff', '#aadeff', '#b6e3ff', '#c4e9ff', '#d2eeff', '#e0f4ff', '#ecf8ff'];
-  for (let y = 0; y < 200; y++) c.hline(0, W - 1, y, sky[Math.min(sky.length - 1, Math.floor(y / 26))]);
+  for (let y = 0; y < 200 + D; y++) c.hline(0, W - 1, y, sky[Math.min(sky.length - 1, Math.floor((y * 200) / (200 + D) / 26))]);
   // far hills
   for (let x = 0; x < W; x++) {
-    const h = 168 + Math.round(Math.sin(x / 47) * 9 + Math.sin(x / 19 + 1) * 4);
-    c.vline(x, h, 205, '#a9dcb6');
+    const h = D + 168 + Math.round(Math.sin(x / 47) * 9 + Math.sin(x / 19 + 1) * 4);
+    c.vline(x, h, D + 205, '#a9dcb6');
   }
   // near hills
   for (let x = 0; x < W; x++) {
-    const h = 188 + Math.round(Math.sin(x / 61 + 2) * 8 + Math.sin(x / 23) * 3);
-    c.vline(x, h, 222, '#82c993');
+    const h = D + 188 + Math.round(Math.sin(x / 61 + 2) * 8 + Math.sin(x / 23) * 3);
+    c.vline(x, h, D + 222, '#82c993');
     if (x % 37 === 5) { c.rect(x, h - 9, 3, 9, WOOD.mid); c.circle(x + 1, h - 12, 5, '#5faa6f'); c.circle(x, h - 14, 3, '#76bf84'); }
   }
   // grass band + soil
-  c.rect(0, 222, W, 48, LEAF.base);
-  c.hline(0, W - 1, 222, LEAF.hi);
-  c.rect(0, 246, W, 24, '#b98258');
-  c.hline(0, W - 1, 246, '#a06c46');
+  c.rect(0, D + 222, W, foot, LEAF.base);
+  c.hline(0, W - 1, D + 222, LEAF.hi);
+  c.rect(0, D + 246, W, foot - 24, '#b98258');
+  c.hline(0, W - 1, D + 246, '#a06c46');
   const r = rng(61);
   for (let i = 0; i < 140; i++) {
-    const x = Math.floor(r() * W), y = 224 + Math.floor(r() * 20);
+    const x = Math.floor(r() * W), y = D + 224 + Math.floor(r() * 20);
     c.set(x, y, r() < 0.5 ? LEAF.hi : LEAF.shade);
   }
   for (let i = 0; i < 26; i++) {
-    const x = Math.floor(r() * W), y = 226 + Math.floor(r() * 16);
+    const x = Math.floor(r() * W), y = D + 226 + Math.floor(r() * 16);
     const col = [ROSE.hi, GOLD.hi, WHITE, PERI.hi][i % 4];
     c.set(x, y, col); c.set(x - 1, y, col); c.set(x + 1, y, col); c.set(x, y - 1, col); c.set(x, y, GOLD.base);
   }
-  for (let i = 0; i < 40; i++) c.set(Math.floor(r() * W), 250 + Math.floor(r() * 18), '#cf9a70');
+  for (let i = 0; i < 40; i++) c.set(Math.floor(r() * W), D + 250 + Math.floor(r() * (foot - 30)), '#cf9a70');
   // sun
-  c.circle(408, 46, 18, '#fff3b8');
-  c.circle(408, 46, 14, GOLD.hi);
+  const sx = Math.round(W * 0.85), sy = 46 + Math.round(D * 0.2);
+  c.circle(sx, sy, 18, '#fff3b8');
+  c.circle(sx, sy, 14, GOLD.hi);
   return c;
 }
 

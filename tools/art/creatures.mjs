@@ -710,25 +710,6 @@ export function buildAppIcon() {
   return out;
 }
 
-/** "Turn your phone" hint for the empty space below the game in portrait. */
-export function buildRotateHint(renderText) {
-  const out = new PixelCanvas(150, 46);
-  const ink = '#8a7a99', light = '#ffd2b0';
-  // phone upright -> phone sideways
-  out.rect(38, 2, 14, 24, ink); out.rect(40, 5, 10, 17, '#2a2035'); out.rect(44, 23, 2, 1, '#2a2035');
-  out.rect(88, 8, 24, 14, light); out.rect(91, 10, 17, 10, '#5f3b74'); out.rect(109, 14, 1, 2, '#5f3b74');
-  out.hline(60, 76, 14, ink); out.line(72, 10, 76, 14, ink); out.line(72, 18, 76, 14, ink);
-  const text = renderText('Turn your phone for a bigger view', () => ink);
-  const t2 = text.width <= 150 ? text : null;
-  if (t2) out.blit(t2, Math.round((150 - t2.width) / 2), 34);
-  else {
-    const a = renderText('Turn your phone', () => ink), b = renderText('for a bigger view', () => ink);
-    out.blit(a, Math.round((150 - a.width) / 2), 29);
-    out.blit(b, Math.round((150 - b.width) / 2), 38);
-  }
-  return out;
-}
-
 /** 16x16 favicon: the starter creature's face. */
 export function buildFavicon() {
   const full = drawCreatureFrame(SPECIES.mochi_kit, { eyes: 'happy' });

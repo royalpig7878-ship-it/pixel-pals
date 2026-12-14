@@ -1,7 +1,6 @@
 // Global constants. Gameplay *content* lives in src/data; this file is for engine-level values.
-export const GAME_WIDTH = 480;
-export const GAME_HEIGHT = 270;
-export const GAME_VERSION = '1.1.2';
+// (the size of the picture depends on how the phone is held: see view.js)
+export const GAME_VERSION = '1.2.0';
 
 export const SAVE_KEY = 'pixelpals.save';
 export const SAVE_VERSION = 8; // bump together with a new entry in GameState MIGRATIONS
@@ -55,7 +54,8 @@ export const EVENTS = Object.freeze({
   NEEDS_CHANGED: 'needs:changed',
   PET_CHANGED: 'pet:changed', // the player is with another pet
   FAMILY_MOVED: 'family:moved', // ({pet, from, to}) one of the others went to another room
-  HELLO: 'family:hello', // (pet) the player tapped one of the others
+  HELLO: 'family:hello', // ({pet, x, y}) the player tapped one of the others (x, y on the screen)
+  EGG_TAP: 'egg:tap', // the player warms or hatches the egg with the button below the room
   SWITCH_PET: 'family:switch', // (uid) the player wants to be with another pet
   BOOK_NEW: 'family:book', // ({what, creature, form, reward}) new in the collection book
   ROOM_CHANGED: 'room:changed',

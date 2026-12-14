@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
-import { gameConfig } from './config/gameConfig.js';
-import { installScaling } from './config/scaling.js';
+import { makeGameConfig } from './config/gameConfig.js';
+import { installScaling, startView } from './config/scaling.js';
 import { installBackdrop } from './config/backdrop.js';
 import { gameState, MIGRATIONS } from './core/GameState.js';
 import { SaveSystem } from './systems/SaveSystem.js';
@@ -16,8 +16,9 @@ gameState.init({
 });
 
 playLikeMedia(); // before the engine opens its sound output
-const game = new Phaser.Game(gameConfig);
 const container = document.getElementById('game-container');
+startView(container);
+const game = new Phaser.Game(makeGameConfig());
 installScaling(game, container);
 installBackdrop(game, document.getElementById('backdrop'), container);
 

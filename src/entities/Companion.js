@@ -2,12 +2,13 @@ import { gameState } from '../core/GameState.js';
 import { CancelToken, wait, randRange, pick, weightedPick } from '../core/Cancel.js';
 import { ANIM_STATES } from '../systems/AnimationStateMachine.js';
 import { orBaby } from '../systems/CreatureSheets.js';
+import { view } from '../config/view.js';
 import { Pet } from './Pet.js';
 
 const BESIDE = 27; // how far apart two pets stand when they meet
 
 /** Is this spot behind the buttons at the bottom of the screen? Nobody would see a pet there. */
-const hidden = ({ x, y }) => y > 232 && (x < 212 || x > 345);
+const hidden = ({ x, y }) => !view.tall && y > 232 && (x < 212 || x > 345);
 
 /** A random free spot in the room where the pet can be seen. */
 export function openSpot(rooms, options, isBad = () => false) {

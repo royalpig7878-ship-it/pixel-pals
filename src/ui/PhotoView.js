@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
-import { GAME_WIDTH } from '../config/constants.js';
+import { ROOM_W } from '../config/view.js';
 import { Data, frameIndex } from '../data/index.js';
 import { Outfit } from '../entities/Outfit.js';
+import { roomShade } from '../systems/RoomLight.js';
 import { ensureSheets } from '../systems/CreatureSheets.js';
 import { PHOTO_W, PHOTO_H } from '../systems/PhotoSystem.js';
 
@@ -22,7 +23,7 @@ function rebuild(scene, photo) {
   const room = Data.rooms[photo.room];
   const S = room?.surfaces ?? Data.rooms.bedroom.surfaces;
   const strip = (tex, top, height) => tex && scene.textures.exists(tex)
-    && c.add(scene.make.tileSprite({ x: 0, y: top, width: GAME_WIDTH, height, key: tex }, false).setOrigin(0));
+    && c.add(scene.make.tileSprite({ x: 0, y: top, width: ROOM_W, height, key: tex }, false).setOrigin(0));
   const image = (key, x, y, frame = 0) => scene.make.image({ x, y, key, frame }, false);
   const [wall, panel, floor] = photo.walls;
   if (S.sky) c.add(image(S.sky[photo.phase === 'night' ? 'night' : photo.phase === 'evening' ? 'sunset' : 'day'], 0, 0).setOrigin(0));
@@ -69,7 +70,7 @@ export function addPhoto(scene, container, x, y, photo, scale = 1) {
     const world = rebuild(scene, photo);
     rt.draw(world, -photo.at[0], -photo.at[1]);
     world.destroy();
-    const light = Data.rooms[photo.room]?.lighting?.overlay?.[photo.phase];
+    const light = Data.rooms[photo.room] && roomShade(Data.rooms[photo.room], Data.lighting, photo.phase, photo.dark ? 'off' : 'on');
     if (light?.alpha) rt.fill(Phaser.Display.Color.HexStringToColor(light.color).color, light.alpha * (photo.dark ? 1 : 0.6));
     if (photo.party) for (const [cx, cy, fx] of CONFETTI) rt.drawFrame('fx', frameIndex('fx', fx), cx - 4, cy - 4);
   };

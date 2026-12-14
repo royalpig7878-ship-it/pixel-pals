@@ -51,8 +51,8 @@ sunny, swift, cozy, wild, mystic. Same row layout as the baby sheet.
 ## pets/overlay_dirt.png (32x32) and overlay_dirt_40.png (40x40), same anchor as creature sheets
 0: grubby, 1: filthy
 
-## ui/app_icon_192.png, app_icon_512.png, rotate.png (Phase 8)
-Home screen icons (keep the edges free, phones crop them round) and the "turn your phone" hint
+## ui/app_icon_192.png, app_icon_512.png (Phase 8)
+Home screen icons (keep the edges free, phones crop them round)
 
 ## ui/fx.png - 8x8 frames
 0: heart, 1: sparkle, 2: star, 3: dust, 4: zed, 5: note, 6: shell, 7: bubble, 8: drop, 9: steam, 10: crumb, 11: stink, 12: fly, 13: leaf, 14: petal
@@ -118,7 +118,10 @@ src/data/pet-anchors.json, which is regenerated with the creature sheets.
 Tiles: wallpapers and floors any size that repeats (480 wide and 112 high areas), panels 36 high.
 
 ## backgrounds/minigame_*.png (Phase 6)
-minigame_meadow.png 480x270 (grass top at y 222); minigame_ground.png and minigame_cloth.png are tiles
+minigame_meadow.png 480x270 (grass top at y 222);
+*_tall.png (and menu_dusk_tall.png) are for phones held upright: 270x620, drawn from the bottom of the screen
+(meadow: grass top 100 above the bottom edge, park: lawn 110 above it); the beach is drawn from the top.
+ minigame_ground.png and minigame_cloth.png are tiles
 
 ## furniture/nightstand_lamp.png - 28x50 frames
 0: lamp on, 1: lamp off

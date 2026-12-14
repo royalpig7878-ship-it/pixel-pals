@@ -1,11 +1,15 @@
 import Phaser from 'phaser';
-import { GAME_WIDTH } from '../config/constants.js';
+import { view } from '../config/view.js';
 import { frameIndex } from '../data/index.js';
 import { SideDrag } from './SideDrag.js';
 
-const GROUND = 238; // pet's feet
-const SPEED = 185; // px/s
-const MIN_X = 24, MAX_X = GAME_WIDTH - 24;
+
+/** The field: GROUND = the pet's feet, SPEED in px/s. Upright it is narrower, with more sky above the arcs. */
+function field() {
+  const { w, h, tall } = view;
+  return { GROUND: tall ? h - 78 : 238, SPEED: tall ? 140 : 185, MIN_X: 24, MAX_X: w - 24, W: w };
+}
+
 const POINTS = [3, 2, 1]; // caught in the air, after one bounce, after two
 const KINDS = {
   ball: { gravity: 330, bounce: 0.62, time: [1.45, 1.95] },
@@ -22,14 +26,16 @@ export class BallCatch {
   constructor(scene, ctx) {
     this.scene = scene;
     this.ctx = ctx;
+    const { GROUND, MIN_X, MAX_X } = (this.field = field());
     this.seconds = ctx.def.seconds;
     this.left = this.seconds * 1000;
     this.streak = 0;
     this.balls = [];
     this.spawnIn = 300;
-    scene.add.image(0, 0, 'minigame_park').setOrigin(0).setDepth(0);
-    this.shadow = scene.add.ellipse(GAME_WIDTH / 2, GROUND - 1, 22, 5, 0x000000, 0.18).setDepth(1);
-    this.pet = ctx.makePet(GAME_WIDTH / 2, GROUND);
+    if (view.tall) scene.add.image(0, view.h, 'minigame_park_tall').setOrigin(0, 1).setDepth(0);
+    else scene.add.image(0, 0, 'minigame_park').setOrigin(0).setDepth(0);
+    this.shadow = scene.add.ellipse(view.w / 2, GROUND - 1, 22, 5, 0x000000, 0.18).setDepth(1);
+    this.pet = ctx.makePet(view.w / 2, GROUND);
     this.keys = scene.input.keyboard.addKeys('LEFT,RIGHT,A,D');
     this.drag = new SideDrag(scene, { getX: () => this.pet.x, min: MIN_X, max: MAX_X });
     this.status();
@@ -47,11 +53,12 @@ export class BallCatch {
   }
 
   throwBall() {
+    const { GROUND, MIN_X, MAX_X, W } = this.field;
     const r = Math.random();
     const kind = r < 0.09 ? 'ball_gold' : r < 0.33 ? 'ball_beach' : 'ball';
     const k = KINDS[kind];
     const fromLeft = Math.random() < 0.5;
-    const b = this.scene.add.image(fromLeft ? -10 : GAME_WIDTH + 10, 130, 'game_props', frameIndex('game_props', kind)).setDepth(25);
+    const b = this.scene.add.image(fromLeft ? -10 : W + 10, GROUND - 108, 'game_props', frameIndex('game_props', kind)).setDepth(25);
     const land = Phaser.Math.Between(MIN_X + 10, MAX_X - 10);
     const T = Phaser.Math.FloatBetween(...k.time);
     Object.assign(b, { kind, k, land, bounces: 0, vx: (land - b.x) / T, vy: (GROUND - 8 - b.y - 0.5 * k.gravity * T * T) / T });
@@ -62,6 +69,7 @@ export class BallCatch {
 
   update(dt) {
     if (!this.running) return;
+    const { GROUND, SPEED, MIN_X, MAX_X, W } = this.field;
     const s = dt / 1000;
     this.left -= dt;
     this.status();
@@ -110,7 +118,7 @@ export class BallCatch {
         b.land = b.x + (b.vx * -2 * b.vy) / b.k.gravity;
         b.mark.x = b.land;
       }
-      if (b.x < -30 || b.x > GAME_WIDTH + 30) this.miss(b);
+      if (b.x < -30 || b.x > W + 30) this.miss(b);
     }
   }
 

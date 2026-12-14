@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { GAME_WIDTH, GAME_HEIGHT, COLORS, EVENTS } from '../config/constants.js';
+import { COLORS, EVENTS } from '../config/constants.js';
+import { view } from '../config/view.js';
 import { gameState } from '../core/GameState.js';
 import { NineSlice } from './NineSlice.js';
 import { PixelText } from './PixelText.js';
@@ -17,11 +18,11 @@ class ChoicePanel {
     this.onDone = onDone;
     gameState.events.emit(EVENTS.UI_MODAL, true);
     this.W = width;
-    this.x = Math.round((GAME_WIDTH - width) / 2);
-    this.y = Math.max(4, Math.round((GAME_HEIGHT - height) / 2) - 8);
+    this.x = Math.round((view.w - width) / 2);
+    this.y = Math.max(4, Math.round((view.h - height) / 2) - 8);
     this.H = height;
     this.layer = scene.add.container(0, 0).setDepth(95);
-    const dim = scene.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, COLORS.night, 0.35).setOrigin(0).setInteractive();
+    const dim = scene.add.rectangle(0, 0, view.w, view.h, COLORS.night, 0.35).setOrigin(0).setInteractive();
     dim.on('pointerdown', () => this.finish(null));
     const bg = new NineSlice(scene, this.x, this.y, width, height, 'panels', 0);
     bg.setInteractive(new Phaser.Geom.Rectangle(0, 0, width, height), Phaser.Geom.Rectangle.Contains);
@@ -34,7 +35,7 @@ class ChoicePanel {
   page(draw) {
     this.menu?.destroy();
     this.content.removeAll(true);
-    this.menu = new MenuList(this.scene, draw());
+    this.menu = new MenuList(this.scene, draw(), { pointer: !view.tall });
   }
 
   text(x, y, str, opts = {}) {
@@ -79,7 +80,7 @@ const timeLeft = (min) => (min >= 60 ? `${Math.floor(min / 60)}h ${min % 60}m` :
 /** The vegetable bed: what grows in each plot, and what can be done about it. */
 export class GardenMenu extends ChoicePanel {
   constructor(scene, onDone) {
-    super(scene, onDone, { width: 318, height: 148, title: 'Vegetable bed' });
+    super(scene, onDone, view.tall ? { width: 258, height: 212, title: 'Vegetable bed' } : { width: 318, height: 148, title: 'Vegetable bed' });
     this.showPlots();
   }
 
@@ -90,7 +91,8 @@ export class GardenMenu extends ChoicePanel {
       const plots = gameState.plots();
       const seeds = gameState.seeds;
       const buttons = [];
-      plots.forEach((v, i) => {
+      if (view.tall) this.plotRows(plots, seeds, buttons);
+      else plots.forEach((v, i) => {
         const cx = x + 56 + i * 103;
         const card = this.scene.add.rectangle(cx - 47, y + 22, 94, 78, 0xfff1dc).setOrigin(0).setStrokeStyle(1, 0xdcae84);
         this.content.add(card);
@@ -108,11 +110,36 @@ export class GardenMenu extends ChoicePanel {
       const dry = plots.filter((v) => v && !v.ripe && !v.wet).length;
       const ripe = plots.filter((v) => v?.ripe).length;
       const by = y + H - 14;
-      buttons.push(this.button(x + 56, by, 90, 17, 'Water all', () => this.finish({ action: 'water', plot: null }), dry > 1));
-      buttons.push(this.button(x + 159, by, 90, 17, 'Pick all', () => this.finish({ action: 'harvest', plot: null }), ripe > 1));
-      buttons.push(this.button(x + W - 56, by, 90, 17, 'Done', () => this.finish(null)));
+      if (view.tall) {
+        buttons.push(this.button(x + 45, by, 76, 20, 'Water all', () => this.finish({ action: 'water', plot: null }), dry > 1));
+        buttons.push(this.button(x + W / 2, by, 76, 20, 'Pick all', () => this.finish({ action: 'harvest', plot: null }), ripe > 1));
+        buttons.push(this.button(x + W - 45, by, 76, 20, 'Done', () => this.finish(null)));
+      } else {
+        buttons.push(this.button(x + 56, by, 90, 17, 'Water all', () => this.finish({ action: 'water', plot: null }), dry > 1));
+        buttons.push(this.button(x + 159, by, 90, 17, 'Pick all', () => this.finish({ action: 'harvest', plot: null }), ripe > 1));
+        buttons.push(this.button(x + W - 56, by, 90, 17, 'Done', () => this.finish(null)));
+      }
       if (!seeds.length && plots.some((v) => !v)) this.title.setText('Vegetable bed  (the shop sells seeds)');
       return buttons;
+    });
+  }
+
+  /** Upright: the plots below each other, with the button on the right. */
+  plotRows(plots, seeds, buttons) {
+    const { x, y, W } = this;
+    const s = this.scene;
+    plots.forEach((v, i) => {
+      const top = y + 22 + i * 55, cy = top + 26;
+      this.content.add(s.add.rectangle(x + 8, top, W - 16, 51, 0xfff1dc).setOrigin(0).setStrokeStyle(1, 0xdcae84));
+      this.content.add(s.add.ellipse(x + 34, cy + 12, 34, 9, v?.wet ? 0x5b3a30 : 0x8a5a44));
+      if (v) this.content.add(s.add.image(x + 34, cy + 16, 'garden_crops', v.def.row * 4 + v.stage).setOrigin(0.5, 1));
+      this.text(x + 62, top + 8, v ? v.def.name : 'Empty');
+      if (v) this.bar(x + 62, top + 21, 80, v.progress, v.ripe ? COLORS.gold : 0x7cc48b);
+      this.text(x + 62, top + (v ? 34 : 21), !v ? 'Room for seeds' : v.ripe ? 'Ready to pick!' : `${timeLeft(v.minutesLeft)}${v.wet ? '' : ' (dry)'}`);
+      const button = (label, fn, on = true) => buttons.push(this.button(x + W - 50, cy, 74, 24, label, fn, on));
+      if (!v) button(seeds.length ? 'Plant...' : 'No seeds', () => this.showSeeds(i), seeds.length > 0);
+      else if (v.ripe) button('Pick', () => this.finish({ action: 'harvest', plot: i }));
+      else button(v.wet ? 'Watered' : 'Water', () => this.finish({ action: 'water', plot: i }), !v.wet);
     });
   }
 
@@ -123,10 +150,11 @@ export class GardenMenu extends ChoicePanel {
       const cfg = gameState.gardenCfg;
       const buttons = gameState.seeds.slice(0, 5).map((s, i) => {
         const crop = Object.values(cfg.crops).find((c) => c.seed === s.id);
-        const gy = y + 31 + i * 20;
+        const tall = view.tall, gy = y + (tall ? 38 : 31) + i * (tall ? 30 : 20);
         this.content.add(this.scene.add.image(x + 18, gy, 'food', s.def.icon));
-        this.text(x + 144, gy - 4, `x${s.count}   grows in ${timeLeft(crop.growMinutes)} when watered`);
-        return this.button(x + 84, gy, 108, 17, crop.name, () => this.finish({ action: 'plant', plot, seed: s.id }));
+        if (tall) this.text(x + 148, gy - 9, `You have ${s.count}\nGrows in ${timeLeft(crop.growMinutes)}`);
+        else this.text(x + 144, gy - 4, `x${s.count}  grows in ${timeLeft(crop.growMinutes)} if watered`);
+        return this.button(x + 84, gy, 108, tall ? 24 : 17, crop.name, () => this.finish({ action: 'plant', plot, seed: s.id }));
       });
       buttons.push(this.button(x + W - 46, y + H - 14, 70, 17, 'Back', () => this.showPlots()));
       return buttons;
@@ -138,17 +166,19 @@ export class GardenMenu extends ChoicePanel {
 export class TrainMenu extends ChoicePanel {
   constructor(scene, onDone, { last = null } = {}) {
     const tricks = gameState.tricks;
-    super(scene, onDone, { width: 380, height: 50 + tricks.length * 22, title: `Teach ${gameState.pet.name} a trick` });
+    const tall = view.tall, row = tall ? 45 : 22;
+    super(scene, onDone, { width: tall ? 258 : 380, height: 50 + tricks.length * row, title: `Teach ${gameState.pet.name} a trick` });
     const { x, y, W, H } = this;
     const left = gameState.lessonsLeft;
     this.page(() => {
       const buttons = tricks.map((t, i) => {
-        const gy = y + 33 + i * 22;
+        const gy = y + 33 + i * row;
         const note = t.learned ? 'Learned! Choose it to see it.' : t.locked
           ? `Needs ${t.missing.map((m) => tricks.find((o) => o.id === m).def.name).join(' and ')} first` : t.def.description;
-        this.bar(x + 108, gy - 4, 60, t.progress, t.learned ? COLORS.gold : COLORS.peach);
-        this.text(x + 178, gy - 5, note);
-        return this.button(x + 56, gy, 92, 19, t.def.name, () => this.finish(t.id), t.learned || (!t.locked && left > 0));
+        this.bar(x + (tall ? 122 : 108), gy - 4, tall ? 118 : 60, t.progress, t.learned ? COLORS.gold : COLORS.peach);
+        if (tall) this.text(x + 12, gy + 15, note, { maxWidth: W - 24 });
+        else this.text(x + 178, gy - 5, note);
+        return this.button(x + (tall ? 60 : 56), gy, tall ? 100 : 92, tall ? 23 : 19, t.def.name, () => this.finish(t.id), t.learned || (!t.locked && left > 0));
       });
       this.text(x + 12, y + H - 18, left > 0 ? `${left} lesson${left === 1 ? '' : 's'} left today` : 'No more lessons today');
       buttons.push(this.button(x + W - 46, y + H - 14, 70, 17, 'Done', () => this.finish(null)));
@@ -190,7 +220,7 @@ export class CookMenu extends ItemBrowser {
     if (!e || !this.needs) return;
     const s = this.scene;
     const n = e.recipe.ingredients.length;
-    const y = this.gridY + 34;
+    const y = this.gridY + (view.tall ? this.gridRows : 1) * this.grid.cellH + 4;
     const x0 = this.x + this.grid.width / 2 - (n * 76) / 2;
     e.recipe.ingredients.forEach((ing, k) => {
       const cx = x0 + k * 76 + 38;

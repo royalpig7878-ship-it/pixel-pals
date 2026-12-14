@@ -151,11 +151,11 @@ export function buildShadow() {
 }
 
 /** Main-menu backdrop: dusk sky, stars, layered hills, a cosy cottage. */
-export function buildMenuBackground() {
-  const W = 480, H = 270;
+export function buildMenuBackground(W = 480, H = 270) {
+  const D = H - 270; // a taller sky for phones held upright
   const c = new PixelCanvas(W, H);
   const bands = ['#1f1838', '#2b1d4e', '#3e2763', '#5a3478', '#7d4487', '#a3568f', '#c96b92', '#e5838e', '#f6a085', '#ffc48c'];
-  const horizon = 200;
+  const horizon = 200 + D;
   for (let y = 0; y < H; y++) {
     const t = Math.min(1, y / horizon);
     const f = t * (bands.length - 1);
@@ -167,28 +167,29 @@ export function buildMenuBackground() {
     }
   }
   const r = rng(99);
-  for (let i = 0; i < 90; i++) {
-    const x = Math.floor(r() * W), y = Math.floor(Math.pow(r(), 1.6) * 120);
+  for (let i = 0; i < 90 + D * 0.2; i++) {
+    const x = Math.floor(r() * W), y = Math.floor(Math.pow(r(), 1.6) * (120 + D));
     const bright = r();
     c.set(x, y, bright > 0.85 ? '#ffffff' : bright > 0.5 ? '#e8d8ff' : '#a48ccc');
     if (bright > 0.95) { c.set(x - 1, y, '#a48ccc'); c.set(x + 1, y, '#a48ccc'); c.set(x, y - 1, '#a48ccc'); c.set(x, y + 1, '#a48ccc'); }
   }
   // moon
-  c.circle(392, 52, 14, '#fff3d6');
-  c.circle(392, 52, 14, '#f3dfb8', (nx, ny) => nx + ny > 0.9);
-  c.circle(386, 48, 2.5, '#f3dfb8');
-  c.circle(397, 58, 2, '#f3dfb8');
+  const mx = Math.round(W * 0.817), my = 52 + Math.round(D * 0.45);
+  c.circle(mx, my, 14, '#fff3d6');
+  c.circle(mx, my, 14, '#f3dfb8', (nx, ny) => nx + ny > 0.9);
+  c.circle(mx - 6, my - 4, 2.5, '#f3dfb8');
+  c.circle(mx + 5, my + 6, 2, '#f3dfb8');
   // hills: far, mid, near
   const hillLayer = (base, amp, freq, phase, colour) => {
     for (let x = 0; x < W; x++) {
-      const y = Math.round(base + Math.sin(x * freq + phase) * amp + Math.sin(x * freq * 2.7 + phase) * amp * 0.35);
+      const y = Math.round(D + base + Math.sin(x * freq + phase) * amp + Math.sin(x * freq * 2.7 + phase) * amp * 0.35);
       c.vline(x, y, H - 1, colour);
     }
   };
   hillLayer(196, 9, 0.012, 0.5, '#6a3f7d');
   hillLayer(214, 8, 0.018, 2.2, '#4f2f68');
   // cottage on the mid hill
-  const hx = 340, hy = 196;
+  const hx = Math.round(W * 0.709), hy = 196 + D;
   c.rect(hx, hy, 34, 22, '#3b2350');
   c.poly([[hx - 5, hy + 1], [hx + 17, hy - 16], [hx + 39, hy + 1]], '#2e1a40');
   c.rect(hx + 25, hy - 16, 5, 10, '#2e1a40');
@@ -202,7 +203,7 @@ export function buildMenuBackground() {
   // foreground grass + tufts
   hillLayer(250, 3, 0.03, 1.0, '#26172f');
   for (let x = 4; x < W; x += 7 + Math.floor(r() * 9)) {
-    const y = Math.round(250 + Math.sin(x * 0.03 + 1) * 3);
+    const y = Math.round(D + 250 + Math.sin(x * 0.03 + 1) * 3);
     c.vline(x, y - 3, y, '#26172f');
     c.vline(x + 2, y - 2, y, '#26172f');
   }

@@ -1,4 +1,5 @@
-import { GAME_WIDTH, GAME_HEIGHT, COLORS } from '../config/constants.js';
+import { COLORS } from '../config/constants.js';
+import { view } from '../config/view.js';
 import { frameIndex } from '../data/index.js';
 import { gameState } from '../core/GameState.js';
 import { fullscreenSupport, toggleFullscreen, TOUCH } from '../config/device.js';
@@ -22,33 +23,37 @@ export class SettingsPanel {
     this.scene = scene;
     this.onClose = onClose;
     const full = fullscreenSupport(scene);
-    const H = 24 + VOLUMES.length * 24 + (full === 'app' ? 1 : 2) * 24 + 30 + (TOUCH ? 14 : 0);
-    const x = Math.round((GAME_WIDTH - W) / 2), y0 = Math.round((GAME_HEIGHT - H) / 2);
+    // upright there is room for taller rows and buttons
+    const { tall } = view;
+    const ROW = tall ? 34 : 24;
+    const btnH = (this.btnH = tall ? 28 : 20);
+    const H = 24 + VOLUMES.length * ROW + (full === 'app' ? 1 : 2) * ROW + (tall ? 36 : 30) + (TOUCH ? 14 : 0);
+    const x = Math.round((view.w - W) / 2), y0 = Math.round((view.h - H) / 2);
     this.layer = scene.add.container(0, 0).setDepth(110);
-    const dim = scene.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, COLORS.night, 0.6).setOrigin(0).setInteractive();
+    const dim = scene.add.rectangle(0, 0, view.w, view.h, COLORS.night, 0.6).setOrigin(0).setInteractive();
     const bg = new NineSlice(scene, x, y0, W, H, 'panels', 0);
     const icon = scene.add.image(x + 16, y0 + 14, 'icons', frameIndex('icons', 'gear'));
     const title = new PixelText(scene, x + 26, y0 + 10, 'Settings', { ink: true });
     this.layer.add([dim, bg, icon, title]);
 
     this.rows = [];
-    let y = y0 + 36;
+    let y = y0 + (tall ? 42 : 36);
     for (const [key, label, sample] of VOLUMES) {
       this.volumeRow(x, y, key, label, sample);
-      y += 24;
+      y += ROW;
     }
     this.toggleRow(x, y, 'Battery saver', () => gameState.settings.batterySaver, () => gameState.setSetting('batterySaver', !gameState.settings.batterySaver));
-    y += 24;
+    y += ROW;
     if (full === 'ready') {
       this.toggleRow(x, y, 'Fullscreen', () => scene.scale.isFullscreen, () => {
         gameState.setSetting('fullscreen', !scene.scale.isFullscreen); // remembered for the next start
         toggleFullscreen(scene);
       });
-      y += 24;
+      y += ROW;
     } else if (full === 'none') {
       // iPhones have no fullscreen button for web pages
       this.layer.add(new PixelText(scene, x + W / 2, y - 8, 'For fullscreen: tap Share, then\nAdd to Home Screen.', { ink: true, origin: [0.5, 0], align: 'center' }));
-      y += 24;
+      y += ROW;
     }
     if (TOUCH) {
       // phones have many ways to be silent: say how it looks from here
@@ -58,10 +63,10 @@ export class SettingsPanel {
       this.check = scene.time.addEvent({ delay: 500, loop: true, callback: () => line.setText(text()) });
       y += 14;
     }
-    const back = new PixelButton(scene, x + W / 2 + (onStartOver ? 56 : 0), y + 5, onStartOver ? 100 : 112, 20, 'Back', () => this.close());
+    const back = new PixelButton(scene, x + W / 2 + (onStartOver ? 56 : 0), y + 5, onStartOver ? 100 : 112, btnH, 'Back', () => this.close());
     this.layer.add(back);
     if (onStartOver) {
-      const over = new PixelButton(scene, x + W / 2 - 56, y + 5, 100, 20, 'Start over', () => {
+      const over = new PixelButton(scene, x + W / 2 - 56, y + 5, 100, btnH, 'Start over', () => {
         this.close();
         onStartOver();
       });
@@ -98,9 +103,9 @@ export class SettingsPanel {
       if (sample) sfx(sample);
     };
     const change = (d) => set(value() + d);
-    const less = new PixelButton(s, barX - 15, y, 22, 20, '-', () => change(-1));
-    const more = new PixelButton(s, barX + STEPS * cell + 14, y, 22, 20, '+', () => change(1));
-    const bar = s.add.zone(barX - 3, y - 10, STEPS * cell + 5, 20).setOrigin(0).setInteractive({ useHandCursor: true });
+    const less = new PixelButton(s, barX - 15, y, 22, this.btnH, '-', () => change(-1));
+    const more = new PixelButton(s, barX + STEPS * cell + 14, y, 22, this.btnH, '+', () => change(1));
+    const bar = s.add.zone(barX - 3, y - this.btnH / 2, STEPS * cell + 5, this.btnH).setOrigin(0).setInteractive({ useHandCursor: true });
     const point = (p) => set(Math.ceil((p.worldX - barX) / cell));
     bar.on('pointerdown', point);
     bar.on('pointermove', (p) => p.isDown && point(p));
@@ -110,7 +115,7 @@ export class SettingsPanel {
   }
 
   toggleRow(x, y, label, get, flip) {
-    const b = new PixelButton(this.scene, x + W - 58, y, 88, 20, 'Off', flip2);
+    const b = new PixelButton(this.scene, x + W - 58, y, 88, this.btnH, 'Off', flip2);
     const draw = () => b.setLabel(get() ? 'On' : 'Off');
     function flip2() {
       flip();

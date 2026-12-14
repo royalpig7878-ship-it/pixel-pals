@@ -39,6 +39,11 @@ export class NineSlice extends Phaser.GameObjects.Container {
     scene.add.existing(this);
   }
 
+  // The engine takes a container's position as its middle when it looks for taps. Panels are placed by
+  // their top left corner, and so are the tap areas given to them.
+  get displayOriginX() { return 0; }
+  get displayOriginY() { return 0; }
+
   setFrameIndex(frame) {
     if (this.frameIndex === frame) return this;
     this.frameIndex = frame;

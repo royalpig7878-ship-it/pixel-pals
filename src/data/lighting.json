@@ -1,0 +1,15 @@
+{
+  "indoor": {
+    "morning": { "off": { "color": "#241f4a", "alpha": 0.36 } },
+    "day": { "off": { "color": "#241f4a", "alpha": 0.32 } },
+    "evening": { "off": { "color": "#22123a", "alpha": 0.48 } },
+    "night": { "on": { "color": "#1a1238", "alpha": 0.32 }, "off": { "color": "#0e0b2a", "alpha": 0.66 } }
+  },
+  "outdoor": {
+    "night": { "off": { "color": "#0c1034", "alpha": 0.52 } }
+  },
+  "lamp": { "reach": 2.4, "amount": 0.9 },
+  "screen": { "reach": 1.5, "amount": 0.6 },
+  "window": { "reach": 96, "amount": { "morning": 0.65, "day": 0.75, "evening": 0.35 } },
+  "steps": 14
+}

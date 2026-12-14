@@ -1,9 +1,10 @@
 # Pixel Pals – Development Guide
 
 A pixel-art virtual pet simulator built with **Phaser 3.90**, **Vite 8** and plain JavaScript (ES modules).
-Internal resolution **480×270**, scaled by whole numbers on computers and to the full height on phones.
+Internal resolution **480×270** sideways and **270×400-620** upright (ADR-41), scaled by whole numbers on
+computers and to fill the screen on phones.
 
-Current status: **all 8 phases complete, plus the pet family and collection book, version 1.1.2**. What is left needs real devices or final
+Current status: **all 8 phases complete, plus the pet family and collection book, version 1.2.0**. What is left needs real devices or final
 assets; see `TODO.md`.
 
 ---
@@ -154,6 +155,7 @@ src/
     minigames.json          Mini-game rules: length, star thresholds, coin rates, need effects, item drops
     furniture.json          Furniture: texture, frames/animations, layer, footprint, approach, actions + activity configs
     rooms.json              6 rooms: surfaces, walkable area, lighting, ambience, furniture + doors, activities
+    lighting.json           How dark rooms are with the lamps on / off, and how far lamps, screens and windows reach
     assets.json             Shared asset manifest + named frame indices
     index.js                Data export + frameIndex(sheet, name)
   systems/
@@ -165,8 +167,10 @@ src/
     FamilySystem.js         Pure rules for several pets: rest, roaming, switching, egg prices, collection book (tested)
     EggSystem.js            Egg offer, creature odds/rolls, incubation, warming, name rules (tested)
     RoomSystem.js           Builds rooms from data; lighting, glows, steam; walkable area; paths; active furniture
+    RoomLight.js            Pure: shade of a room and its pools of light (tested)
     LayoutSystem.js         Pure room customization: the player's layout over rooms.json, placement rules (tested)
     Pathfinder.js           Pure grid A* around furniture (tested)
+    RoomCamera.js           The window into the room: whole room sideways; upright it follows the pet, swipe to look (tested)
     DecorMode.js            Decorate mode in the HomeScene: select, drag, nudge, place, put away
     GardenSystem.js         Pure garden rules: growth, dig spots, finds, paw prints (tested)
     CookingSystem.js        Pure recipes over the inventory (tested)
@@ -214,6 +218,7 @@ src/
     PixelText.js            Crisp bitmap text with drop shadow, whole-pixel alignment
     NineSlice.js            Renderer-agnostic 9-slice panels
     PixelButton.js          Buttons + MenuList keyboard navigation
+    HomeControls.js         The lower panel on an upright phone: eight big buttons and the line about the day
     NeedsHud.js             Need meters
     IncubationHud.js        Incubation progress bar + countdown
     RarityStars.js          1-4 star rarity display
@@ -578,7 +583,7 @@ contents. The service worker keeps one complete version and serves only that, so
 never mix and the game runs offline after the first visit. A new version downloads in the background and
 takes over when the player taps "Update the game" on the title screen, or the next time the app starts.
 **After publishing, a phone therefore shows the new version on the second start at the latest.**
-`manifest.webmanifest` and the Apple tags make it open full screen and sideways from the home screen.
+`manifest.webmanifest` and the Apple tags make it open full screen, either way up, from the home screen.
 The service worker is not used by `npm run dev`.
 
 ### ADR-38: Creature sheets load when needed (Phase 8)
@@ -591,7 +596,7 @@ before a pet grows, and for photos of younger days. If a sheet cannot be loaded 
   (`FINE_SCREEN`) an uneven game pixel is too small to see, so the game takes the full height there.
 - **Sides:** phones are longer than 16:9. `backdrop.js` shows a 32x18 copy of the picture, twice a second,
   stretched and blurred beside the game instead of black bars (about 0.1 ms per copy).
-- **Fullscreen:** tapping Continue or New Egg on a phone also enters fullscreen and turns the screen sideways
+- **Fullscreen:** tapping Continue or New Egg on a phone also enters fullscreen
   (browsers only allow it from a tap). `settings.fullscreen` is `null` until the player uses the switch in
   Settings; then that choice counts. iPhone browsers cannot do it for a web page: Settings explains Add to
   Home Screen instead, and the installed app shows no switch because it is full screen already.
@@ -616,6 +621,37 @@ before a pet grows, and for photos of younger days. If a sheet cannot be loaded 
   x 5 forms; unknown ones are silhouettes with a hint. New entries pay coins (20 / 35 / 60, form 40).
 - **Photos** include the others in the room; they gather around the pet first.
 - **New Egg** on the title adds to the family. Erasing everything moved to title Settings > Start over.
+
+### ADR-41: Upright on a phone (version 1.2.0)
+Held upright, the game used to be the sideways picture in a narrow strip. Now it has a layout of its own.
+- **`view.js` says what the screen shows.** `view = { w, h, tall }` is 480x270 sideways and 270 wide, 400-620 high
+  upright (`chooseView`, from 1.2 times higher than wide). Nothing may keep a size from when the file was loaded:
+  read `view` while drawing. `ROOM_W/ROOM_H` are the size of a room, which never changes, and neither does the save.
+- **Turning.** `scaling.js` waits 120 ms, resizes the engine and calls `announceView`. Scenes start over and open
+  again what was open: `UIScene.keep`, the egg offer, the typed name, the settings on the title. A mini-game or a
+  hatching egg cannot start over, so `keepLayout` fits the old layout into the new screen until it is done.
+  Phaser's `scale.refresh()` does not measure its parent again: call `getParentBounds()` first.
+- **Home.** `tallHome()` divides the height: room window (270x270), needs, line about the day (if there is room),
+  two rows of four buttons, all within reach of a thumb. `RoomCamera` is the window: it follows the pet, a swipe
+  looks around for 6 seconds, a piece of furniture dragged to the edge moves it on. Upright a tap counts when the
+  finger lets go, since it may be a swipe. Use `roomView.toRoom(pointer)`, never `pointer.worldX`: that may
+  belong to the camera of the scene above.
+- **Menus, journal, title, eggs, naming, decorating:** same classes, with the places chosen by `view.tall`.
+  More rows, fewer columns, taller buttons, texts wrapped.
+- **Mini-games** have an upright field: Berry Catch drops faster over the longer way, the pet is slower on the
+  narrower ground, Hop Hop has a lower top speed (less to see ahead), Memory Match has double-size cards and the
+  treasure island lies on its side (5 x 8). `SideDrag` converts the finger's place, for a field shown smaller.
+- **Panels catch taps where they are.** The engine counts a container's tap area from its middle, so every
+  `NineSlice` caught taps half a panel up and to the left. It returns 0 for `displayOriginX/Y` now.
+
+### ADR-42: Lamps light the room
+The shade over a room used to follow the time of day only, so switching a lamp changed little more than
+the lamp. Now `RoomLight.js` (pure, tested) works out a shade from the time of day AND the lamps
+(`lighting.json`): off darkens the room at any hour, on leaves it bright with a pool of light around every
+lamp. `RoomSystem.paintShade` paints it into one 480x270 canvas texture, only when something changes
+(about 4 ms). The arcade, fish tank and a playing TV shine by themselves; by day an unlit room still gets
+light from its windows. Outdoors the lantern matters only after dark. A room without lamps follows the
+time of day. Photos use the same shade. Switching a lamp does not wake a sleeping pet.
 
 ### ADR-8h: Save version 8
 `SAVE_VERSION` is 8. `MIGRATIONS[7]` adds an empty `family`, gives the egg a room, marks older memories as the
@@ -765,7 +801,8 @@ Everything in `public/assets/` is generated placeholder pixel art:
 | `ui/decor_icons.png` (Phase 7) | 40×32 thumbnails of all furniture and surfaces, made from the art above |
 | `fonts/pixel*.png/.xml` | 5×7 bitmap font (generated) |
 | `audio/sfx/*.flac`, `audio/music/*.flac`, `audio/ambience/*.flac` | 69 chiptune sound effects, 5 music loops, 6 room sounds (generated by `tools/audio/`) |
-| `ui/app_icon_*.png`, `ui/rotate.png` (Phase 8) | Home screen icons; "turn your phone" hint |
+| `backgrounds/*_tall.png` (1.2.0) | The title, meadow, park and beach for an upright phone (270×620; all but the beach are drawn from the bottom up) |
+| `ui/app_icon_*.png` (Phase 8) | Home screen icons |
 
 No emojis or vector art are used in game; all visuals are PNG pixel art on one shared palette
 (`tools/art/palette.mjs`).
@@ -1216,9 +1253,41 @@ after `focus`, which phones do not always send (fullscreen, messages, other apps
   `flac.js` reads the files itself: effects at first use, music in slices of 5 ms.
 Settings on phones shows a "Sound check" line (`AudioSystem.status`) so a silent phone can tell us why.
 
+## Upright on a phone (2026-12-14, version 1.2.0)
+Every screen has an upright layout (ADR-41); sideways nothing changed. The turn-your-phone hint is gone.
+
+### Test log (2026-12-14)
+218 unit tests pass (new: `tests/view.test.js`, `tests/room-light.test.js`). Looked at in the browser with touch emulation:
+- 390x780, 390x664, 390x553 and 320x480 upright; 780x390, 780x360 and 1280x720 sideways.
+- Home, all menus, shop, bag, seven journal tabs, collection book, photo viewer, settings, title, choosing, warming,
+  hatching and naming an egg, decorating (select, drag, swipe, put away, storage, walls), feather, five mini-games.
+- Turning with the shop open, while decorating, choosing an egg, hatching, with a half-typed name, during a
+  mini-game and on its results.
+
+Bugs found and fixed during testing:
+- After turning, the game stayed as small as before in a corner.
+- The drawer's invisible tap area covered the buttons above it (see the last point of ADR-41).
+- The coin counter was off screen after a mini-game during which the phone was turned.
+
+### Quality control pass (2026-12-14)
+A script opened every menu, tab, item and dialog with a worst-case save (longest name, eight pets, seven-digit
+coins, everything owned) at 320x474, 390x780/844, 780x390, and looked for text that is cut off, overlaps or is
+off screen. Random taps, swipes, keys, second fingers and turns (about 1,600 actions) gave no errors, and 50
+turns in a row leave no extra objects or listeners. Found and fixed:
+- Hop Hop: the hearts jumped onto the score bar when the phone was turned during the game.
+- A second finger on the room counted as a tap and stopped the swipe of the first.
+- The line for today's task ran off the screen for the longest task.
+- Six or more digits of coins ran under the close button of the shop and other menus.
+- A question on the title screen (such as Start over) disappeared when the phone was turned.
+- Seed texts (sideways) and one drawer caption (smallest phones) were a little too long.
+- Lamps hardly changed the light in a room (ADR-42), and switching one woke a sleeping pet.
+- Tapping Decorate while the pet walked through a door did nothing; now it opens right after.
+
 ---
 
 ## Known issues / limitations
+
+- The upright layout was tested in a desktop browser that imitates phones, not on a real one.
 
 - Family balance is first-pass: egg prices, odds for new creatures, roaming times (`family.json`).
 - The collection book's two pages (Pets / Collection book) are switched by pointer only.
@@ -1237,14 +1306,13 @@ Settings on phones shows a "Sound check" line (`AudioSystem.status`) so a silent
   request itself is proven there.
 - Sound was checked by data (levels, loop points, which sounds fire) and in the browser, but the
   mix should be judged by ear on real devices, especially phone speakers.
-- "Lights out" makes no visible difference in daytime, so bedtime only switches lights off after dark.
+- Bedtime switches the lights off only after dark; by day the player can do it.
 - When the Browser pane / tab is hidden the game runs at a few fps (browser throttling); timers are
   wall-clock based so the simulation stays correct.
 - Stage ages (1 / 3 / 7 / 30 days) and evolution weights are first-pass values; they need a
   balance pass with real play over several days (evolution.json / creatures.json only).
 - Child/teen/adult/elder art is generated from the shared body plan: forms differ by tint, marks and
   accessories, not by silhouette (final art can replace the sheets one by one).
-- Phones in portrait get a small letterboxed view with a hint to turn the phone.
 - Synthetic key presses from the browser-automation tool were sometimes dropped or doubled when
   sent in quick bursts. Single presses and real typing behaved correctly, and the logic was verified
   step by step, so this looks like a test-harness timing artifact. Worth a re-check on real devices.

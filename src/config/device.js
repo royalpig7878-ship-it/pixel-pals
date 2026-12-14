@@ -1,4 +1,4 @@
-// What the phone or browser can do: fullscreen, orientation, frame rate, installed-app updates.
+// What the phone or browser can do: fullscreen, frame rate, installed-app updates.
 
 /** A finger is the main pointer: buttons get bigger. */
 export const TOUCH = !!globalThis.matchMedia?.('(pointer: coarse)').matches;
@@ -13,18 +13,10 @@ export function fullscreenSupport(scene) {
   return scene.scale.fullscreen.available ? 'ready' : 'none';
 }
 
-/** Must be called from a tap. Turns the screen sideways where the browser allows it (Android). */
+/** Must be called from a tap. The screen stays the way the player holds it: the game fits both. */
 export function enterFullscreen(scene) {
   if (scene.scale.isFullscreen || fullscreenSupport(scene) !== 'ready') return;
-  scene.scale.off('enterfullscreen', turnScreen);
-  scene.scale.once('enterfullscreen', turnScreen);
   scene.scale.startFullscreen();
-}
-
-function turnScreen() {
-  try {
-    globalThis.screen?.orientation?.lock?.('landscape')?.catch?.(() => {});
-  } catch { /* not supported */ }
 }
 
 export function toggleFullscreen(scene) {

@@ -3,6 +3,7 @@ import { decorIcon } from '../data/index.js';
 import { listing } from '../systems/ShopSystem.js';
 import { dayKey } from '../systems/TimeSystem.js';
 import { ItemBrowser, ITEM_GRID, HOME_GRID } from './ItemBrowser.js';
+import { view } from '../config/view.js';
 import { PixelButton } from './PixelButton.js';
 
 const WHY = { coins: 'Not enough coins', soldOut: 'Sold out today', owned: 'Already owned' };
@@ -24,7 +25,7 @@ export class ShopMenu extends ItemBrowser {
     this.emptyText = 'Nothing for sale here.';
     if (onSwitch) {
       const x = this.titleText.x + this.titleText.textWidth + 10;
-      this.layer.add(new PixelButton(scene, x + 38, this.y + 12, 76, 15, cfg.otherLabel, () => onSwitch(cfg.other)));
+      this.layer.add(new PixelButton(scene, x + 38, this.y + (view.tall ? 14 : 12), 76, view.tall ? 20 : 15, cfg.otherLabel, () => onSwitch(cfg.other)));
     }
     this.start();
   }

@@ -454,41 +454,42 @@ export function buildWaterRing() {
 
 // ---------------------------------------------------------------- mini-game backgrounds
 /** Ball Catch: the park on a bright afternoon, grass from y 206 (480x270). */
-export function buildPark() {
-  const W = 480, H = 270;
+export function buildPark(W = 480, H = 270, foot = 62) {
+  const D = H - foot - 208;
   const c = new PixelCanvas(W, H);
   const sky = ['#8fd0ff', '#9cd7ff', '#aadeff', '#b9e4ff', '#c8ebff', '#d8f1ff', '#e8f7ff'];
-  for (let y = 0; y < 210; y++) c.hline(0, W - 1, y, sky[Math.min(6, Math.floor(y / 27))]);
-  for (let x = 0; x < W; x++) c.vline(x, 150 + Math.round(Math.sin(x / 44) * 8 + Math.sin(x / 17) * 3), 210, '#a9dcc0');
+  for (let y = 0; y < 210 + D; y++) c.hline(0, W - 1, y, sky[Math.min(6, Math.floor((y * 210) / (210 + D) / 27))]);
+  for (let x = 0; x < W; x++) c.vline(x, D + 150 + Math.round(Math.sin(x / 44) * 8 + Math.sin(x / 17) * 3), D + 210, '#a9dcc0');
   for (let x = 10; x < W; x += 34) {
-    const y = 176 + (x % 5), s = 12 + (x % 7);
+    const y = D + 176 + (x % 5), s = 12 + (x % 7);
     c.rect(x - 2, y, 4, 34, BARK.base);
     c.circle(x, y - 6, s, '#5faa6f'); c.circle(x - 3, y - 10, s * 0.55, '#7cc48b');
   }
   for (let x = 0; x < W; x += 24) {
-    c.poly([[x + 3, 190], [x + 7, 185], [x + 11, 190]], '#fbf4e6'); c.rect(x + 3, 190, 8, 20, '#fbf4e6'); c.vline(x + 10, 190, 209, '#d9ccb6');
-    c.hline(x, x + 23, 195, '#f3ead9'); c.hline(x, x + 23, 196, '#cdbfa8'); c.hline(x, x + 23, 203, '#f3ead9'); c.hline(x, x + 23, 204, '#cdbfa8');
+    const f = D + 190;
+    c.poly([[x + 3, f], [x + 7, f - 5], [x + 11, f]], '#fbf4e6'); c.rect(x + 3, f, 8, 20, '#fbf4e6'); c.vline(x + 10, f, f + 19, '#d9ccb6');
+    c.hline(x, x + 23, f + 5, '#f3ead9'); c.hline(x, x + 23, f + 6, '#cdbfa8'); c.hline(x, x + 23, f + 13, '#f3ead9'); c.hline(x, x + 23, f + 14, '#cdbfa8');
   }
   const lawn = buildFloorLawn();
-  for (let y = 208; y < H; y += 48) for (let x = 0; x < W; x += 48) c.blit(lawn, x, y);
-  c.hline(0, W - 1, 208, '#b2e78a');
+  for (let y = D + 208; y < H; y += 48) for (let x = 0; x < W; x += 48) c.blit(lawn, x, y);
+  c.hline(0, W - 1, D + 208, '#b2e78a');
   return c;
 }
 
 /** Treasure Hunt: a beach with the sea at the top (480x270). */
-export function buildBeach() {
-  const W = 480, H = 270;
+export function buildBeach(W = 480, H = 270) {
+  const tall = H > W;
   const c = new PixelCanvas(W, H);
   const r = rng(77);
   c.rect(0, 0, W, 40, SKY.base);
   for (let i = 0; i < 60; i++) { const x = Math.floor(r() * W), y = Math.floor(r() * 34); c.hline(x, x + 5 + Math.floor(r() * 12), y, r() < 0.6 ? SKY.hi : SKY.shade); }
   for (let x = 0; x < W; x++) { const y = 36 + Math.round(Math.sin(x / 19) * 2.5 + Math.sin(x / 7) * 1); c.vline(x, y, y + 3, '#f4fbff'); c.vline(x, y + 4, H - 1, '#f5dfa8'); c.vline(x, y + 4, y + 8, '#e2c587'); }
-  for (let i = 0; i < 420; i++) { const x = Math.floor(r() * W), y = 50 + Math.floor(r() * 218); c.set(x, y, r() < 0.5 ? '#e7cb8c' : '#fff0c8'); }
-  for (const [x, y] of [[18, 70], [460, 96], [24, 214], [452, 230]]) {
+  for (let i = 0; i < (420 * W * H) / 129600; i++) { const x = Math.floor(r() * W), y = 50 + Math.floor(r() * (H - 52)); c.set(x, y, r() < 0.5 ? '#e7cb8c' : '#fff0c8'); }
+  for (const [x, y] of tall ? [[11, 84], [258, 150], [12, 250], [257, 330], [30, 392], [236, 470], [60, 560]] : [[18, 70], [460, 96], [24, 214], [452, 230]]) {
     for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + (i * Math.PI * 2) / 5; c.line(x, y, x + Math.cos(a) * 7, y + Math.sin(a) * 7, PEACH.shade); c.line(x + 1, y, x + 1 + Math.cos(a) * 6, y + Math.sin(a) * 6, PEACH.base); }
     c.circle(x, y, 2, PEACH.hi);
   }
-  for (const [x, y] of [[30, 140], [448, 160]]) { c.ellipse(x, y, 8, 5, ROSE.hi); for (let k = -2; k <= 2; k++) c.line(x, y + 4, x + k * 3, y - 4, ROSE.base); }
+  for (const [x, y] of tall ? [[258, 236], [12, 330], [214, 384], [24, 500]] : [[30, 140], [448, 160]]) { c.ellipse(x, y, 8, 5, ROSE.hi); for (let k = -2; k <= 2; k++) c.line(x, y + 4, x + k * 3, y - 4, ROSE.base); }
   return c;
 }
 

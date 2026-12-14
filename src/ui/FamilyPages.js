@@ -1,4 +1,4 @@
-import { COLORS, EVENTS } from '../config/constants.js';
+import { view } from '../config/view.js';
 import { TOUCH } from '../config/device.js';
 import { Data, frameIndex } from '../data/index.js';
 import { gameState } from '../core/GameState.js';
@@ -13,7 +13,7 @@ import { PixelButton } from './PixelButton.js';
 import { RarityStars } from './RarityStars.js';
 import { addPortrait } from './WardrobeMenu.js';
 
-const CARD_W = 100, CARD_H = 78, GAP = 4, PER_PAGE = 8;
+const CARD_H = 78, GAP = 4;
 const FOUND = 0xfff6c2, EMPTY = 0xf3e3d0, SHADOW = 0xd2bda6;
 const shortDate = (t) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 
@@ -22,11 +22,15 @@ const shortDate = (t) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric
  * and gets new eggs, and the collection book with every creature and grown-up form there is.
  */
 export class FamilyPages {
-  /** area: { x, y, w, h } of the journal's panel. */
+  /** area: { x, y, w, h } of the journal's panel, and top = where the page starts under the tabs. */
   constructor(journal, area) {
     this.journal = journal;
     this.scene = journal.scene;
     this.area = area;
+    // the cards of the pets: 4 x 2 sideways, two to a row upright
+    this.cols = view.tall ? 2 : 4;
+    this.cardW = view.tall ? 119 : 100;
+    this.perPage = this.cols * (view.tall ? Math.max(2, Math.floor((area.y + area.h - 66 - (area.top + 22)) / (CARD_H + GAP))) : 2);
     this.view = 'pets';
     this.page = 0;
     this.selected = gameState.pet.uid; // a pet's uid, or 'egg'
@@ -46,9 +50,10 @@ export class FamilyPages {
 
   draw() {
     this.live = null;
-    const { x, y } = this.area;
-    for (const [i, [id, label, w]] of [['pets', 'Pets', 64], ['book', 'Collection book', 112]].entries()) {
-      const b = new PixelButton(this.scene, x + (i ? 134 : 42), y + 40, w, 18, label, () => {
+    const { x, top } = this.area;
+    const { tall } = view;
+    for (const [i, [id, label, w]] of [['pets', 'Pets', tall ? 44 : 64], ['book', 'Collection book', tall ? 98 : 112]].entries()) {
+      const b = new PixelButton(this.scene, tall ? x + (i ? 106 : 32) : x + (i ? 134 : 42), top + 8, w, tall ? 21 : 18, label, () => {
         if (this.view === id) return;
         this.view = id;
         this.redraw();
@@ -89,18 +94,19 @@ export class FamilyPages {
 
   choose(id) {
     this.selected = id;
-    this.page = Math.floor(this.cards.findIndex((c) => c.id === id) / PER_PAGE);
+    this.page = Math.floor(this.cards.findIndex((c) => c.id === id) / this.perPage);
     sfx('click');
     this.redraw();
   }
 
   pets() {
-    const { x, y, w, h } = this.area;
-    const { cards } = this;
-    const pages = Math.ceil(cards.length / PER_PAGE);
+    const { x, y, w, h, top } = this.area;
+    const { cards, cols, perPage, cardW: CARD_W } = this;
+    const x0 = x + Math.round((w - cols * (CARD_W + GAP) + GAP) / 2);
+    const pages = Math.ceil(cards.length / perPage);
     this.page = Math.min(this.page, pages - 1);
-    cards.slice(this.page * PER_PAGE, (this.page + 1) * PER_PAGE).forEach((card, i) => {
-      const cx = x + 10 + (i % 4) * (CARD_W + GAP), cy = y + 54 + Math.floor(i / 4) * (CARD_H + GAP);
+    cards.slice(this.page * perPage, (this.page + 1) * perPage).forEach((card, i) => {
+      const cx = x0 + (i % cols) * (CARD_W + GAP), cy = top + 22 + Math.floor(i / cols) * (CARD_H + GAP);
       const mine = card.pet === gameState.pet;
       this.box(cx, cy, CARD_W, CARD_H, { chosen: card.id === this.selected, fill: mine ? FOUND : 0xfff1dc, onTap: () => this.choose(card.id) });
       if (card.pet) addPortrait(this.scene, this.content, cx + CARD_W / 2, cy + CARD_H - 13, 2, card.pet);
@@ -110,14 +116,14 @@ export class FamilyPages {
     });
     if (pages > 1) {
       const turn = (d) => { this.page += d; this.redraw(); };
-      const px = x + w - 66;
-      this.text(px, y + 36, `${this.page + 1} / ${pages}`, { origin: [0.5, 0] });
-      if (this.page > 0) this.content.add(new PixelButton(this.scene, px - 36, y + 40, 24, 18, '<', () => turn(-1)));
-      if (this.page < pages - 1) this.content.add(new PixelButton(this.scene, px + 36, y + 40, 24, 18, '>', () => turn(1)));
+      const px = x + w - (view.tall ? 52 : 66);
+      this.text(px, top + 4, `${this.page + 1} / ${pages}`, { origin: [0.5, 0] });
+      if (this.page > 0) this.content.add(new PixelButton(this.scene, px - 34, top + 8, 24, 18, '<', () => turn(-1)));
+      if (this.page < pages - 1) this.content.add(new PixelButton(this.scene, px + 34, top + 8, 24, 18, '>', () => turn(1)));
     } else {
-      this.text(x + w - 12, y + 36, `${gameState.pets.length} pet${gameState.pets.length === 1 ? '' : 's'} at home`, { origin: [1, 0] });
+      this.text(x + w - 12, top + 4, `${gameState.pets.length} pet${gameState.pets.length === 1 ? '' : 's'}${view.tall ? '' : ' at home'}`, { origin: [1, 0] });
     }
-    this.footer(x + 12, y + h - 22, w);
+    this.footer(x + 12, y + h - (view.tall ? 62 : 22), w);
   }
 
   /** The egg in the nest, or the promise of one. */
@@ -133,9 +139,12 @@ export class FamilyPages {
 
   footer(x, y, w) {
     this.button = null;
+    const wrap = { maxWidth: view.tall ? w - 24 : 0 };
     const act = (label, fn) => {
-      const bw = label.length > 20 ? 150 : 124; // (long pet names)
-      this.button = new PixelButton(this.scene, x + w - 26 - bw / 2, y + 8, bw, 20, label, fn);
+      const bw = view.tall ? 170 : label.length > 20 ? 150 : 124; // (long pet names)
+      this.button = view.tall
+        ? new PixelButton(this.scene, x - 12 + w / 2, y + 46, bw, 24, label, fn)
+        : new PixelButton(this.scene, x + w - 26 - bw / 2, y + 8, bw, 20, label, fn);
       this.content.add(this.button);
     };
     const pet = gameState.petByUid(this.selected);
@@ -154,14 +163,14 @@ export class FamilyPages {
         return s.ready ? 'Ready to hatch!' : `Hatches in ${formatCountdown(s.remainingMs)}. Tap it there to warm it.`;
       };
       this.text(x, y, `${gameState.eggDef.name} in the ${Data.rooms[room].name.toLowerCase()}`);
-      const line = this.text(x, y + 11, time());
+      const line = this.text(x, y + 11, time(), wrap);
       this.live = () => line.setText(time());
       if (gameState.data.home.currentRoom !== room) act('Go to the egg', () => this.leave(EVENTS.GO_TO_ROOM, room));
       return;
     }
     const cheapest = Math.min(...Object.keys(Data.eggs.eggs).map((id) => gameState.eggPrice(id)));
     this.text(x, y, 'Room for a new friend! Your other pets stay.');
-    this.text(x, y + 11, cheapest ? `Eggs cost ${cheapest} coins or more. You have ${gameState.coins}.` : 'The first one is a present.');
+    this.text(x, y + 11, cheapest ? `Eggs cost ${cheapest} coins or more. You have ${gameState.coins}.` : 'The first one is a present.', wrap);
     act('Choose an egg', () => this.scene.openEggs());
   }
 
@@ -181,36 +190,43 @@ export class FamilyPages {
   book() {
     this.button = null;
     const s = this.scene;
-    const { x, y, w } = this.area;
+    const { x, w, h, top } = this.area;
+    const { tall } = view;
     const { book, bookProgress: p } = gameState;
-    this.text(x + w - 12, y + 31, `Creatures ${p.creatures}/${p.allCreatures}`, { origin: [1, 0] });
-    this.text(x + w - 12, y + 42, `Forms ${p.forms}/${p.allForms}`, { origin: [1, 0] });
+    this.text(x + w - 12, top - 1, `Creatures ${p.creatures}/${p.allCreatures}`, { origin: [1, 0] });
+    this.text(x + w - 12, top + 10, `Forms ${p.forms}/${p.allForms}`, { origin: [1, 0] });
 
     const ids = Object.keys(Data.creatures);
-    const cw = Math.floor((w - 20) / ids.length);
+    const perRow = tall ? Math.ceil(ids.length / 2) : ids.length;
+    const cw = Math.floor((w - 20) / perRow);
     ids.forEach((id, i) => {
-      const cx = x + 10 + i * cw, has = !!book[id];
-      this.box(cx + 1, y + 54, cw - 3, 38, { chosen: id === this.creature, fill: has ? FOUND : EMPTY, line: has ? 0xe8a52e : 0xdcc4a8, onTap: () => this.open(id) });
-      const img = s.add.image(cx + cw / 2, y + 91, Data.creatures[id].sprites.baby.key, 0).setOrigin(0.5, 1);
+      const cx = x + 10 + (i % perRow) * cw, cy = top + 22 + Math.floor(i / perRow) * 41, has = !!book[id];
+      this.box(cx + 1, cy, cw - 3, 38, { chosen: id === this.creature, fill: has ? FOUND : EMPTY, line: has ? 0xe8a52e : 0xdcc4a8, onTap: () => this.open(id) });
+      const img = s.add.image(cx + cw / 2, cy + 37, Data.creatures[id].sprites.baby.key, 0).setOrigin(0.5, 1);
       if (!has) img.setTintFill(SHADOW);
       this.content.add(img);
     });
 
+    // below: name, where it comes from, the grown-up forms, and a line about the chosen one
+    const ny = top + (tall ? 108 : 67);
+    const fy = tall ? ny + 36 : top + 80;
     const c = Data.creatures[this.creature];
     const page = book[this.creature];
     const rarity = Data.eggs.rarities[c.rarity];
-    this.text(x + 12, y + 99, page ? c.name : '???');
-    this.content.add(new RarityStars(s, x + 92, y + 98, rarity));
+    this.text(x + 12, ny, page ? c.name : '???');
+    this.content.add(new RarityStars(s, tall ? x + w - 55 : x + 92, ny - 1, rarity));
     const from = eggsWith(Data.eggs.eggs, this.creature).join(', ');
-    this.text(x + w - 12, y + 99, page ? `Hatched ${page.pets} time${page.pets === 1 ? '' : 's'}` : `May hatch from: ${from}`, { origin: [1, 0] });
+    this.text(tall ? x + 12 : x + w - 12, tall ? ny + 12 : ny, page ? `Hatched ${page.pets} time${page.pets === 1 ? '' : 's'}` : `May hatch from: ${from}`, tall ? { maxWidth: w - 24 } : { origin: [1, 0] });
 
     const forms = formsOf(c, gameState.evo.formOrder);
-    const fw = Math.floor((w - 20) / forms.length);
+    const across = tall ? 3 : forms.length;
+    const small = tall && h < 440; // short screens: the pictures at their own size
+    const fw = Math.floor((w - 20) / across), fh = small ? 54 : 86;
     forms.forEach((form, i) => {
-      const fx = x + 10 + i * fw, got = page?.forms[form];
-      this.box(fx + 1, y + 112, fw - 3, 86, { chosen: form === this.form, fill: got ? FOUND : EMPTY, line: got ? 0xe8a52e : 0xdcc4a8, onTap: () => { this.form = form; sfx('click'); this.redraw(); } });
-      this.adult(c, form, fx + fw / 2 - 1, y + 185, !got);
-      this.text(fx + fw / 2 - 1, y + 187, gameState.evo.forms[form].name, { origin: [0.5, 0] });
+      const fx = x + 10 + (i % across) * fw, gy = fy + Math.floor(i / across) * (fh + 3), got = page?.forms[form];
+      this.box(fx + 1, gy, fw - 3, fh, { chosen: form === this.form, fill: got ? FOUND : EMPTY, line: got ? 0xe8a52e : 0xdcc4a8, onTap: () => { this.form = form; sfx('click'); this.redraw(); } });
+      this.adult(c, form, fx + fw / 2 - 1, gy + fh - 13, !got, small ? 1 : 2);
+      this.text(fx + fw / 2 - 1, gy + fh - 11, gameState.evo.forms[form].name, { origin: [0.5, 0] });
     });
 
     const def = this.form && gameState.evo.forms[this.form];
@@ -218,18 +234,18 @@ export class FamilyPages {
     const about = !def ? `${TOUCH ? 'Tap' : 'Click'} a form to see how to raise it. Pets get their form when they grow up (7 days).`
       : got ? `${def.name} ${c.species}: ${got.name}, ${shortDate(got.at)}. ${def.description}`
       : `${def.name}, not found yet. ${def.hint}`;
-    this.text(x + 12, y + 204, about, { maxWidth: w - 24 });
+    this.text(x + 12, tall ? fy + Math.ceil(forms.length / across) * (fh + 3) + 4 : top + 172, about, { maxWidth: w - 24 });
   }
 
   /** A grown-up form; only its shadow when the player never had one. */
-  adult(creature, form, x, y, shadow) {
+  adult(creature, form, x, y, shadow, scale = 2) {
     const s = this.scene;
     const def = creature.sprites[spriteName('adult', form)] ?? creature.sprites.baby;
     const holder = s.add.container(0, 0);
     this.content.add(holder);
     ensureSheets(s, [def], creature).then((ok) => {
       if (!ok || !holder.active || !holder.scene) return; // another page by now
-      const img = s.make.sprite({ x, y, key: def.key, frame: 0 }, false).setOrigin(0.5, 1).setScale(2);
+      const img = s.make.sprite({ x, y, key: def.key, frame: 0 }, false).setOrigin(0.5, 1).setScale(scale);
       if (shadow) img.setTintFill(SHADOW);
       else img.play(animKey(def.key, 'idle'));
       holder.add(img);

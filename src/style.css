@@ -50,25 +50,9 @@ body {
   image-rendering: crisp-edges;
 }
 
-/* Phones held upright: the game still works, but is small. Suggest turning in the empty space. */
-#rotate-hint {
-  display: none;
-  position: relative;
-  flex: none;
-  width: 300px;
-  margin-top: 28px;
-  image-rendering: pixelated;
-  pointer-events: none;
-}
-
-@media (orientation: portrait) and (pointer: coarse) and (max-width: 700px) {
-  #rotate-hint {
-    display: block;
-    filter: brightness(1.7);
-  }
-
-  /* stretched this tall the glow turns into stripes: keep it faint */
-  #backdrop {
-    opacity: 0.15;
+/* Held upright the buttons are at the bottom: keep them off the home bar. */
+@media (orientation: portrait) {
+  #game-root {
+    padding-bottom: calc(env(safe-area-inset-bottom) * 0.6);
   }
 }

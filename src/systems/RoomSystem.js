@@ -1,13 +1,16 @@
 import Phaser from 'phaser';
-import { DEPTH, GAME_WIDTH, GAME_HEIGHT } from '../config/constants.js';
+import { DEPTH } from '../config/constants.js';
+import { ROOM_W, ROOM_H } from '../config/view.js';
 import { Furniture } from '../entities/Furniture.js';
 import { GardenView } from '../entities/GardenView.js';
 import { registerStripAnimation, registerFrameAnimation } from './AnimationSystem.js';
-import { frameIndex } from '../data/index.js';
+import { Data, frameIndex } from '../data/index.js';
+import { lightState, lightSources, roomShade, paintShade } from './RoomLight.js';
 import { createGrid, nearestCell, findPath } from './Pathfinder.js';
 
 const BEAM_DX = -34; // sunbeam position relative to its window
 const BEAM_Y = 116;
+const SHADE = 'room_shade';
 
 /**
  * Builds a room as the player arranged it (GameState.rooms): tiled surfaces, furniture,
@@ -43,7 +46,7 @@ export class RoomSystem {
     const s = def.surfaces;
     const add = (o) => (this.objects.push(o), o);
     const strip = (tex, top, height, depth) =>
-      add(this.scene.add.tileSprite(0, top, GAME_WIDTH, height, tex).setOrigin(0, 0).setDepth(depth));
+      add(this.scene.add.tileSprite(0, top, ROOM_W, height, tex).setOrigin(0, 0).setDepth(depth));
 
     // outdoors there is sky behind a fence instead of a papered wall
     if (s.sky) this.sky = add(this.scene.add.image(0, 0, s.sky.day).setOrigin(0, 0).setDepth(DEPTH.WALL));
@@ -140,12 +143,16 @@ export class RoomSystem {
     f.active = active;
     if (state) f.setState(state);
     for (const g of this.glows) if (g.furniture === f && g.whenActive) g.glow.setVisible(active);
+    if (f.def.light?.whenActive) this.paintShade();
     for (const s of this.ambientFx) if (s.furniture === f && s.whileActive) s.emitter.emitting = active;
   }
 
   buildLighting(def) {
     const L = def.lighting ?? {};
-    this.overlay = this.scene.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x000000, 0).setOrigin(0, 0).setDepth(DEPTH.LIGHTING);
+    // the shade of the room is painted pixel by pixel: lamps make holes in it (RoomLight.js)
+    const { textures } = this.scene;
+    this.shade = textures.exists(SHADE) ? textures.get(SHADE) : textures.createCanvas(SHADE, ROOM_W, ROOM_H);
+    this.overlay = this.scene.add.image(0, 0, SHADE).setOrigin(0, 0).setDepth(DEPTH.LIGHTING).setVisible(false);
     this.objects.push(this.overlay);
     // the sunbeam falls from the first real window, wherever the player hung it
     const window = this.furniture.find((f) => f.def.category === 'window' && f.def.sunbeam !== false);
@@ -181,16 +188,36 @@ export class RoomSystem {
     }
   }
 
-  /** Keep a lamp's glow on the lamp while it is being dragged (decorate mode). */
+  /** Keep the light on a lamp (or window) while it is being dragged (decorate mode). */
   syncGlow(f) {
     for (const g of this.glows) if (g.furniture === f) g.glow.setPosition(f.x + f.def.light.offset[0], f.y + f.def.light.offset[1]);
+    if (f.def.light || f.def.category === 'window') this.paintShade();
   }
 
-  /** Apply the time-of-day look. phase: morning | day | evening | night */
+  /** Are the lamps in this room 'on' or 'off' (or are there none)? */
+  lightState(lampOn) {
+    return lightState(this.furniture, lampOn);
+  }
+
+  /** Darken the room as the time of day and its lamps ask for. */
+  paintShade() {
+    if (!this.light) return;
+    const { phase, state } = this.light;
+    const { def } = this.current;
+    const shade = roomShade(def, Data.lighting, phase, state);
+    this.overlay.setVisible(shade.alpha > 0);
+    if (!shade.alpha) return;
+    const picture = this.shade.context.createImageData(ROOM_W, ROOM_H);
+    paintShade(picture.data, ROOM_W, ROOM_H, shade, lightSources(def, Data.lighting, phase, state, this.furniture), Data.lighting.steps);
+    this.shade.context.putImageData(picture, 0, 0);
+    this.shade.refresh();
+  }
+
+  /** Apply the look of the time of day and the lamps. phase: morning | day | evening | night */
   applyLighting(phase, { lampOn = true } = {}) {
     const L = this.current.def.lighting ?? {};
-    const o = L.overlay?.[phase] ?? { color: '#000000', alpha: 0 };
-    this.overlay.setFillStyle(Phaser.Display.Color.HexStringToColor(o.color).color, o.alpha);
+    this.light = { phase, state: this.lightState(lampOn) };
+    this.paintShade();
     const beamOn = !!L.lightBeam?.phases?.includes(phase);
     this.beam?.setVisible(beamOn);
     this.motes?.setVisible(beamOn);
@@ -209,10 +236,11 @@ export class RoomSystem {
         glow.setVisible(furniture.active);
         glow.setAlpha((dark ? 1 : 0.5) * (furniture.def.light.strength ?? 1));
       } else {
-        glow.setVisible(lampOn);
+        const lamp = furniture.def.category === 'light'; // (an arcade or fish tank shines by itself)
+        glow.setVisible(!lamp || lampOn);
         // (a bright evening sky needs less of it)
         const strength = (furniture.def.light.strength ?? 1) * (this.garden && phase !== 'night' ? 0.6 : 1);
-        glow.setAlpha((dark ? 1 : 0.25) * strength);
+        glow.setAlpha((dark ? 1 : lamp ? 0.5 : 0.25) * strength);
       }
     }
   }
@@ -291,7 +319,7 @@ export class RoomSystem {
     this.objects = [];
     this.glows = [];
     this.ambientFx = [];
-    this.beam = this.motes = this.overlay = null;
+    this.beam = this.motes = this.overlay = this.light = null;
     this.current = null;
   }
 }

@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { GAME_WIDTH, GAME_HEIGHT } from './constants.js';
+import { view } from './view.js';
 import { BootScene } from '../scenes/BootScene.js';
 import { PreloadScene } from '../scenes/PreloadScene.js';
 import { MainMenuScene } from '../scenes/MainMenuScene.js';
@@ -10,11 +10,12 @@ import { HatchScene } from '../scenes/HatchScene.js';
 import { NamingScene } from '../scenes/NamingScene.js';
 import { MiniGameScene } from '../scenes/MiniGameScene.js';
 
-export const gameConfig = {
+/** Made when the game starts: the size depends on how the phone is held. */
+export const makeGameConfig = () => ({
   type: Phaser.AUTO,
   parent: 'game-container',
-  width: GAME_WIDTH,
-  height: GAME_HEIGHT,
+  width: view.w,
+  height: view.h,
   backgroundColor: '#1a1423',
   pixelArt: true, // nearest-neighbour sampling, no smoothing
   roundPixels: true, // snap rendering to whole pixels
@@ -22,8 +23,8 @@ export const gameConfig = {
   scale: {
     mode: Phaser.Scale.FIT, // fits the container sized by scaling.js
     autoCenter: Phaser.Scale.NO_CENTER,
-    width: GAME_WIDTH,
-    height: GAME_HEIGHT,
+    width: view.w,
+    height: view.h,
     fullscreenTarget: 'game-root',
   },
   input: { activePointers: 2 },
@@ -33,4 +34,4 @@ export const gameConfig = {
   banner: false,
   // Order = render order for scenes running together: Hatch/Naming draw over Home + UI.
   scene: [BootScene, PreloadScene, MainMenuScene, EggSelectScene, HomeScene, UIScene, HatchScene, NamingScene, MiniGameScene],
-};
+});

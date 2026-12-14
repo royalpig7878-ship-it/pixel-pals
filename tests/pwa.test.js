@@ -50,8 +50,8 @@ test('an incomplete download is never installed', async () => {
   await assert.rejects(run('3', ['index.html', 'missing'], new Map()).fire('install'));
 });
 
-test('manifest: icons exist and it opens sideways', () => {
+test('manifest: icons exist and it opens either way up', () => {
   const m = JSON.parse(fs.readFileSync(new URL('../public/manifest.webmanifest', import.meta.url)));
-  assert.equal(m.orientation, 'landscape');
+  assert.equal(m.orientation, 'any');
   for (const i of m.icons) assert.ok(fs.existsSync(new URL(`../public/${i.src}`, import.meta.url)), i.src);
 });

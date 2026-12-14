@@ -53,6 +53,10 @@
       "url": "assets/backgrounds/menu_dusk.png"
     },
     {
+      "key": "menu_dusk_tall",
+      "url": "assets/backgrounds/menu_dusk_tall.png"
+    },
+    {
       "key": "cloud",
       "url": "assets/backgrounds/cloud.png"
     },
@@ -131,6 +135,10 @@
     {
       "key": "minigame_meadow",
       "url": "assets/backgrounds/minigame_meadow.png"
+    },
+    {
+      "key": "minigame_meadow_tall",
+      "url": "assets/backgrounds/minigame_meadow_tall.png"
     },
     {
       "key": "minigame_ground",
@@ -241,8 +249,16 @@
       "url": "assets/backgrounds/minigame_park.png"
     },
     {
+      "key": "minigame_park_tall",
+      "url": "assets/backgrounds/minigame_park_tall.png"
+    },
+    {
       "key": "minigame_beach",
       "url": "assets/backgrounds/minigame_beach.png"
+    },
+    {
+      "key": "minigame_beach_tall",
+      "url": "assets/backgrounds/minigame_beach_tall.png"
     }
   ],
   "spritesheets": [

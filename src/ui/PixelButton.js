@@ -9,11 +9,15 @@ const MIN_TOUCH_W = 26, MIN_TOUCH_H = 22;
 
 const FRAME = { normal: 0, hover: 1, pressed: 2, disabled: 3 };
 
-/** Chunky pixel button. Works with mouse, touch and keyboard focus (see MenuList). */
+/**
+ * Chunky pixel button. Works with mouse, touch and keyboard focus (see MenuList).
+ * stack = a big button with the icon (twice its size) above the label.
+ */
 export class PixelButton extends Phaser.GameObjects.Container {
-  constructor(scene, x, y, width, height, label, onClick, { icon = null } = {}) {
+  constructor(scene, x, y, width, height, label, onClick, { icon = null, stack = false } = {}) {
     super(scene, Math.round(x - width / 2), Math.round(y - height / 2));
     this.onClick = onClick;
+    this.stack = stack;
     this.enabled = true;
     this.focused = false;
     this.pressed = false;
@@ -49,7 +53,11 @@ export class PixelButton extends Phaser.GameObjects.Container {
 
   layoutContent(width, height) {
     const cy = Math.floor(height / 2) - 1;
-    if (this.icon && this.label) {
+    if (this.icon && this.label && this.stack) {
+      const tight = height < 44;
+      this.icon.setScale(2).setPosition(Math.floor(width / 2), cy - (tight ? 5 : 8));
+      this.label.setPosition(Math.floor(width / 2), cy + (tight ? 11 : 13));
+    } else if (this.icon && this.label) {
       const total = 10 + 3 + this.label.textWidth;
       const x0 = Math.round(width / 2 - total / 2);
       this.icon.setPosition(x0 + 5, cy);

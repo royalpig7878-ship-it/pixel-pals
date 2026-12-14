@@ -19,6 +19,8 @@ import { composePhoto, memoryStyle } from '../systems/PhotoSystem.js';
 import { soundscapeFor, stepSound } from '../systems/soundscape.js';
 import { findAction } from '../systems/LayoutSystem.js';
 import { DecorMode } from '../systems/DecorMode.js';
+import { RoomCamera } from '../systems/RoomCamera.js';
+import { view } from '../config/view.js';
 
 const WAND_LIFT = 44; // game pixels between a finger and the feather it holds
 
@@ -46,6 +48,7 @@ export class HomeScene extends Phaser.Scene {
     }
     if (gameState.pet && hasSheet(this, gameState.spriteDef)) registerSheetAnimations(this.anims, gameState.spriteDef, gameState.creature.animations);
     this.cameras.main.fadeIn(400, 26, 20, 35);
+    this.roomView = new RoomCamera(this); // what part of the room is on the screen
     this.phaseOverride = null;
     this.lastPetTap = 0;
     this.transitioning = false;
@@ -109,6 +112,7 @@ export class HomeScene extends Phaser.Scene {
       facing: petState.position.facing,
     });
 
+    this.roomView.snap(start.x);
     this.pet.setOutfit(gameState.outfit);
     this.pet.onStep = () => this.footstep();
 
@@ -235,7 +239,7 @@ export class HomeScene extends Phaser.Scene {
     const c = this.companions.find((o) => o.uid === uid);
     if (!c || c.view.alpha < 1) return;
     c.hello();
-    gameState.events.emit(EVENTS.HELLO, { pet: c.record, x: c.view.x, y: c.view.y - c.view.height });
+    gameState.events.emit(EVENTS.HELLO, { pet: c.record, ...this.roomView.toScreen({ x: c.view.x, y: c.view.y - c.view.height }) });
   }
 
   /** The player wants to be with another pet: a short fade, and the home opens where that pet is. */
@@ -312,6 +316,7 @@ export class HomeScene extends Phaser.Scene {
       } else {
         pet.setPosition(out.x, out.y);
       }
+      this.roomView.snap(out.x);
       gameState.setPetPosition(hop.to, out.x, out.y, pet.facing);
       this.cameras.main.fadeIn(220, 26, 20, 35);
       pet.play('walk');
@@ -346,7 +351,8 @@ export class HomeScene extends Phaser.Scene {
   // ------------------------------------------------------------------ decorating (Phase 7)
   /** Start rearranging this room. The pet stops what it is doing and waits (or sleeps on). */
   async openDecor() {
-    if (!this.pet || this.decor || this.decorOpening || this.transitioning) return;
+    if (!this.pet || this.decor || this.decorOpening) return;
+    if (this.transitioning) return void this.time.delayedCall(200, () => this.openDecor()); // (half-way through a door)
     this.decorOpening = true;
     this.setHover(null);
     await this.behavior.hold();
@@ -399,6 +405,7 @@ export class HomeScene extends Phaser.Scene {
 
   createEggMode() {
     this.createEgg();
+    this.roomView.snap(this.egg.x);
     this.time.addEvent({ delay: 500, loop: true, callback: () => this.refreshEgg() });
     this.time.delayedCall(700, () => this.greetEgg());
   }
@@ -460,7 +467,7 @@ export class HomeScene extends Phaser.Scene {
     this.scene.launch(SCENES.HATCH, {
       eggType: gameState.egg.type,
       creatureId: gameState.egg.creatureId,
-      from: { x: this.egg.x, y: this.egg.y - 3 },
+      from: this.roomView.toScreen({ x: this.egg.x, y: this.egg.y - 3 }),
     });
     this.egg.sprite.setVisible(false);
     this.egg.emote.setVisible(false);
@@ -598,7 +605,7 @@ export class HomeScene extends Phaser.Scene {
     const photo = composePhoto({
       room: { id, surfaces: def.surfaces },
       phase: this.phase,
-      lampOn: gameState.roomState(id).lampOn !== false,
+      lampOn: this.rooms.lightState(gameState.roomState(id).lampOn !== false) !== 'off',
       party: !!style.party,
       friends: company,
       pet: {
@@ -695,8 +702,10 @@ export class HomeScene extends Phaser.Scene {
       this.scene.pause(SCENES.UI);
       this.scene.setVisible(false, SCENES.UI);
       this.scene.pause();
+      this.scene.setVisible(false); // (the game covers it, but not always the whole screen: the phone may be turned)
       gameState.events.once(EVENTS.MINIGAME_DONE, (result) => {
         this.applySoundscape();
+        this.scene.setVisible(true);
         this.scene.resume();
         this.scene.resume(SCENES.UI);
         this.scene.setVisible(true, SCENES.UI);
@@ -772,7 +781,8 @@ export class HomeScene extends Phaser.Scene {
 
   /** Under a finger the feather (and the pet chasing it) would be hidden: hold it above the finger. */
   pointWand(pointer) {
-    this.moveWand(pointer.worldX, pointer.worldY - (pointer.wasTouch ? WAND_LIFT : 0));
+    const { x, y } = this.roomView.toRoom(pointer);
+    this.moveWand(x, y - (pointer.wasTouch ? WAND_LIFT : 0));
   }
 
   moveWand(x, y) {
@@ -852,6 +862,12 @@ export class HomeScene extends Phaser.Scene {
     const floorTop = this.rooms.current.def.surfaces.floor.top;
     this.input.on(Phaser.Input.Events.POINTER_MOVE, (pointer) => {
       if (this.wand && !this.blocked) this.pointWand(pointer);
+      else if (!this.decor) this.roomView.pull(pointer);
+    });
+    this.input.on(Phaser.Input.Events.POINTER_UP, (pointer) => {
+      if (this.decor) return;
+      const tap = this.roomView.letGo(pointer);
+      if (tap && !this.scene.isPaused() && !this.blocked && !this.wand) this.onTap(tap.target, tap.x, tap.y);
     });
     this.input.on(Phaser.Input.Events.POINTER_DOWN, (pointer, over) => {
       if (this.scene.isPaused() || this.blocked) return;
@@ -859,7 +875,13 @@ export class HomeScene extends Phaser.Scene {
         this.pointWand(pointer);
         return;
       }
-      const target = over[0];
+      const tap = { target: over[0], ...this.roomView.toRoom(pointer) };
+      // upright a finger on the room may be the start of a swipe: the tap counts when it lets go
+      if (view.tall) this.roomView.grab(pointer, tap);
+      else this.onTap(tap.target, tap.x, tap.y);
+    });
+    this.onTap = (target, x, y) => {
+      if (target && !target.scene) return; // gone meanwhile
       if (target?.getData('kind') === 'egg') return this.onEggTapped();
       if (target?.getData('kind') === 'pet') return this.onPetTapped();
       if (target?.getData('kind') === 'friend') return this.onFriendTapped(target.getData('uid'));
@@ -867,8 +889,8 @@ export class HomeScene extends Phaser.Scene {
       if (target?.getData('kind') === 'spot') return this.behavior?.digCommand(target.getData('spot'));
       const furniture = target?.getData('furniture');
       if (furniture) return this.onFurnitureTapped(furniture);
-      if (pointer.worldY >= floorTop) this.onFloorTapped(pointer.worldX, pointer.worldY);
-    });
+      if (y >= floorTop) this.onFloorTapped(x, y);
+    };
     this.input.on(Phaser.Input.Events.GAMEOBJECT_OVER, (_, obj) => this.setHover(obj.getData('furniture') ?? null));
     this.input.on(Phaser.Input.Events.GAMEOBJECT_OUT, (_, obj) => {
       if (this.hovered && obj.getData('furniture') === this.hovered) this.setHover(null);
@@ -877,6 +899,7 @@ export class HomeScene extends Phaser.Scene {
     // (Esc / P pause keys are owned by the UIScene, which keeps running while this scene is paused.)
     this.keys = this.input.keyboard.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D,SPACE,E');
     gameState.events.on(EVENTS.WAND_STOP, () => this.endWand(), this);
+    gameState.events.on(EVENTS.EGG_TAP, () => !this.blocked && !this.pet && this.onEggTapped(), this);
     this.keys.SPACE.on('down', () => !this.blocked && !this.endWand() && (!this.pet ? this.onEggTapped() : this.onPetTapped()));
     this.keys.E.on('down', () => !this.blocked && !this.endWand() && (!this.pet ? this.onEggTapped() : this.interactNearest()));
     // 1-6: go to a room (in menu order)
@@ -943,7 +966,8 @@ export class HomeScene extends Phaser.Scene {
     }
     if (f.door) return this.requestRoom(f.door.to);
     if (f.knocked) return this.tidyUp(f);
-    if (f.def.category === 'light') return this.behavior.furnitureCommand(f); // lamp switch: instant
+    // lamp switch: instant, and quiet enough to let the pet sleep on
+    if (f.def.category === 'light') return gameState.pet.sleeping ? this.toggleLamp(f) : this.behavior.furnitureCommand(f);
     if (gameState.pet.sleeping && this.behavior.onBed === f) return this.behavior.wakeCommand();
     this.behavior.furnitureCommand(f);
   }
@@ -1018,6 +1042,7 @@ export class HomeScene extends Phaser.Scene {
   update(time, delta) {
     this.rooms?.garden?.update(delta);
     this.egg?.update(delta);
+    this.look(delta);
     if (!this.pet) return;
     for (const c of this.companions) c.update(delta);
     if (this.blocked) {
@@ -1035,6 +1060,19 @@ export class HomeScene extends Phaser.Scene {
       this.behavior.setManualInput(vx, vy, time);
     }
     this.pet.update(delta);
+  }
+
+  /** Upright only part of the room is on the screen: follow the pet (and the feather it chases). */
+  look(delta) {
+    if (!this.rooms?.current) return;
+    if (this.decor) {
+      const p = this.input.activePointer;
+      if (this.decor.drag && !p.isDown) this.decor.pointerUp(); // let go over the panel below
+      if (this.decor.dragging && p.isDown && this.roomView.edge(p, delta)) this.decor.pointerMove(...Object.values(this.roomView.toRoom(p)));
+      return this.roomView.update(delta, null);
+    }
+    const x = this.pet?.x ?? this.egg?.x ?? null;
+    this.roomView.update(delta, this.wand && x !== null ? (x * 2 + this.wand.x) / 3 : x);
   }
 
   saveNow() {

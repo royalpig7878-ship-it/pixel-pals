@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { SCENES, GAME_WIDTH, GAME_HEIGHT, COLORS } from '../config/constants.js';
+import { SCENES, COLORS } from '../config/constants.js';
+import { view } from '../config/view.js';
 import { Data } from '../data/index.js';
 import { registerSheetAnimations, registerEggAnimations } from '../systems/AnimationSystem.js';
 import { PixelText } from '../ui/PixelText.js';
@@ -15,8 +16,8 @@ export class PreloadScene extends Phaser.Scene {
   }
 
   preload() {
-    const cx = GAME_WIDTH / 2;
-    const cy = GAME_HEIGHT / 2;
+    const cx = view.w / 2;
+    const cy = view.h / 2;
     new PixelText(this, cx, cy - 14, 'Loading...', { origin: [0.5, 0.5], color: COLORS.cream });
     const frame = this.add.rectangle(cx, cy + 4, 122, 8, COLORS.ink).setStrokeStyle(1, COLORS.muted);
     const bar = this.add.rectangle(cx - 59, cy + 4, 0, 4, COLORS.rose).setOrigin(0, 0.5);
@@ -55,7 +56,7 @@ export class PreloadScene extends Phaser.Scene {
   create() {
     if (this.failed.length) {
       new PixelText(this, 8, 8, `Missing assets:\n${this.failed.join('\n')}\n\nRun: npm run assets`, {
-        color: COLORS.danger, maxWidth: GAME_WIDTH - 16,
+        color: COLORS.danger, maxWidth: view.w - 16,
       });
       console.error('[Preload] failed to load', this.failed);
       return;

@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { SCENES, GAME_WIDTH, GAME_HEIGHT, COLORS } from '../config/constants.js';
+import { SCENES, COLORS } from '../config/constants.js';
+import { view, followView } from '../config/view.js';
 import { Data, frameIndex } from '../data/index.js';
 import { gameState } from '../core/GameState.js';
 import { rollEggOffer, creatureOdds } from '../systems/EggSystem.js';
@@ -11,8 +12,10 @@ import { PixelButton } from '../ui/PixelButton.js';
 import { NineSlice } from '../ui/NineSlice.js';
 import { RarityStars } from '../ui/RarityStars.js';
 
-const EGG_Y = 124;
-const SLOT_GAP = 120;
+/** Feet of the eggs, the distance between them, and the panel about the chosen one. */
+const place = () => (view.tall
+  ? { eggY: Math.round(view.h * 0.4), gap: 84, infoW: 258, infoH: 98, infoY: Math.round(view.h * 0.4) + 30, buttonY: view.h - 30, bw: 110, bh: 32 }
+  : { eggY: 124, gap: 120, infoW: 300, infoH: 62, infoY: 156, buttonY: view.h - 16, bw: 84, bh: 20 });
 
 /**
  * Pick one of a few offered eggs. Which eggs are offered, their rarity and their hatch
@@ -33,23 +36,33 @@ export class EggSelectScene extends Phaser.Scene {
 
   create() {
     this.leaving = false;
+    const { keep } = this; // the phone was turned: the same eggs again
+    this.keep = null;
+    followView(this, () => {
+      if (this.leaving) return;
+      this.keep = { offer: this.offer, index: this.index };
+      this.scene.restart({ family: this.family, from: this.from });
+    });
+    const { tall } = view;
+    const at = (this.at = place());
     this.cameras.main.fadeIn(350, 26, 20, 35);
-    this.add.image(0, 0, 'menu_dusk').setOrigin(0, 0);
-    this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, COLORS.night, 0.35).setOrigin(0, 0);
+    if (tall) this.add.image(0, view.h, 'menu_dusk_tall').setOrigin(0, 1);
+    else this.add.image(0, 0, 'menu_dusk').setOrigin(0, 0);
+    this.add.rectangle(0, 0, view.w, view.h, COLORS.night, 0.35).setOrigin(0, 0);
 
-    new PixelText(this, GAME_WIDTH / 2, 14, 'Choose your egg', { origin: [0.5, 0], color: COLORS.cream });
-    new PixelText(this, GAME_WIDTH / 2, 26, this.family ? 'A new friend for your family. New eggs arrive every day.' : 'Something is waiting to meet you.', { origin: [0.5, 0], color: COLORS.muted });
+    new PixelText(this, view.w / 2, tall ? 34 : 14, 'Choose your egg', { origin: [0.5, 0], color: COLORS.cream });
+    new PixelText(this, view.w / 2, tall ? 50 : 26, this.family ? 'A new friend for your family. New eggs arrive every day.' : 'Something is waiting to meet you.', { origin: [0.5, 0], color: COLORS.muted, maxWidth: view.w - 20, align: 'center' });
 
     if (this.family) this.createPurse();
-    this.offer = this.family ? gameState.eggOffer() : rollEggOffer(Data.eggs);
-    const x0 = GAME_WIDTH / 2 - ((this.offer.length - 1) * SLOT_GAP) / 2;
-    this.slots = this.offer.map((id, i) => this.createSlot(id, x0 + i * SLOT_GAP));
+    this.offer = keep?.offer ?? (this.family ? gameState.eggOffer() : rollEggOffer(Data.eggs));
+    const x0 = view.w / 2 - ((this.offer.length - 1) * at.gap) / 2;
+    this.slots = this.offer.map((id, i) => this.createSlot(id, x0 + i * at.gap));
 
     this.pointer = this.add.image(0, 0, 'pointer').setDepth(5);
     this.createInfoPanel();
 
-    this.chooseBtn = new PixelButton(this, GAME_WIDTH / 2 + 46, GAME_HEIGHT - 16, 84, 20, 'Choose', () => this.choose());
-    this.backBtn = new PixelButton(this, GAME_WIDTH / 2 - 46, GAME_HEIGHT - 16, 84, 20, 'Back', () => this.back());
+    this.chooseBtn = new PixelButton(this, view.w / 2 + at.bw / 2 + 4, at.buttonY, at.bw, at.bh, 'Choose', () => this.choose());
+    this.backBtn = new PixelButton(this, view.w / 2 - at.bw / 2 - 4, at.buttonY, at.bw, at.bh, 'Back', () => this.back());
     this.chooseBtn.setFocused(true);
 
     const k = this.input.keyboard.addKeys('LEFT,RIGHT,A,D,ENTER,SPACE,ESC');
@@ -62,10 +75,11 @@ export class EggSelectScene extends Phaser.Scene {
     k.ESC.on('down', () => this.back());
 
     this.index = -1;
-    this.select(0);
+    this.select(keep?.index ?? 0);
   }
 
   createSlot(eggId, x) {
+    const EGG_Y = this.at.eggY;
     const def = Data.eggs.eggs[eggId];
     const cushion = this.add.image(x, EGG_Y + 6, 'cushion').setScale(2);
     const egg = this.add.sprite(x, EGG_Y, def.sprite.key, 0).setOrigin(0.5, 1).setScale(2);
@@ -88,22 +102,23 @@ export class EggSelectScene extends Phaser.Scene {
 
   /** The player's coins, top right. */
   createPurse() {
-    const text = new PixelText(this, GAME_WIDTH - 12, 12, String(gameState.coins), { color: COLORS.gold, origin: [1, 0] });
-    this.add.image(GAME_WIDTH - 20 - text.textWidth, 16, 'icons', frameIndex('icons', 'coin'));
+    const text = new PixelText(this, view.w - 12, 12, String(gameState.coins), { color: COLORS.gold, origin: [1, 0] });
+    this.add.image(view.w - 20 - text.textWidth, 16, 'icons', frameIndex('icons', 'coin'));
   }
 
   createInfoPanel() {
-    const w = 300, h = 62, x = GAME_WIDTH / 2 - w / 2, y = 156;
+    const { infoW: w, infoH: h, infoY: y } = this.at, x = view.w / 2 - w / 2;
     new NineSlice(this, x, y, w, h, 'panels', 0);
     this.infoName = new PixelText(this, x + 10, y + 8, '', { ink: true });
     this.infoStars = new RarityStars(this, x + w - 10 - 43, y + 7, Data.eggs.rarities.common);
     this.infoRarity = new PixelText(this, x + w - 58, y + 8, '', { ink: true, origin: [1, 0] });
     this.infoDesc = new PixelText(this, x + 10, y + 22, '', { ink: true, maxWidth: w - 20 });
-    this.infoMeta = new PixelText(this, x + 10, y + h - 16, '', { ink: true });
+    this.infoMeta = new PixelText(this, x + 10, y + h - (view.tall ? 30 : 16), '', { ink: true, maxWidth: view.tall ? w - 20 : 0 });
   }
 
   select(i) {
     const n = this.slots.length;
+    const EGG_Y = this.at.eggY;
     const next = ((i % n) + n) % n;
     if (next === this.index) return;
     const prev = this.slots[this.index];
@@ -113,6 +128,7 @@ export class EggSelectScene extends Phaser.Scene {
       prev.cushion.setAlpha(0.8);
     }
     this.index = next;
+    const { tall } = view;
     const slot = this.slots[next];
     slot.cushion.setAlpha(1);
     this.tweens.killTweensOf(slot.egg);
@@ -139,7 +155,8 @@ export class EggSelectScene extends Phaser.Scene {
       meta.push(price ? `${price} coins` : 'A present!');
       this.chooseBtn.setEnabled(ok).setLabel(ok ? 'Choose' : 'Not enough');
     }
-    this.infoMeta.setText(meta.join(`   ${'•'}   `));
+    if (tall && meta.length > 2) meta.push(`${meta.splice(1, 1)}`); // time and price together, the rest on the next line
+    this.infoMeta.setText(tall ? [meta.slice(0, -1).join(`   ${'•'}   `), meta.at(-1)].join('\n') : meta.join(`   ${'•'}   `));
   }
 
   choose() {
@@ -153,7 +170,7 @@ export class EggSelectScene extends Phaser.Scene {
     gameState.data.flags.justGotEgg = true;
     gameState.save();
     slot.egg.play(animKey(slot.def.sprite.key, 'wobble'));
-    this.tweens.add({ targets: slot.egg, y: EGG_Y - 20, duration: 220, yoyo: true, ease: 'Quad.Out' });
+    this.tweens.add({ targets: slot.egg, y: this.at.eggY - 20, duration: 220, yoyo: true, ease: 'Quad.Out' });
     this.time.delayedCall(450, () => {
       this.cameras.main.fadeOut(350, 26, 20, 35);
       this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.start(SCENES.HOME));

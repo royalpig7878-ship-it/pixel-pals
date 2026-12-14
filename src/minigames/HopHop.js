@@ -1,9 +1,9 @@
 import Phaser from 'phaser';
-import { GAME_WIDTH, GAME_HEIGHT } from '../config/constants.js';
+import { view } from '../config/view.js';
 import { frameIndex } from '../data/index.js';
 
-const GROUND = 226; // top of the grass = the pet's feet
-const PET_X = 110;
+// GROUND = top of the grass = the pet's feet. Upright the pet runs further left, to see what is coming.
+let GROUND = 226, PET_X = 110, WIDTH = 480, TOP_SPEED = 230;
 const GRAVITY = 980;
 const JUMP_V = -330;
 const LIVES = 3;
@@ -16,6 +16,9 @@ export class HopHop {
   constructor(scene, ctx) {
     this.scene = scene;
     this.ctx = ctx;
+    const { w, h, tall } = view;
+    this.tall = tall; // (the field keeps its shape when the phone is turned)
+    [GROUND, PET_X, WIDTH, TOP_SPEED] = tall ? [h - 96, 52, w, 195] : [226, 110, w, 230];
     this.left = ctx.def.seconds * 1000;
     this.speed = 120;
     this.lives = LIVES;
@@ -24,9 +27,11 @@ export class HopHop {
     this.objects = [];
     this.nextIn = 900;
     this.hurt = 0;
-    scene.add.image(0, 0, 'minigame_meadow').setOrigin(0).setDepth(0);
-    this.clouds = [0, 1, 2].map((i) => scene.add.image(80 + i * 170, 40 + i * 18, 'cloud').setDepth(1).setAlpha(0.9));
-    this.ground = scene.add.tileSprite(0, GROUND - 4, GAME_WIDTH, GAME_HEIGHT - GROUND + 4, 'minigame_ground').setOrigin(0).setDepth(2);
+    if (tall) scene.add.image(0, h, 'minigame_meadow_tall').setOrigin(0, 1).setDepth(0);
+    else scene.add.image(0, 0, 'minigame_meadow').setOrigin(0).setDepth(0);
+    this.clouds = [0, 1, 2].map((i) => scene.add.image(tall ? 40 + i * 95 : 80 + i * 170, tall ? 90 + i * 60 : 40 + i * 18, 'cloud').setDepth(1).setAlpha(0.9));
+    this.ground = scene.add.tileSprite(0, GROUND - 4, w, 48, 'minigame_ground').setOrigin(0).setDepth(2);
+    if (tall) scene.add.rectangle(0, GROUND + 44, w, h - GROUND - 44, 0xb98258).setOrigin(0).setDepth(2); // more soil below it
     this.shadow = scene.add.ellipse(PET_X, GROUND, 22, 5, 0x000000, 0.18).setDepth(3);
     this.pet = ctx.makePet(PET_X, GROUND + 1);
     this.pet.face(1);
@@ -38,13 +43,13 @@ export class HopHop {
   }
 
   onPointer(p) {
-    if (p.y > 30) this.jump();
+    if (p.y > (this.tall ? 38 : 30)) this.jump();
   }
 
   drawHearts() {
     this.hearts.removeAll(true);
     for (let i = 0; i < LIVES; i++) {
-      this.hearts.add(this.scene.add.image(12 + i * 12, 34, 'icons', frameIndex('icons', 'affection')).setAlpha(i < this.lives ? 1 : 0.25));
+      this.hearts.add(this.scene.add.image(12 + i * 12, this.tall ? 46 : 34, 'icons', frameIndex('icons', 'affection')).setAlpha(i < this.lives ? 1 : 0.25));
     }
   }
 
@@ -74,12 +79,12 @@ export class HopHop {
     const tall = this.speed > 150 && Math.random() < 0.3;
     const blocks = [s.add.image(0, 0, 'game_props', frameIndex('game_props', 'block')).setOrigin(0.5, 1)];
     if (tall) blocks.push(s.add.image(0, -15, 'game_props', frameIndex('game_props', 'block')).setOrigin(0.5, 1));
-    const c = s.add.container(GAME_WIDTH + 12, GROUND + 1, blocks).setDepth(4);
+    const c = s.add.container(WIDTH + 12, GROUND + 1, blocks).setDepth(4);
     c.kind = 'block';
     c.h = tall ? 30 : 15;
     this.objects.push(c);
     if (Math.random() < 0.5) {
-      const star = s.add.image(GAME_WIDTH + 12 + Phaser.Math.Between(40, 70), GROUND - Phaser.Math.Between(42, 58), 'game_props', frameIndex('game_props', 'star')).setDepth(4);
+      const star = s.add.image(WIDTH + 12 + Phaser.Math.Between(40, 70), GROUND - Phaser.Math.Between(42, 58), 'game_props', frameIndex('game_props', 'star')).setDepth(4);
       star.kind = 'star';
       this.objects.push(star);
     }
@@ -91,13 +96,13 @@ export class HopHop {
     this.left -= dt;
     this.ctx.setStatus(`${Math.ceil(Math.max(0, this.left) / 1000)}s`);
     if (this.left <= 0) return this.ctx.finish();
-    this.speed = Math.min(230, this.speed + 2.2 * sec);
+    this.speed = Math.min(TOP_SPEED, this.speed + 2.2 * sec);
 
     // scroll the world
     this.ground.tilePositionX += this.speed * sec;
     for (const c of this.clouds) {
       c.x -= this.speed * 0.15 * sec;
-      if (c.x < -40) c.x = GAME_WIDTH + 40;
+      if (c.x < -40) c.x = WIDTH + 40;
     }
 
     // pet physics

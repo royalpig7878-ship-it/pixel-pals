@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { computeScale } from '../src/config/scaling.js';
+import { chooseView } from '../src/config/view.js';
 
 test('desktop windows snap to whole device-pixel multiples', () => {
   assert.equal(computeScale(1920, 1080, 1), 4);
@@ -16,7 +17,16 @@ test('phones held sideways use the full height, whatever the model', () => {
   }
 });
 
-test('small screens fill the space instead of shrinking to a tiny integer size', () => {
-  const s = computeScale(375, 812, 2); // phone portrait
-  assert.equal(s, 375 / 480);
+test('phones held upright use the full width, and nearly all of the height', () => {
+  for (const [w, h, dpr] of [[390, 797, 3], [430, 880, 3], [390, 664, 3], [360, 800, 3], [375, 553, 2], [320, 568, 2]]) {
+    const size = chooseView(w, h);
+    const s = computeScale(w, h, dpr, size);
+    assert.ok(size.tall, `${w}x${h}`);
+    assert.ok(w - s * size.w <= w * 0.01, `${w}x${h} fills the width`);
+    assert.ok(s * size.h <= h + 0.01 && s * size.h > h * 0.99, `${w}x${h} fills the height`);
+  }
+});
+
+test('small windows fill the space instead of shrinking to a tiny integer size', () => {
+  assert.equal(computeScale(375, 300, 2, { w: 480, h: 270 }), 375 / 480);
 });

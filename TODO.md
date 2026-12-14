@@ -151,6 +151,16 @@ lists for a phase is built in that phase, or the user is asked first.
 - [x] Save v8 migration; 198 unit tests; browser test pass
 - [ ] Balance pass on egg prices and roaming after real play
 
+## Upright on a phone ✅ (2026-12-14, version 1.2.0)
+- [x] Home: window into the room that follows the pet, swipe to look around, needs and eight big buttons below
+- [x] Upright menus, shop, bag, journal, collection book, settings, title, eggs, hatching, naming, decorating
+- [x] Upright fields for all five mini-games, tall backdrops
+- [x] Turning the phone at any time; what was open stays open
+- [x] Quality control pass: seven small faults found and fixed (see DEVELOPMENT.md)
+- [x] Lamps really light and darken a room, day and night
+- [x] 218 unit tests; browser test pass in four upright and three sideways sizes
+- [ ] Play it upright on a real phone
+
 ## Placeholders to replace (P)
 - (P) All art in `public/assets/` is procedurally generated placeholder art (see DEVELOPMENT.md)
 - (P) Child/teen/adult/elder and evolution-form sheets are generated from the shared body plan

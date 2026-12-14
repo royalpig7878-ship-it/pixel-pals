@@ -1,10 +1,11 @@
 import Phaser from 'phaser';
-import { GAME_WIDTH, GAME_HEIGHT, COLORS } from '../config/constants.js';
+import { COLORS } from '../config/constants.js';
+import { view } from '../config/view.js';
 import { frameIndex } from '../data/index.js';
 import { memoryBoard, memoryScore } from '../systems/MiniGameSystem.js';
 
 const COLS = 4, ROWS = 3;
-const CW = 30, CH = 36, GAP = 8;
+const CW = 30, CH = 36, GAP = 8; // a card at its own size (upright: twice that)
 // food icons used as card pictures
 const SYMBOLS = [1, 2, 5, 8, 9, 10, 11, 13, 14, 15, 17, 19];
 
@@ -22,19 +23,23 @@ export class MemoryMatch {
     this.tries = 0;
     this.open = [];
     this.busy = false;
-    scene.add.tileSprite(0, 0, GAME_WIDTH, GAME_HEIGHT, 'minigame_cloth').setOrigin(0).setDepth(0);
-    const boardW = COLS * CW + (COLS - 1) * GAP;
-    const boardH = ROWS * CH + (ROWS - 1) * GAP;
-    this.x0 = 70 + (260 - boardW) / 2;
-    this.y0 = 40 + (210 - boardH) / 2;
+    scene.add.tileSprite(0, 0, view.w, view.h, 'minigame_cloth').setOrigin(0).setDepth(0);
+    const { tall } = view;
+    const k = (this.size = tall ? 2 : 1);
+    const gap = (this.gap = tall ? 5 : GAP);
+    const boardW = COLS * CW * k + (COLS - 1) * gap;
+    const boardH = ROWS * CH * k + (ROWS - 1) * gap;
+    this.x0 = tall ? (view.w - boardW) / 2 : 70 + (260 - boardW) / 2;
+    this.y0 = tall ? 44 + (view.h - 44 - 84 - boardH) * 0.4 : 40 + (210 - boardH) / 2;
     const symbols = memoryBoard(this.pairs, SYMBOLS);
     this.cards = symbols.map((sym, i) => this.makeCard(sym, i));
-    // the pet watches from the right
-    scene.add.ellipse(386, 196, 60, 12, 0xe8b9c2).setDepth(1);
-    this.pet = ctx.makePet(386, 198);
+    // the pet watches from the right (upright: from below)
+    const [px, py] = tall ? [view.w / 2, Math.round((this.y0 + boardH + view.h) / 2 + 34)] : [386, 198];
+    scene.add.ellipse(px, py - 2, 60, 12, 0xe8b9c2).setDepth(1);
+    this.pet = ctx.makePet(px, py);
     this.pet.face(-1);
     this.pet.setScale(2);
-    this.cursor = scene.add.rectangle(0, 0, CW + 4, CH + 4).setStrokeStyle(2, COLORS.gold).setDepth(15).setVisible(false);
+    this.cursor = scene.add.rectangle(0, 0, CW * k + 4, CH * k + 4).setStrokeStyle(2, COLORS.gold).setDepth(15).setVisible(false);
     this.index = 0;
     this.onKey = (e) => {
       const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -COLS, ArrowDown: COLS }[e.key];
@@ -47,11 +52,12 @@ export class MemoryMatch {
 
   makeCard(sym, i) {
     const s = this.scene;
-    const x = this.x0 + (i % COLS) * (CW + GAP) + CW / 2;
-    const y = this.y0 + Math.floor(i / COLS) * (CH + GAP) + CH / 2;
+    const { size: k, gap } = this;
+    const x = Math.round(this.x0 + (i % COLS) * (CW * k + gap) + (CW * k) / 2);
+    const y = Math.round(this.y0 + Math.floor(i / COLS) * (CH * k + gap) + (CH * k) / 2);
     const back = s.add.image(0, 0, 'cards', frameIndex('cards', 'back'));
     const pic = s.add.image(0, 0, 'food', sym).setVisible(false);
-    const c = s.add.container(x, y, [back, pic]).setDepth(10).setSize(CW, CH);
+    const c = s.add.container(x, y, [back, pic]).setDepth(10).setSize(CW, CH).setScale(k);
     Object.assign(c, { sym, back, pic, up: false, done: false, i });
     c.setInteractive({ useHandCursor: true });
     c.on('pointerdown', () => {
@@ -88,7 +94,7 @@ export class MemoryMatch {
         onComplete: () => {
           c.back.setFrame(frameIndex('cards', up ? 'face' : 'back'));
           c.pic.setVisible(up);
-          this.scene.tweens.add({ targets: c, scaleX: 1, duration: 90, ease: 'Quad.Out', onComplete: resolve });
+          this.scene.tweens.add({ targets: c, scaleX: this.size, duration: 90, ease: 'Quad.Out', onComplete: resolve });
         },
       });
     });

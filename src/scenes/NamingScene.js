@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { SCENES, GAME_WIDTH, GAME_HEIGHT, COLORS } from '../config/constants.js';
+import { SCENES, COLORS } from '../config/constants.js';
+import { view, followView } from '../config/view.js';
 import { Data } from '../data/index.js';
 import { gameState } from '../core/GameState.js';
 import { animKey } from '../systems/AnimationSystem.js';
@@ -10,10 +11,14 @@ import { PixelButton } from '../ui/PixelButton.js';
 import { NineSlice } from '../ui/NineSlice.js';
 
 const ROWS = ['ABCDEFGHIJ', 'KLMNOPQRST', "UVWXYZ-'.", '1234567890'];
-const KEY_W = 20;
-const KEY_H = 18;
-const GRID_X = 196; // centre of the first key
-const GRID_Y = 90;
+/** Sideways the pet sits left of the keyboard; upright above it, and the keys are bigger. */
+function place() {
+  if (!view.tall) return { panel: [36, 18, view.w - 72, view.h - 36], pet: [104, 160], fieldX: 172, fieldY: 44, fieldW: 232, keyW: 20, keyH: 18, gridX: 196, gridY: 90 };
+  const keyH = view.h > 460 ? 30 : 26;
+  const gridY = view.h - 12 - 30 - 5 * (keyH + 2) - 8 + keyH / 2; // centre of the first row
+  const fieldY = gridY - keyH / 2 - 42;
+  return { panel: [3, 4, view.w - 6, view.h - 8], pet: [view.w / 2, fieldY - 14], fieldX: 12, fieldY, fieldW: view.w - 24, keyW: 23, keyH, gridX: 22.5, gridY };
+}
 
 /**
  * Name the newly hatched creature, or rename the pet (init { rename: true }, from the journal). Works with the on-screen keyboard (mouse / touch),
@@ -32,28 +37,35 @@ export class NamingScene extends Phaser.Scene {
     this.upper = !this.name; // auto-capitalise the first letter
     this.leaving = false;
     this.lastSuggestion = null;
+    if (data.typed !== undefined) { // the phone was turned half-way
+      this.name = data.typed;
+      this.upper = !this.name;
+    }
   }
 
   create() {
-    this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, COLORS.night, 0.8).setOrigin(0, 0).setInteractive();
-    const px = 36, py = 18, pw = GAME_WIDTH - 72, ph = GAME_HEIGHT - 36;
+    this.add.rectangle(0, 0, view.w, view.h, COLORS.night, 0.8).setOrigin(0, 0).setInteractive();
+    const at = (this.at = place());
+    followView(this, () => !this.leaving && this.scene.restart({ creatureId: this.creature.id, rename: this.rename, typed: this.name }));
+    const [px, py, pw, ph] = at.panel;
+    const [petX, petY] = at.pet, { fieldX: fx, fieldY: fy, fieldW: fw } = at;
     new NineSlice(this, px, py, pw, ph, 'panels', 0);
-    new PixelText(this, GAME_WIDTH / 2, py + 9, this.rename ? 'A new name?' : `Name your ${this.creature.name}`, { ink: true, origin: [0.5, 0] });
+    new PixelText(this, view.w / 2, py + 9, this.rename ? 'A new name?' : `Name your ${this.creature.name}`, { ink: true, origin: [0.5, 0] });
 
     // creature preview on its cushion
     const key = (this.look = this.rename ? orBaby(this, gameState.spriteDef, this.creature) : this.creature.sprites.baby).key;
-    this.add.image(104, 160, 'cushion').setScale(2);
-    this.preview = this.add.sprite(104, 160, key, 0).setOrigin(0.5, 1).setScale(this.look.frameWidth > 36 ? 2 : 3);
+    this.add.image(petX, petY, 'cushion').setScale(2);
+    this.preview = this.add.sprite(petX, petY, key, 0).setOrigin(0.5, 1).setScale(this.look.frameWidth > 36 ? 2 : 3);
     this.preview.play(animKey(key, 'idle'));
     this.preview.setInteractive({ useHandCursor: true }).on('pointerdown', () => this.cheer());
 
     // name field
-    this.field = new NineSlice(this, 172, 44, 232, 22, 'panels', 2);
-    this.nameText = new PixelText(this, 180, 51, '', { color: COLORS.white });
-    this.caret = this.add.rectangle(0, 50, 5, 9, COLORS.gold).setOrigin(0, 0);
+    this.field = new NineSlice(this, fx, fy, fw, 22, 'panels', 2);
+    this.nameText = new PixelText(this, fx + 8, fy + 7, '', { color: COLORS.white });
+    this.caret = this.add.rectangle(0, fy + 6, 5, 9, COLORS.gold).setOrigin(0, 0);
     this.tweens.add({ targets: this.caret, alpha: 0, duration: 450, yoyo: true, repeat: -1, hold: 200 });
-    this.counter = new PixelText(this, 398, 70, '', { ink: true, origin: [1, 0] });
-    this.placeholder = new PixelText(this, 188, 51, 'Type a name...', { color: 0x8a7a99 });
+    this.counter = new PixelText(this, fx + fw - 6, fy + 26, '', { ink: true, origin: [1, 0] });
+    this.placeholder = new PixelText(this, fx + 16, fy + 7, 'Type a name...', { color: 0x8a7a99 });
 
     this.createKeyboard();
     this.setupPhysicalKeyboard();
@@ -62,6 +74,7 @@ export class NamingScene extends Phaser.Scene {
   }
 
   createKeyboard() {
+    const { keyW: KEY_W, keyH: KEY_H, gridX: GRID_X, gridY: GRID_Y } = this.at;
     this.grid = []; // rows of buttons, for arrow-key navigation
     ROWS.forEach((row, r) => {
       const line = [...row].map((ch, c) => {
@@ -73,16 +86,20 @@ export class NamingScene extends Phaser.Scene {
     });
     const y4 = GRID_Y + ROWS.length * (KEY_H + 2);
     const x0 = GRID_X - KEY_W / 2; // left edge of the grid
-    this.shiftBtn = new PixelButton(this, x0 + 21, y4, 42, KEY_H, 'ABC', () => this.toggleCase());
-    const spaceBtn = new PixelButton(this, x0 + 44 + 33, y4, 66, KEY_H, 'Space', () => this.typeChar(' '));
-    const delBtn = new PixelButton(this, x0 + 112 + 21, y4, 42, KEY_H, 'Del', () => this.backspace());
-    const randBtn = new PixelButton(this, x0 + 156 + 31, y4, 62, KEY_H, 'Random', () => this.suggest());
+    // (the keys above are 20 wide sideways and 23 upright: stretch the same row along)
+    const wide = (from, w) => [x0 + ((from + w / 2) * (KEY_W + 2)) / 22, ((w + 2) * (KEY_W + 2)) / 22 - 2];
+    const key = ([x, w], label, fn) => new PixelButton(this, x, y4, Math.floor(w), KEY_H, label, fn);
+    this.shiftBtn = key(wide(0, 42), 'ABC', () => this.toggleCase());
+    const spaceBtn = key(wide(44, 66), 'Space', () => this.typeChar(' '));
+    const delBtn = key(wide(112, 42), 'Del', () => this.backspace());
+    const randBtn = key(wide(156, 62), 'Random', () => this.suggest());
     this.grid.push([this.shiftBtn, spaceBtn, delBtn, randBtn]);
 
-    const y5 = y4 + 27;
+    const { tall } = view;
+    const y5 = tall ? view.h - 28 : y4 + 27, doneH = tall ? 30 : 22;
     const mid = GRID_X + 4.5 * (KEY_W + 2);
-    this.doneBtn = new PixelButton(this, mid + (this.rename ? 48 : 0), y5, this.rename ? 88 : 110, 22, 'Done', () => this.confirm());
-    this.grid.push(this.rename ? [new PixelButton(this, mid - 48, y5, 88, 22, 'Cancel', () => this.backHome()), this.doneBtn] : [this.doneBtn]);
+    this.doneBtn = new PixelButton(this, mid + (this.rename ? 48 : 0), y5, this.rename ? 88 : 110, doneH, 'Done', () => this.confirm());
+    this.grid.push(this.rename ? [new PixelButton(this, mid - 48, y5, 88, doneH, 'Cancel', () => this.backHome()), this.doneBtn] : [this.doneBtn]);
     this.focus = { r: this.grid.length - 1, c: this.grid.at(-1).length - 1 };
     this.applyFocus();
     this.setUpper(this.upper);
@@ -151,7 +168,7 @@ export class NamingScene extends Phaser.Scene {
   refresh() {
     this.nameText.setText(this.name);
     this.placeholder.setVisible(!this.name);
-    this.caret.x = 180 + (this.name ? this.nameText.textWidth + 1 : 0);
+    this.caret.x = this.at.fieldX + 8 + (this.name ? this.nameText.textWidth + 1 : 0);
     this.caret.setVisible(this.name.length < NAME_MAX);
     this.counter.setText(`${this.name.length}/${NAME_MAX}`);
     this.doneBtn.setEnabled(sanitizeName(this.name).length > 0);
@@ -159,8 +176,8 @@ export class NamingScene extends Phaser.Scene {
 
   bump() {
     this.tweens.killTweensOf(this.field);
-    this.field.x = 172;
-    this.tweens.add({ targets: this.field, x: 174, duration: 40, yoyo: true, repeat: 2, onComplete: () => { this.field.x = 172; } });
+    const x = (this.field.x = this.at.fieldX);
+    this.tweens.add({ targets: this.field, x: x + 2, duration: 40, yoyo: true, repeat: 2, onComplete: () => { this.field.x = x; } });
   }
 
   cheer() {

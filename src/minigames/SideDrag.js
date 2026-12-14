@@ -9,6 +9,7 @@ const TAP = 4; // game pixels a finger may wobble and still be tapping
 export class SideDrag {
   constructor(scene, { getX, min, max }) {
     this.input = scene.input;
+    this.xOf = (p) => scene.cameras?.main.getWorldPoint(p.x, p.y).x ?? p.x; // (the field may be shown smaller)
     this.getX = getX;
     this.clamp = (x) => Math.min(max, Math.max(min, x));
     this.target = null;
@@ -20,27 +21,29 @@ export class SideDrag {
   }
 
   down(p) {
-    if (p.wasTouch) this.grip = { finger: p.x, x: this.getX(), moved: false };
-    else this.target = this.clamp(p.x);
+    const at = this.xOf(p);
+    if (p.wasTouch) this.grip = { finger: at, x: this.getX(), moved: false };
+    else this.target = this.clamp(at);
   }
 
   move(p) {
     if (!p.isDown) return;
     const g = this.grip;
+    const at = this.xOf(p);
     if (!g) {
-      this.target = this.clamp(p.x);
+      this.target = this.clamp(at);
       return;
     }
-    if (!g.moved && Math.abs(p.x - g.finger) < TAP) return;
+    if (!g.moved && Math.abs(at - g.finger) < TAP) return;
     g.moved = true;
-    const x = g.x + (p.x - g.finger) * GAIN;
+    const x = g.x + (at - g.finger) * GAIN;
     this.target = this.clamp(x);
     // past the edge: hold on there, so turning back works at once
-    if (x !== this.target) Object.assign(g, { finger: p.x, x: this.target });
+    if (x !== this.target) Object.assign(g, { finger: at, x: this.target });
   }
 
   up(p) {
-    if (this.grip && !this.grip.moved) this.target = this.clamp(p.x);
+    if (this.grip && !this.grip.moved) this.target = this.clamp(this.xOf(p));
     this.grip = null;
   }
 

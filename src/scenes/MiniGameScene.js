@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { orBaby } from '../systems/CreatureSheets.js';
-import { SCENES, EVENTS, GAME_WIDTH, GAME_HEIGHT, COLORS } from '../config/constants.js';
+import { SCENES, EVENTS, COLORS } from '../config/constants.js';
+import { view, keepLayout, followView } from '../config/view.js';
 import { frameIndex } from '../data/index.js';
 import { gameState } from '../core/GameState.js';
 import { animKey } from '../systems/AnimationSystem.js';
@@ -43,6 +44,9 @@ export class MiniGameScene extends Phaser.Scene {
 
   create() {
     this.cameras.main.fadeIn(250, 26, 20, 35);
+    // turned before the start: set the game up again; during it: the field keeps its shape
+    this.layout = keepLayout(this);
+    followView(this, () => this.state === 'intro' && !this.closing && this.layout.changed && this.scene.restart({ gameId: this.gameId }));
     music('games');
     ambience(null);
     const name = gameState.pet.name;
@@ -59,11 +63,13 @@ export class MiniGameScene extends Phaser.Scene {
 
     // HUD
     this.hud = this.add.container(0, 0).setDepth(80);
-    const bar = new NineSlice(this, 4, 4, GAME_WIDTH - 8, 20, 'panels', 1);
+    // (upright the numbers go on a second line)
+    const { tall } = view;
+    const bar = new NineSlice(this, 4, 4, view.w - 8, tall ? 32 : 20, 'panels', 1);
     this.titleText = new PixelText(this, 12, 10, this.def.name, { color: COLORS.white });
-    this.scoreText = new PixelText(this, GAME_WIDTH / 2, 10, 'Score 0', { color: COLORS.gold, origin: [0.5, 0] });
-    this.statusText = new PixelText(this, GAME_WIDTH - 32, 10, '', { color: COLORS.white, origin: [1, 0] });
-    const quit = new PixelButton(this, GAME_WIDTH - 16, 14, 20, 18, 'x', () => this.quit());
+    this.scoreText = new PixelText(this, tall ? view.w - 40 : view.w / 2, 10, 'Score 0', { color: COLORS.gold, origin: [tall ? 1 : 0.5, 0] });
+    this.statusText = new PixelText(this, tall ? 12 : view.w - 32, tall ? 22 : 10, '', { color: COLORS.white, origin: [tall ? 0 : 1, 0] });
+    const quit = new PixelButton(this, view.w - (tall ? 20 : 16), tall ? 20 : 14, tall ? 26 : 20, tall ? 24 : 18, 'x', () => this.quit());
     this.hud.add([bar, this.titleText, this.scoreText, this.statusText, quit]);
 
     try {
@@ -111,20 +117,21 @@ export class MiniGameScene extends Phaser.Scene {
 
   // ------------------------------------------------------------------ flow
   showIntro(name) {
-    const W = 270, H = 112;
-    const x = (GAME_WIDTH - W) / 2, y = 70;
+    const { tall } = view; // (narrow: the texts take more lines)
+    const W = tall ? 246 : 270, H = tall ? 150 : 112;
+    const x = (view.w - W) / 2, y = tall ? Math.round((view.h - H) * 0.42) : 70;
     const c = this.add.container(0, 0).setDepth(90);
-    const dim = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, COLORS.night, 0.35).setOrigin(0);
+    const dim = this.add.rectangle(0, 0, view.w, view.h, COLORS.night, 0.35).setOrigin(0);
     const bg = new NineSlice(this, x, y, W, H, 'panels', 0);
-    const title = new PixelText(this, GAME_WIDTH / 2, y + 9, this.def.name, { ink: true, origin: [0.5, 0] });
-    const desc = new PixelText(this, GAME_WIDTH / 2, y + 26, fillName(this.def.description, name), { ink: true, origin: [0.5, 0], maxWidth: W - 24, align: 'center' });
-    const ctrl = new PixelText(this, GAME_WIDTH / 2, y + 58, TOUCH ? this.def.controlsTouch : this.def.controls, { color: COLORS.mutedInk, shadow: false, origin: [0.5, 0] });
+    const title = new PixelText(this, view.w / 2, y + 9, this.def.name, { ink: true, origin: [0.5, 0] });
+    const desc = new PixelText(this, view.w / 2, y + 26, fillName(this.def.description, name), { ink: true, origin: [0.5, 0], maxWidth: W - 24, align: 'center' });
+    const ctrl = new PixelText(this, view.w / 2, y + (tall ? 72 : 58), TOUCH ? this.def.controlsTouch : this.def.controls, { color: COLORS.mutedInk, shadow: false, origin: [0.5, 0], maxWidth: W - 16, align: 'center' });
     const best = gameState.player.minigames?.[this.gameId]?.best ?? 0;
-    const bestT = new PixelText(this, GAME_WIDTH / 2, y + 71, `Best: ${best}   Stars at ${this.def.stars.join(' / ')}`, { color: COLORS.mutedInk, shadow: false, origin: [0.5, 0] });
-    const go = new PixelButton(this, GAME_WIDTH / 2, y + H - 16, 100, 20, 'Start!', () => this.countdown());
+    const bestT = new PixelText(this, view.w / 2, y + (tall ? 94 : 71), `Best: ${best}   Stars at ${this.def.stars.join(' / ')}`, { color: COLORS.mutedInk, shadow: false, origin: [0.5, 0] });
+    const go = new PixelButton(this, view.w / 2, y + H - (tall ? 22 : 16), tall ? 130 : 100, tall ? 30 : 20, 'Start!', () => this.countdown());
     c.add([dim, bg, title, desc, ctrl, bestT, go]);
     this.intro = c;
-    this.introMenu = new MenuList(this, [go]);
+    this.introMenu = new MenuList(this, [go], { pointer: !tall });
   }
 
   countdown() {
@@ -133,7 +140,8 @@ export class MiniGameScene extends Phaser.Scene {
     this.introMenu.destroy();
     this.intro.destroy();
     const steps = ['3', '2', '1', 'Go!'];
-    const t = new PixelText(this, GAME_WIDTH / 2, GAME_HEIGHT / 2 - 20, '', { color: COLORS.gold, origin: [0.5, 0.5], scale: 2 }).setDepth(90);
+    const { x, y } = this.middle;
+    const t = new PixelText(this, x, y - 20, '', { color: COLORS.gold, origin: [0.5, 0.5], scale: 2 }).setDepth(90);
     steps.forEach((label, i) => this.time.delayedCall(i * 550, () => {
       sfx(i < steps.length - 1 ? 'beep' : 'go');
       t.setText(label);
@@ -155,7 +163,8 @@ export class MiniGameScene extends Phaser.Scene {
     if (this.state !== 'play') return;
     this.state = 'over';
     this.game_.stop?.();
-    const msg = new PixelText(this, GAME_WIDTH / 2, GAME_HEIGHT / 2 - 30, "Time's up!", { color: COLORS.gold, origin: [0.5, 0.5] }).setDepth(90);
+    const { x, y } = this.middle;
+    const msg = new PixelText(this, x, y - 30, "Time's up!", { color: COLORS.gold, origin: [0.5, 0.5] }).setDepth(90);
     if (this.game_.endText) msg.setText(this.game_.endText);
     this.time.delayedCall(900, () => {
       msg.destroy();
@@ -165,27 +174,51 @@ export class MiniGameScene extends Phaser.Scene {
     });
   }
 
+  /** The middle of the field (which keeps its shape when the phone is turned). */
+  get middle() {
+    const cam = this.cameras.main;
+    return { x: Math.round(cam.midPoint.x), y: Math.round(cam.midPoint.y) };
+  }
+
   showResults() {
     this.state = 'results';
+    if (this.layout.changed) {
+      // turned during the game: the results get the whole screen
+      this.layout.release();
+      this.hud.setVisible(false);
+      this.add.rectangle(-100, -100, 1200, 1200, COLORS.night).setOrigin(0).setDepth(89);
+    }
+    followView(this, () => {
+      if (this.closing) return;
+      this.resultMenu?.destroy();
+      this.card.destroy();
+      this.layout.release();
+      this.add.rectangle(-100, -100, 1200, 1200, COLORS.night).setOrigin(0).setDepth(89);
+      this.drawResults(true);
+    });
+    this.drawResults();
+  }
+
+  drawResults(again = false) {
     const r = this.result;
     const W = 250, H = 132;
-    const x = (GAME_WIDTH - W) / 2, y = 62;
-    const c = this.add.container(0, 0).setDepth(90);
-    const dim = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, COLORS.night, 0.4).setOrigin(0);
+    const x = (view.w - W) / 2, y = view.tall ? Math.round((view.h - H) * 0.42) : 62;
+    const c = (this.card = this.add.container(0, 0).setDepth(90));
+    const dim = this.add.rectangle(0, 0, view.w, view.h, COLORS.night, 0.4).setOrigin(0);
     const bg = new NineSlice(this, x, y, W, H, 'panels', 0);
     c.add([dim, bg]);
-    c.add(new PixelText(this, GAME_WIDTH / 2, y + 8, `Score ${r.score}${r.newBest ? '  New best!' : `  (best ${r.best})`}`, { ink: true, origin: [0.5, 0] }));
+    c.add(new PixelText(this, view.w / 2, y + 8, `Score ${r.score}${r.newBest ? '  New best!' : `  (best ${r.best})`}`, { ink: true, origin: [0.5, 0] }));
     // stars
     for (let i = 0; i < 3; i++) {
-      const star = this.add.image(GAME_WIDTH / 2 - 24 + i * 24, y + 34, 'game_props', frameIndex('game_props', 'star')).setScale(1.5);
+      const star = this.add.image(view.w / 2 - 24 + i * 24, y + 34, 'game_props', frameIndex('game_props', 'star')).setScale(1.5);
       star.setAlpha(i < r.stars ? 1 : 0.2);
-      if (i < r.stars) {
+      if (i < r.stars && !again) {
         star.setScale(0);
         this.tweens.add({ targets: star, scale: 1.5, delay: 200 + i * 220, duration: 260, ease: 'Back.Out', onStart: () => sfx('star') });
       }
       c.add(star);
     }
-    this.time.delayedCall(260 + r.stars * 220, () => sfx(r.stars >= 2 ? 'win' : 'aww'));
+    if (!again) this.time.delayedCall(260 + r.stars * 220, () => sfx(r.stars >= 2 ? 'win' : 'aww'));
     const coinLine = `+${r.coins} coins${r.reduced ? ' (played a lot today)' : ''}`;
     c.add(this.add.image(x + 22, y + 58, 'icons', frameIndex('icons', 'coin')));
     c.add(new PixelText(this, x + 30, y + 54, coinLine, { ink: true }));
@@ -197,8 +230,8 @@ export class MiniGameScene extends Phaser.Scene {
       ly += 12;
     }
     const needs = Object.entries(r.needs).filter(([, v]) => v).map(([k, v]) => `${SHORT[k] ?? k} ${v > 0 ? '+' : ''}${v}`).join('  ');
-    c.add(new PixelText(this, x + 14, ly, needs, { color: COLORS.mutedInk, shadow: false }));
-    const ok = new PixelButton(this, GAME_WIDTH / 2, y + H - 16, 100, 20, 'Continue', () => this.close());
+    c.add(new PixelText(this, x + 14, ly, needs, { color: COLORS.mutedInk, shadow: false, maxWidth: W - 24 }));
+    const ok = new PixelButton(this, view.w / 2, y + H - (view.tall ? 14 : 16), view.tall ? 130 : 100, view.tall ? 30 : 20, 'Continue', () => this.close());
     c.add(ok);
     this.resultMenu = new MenuList(this, [ok]);
   }
