@@ -26,12 +26,12 @@ export class PreloadScene extends Phaser.Scene {
     this.failed = [];
     this.load.on('loaderror', (file) => {
       // a missing sound never stops the game; missing art does
-      if (file.type === 'audio') console.warn('[Preload] missing sound', file.src);
+      if (file.type === 'binary') console.warn('[Preload] missing sound', file.src);
       else this.failed.push(file.src);
     });
 
-    for (const [key, s] of Object.entries(Data.sounds.sfx)) this.load.audio(`sfx_${key}`, s.url);
-    // (music and room sounds are fetched by AudioSystem when a place first needs them)
+    for (const [key, s] of Object.entries(Data.sounds.sfx)) this.load.binary(`sfx_${key}`, s.url);
+    // (unpacked by AudioSystem, not by the browser: see systems/flac.js; music and room sounds are fetched by AudioSystem when a place first needs them)
 
     const A = Data.assets;
     for (const img of A.images) this.load.image(img.key, img.url);

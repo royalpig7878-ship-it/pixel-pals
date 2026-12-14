@@ -1,7 +1,7 @@
 // Global constants. Gameplay *content* lives in src/data; this file is for engine-level values.
 export const GAME_WIDTH = 480;
 export const GAME_HEIGHT = 270;
-export const GAME_VERSION = '1.1.1';
+export const GAME_VERSION = '1.1.2';
 
 export const SAVE_KEY = 'pixelpals.save';
 export const SAVE_VERSION = 8; // bump together with a new entry in GameState MIGRATIONS

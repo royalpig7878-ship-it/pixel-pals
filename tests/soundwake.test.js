@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { keepSoundAwake } from '../src/systems/soundWake.js';
+import { keepSoundAwake, playLikeMedia } from '../src/systems/soundWake.js';
 
 /** A page, and Phaser's sound manager as far as waking up is concerned. */
 function setup({ state = 'running', locked = false, touch = true, allowed = true } = {}) {
@@ -8,7 +8,7 @@ function setup({ state = 'running', locked = false, touch = true, allowed = true
   doc.hidden = false;
   const page = { allowed };
   const context = {
-    state, resumes: 0,
+    state, resumes: 0, currentTime: 1,
     resume() { context.resumes++; if (!page.allowed) return Promise.reject(new Error('no tap')); context.state = 'running'; return Promise.resolve(); },
     suspend() { context.state = 'suspended'; return Promise.resolve(); },
   };
@@ -61,4 +61,27 @@ test('only computers go silent when another window is in front; running sound is
   assert.equal(pc.sound.pauseOnBlur, true);
   pc.win.dispatchEvent(new Event('click'));
   assert.equal(pc.context.resumes, 0);
+});
+
+test('a sound clock that stands still is restarted by tapping', async () => {
+  const s = setup();
+  const tap = () => s.win.dispatchEvent(new Event('touchend'));
+  tap();
+  await new Promise((r) => setTimeout(r, 550));
+  s.context.currentTime = 2; // it runs: nothing to do
+  tap();
+  assert.equal(s.context.resumes, 0);
+  await new Promise((r) => setTimeout(r, 550));
+  tap();
+  assert.equal(s.context.resumes, 1);
+  assert.equal(s.context.state, 'running');
+});
+
+test('iPhones hear the game in silent mode, unless every volume is off', () => {
+  const nav = { audioSession: { type: 'auto' } };
+  playLikeMedia(true, nav);
+  assert.equal(nav.audioSession.type, 'playback');
+  playLikeMedia(false, nav);
+  assert.equal(nav.audioSession.type, 'ambient');
+  playLikeMedia(true, {}); // other browsers
 });

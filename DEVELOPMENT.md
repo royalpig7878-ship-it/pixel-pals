@@ -3,7 +3,7 @@
 A pixel-art virtual pet simulator built with **Phaser 3.90**, **Vite 8** and plain JavaScript (ES modules).
 Internal resolution **480×270**, scaled by whole numbers on computers and to the full height on phones.
 
-Current status: **all 8 phases complete, plus the pet family and collection book, version 1.1.1**. What is left needs real devices or final
+Current status: **all 8 phases complete, plus the pet family and collection book, version 1.1.2**. What is left needs real devices or final
 assets; see `TODO.md`.
 
 ---
@@ -183,6 +183,7 @@ src/
     ProgressionSystem.js    Pure stats, daily tasks (seeded per local day), achievements, event rewards (tested)
     MiniGameSystem.js       Pure mini-game rules: who can play, stars, rewards, bests, memory board/score (tested)
     AudioSystem.js          Plays effects/music from events; volumes from settings; music cross-fades
+    flac.js                 Reads the game's FLAC files without the browser's decoder (tested)
     soundWake.js            Brings the sound back after a phone paused it (tested)
     sfx.js                  sfx('key') / music('key') helpers: emit events, so nothing depends on audio
     BehaviorSystem.js       Autonomous pet AI, player commands, activities, feeding/bath/bedtime/medicine/wand flows, travel
@@ -1206,7 +1207,14 @@ Bugs found and fixed during testing:
 The published game could go silent on a phone and stay silent. Phaser pauses sound on `blur` and only resumes
 after `focus`, which phones do not always send (fullscreen, messages, other apps); after that no tap helped.
 `soundWake.js` checks on every tap, key and return to the game. On phones only leaving the game pauses sound.
-iPhones also mute web pages in silent mode: Settings says so there.
+
+**iPhone, version 1.1.2.** 1.1.1 was still silent on an iPhone. Two possible causes, both removed:
+- iPhones mute Web Audio in silent mode (WebKit bug 237322). The page now asks for the `playback` audio session
+  before the engine opens its output. Side effect: it stops music from other apps, so with all three volumes at
+  0 it asks for `ambient` instead.
+- Sounds went through the browser's FLAC decoder, and effects were skipped if it said it cannot play FLAC.
+  `flac.js` reads the files itself: effects at first use, music in slices of 5 ms.
+Settings on phones shows a "Sound check" line (`AudioSystem.status`) so a silent phone can tell us why.
 
 ---
 

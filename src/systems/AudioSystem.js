@@ -1,4 +1,6 @@
 import { EVENTS } from '../config/constants.js';
+import { decodeFlac, decodeFlacGently } from './flac.js';
+import { playLikeMedia } from './soundWake.js';
 
 const FADE_PER_SECOND = 0.8; // loop volume units per second when cross-fading
 const KEEP_LOOPS = 3; // decoded loops are big in memory: only the last few stay
@@ -26,6 +28,7 @@ export class AudioSystem {
     this.fading = [];
     this.loading = new Map(); // cache key -> promise
     this.recent = []; // loop cache keys, most recent last
+    this.broken = new Set(); // sounds that could not be loaded
 
     const ev = state.events;
     ev.on(EVENTS.SFX, (key, opts) => this.play(key, opts));
@@ -48,10 +51,49 @@ export class AudioSystem {
     ev.on(EVENTS.UI_MODAL, (open) => this.play(open ? 'open' : 'close'));
 
     if (this.sound.locked) this.sound.once('unlocked', () => this.applyVolume());
+    this.shareWithPhone();
     game.events.on('step', (_, delta) => this.fade(delta));
   }
 
+  /** Heard in silent mode too, like a video. With every volume at 0 the player's own music may go on. */
+  shareWithPhone() {
+    playLikeMedia(['sfxVolume', 'musicVolume', 'ambienceVolume'].some((s) => this.volumeOf(s) > 0));
+  }
+
+  /** What Settings shows on phones, so a silent phone can tell us why. */
+  status() {
+    const { context, locked } = this.sound;
+    if (!context) return 'not supported here';
+    if (locked || context.state !== 'running') return 'waiting for a tap';
+    const all = Object.keys(this.data.sfx);
+    const bad = all.filter((k) => !this.ready(k)).length + [...this.broken].filter((k) => !k.startsWith('sfx_')).length;
+    return bad ? `${bad} sounds missing` : 'working';
+  }
+
   volumeOf(setting) { return this.state.settings[setting] ?? 0.7; }
+
+  toBuffer({ rate, samples }) {
+    const buffer = this.sound.context.createBuffer(1, samples.length, rate);
+    buffer.getChannelData(0).set(samples);
+    return buffer;
+  }
+
+  /** Is this effect there? It is unpacked when it is needed for the first time. */
+  ready(key) {
+    const id = `sfx_${key}`;
+    const { audio, binary } = this.game.cache;
+    if (audio.exists(id)) return true;
+    if (!binary.exists(id) || !this.sound.context || this.broken.has(id)) return false;
+    try {
+      audio.add(id, this.toBuffer(decodeFlac(binary.get(id))));
+      binary.remove(id);
+      return true;
+    } catch (err) {
+      console.warn(`[Audio] could not read ${id}`, err);
+      this.broken.add(id);
+      return false;
+    }
+  }
 
   play(key, { volume = 1, rate = 1 } = {}) {
     const def = this.data.sfx[key];
@@ -60,7 +102,7 @@ export class AudioSystem {
       return;
     }
     const level = this.volumeOf('sfxVolume');
-    if (this.sound.locked || level <= 0 || !this.game.cache.audio.exists(`sfx_${key}`)) return;
+    if (this.sound.locked || level <= 0 || !this.ready(key)) return;
     const now = performance.now();
     if (now - (this.lastPlayed.get(key) ?? -1e9) < (def.minGap ?? 0.03) * 1000) return;
     this.lastPlayed.set(key, now);
@@ -105,9 +147,9 @@ export class AudioSystem {
     if (!this.loading.has(cacheKey)) {
       const load = fetch(url)
         .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`HTTP ${r.status}`))))
-        .then((data) => context.decodeAudioData(data))
-        .then((buffer) => { cache.add(cacheKey, buffer); return true; })
-        .catch((err) => { console.warn(`[Audio] could not load ${url}`, err); return false; })
+        .then((data) => decodeFlacGently(data))
+        .then((sound) => { cache.add(cacheKey, this.toBuffer(sound)); this.broken.delete(cacheKey); return true; })
+        .catch((err) => { console.warn(`[Audio] could not load ${url}`, err); this.broken.add(cacheKey); return false; })
         .finally(() => this.loading.delete(cacheKey));
       this.loading.set(cacheKey, load);
     }
@@ -126,6 +168,7 @@ export class AudioSystem {
 
   /** Settings changed: follow the volumes (starting or stopping loops if needed). */
   applyVolume() {
+    this.shareWithPhone();
     for (const [name, c] of Object.entries(this.channels)) {
       const on = this.volumeOf(c.setting) > 0;
       if (!on || !c.current) {

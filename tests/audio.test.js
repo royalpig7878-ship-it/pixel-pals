@@ -23,6 +23,7 @@ import { soundscapeFor, stepSound, voiceRate } from '../src/systems/soundscape.j
 import { SFX } from '../tools/audio/sounds.mjs';
 import { MUSIC } from '../tools/audio/music.mjs';
 import { AMBIENCE } from '../tools/audio/ambience.mjs';
+import { decodeFlac, decodeFlacGently } from '../src/systems/flac.js';
 import { flac } from '../tools/audio/flac.mjs';
 import { SR } from '../tools/audio/synth.mjs';
 
@@ -69,60 +70,13 @@ test('sounds referenced by code and data exist', () => {
   }
 });
 
-/** A tiny FLAC reader for the encoder's own output (mono, constant/fixed/LPC/verbatim, Rice). */
-function unflac(buf) {
-  let pos = 0; // in bits
-  const bits = (n) => { let v = 0; while (n--) { v = v * 2 + ((buf[pos >> 3] >> (7 - (pos & 7))) & 1); pos++; } return v; };
-  const signed = (n) => { const v = bits(n); return v >= 2 ** (n - 1) ? v - 2 ** n : v; };
-  const unary = () => { let n = 0; while (!bits(1)) n++; return n; };
-  assert.equal(buf.toString('ascii', 0, 4), 'fLaC');
-  pos = 18 * 8;
-  const rate = bits(20); bits(8);
-  const total = bits(36);
-  pos = 42 * 8;
-  const out = [];
-  while (out.length < total) {
-    assert.equal(bits(16), 0xfff8, 'frame sync');
-    const size = bits(4); bits(12);
-    const first = bits(8);
-    if (first >= 0xe0) bits(16); else if (first >= 0xc0) bits(8);
-    const n = size === 12 ? 4096 : bits(16) + 1;
-    bits(8); bits(1);
-    const type = bits(6);
-    const wasted = bits(1) ? unary() + 1 : 0;
-    const bps = 16 - wasted;
-    const x = [];
-    if (type === 0) x.push(...Array(n).fill(signed(bps)).map((v) => v));
-    else if (type === 1) for (let i = 0; i < n; i++) x.push(signed(bps));
-    else {
-      const order = type >= 32 ? type - 31 : type - 8;
-      for (let i = 0; i < order; i++) x.push(signed(bps));
-      let coefs = [[], [1], [2, -1], [3, -3, 1], [4, -6, 4, -1]][order], shift = 0;
-      if (type >= 32) { const p = bits(4) + 1; shift = signed(5); coefs = Array.from({ length: order }, () => signed(p)); }
-      assert.equal(bits(2), 0);
-      const po = bits(4), len = n >> po;
-      for (let p = 0; p < 1 << po; p++) {
-        const k = bits(4);
-        for (let i = p ? 0 : order; i < len; i++) {
-          const z = unary() * 2 ** k + bits(k);
-          const e = z % 2 ? -(z + 1) / 2 : z / 2;
-          x.push(e + Math.floor(coefs.reduce((a, c, j) => a + c * x[x.length - 1 - j], 0) / 2 ** shift));
-        }
-      }
-    }
-    pos = Math.ceil(pos / 8) * 8 + 16;
-    for (const v of x) out.push(v * 2 ** wasted);
-  }
-  return { rate, samples: out };
-}
-
 test('sounds survive the FLAC encoder exactly; effects are short, loops are seamless', () => {
   const back = (samples, depth) => {
-    const res = unflac(flac(samples, SR, depth));
+    const res = decodeFlac(flac(samples, SR, depth));
     assert.equal(res.rate, SR);
     assert.equal(res.samples.length, samples.length);
     const peak = 2 ** (depth - 1) - 1;
-    for (let i = 0; i < samples.length; i++) if (res.samples[i] !== Math.round(samples[i] * peak) * 2 ** (16 - depth)) assert.fail(`sample ${i} changed`);
+    for (let i = 0; i < samples.length; i++) if (res.samples[i] * 32768 !== Math.round(samples[i] * peak) * 2 ** (16 - depth)) assert.fail(`sample ${i} changed`);
   };
   for (const [key, build] of Object.entries(SFX)) {
     const s = build();
@@ -208,4 +162,19 @@ test('settings: readable before loading, kept by a new game, saved', () => {
   assert.equal(next.load(2).ok, true);
   assert.equal(next.data.settings.musicVolume, 1, 'title-screen change survives loading');
   assert.equal(next.data.settings.sfxVolume, 0.35);
+});
+
+test('the game can read every sound file it ships, and says so when one is damaged', async () => {
+  for (const { url } of [...Object.values(sounds.sfx), ...Object.values(sounds.music), ...Object.values(sounds.ambience)]) {
+    const data = fs.readFileSync(fileOf(url));
+    const { rate, samples } = decodeFlac(data);
+    assert.equal(rate, SR);
+    let peak = 0;
+    for (const v of samples) peak = Math.max(peak, Math.abs(v));
+    assert.ok(peak > 0.02 && peak <= 1, `${url}: peak ${peak}`);
+  }
+  const data = fs.readFileSync(fileOf(sounds.music.title.url));
+  assert.deepEqual((await decodeFlacGently(data)).samples, decodeFlac(data).samples);
+  assert.throws(() => decodeFlac(data.subarray(0, 5000)));
+  assert.throws(() => decodeFlac(Buffer.from('<!DOCTYPE html>')));
 });
