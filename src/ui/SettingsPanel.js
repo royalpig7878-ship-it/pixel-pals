@@ -1,7 +1,7 @@
 import { GAME_WIDTH, GAME_HEIGHT, COLORS } from '../config/constants.js';
 import { frameIndex } from '../data/index.js';
 import { gameState } from '../core/GameState.js';
-import { fullscreenSupport, toggleFullscreen } from '../config/device.js';
+import { fullscreenSupport, toggleFullscreen, OBEYS_SILENT_MODE } from '../config/device.js';
 import { sfx } from '../systems/sfx.js';
 import { NineSlice } from './NineSlice.js';
 import { PixelText } from './PixelText.js';
@@ -22,7 +22,7 @@ export class SettingsPanel {
     this.scene = scene;
     this.onClose = onClose;
     const full = fullscreenSupport(scene);
-    const H = 24 + VOLUMES.length * 24 + (full === 'app' ? 1 : 2) * 24 + 30;
+    const H = 24 + VOLUMES.length * 24 + (full === 'app' ? 1 : 2) * 24 + 30 + (OBEYS_SILENT_MODE ? 14 : 0);
     const x = Math.round((GAME_WIDTH - W) / 2), y0 = Math.round((GAME_HEIGHT - H) / 2);
     this.layer = scene.add.container(0, 0).setDepth(110);
     const dim = scene.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, COLORS.night, 0.6).setOrigin(0).setInteractive();
@@ -49,6 +49,10 @@ export class SettingsPanel {
       // iPhones have no fullscreen button for web pages
       this.layer.add(new PixelText(scene, x + W / 2, y - 8, 'For fullscreen: tap Share, then\nAdd to Home Screen.', { ink: true, origin: [0.5, 0], align: 'center' }));
       y += 24;
+    }
+    if (OBEYS_SILENT_MODE) {
+      this.layer.add(new PixelText(scene, x + W / 2, y - 6, 'No sound? Turn off silent mode.', { ink: true, origin: [0.5, 0] }));
+      y += 14;
     }
     const back = new PixelButton(scene, x + W / 2 + (onStartOver ? 56 : 0), y + 5, onStartOver ? 100 : 112, 20, 'Back', () => this.close());
     this.layer.add(back);

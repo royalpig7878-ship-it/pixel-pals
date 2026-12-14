@@ -7,6 +7,9 @@ export const TOUCH = !!globalThis.matchMedia?.('(pointer: coarse)').matches;
 export const INSTALLED = !!globalThis.navigator?.standalone
   || ['fullscreen', 'standalone'].some((m) => globalThis.matchMedia?.(`(display-mode: ${m})`).matches);
 
+/** iPhones and iPads keep web pages mute while silent mode is on (only Safari has audioSession). */
+export const OBEYS_SILENT_MODE = TOUCH && 'audioSession' in (globalThis.navigator ?? {});
+
 /** 'ready' (the button works), 'app' (already full) or 'none' (iPhone: only from the home screen). */
 export function fullscreenSupport(scene) {
   if (INSTALLED) return 'app';

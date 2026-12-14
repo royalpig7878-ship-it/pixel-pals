@@ -3,7 +3,7 @@
 A pixel-art virtual pet simulator built with **Phaser 3.90**, **Vite 8** and plain JavaScript (ES modules).
 Internal resolution **480×270**, scaled by whole numbers on computers and to the full height on phones.
 
-Current status: **all 8 phases complete, plus the pet family and collection book, version 1.1.0**. What is left needs real devices or final
+Current status: **all 8 phases complete, plus the pet family and collection book, version 1.1.1**. What is left needs real devices or final
 assets; see `TODO.md`.
 
 ---
@@ -183,6 +183,7 @@ src/
     ProgressionSystem.js    Pure stats, daily tasks (seeded per local day), achievements, event rewards (tested)
     MiniGameSystem.js       Pure mini-game rules: who can play, stars, rewards, bests, memory board/score (tested)
     AudioSystem.js          Plays effects/music from events; volumes from settings; music cross-fades
+    soundWake.js            Brings the sound back after a phone paused it (tested)
     sfx.js                  sfx('key') / music('key') helpers: emit events, so nothing depends on audio
     BehaviorSystem.js       Autonomous pet AI, player commands, activities, feeding/bath/bedtime/medicine/wand flows, travel
   entities/
@@ -1200,6 +1201,12 @@ Bugs found and fixed during testing:
 - All pets stood on one spot after hatching; a room could hold the whole family. Now they spread out.
 - Pets stopped behind the buttons at the bottom, where nobody could see or tap them.
 - The egg screen's details line and the "Start over" question ran out of their boxes.
+
+### Sound fix (2026-12-13, version 1.1.1)
+The published game could go silent on a phone and stay silent. Phaser pauses sound on `blur` and only resumes
+after `focus`, which phones do not always send (fullscreen, messages, other apps); after that no tap helped.
+`soundWake.js` checks on every tap, key and return to the game. On phones only leaving the game pauses sound.
+iPhones also mute web pages in silent mode: Settings says so there.
 
 ---
 

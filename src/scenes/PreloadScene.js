@@ -5,6 +5,8 @@ import { registerSheetAnimations, registerEggAnimations } from '../systems/Anima
 import { PixelText } from '../ui/PixelText.js';
 import { gameState } from '../core/GameState.js';
 import { AudioSystem } from '../systems/AudioSystem.js';
+import { keepSoundAwake } from '../systems/soundWake.js';
+import { TOUCH } from '../config/device.js';
 
 /** Loads every asset listed by the data files, then registers data-driven animations. */
 export class PreloadScene extends Phaser.Scene {
@@ -61,7 +63,10 @@ export class PreloadScene extends Phaser.Scene {
     for (const creature of Object.values(Data.creatures)) registerSheetAnimations(this.anims, creature.sprites.baby, creature.animations);
     for (const egg of Object.values(Data.eggs.eggs)) registerEggAnimations(this, egg.sprite.key);
     this.anims.create({ key: 'reveal_rays:spin', frames: this.anims.generateFrameNumbers('reveal_rays', { start: 0, end: 1 }), frameRate: 4, repeat: -1 });
-    this.game.audio ??= new AudioSystem(this.game, gameState, Data.sounds);
+    if (!this.game.audio) {
+      this.game.audio = new AudioSystem(this.game, gameState, Data.sounds);
+      keepSoundAwake(this.game.sound, { touch: TOUCH });
+    }
     this.scene.start(SCENES.MENU);
   }
 }
