@@ -16,6 +16,7 @@ export class GardenView {
     this.crops = [];
     this.spots = new Map(); // spot id -> image
     this.butterflies = [];
+    this.graves = this.buildGraves();
     const cfg = (this.cfg = rooms.current.def.ambient ?? {});
 
     this.clouds = Array.from({ length: cfg.clouds ?? 0 }, (_, i) =>
@@ -32,6 +33,25 @@ export class GardenView {
       scene.time.addEvent({ delay: 9000, loop: true, callback: () => this.call() }),
     ];
     this.refresh();
+  }
+
+  // ------------------------------------------------------------------ graves (ADR-43)
+  /**
+   * A stone for every pet that died, in a row along the fence where nothing else stands, nearest
+   * the middle of the garden first. Tap one to read whose it is.
+   */
+  buildGraves() {
+    const graves = gameState.graves;
+    if (!graves.length) return [];
+    const y = 177, half = 10;
+    const taken = this.rooms.furniture
+      .filter((f) => f.layer === 'floor' && f.sprite.y > 150 && f.sprite.y - f.sprite.displayHeight < y)
+      .map((f) => [f.sprite.x - f.sprite.displayWidth / 2 - half, f.sprite.x + f.sprite.displayWidth / 2 + half]);
+    const free = [];
+    for (let x = 30; x <= ROOM_W - 30; x += 22) if (!taken.some(([a, b]) => x > a && x < b)) free.push(x);
+    free.sort((a, b) => Math.abs(a - 300) - Math.abs(b - 300));
+    return graves.slice(-free.length).map((g, i) => this.scene.add.image(free[i], y, 'garden_grave').setOrigin(0.5, 1)
+      .setDepth(DEPTH.WORLD + y).setData('kind', 'grave').setData('grave', g).setInteractive());
   }
 
   // ------------------------------------------------------------------ crops and finds
@@ -159,7 +179,7 @@ export class GardenView {
   destroy() {
     this.destroyed = true;
     for (const t of this.timers) t.remove(false);
-    for (const o of [...this.crops, ...this.clouds, ...this.spots.values(), ...this.butterflies.map((b) => b.img), this.fireflies]) o.destroy();
+    for (const o of [...this.crops, ...this.graves, ...this.clouds, ...this.spots.values(), ...this.butterflies.map((b) => b.img), this.fireflies]) o.destroy();
     this.spots.clear();
   }
 }

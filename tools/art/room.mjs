@@ -45,9 +45,8 @@ export function buildBaseboard() {
   c.hline(0, 31, 0, TRIM.line);
   c.hline(0, 31, 1, TRIM.hi);
   c.hline(0, 31, 2, TRIM.hi);
-  c.hline(0, 31, 7, TRIM.shade);
   c.hline(0, 31, 8, TRIM.shade);
-  c.hline(0, 31, 9, TRIM.line);
+  c.hline(0, 31, 9, TRIM.shade);
   return c;
 }
 
@@ -110,10 +109,9 @@ export function buildRoomShading({ wallBottom = 158 } = {}) {
   const band = (y0, y1, alpha) => c.rect(0, y0, W, y1 - y0, withAlpha(INK, alpha));
   // ceiling falloff
   band(0, 6, 0.22); band(6, 14, 0.14); band(14, 24, 0.08); band(24, 36, 0.04);
-  // contact shadow along the base of the wall
-  band(wallBottom, wallBottom + 3, 0.22);
-  band(wallBottom + 3, wallBottom + 8, 0.12);
-  band(wallBottom + 8, wallBottom + 16, 0.06);
+  // contact shadow along the base of the wall (soft: a strong one reads as a dark line on phones)
+  band(wallBottom, wallBottom + 4, 0.07);
+  band(wallBottom + 4, wallBottom + 12, 0.04);
   // side vignette
   const side = (x0, w, alpha) => {
     c.rect(x0, 0, w, H, withAlpha(INK, alpha));

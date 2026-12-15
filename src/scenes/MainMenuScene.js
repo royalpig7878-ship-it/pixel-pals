@@ -10,6 +10,7 @@ import { NineSlice } from '../ui/NineSlice.js';
 import { music, ambience } from '../systems/sfx.js';
 import { pickSaveFile } from '../ui/saveFile.js';
 import { SettingsPanel } from '../ui/SettingsPanel.js';
+import { deathMessage } from './UIScene.js';
 import { TOUCH, enterFullscreen, wantsFullscreen } from '../config/device.js';
 
 export class MainMenuScene extends Phaser.Scene {
@@ -154,7 +155,11 @@ export class MainMenuScene extends Phaser.Scene {
       this.showMessage(`Could not load your pet:\n${res.error}`);
       return;
     }
-    this.goHome();
+    // a pet that died while the player was away (ADR-43); with nobody left, a new egg is chosen
+    const next = () => (gameState.pet || gameState.egg ? this.goHome() : this.goTo(SCENES.EGG_SELECT, { family: true, from: SCENES.MENU }));
+    const grave = gameState.takeDeath();
+    if (grave) this.confirm(deathMessage(grave, { away: true }), null, { okOnly: true, onOk: next });
+    else next();
   }
 
   /** Bring a pet over from a backup or another device (the pause menu makes the file). */
@@ -207,16 +212,20 @@ export class MainMenuScene extends Phaser.Scene {
   }
 
   /** Small modal with Yes/No, or just OK when there is nothing to decide. */
-  confirm(message, onYes, { okOnly = false } = {}) {
+  confirm(message, onYes, { okOnly = false, onOk = null } = {}) {
     this.menu?.destroy();
     const layer = this.add.container(0, 0).setDepth(100);
     const dim = this.add.rectangle(0, 0, view.w, view.h, COLORS.night, 0.6).setOrigin(0).setInteractive();
-    this.dialog = [message, onYes, { okOnly }];
+    this.dialog = [message, onYes, { okOnly, onOk }];
     const { tall } = view; // (bigger buttons for a thumb)
-    const [W, H, bw, bh] = tall ? [216, 98, 92, 30] : [180, 78, 64, 18];
+    const long = message.length > 90; // (a longer message gets a wider, taller panel)
+    const W = long ? Math.min(view.w - 24, tall ? 236 : 260) : tall ? 216 : 180;
+    const [bw, bh] = tall ? [92, 30] : [64, 18];
+    const text = new PixelText(this, view.w / 2, 0, message, { ink: true, origin: [0.5, 0], align: 'center', maxWidth: W - 16 });
+    const H = Math.max(tall ? 98 : 78, text.textHeight + bh + 34);
     const y0 = Math.round((view.h - H) / 2), by = y0 + H - (tall ? 24 : 20), side = tall ? 51 : 40;
+    text.y = y0 + 12;
     const panel = new NineSlice(this, (view.w - W) / 2, y0, W, H, 'panels', 0);
-    const text = new PixelText(this, view.w / 2, y0 + 12, message, { ink: true, origin: [0.5, 0], align: 'center', maxWidth: W - 16 });
     const close = () => {
       this.dialog = null;
       dialogMenu.destroy();
@@ -224,7 +233,7 @@ export class MainMenuScene extends Phaser.Scene {
       this.menu = new MenuList(this, this.buttons);
     };
     const yes = !okOnly && new PixelButton(this, view.w / 2 - side, by, bw, bh, 'Yes', () => { close(); onYes(); });
-    const no = new PixelButton(this, view.w / 2 + (okOnly ? 0 : side), by, bw, bh, okOnly ? 'OK' : 'No', close);
+    const no = new PixelButton(this, view.w / 2 + (okOnly ? 0 : side), by, bw, bh, okOnly ? 'OK' : 'No', () => { close(); onOk?.(); });
     const buttons = yes ? [no, yes] : [no];
     layer.add([dim, panel, text, ...buttons]);
     const dialogMenu = new MenuList(this, buttons, { pointer: false });

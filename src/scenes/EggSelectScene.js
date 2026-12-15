@@ -51,7 +51,7 @@ export class EggSelectScene extends Phaser.Scene {
     this.add.rectangle(0, 0, view.w, view.h, COLORS.night, 0.35).setOrigin(0, 0);
 
     new PixelText(this, view.w / 2, tall ? 34 : 14, 'Choose your egg', { origin: [0.5, 0], color: COLORS.cream });
-    new PixelText(this, view.w / 2, tall ? 50 : 26, this.family ? 'A new friend for your family. New eggs arrive every day.' : 'Something is waiting to meet you.', { origin: [0.5, 0], color: COLORS.muted, maxWidth: view.w - 20, align: 'center' });
+    new PixelText(this, view.w / 2, tall ? 50 : 26, this.family ? (gameState.pets.length ? 'A new friend for your family. New eggs arrive every day.' : 'A new egg for your home. This one is a present.') : 'Something is waiting to meet you.', { origin: [0.5, 0], color: COLORS.muted, maxWidth: view.w - 20, align: 'center' });
 
     if (this.family) this.createPurse();
     this.offer = keep?.offer ?? (this.family ? gameState.eggOffer() : rollEggOffer(Data.eggs));

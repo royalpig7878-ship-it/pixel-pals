@@ -108,6 +108,7 @@ Thumbnails made from the furniture and surface art (do not draw these by hand; r
 - garden/crops.png - 24x30 frames, rows: carrot, strawberry, tomato, pumpkin, moonflower; columns: sprout, small, big, ripe
 - garden/dig_spot.png - 18x14: 0 mound, 1 mound with a glint, 2 hole
 - garden/butterfly.png - 10x8: three colours x two wing frames
+- garden/grave.png - 18x22: a gravestone for a pet that died, anchored bottom-centre
 
 ## pets/accessories.png - 32x32 frames, anchor at (16, 16)
 Columns: 0: party_hat, 1: straw_hat, 2: beanie, 3: wizard_hat, 4: crown, 5: hair_ribbon, 6: flower_crown, 7: round_glasses, 8: sunglasses, 9: star_shades, 10: cozy_scarf, 11: bell_collar, 12: bow_tie, 13: flower_lei

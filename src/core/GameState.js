@@ -8,7 +8,7 @@ import { createInitialNeeds, tickNeeds, simulateOffline, clampNeed } from '../sy
 import { createEggRecord, eggProgress, warmEgg, rollCreature, rollEggOffer, sanitizeName } from '../systems/EggSystem.js';
 import { itemDef, addItem, consumeItem, countOf, starterInventory, weightedItem } from '../systems/InventorySystem.js';
 import {
-  createCareRecord, createConditionRecord, feedResult, recordMeal, activityGain, scaleHappiness, updateCondition,
+  createCareRecord, createConditionRecord, feedResult, recordMeal, activityGain, scaleHappiness, updateCondition, illness,
   medicineResult, cure, needRateMultipliers, needRequest, markRequested, fridgeFind,
 } from '../systems/CareSystem.js';
 import {
@@ -78,7 +78,7 @@ function createBaseData({ now, roomId, inventory = {} }) {
     pet: null, // the pet the player is with
     family: [], // the other pets of the home (ADR-40)
     player: { coins: 50, inventory, stats: {}, ledger: [], achievements: {}, daily: null, shop: null, minigames: {}, collection: {}, worn: [], book: {} },
-    home: { currentRoom: roomId, rooms: {}, layouts: {}, garden: null, contentVersion: SAVE_VERSION },
+    home: { currentRoom: roomId, rooms: {}, layouts: {}, garden: null, graves: [], contentVersion: SAVE_VERSION },
     memories: [],
     settings: { ...DEFAULT_SETTINGS },
     flags: {},
@@ -175,6 +175,13 @@ export const MIGRATIONS = {
       memories: (data.memories ?? []).map((m) => (data.pet && !m.pet && m.type !== 'egg_chosen' ? { ...m, pet: data.pet.uid } : m)),
       player: { ...data.player, book },
     };
+  },
+  // v8 -> v9: pets can die of a long illness (ADR-43). A pet that is ill already gets the full time
+  // from the update on, not from when it fell ill under the old rules.
+  8: (data) => {
+    const now = Date.now();
+    const fresh = (pet) => (pet?.condition?.sick ? { ...pet, condition: { ...pet.condition, sick: { ...pet.condition.sick, since: now } } } : pet);
+    return { ...data, pet: fresh(data.pet), family: (data.family ?? []).map(fresh), home: { ...data.home, graves: data.home?.graves ?? [] } };
   },
 };
 
@@ -318,7 +325,7 @@ export class GameStateStore {
 
   get firstExtraEgg() { return !this.data.flags.extraEggs; }
   eggPrice(eggType) {
-    return eggPrice(this.content.family, this.content.eggs.eggs[eggType], { free: this.firstExtraEgg });
+    return eggPrice(this.content.family, this.content.eggs.eggs[eggType], { free: this.firstExtraEgg || !this.pets.length });
   }
 
   /** The eggs on offer today: they stay the same until tomorrow or until one was taken. */
@@ -330,7 +337,7 @@ export class GameStateStore {
   addEgg({ eggType, now = Date.now(), random = Math.random }) {
     const eggDef = this.content.eggs.eggs[eggType];
     if (!eggDef) throw new Error(`Unknown egg '${eggType}'`);
-    if (!this.pet || this.egg) return { ok: false, reason: 'egg' };
+    if (this.egg) return { ok: false, reason: 'egg' };
     const price = this.eggPrice(eggType);
     if (price > this.coins || (price && !this.spend(price, `egg:${eggType}`, now))) return { ok: false, reason: 'coins' };
     this.data.flags.extraEggs = (this.data.flags.extraEggs ?? 0) + 1;
@@ -338,7 +345,7 @@ export class GameStateStore {
     const room = this.eggRoom;
     // the pet goes along to look at the nest
     const [x, y] = this.content.rooms?.[room]?.eggSpot ?? [250, 222];
-    Object.assign(this.pet.position, { room, x: x - 50, y, facing: 1 });
+    if (this.pet) Object.assign(this.pet.position, { room, x: x - 50, y, facing: 1 });
     this.data.home.currentRoom = room;
     this.data.egg = { ...createEggRecord({ eggType, eggDef, creatureId, now, uid: uid('egg') }), room };
     this.addMemory('egg_chosen', `You chose a ${eggDef.name}.`, { egg: eggType }, now);
@@ -406,6 +413,7 @@ export class GameStateStore {
     });
     this.#keepSettings(settings);
     this.lastOfflineReport = null;
+    this.lastDeath = null;
     this.save(now);
     return this.data;
   }
@@ -426,6 +434,7 @@ export class GameStateStore {
     this.data.egg = { ...createEggRecord({ eggType, eggDef, creatureId, now, uid: uid('egg') }), room: roomId };
     this.data.memories.push({ id: uid('mem'), type: 'egg_chosen', at: now, text: `You chose a ${eggDef.name}.`, egg: eggType });
     this.lastOfflineReport = null;
+    this.lastDeath = null;
     this.save(now);
     this.events.emit(EVENTS.EGG_CHANGED, this.egg);
     return this.data;
@@ -492,6 +501,7 @@ export class GameStateStore {
     const res = this.saveSystem.load();
     if (!res.ok) return res;
     this.data = res.data;
+    this.lastDeath = null;
     // settings changed on the title screen win over the stored ones
     this.data.settings = { ...DEFAULT_SETTINGS, ...this.data.settings, ...this.bootSettings };
     this.bootSettings = null;
@@ -577,6 +587,7 @@ export class GameStateStore {
     this.checkGrowth(now);
     this.startDay(now);
     this.tickGarden(now);
+    this.#checkDeath(now);
   }
 
   /** Need-rate multipliers: creature x personality x growth stage x sickness. */
@@ -736,8 +747,52 @@ export class GameStateStore {
     return s ? { ...s, ...this.content.needs.sickness.types[s.type] } : null;
   }
 
-  #checkCondition(now) {
-    const change = updateCondition(this.pet, this.content.needs, now);
+  /** How ill the pet is and how long it has left: see CareSystem.illness. */
+  illness(now = Date.now()) {
+    return illness(this.pet, this.content.needs, now);
+  }
+
+  get graves() { return (this.data.home.graves ??= []); }
+
+  /** The pet that died and has not been told about yet (taken once), or null. */
+  takeDeath() {
+    const grave = this.lastDeath ?? null;
+    this.lastDeath = null;
+    return grave;
+  }
+
+  /** Ill too long without care: the pet dies (ADR-43). Returns its grave, or null. */
+  #checkDeath(now) {
+    if (this.illness(now)?.level !== 'dead') return null;
+    const pet = this.pet;
+    const sick = pet.condition.sick;
+    const cfg = this.content.needs.sickness;
+    const days = cfg.death.afterHours / 24;
+    const grave = {
+      uid: pet.uid, name: pet.name, creatureId: pet.creatureId, form: this.formNameOf(pet), bornAt: pet.bornAt,
+      diedAt: Math.min(now, sick.since + cfg.death.afterHours * 3_600_000), illness: sick.type,
+    };
+    this.graves.push(grave);
+    this.addMemory('passed_away', `${pet.name} died after ${days === 1 ? 'a day' : `${days} days`} of being ill without care.`, { illness: sick.type }, now);
+    // the oldest of the others is who the player is with now; with nobody left, a new egg is chosen
+    this.data.pet = null;
+    const next = this.pets[0];
+    if (next) {
+      swapPet(this.data, next.uid);
+      delete next.roamAt;
+      next.sleeping = false;
+      next.position.room ??= this.data.home.currentRoom;
+      this.data.home.currentRoom = next.position.room;
+      this.#gather();
+    }
+    this.lastDeath = grave;
+    this.save(now);
+    this.events.emit(EVENTS.PET_DIED, grave);
+    return grave;
+  }
+
+  #checkCondition(now, since = now) {
+    const change = updateCondition(this.pet, this.content.needs, now, since);
     if (!change) return;
     const label = this.content.needs.sickness.types[change.type]?.label ?? 'a bug';
     if (change.event === 'sick') {
@@ -1460,6 +1515,7 @@ export class GameStateStore {
     const sim = simulateOffline(before, awaySeconds, this.content.needs, {
       sleeping: wasSleeping,
       rateMultipliers: this.rateMultipliers,
+      sick: this.isSick,
     });
     this.pet.needs = sim.needs;
     this.pet.sleeping = sim.sleeping;
@@ -1470,12 +1526,15 @@ export class GameStateStore {
       recordCare(this.pet, mid, awaySeconds, this.evo);
     }
     this.events.emit(EVENTS.NEEDS_CHANGED, this.pet.needs, before, 'offline');
-    this.#checkCondition(now);
+    // (fell ill while away: the illness counts from then)
+    this.#checkCondition(now, sim.sickAt === null ? now : now - (awaySeconds - sim.sickAt) * 1000);
     this.#tickFamily(awaySeconds, now);
     this.checkGrowth(now);
     this.startDay(now);
     this.tickGarden(now);
-    return { awaySeconds, before, after: sim.needs, wasSleeping, sleeping: sim.sleeping };
+    const report = { awaySeconds, before, after: sim.needs, wasSleeping, sleeping: sim.sleeping };
+    const grave = this.#checkDeath(now);
+    return grave ? { ...report, died: grave } : report;
   }
 }
 

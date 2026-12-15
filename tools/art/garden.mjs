@@ -419,6 +419,26 @@ export function buildDigSpotSheet() {
   return sheet([[mound(false), mound(true), hole]], 18, 14);
 }
 
+/** A small gravestone for a pet that died (ADR-43): rounded stone, a heart, grass and a flower. 18x22. */
+export function buildGrave() {
+  const c = new PixelCanvas(18, 22);
+  c.ellipse(9, 19.5, 8, 2.2, LEAF.shade);
+  c.rect(3, 7, 12, 13, STONE.base);
+  c.ellipse(9, 7, 6, 5.5, STONE.base, (nx, ny) => ny <= 0);
+  c.rect(4, 7, 2, 12, STONE.hi);
+  c.ellipse(8, 6, 3.5, 3.5, STONE.hi, (nx, ny) => ny < -0.2 && nx < 0.3);
+  c.vline(14, 6, 19, STONE.shade);
+  c.hline(4, 14, 19, STONE.shade);
+  // a heart cut into the stone
+  for (const [x, y] of [[7, 9], [8, 9], [10, 9], [11, 9], [7, 10], [8, 10], [9, 10], [10, 10], [11, 10], [8, 11], [9, 11], [10, 11], [9, 12]]) c.set(x, y, STONE.deep);
+  c.outline(INK);
+  // grass at the foot and a little flower
+  for (const x of [2, 5, 12, 15]) { c.set(x, 20, LEAF.base); c.set(x, 19, LEAF.hi); }
+  c.set(13, 17, ROSE.base); c.set(14, 18, ROSE.base); c.set(12, 18, ROSE.base); c.set(13, 19, ROSE.base); c.set(13, 18, GOLD.hi);
+  c.set(13, 20, LEAF.base);
+  return c;
+}
+
 /** Butterflies: 3 colours x 2 wing frames, 10x8 each. */
 export function buildButterflySheet() {
   const draw = (col, hi, open) => {

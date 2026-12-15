@@ -120,13 +120,13 @@ export function sicknessType(needs, config) {
  * below `sickBelow` the pet falls ill; it gets better on its own above `recoverAbove`.
  * @returns {null|{event:'sick'|'recovered', type:string}}
  */
-export function updateCondition(pet, config, now = Date.now()) {
+export function updateCondition(pet, config, now = Date.now(), since = now) {
   pet.condition ??= createConditionRecord();
   const s = config.sickness;
   const sick = pet.condition.sick;
   if (!sick && pet.needs.health < s.sickBelow) {
     const type = sicknessType(pet.needs, config);
-    pet.condition.sick = { type, since: now };
+    pet.condition.sick = { type, since: Math.min(since, now) };
     return { event: 'sick', type };
   }
   if (sick && pet.needs.health >= s.recoverAbove) {
@@ -134,6 +134,21 @@ export function updateCondition(pet, config, now = Date.now()) {
     return { event: 'recovered', type: sick.type };
   }
   return null;
+}
+
+/**
+ * How ill a sick pet is (ADR-43). A pet that stays sick for `death.afterHours` (no medicine, and not
+ * looked after well enough to get better by itself) dies; time with the game closed counts.
+ * @returns {null|{hours:number, left:number, level:'sick'|'serious'|'critical'|'dead'}} hours sick and hours left
+ */
+export function illness(pet, config, now = Date.now()) {
+  const sick = pet?.condition?.sick;
+  const d = config.sickness.death;
+  if (!sick || !d) return null;
+  const hours = Math.max(0, (now - sick.since) / 3_600_000);
+  const left = Math.max(0, d.afterHours - hours);
+  const level = left <= 0 ? 'dead' : left <= d.criticalHours ? 'critical' : hours >= d.seriousHours ? 'serious' : 'sick';
+  return { hours, left, level };
 }
 
 /**

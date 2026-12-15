@@ -263,6 +263,7 @@ save('garden/crops.png', garden.buildCropSheet());
 save('garden/wet_soil.png', garden.buildWetSoil());
 save('garden/dig_spot.png', garden.buildDigSpotSheet());
 save('garden/butterfly.png', garden.buildButterflySheet());
+save('garden/grave.png', garden.buildGrave());
 save('garden/mud_print.png', garden.buildMudPrint());
 save('garden/water_ring.png', garden.buildWaterRing());
 save('backgrounds/minigame_park.png', garden.buildPark());
@@ -384,6 +385,7 @@ ${ICON_IDS.map((k, i) => `${i}: ${k}`).join(', ')}
 - garden/crops.png - 24x30 frames, rows: ${garden.CROP_ORDER.join(', ')}; columns: sprout, small, big, ripe
 - garden/dig_spot.png - 18x14: 0 mound, 1 mound with a glint, 2 hole
 - garden/butterfly.png - 10x8: three colours x two wing frames
+- garden/grave.png - 18x22: a gravestone for a pet that died, anchored bottom-centre
 
 ## pets/accessories.png - 32x32 frames, anchor at (16, 16)
 Columns: ${ACCESSORY_ORDER.map((k, i) => `${i}: ${k}`).join(', ')}

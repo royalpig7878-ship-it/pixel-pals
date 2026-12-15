@@ -36,7 +36,39 @@ export function startView(container) {
   setView(chooseView(w, h));
 }
 
+/**
+ * Where on the picture a finger landed. The engine works it out from where the page says the canvas
+ * is, and an iPhone app on the home screen can be wrong about that when held upright: every tap
+ * then lands above or below the finger. So each touch also asks the browser where it landed on the
+ * canvas itself (offsetX/Y, the browser's own hit test) and the engine is corrected before it reads it.
+ */
+export function canvasOffset(event, rect, page = { x: 0, y: 0 }) {
+  const fix = { x: event.pageX - event.offsetX - (rect.left + page.x), y: event.pageY - event.offsetY - (rect.top + page.y) };
+  // (offsetX may be a whole number: ignore what rounding alone explains)
+  return { x: Math.abs(fix.x) > 2 ? fix.x : 0, y: Math.abs(fix.y) > 2 ? fix.y : 0 };
+}
+
+function installTouchFix(game) {
+  const scale = game.scale;
+  const measure = scale.updateBounds.bind(scale);
+  let fix = { x: 0, y: 0 };
+  scale.updateBounds = () => {
+    measure();
+    scale.canvasBounds.x += fix.x;
+    scale.canvasBounds.y += fix.y;
+  };
+  const check = (e) => {
+    if (e.target !== game.canvas || !Number.isFinite(e.offsetX)) return;
+    const was = fix;
+    fix = canvasOffset(e, game.canvas.getBoundingClientRect(), { x: window.pageXOffset || 0, y: window.pageYOffset || 0 });
+    if (e.type === 'pointerdown' || fix.x !== was.x || fix.y !== was.y) scale.updateBounds();
+  };
+  // pointer events come before the touch and mouse events the engine listens to
+  for (const type of ['pointerdown', 'pointermove']) game.canvas.addEventListener(type, check, { capture: true, passive: true });
+}
+
 export function installScaling(game, container) {
+  installTouchFix(game);
   let turning = null;
   const turn = () => {
     turning = null;

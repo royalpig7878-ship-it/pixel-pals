@@ -237,6 +237,10 @@
       "url": "assets/garden/wet_soil.png"
     },
     {
+      "key": "garden_grave",
+      "url": "assets/garden/grave.png"
+    },
+    {
       "key": "mud_print",
       "url": "assets/garden/mud_print.png"
     },

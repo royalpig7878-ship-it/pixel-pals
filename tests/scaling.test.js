@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { computeScale } from '../src/config/scaling.js';
+import { computeScale, canvasOffset } from '../src/config/scaling.js';
 import { chooseView } from '../src/config/view.js';
 
 test('desktop windows snap to whole device-pixel multiples', () => {
@@ -29,4 +29,15 @@ test('phones held upright use the full width, and nearly all of the height', () 
 
 test('small windows fill the space instead of shrinking to a tiny integer size', () => {
   assert.equal(computeScale(375, 300, 2, { w: 480, h: 270 }), 375 / 480);
+});
+
+test('a tap is measured from where the browser says it landed on the canvas', () => {
+  const rect = { left: 0, top: 120 };
+  // the page is right: nothing to correct, and a pixel of rounding is ignored
+  assert.deepEqual(canvasOffset({ pageX: 100, pageY: 300, offsetX: 100, offsetY: 180 }, rect), { x: 0, y: 0 });
+  assert.deepEqual(canvasOffset({ pageX: 100, pageY: 300, offsetX: 99, offsetY: 181 }, rect), { x: 0, y: 0 });
+  // the page claims the canvas is 47 px lower than the finger shows (upright on an iPhone)
+  assert.deepEqual(canvasOffset({ pageX: 100, pageY: 300, offsetX: 100, offsetY: 227 }, rect), { x: 0, y: -47 });
+  // scrolled page: page coordinates include the scroll, the rectangle does not
+  assert.deepEqual(canvasOffset({ pageX: 100, pageY: 330, offsetX: 100, offsetY: 180 }, rect, { x: 0, y: 30 }), { x: 0, y: 0 });
 });

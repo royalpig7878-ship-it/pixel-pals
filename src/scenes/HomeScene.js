@@ -60,6 +60,7 @@ export class HomeScene extends Phaser.Scene {
     this.posing = false;
     this.companions = [];
     this.switching = false;
+    this.dying = false;
     this.petUid = null; // whose position this.pet shows
     this.eggTold = false;
 
@@ -149,6 +150,8 @@ export class HomeScene extends Phaser.Scene {
     ev.on(EVENTS.PET_STAGE_CHANGED, (change) => this.onStageChanged(change), this);
     ev.on(EVENTS.FAMILY_MOVED, (move) => this.onFamilyMoved(move), this);
     ev.on(EVENTS.SWITCH_PET, (uid) => this.switchTo(uid), this);
+    ev.on(EVENTS.PET_DIED, (grave) => this.onPetDied(grave), this);
+    ev.on(EVENTS.DEATH_SEEN, () => this.afterDeath(), this);
     // Phase 6: items used from the bag, trophies on the playroom shelf
     ev.on(EVENTS.USE_ITEM, (id) => this.useItem(id), this);
     ev.on(EVENTS.ACHIEVEMENT_UNLOCKED, () => this.refreshTrophies(), this);
@@ -258,6 +261,42 @@ export class HomeScene extends Phaser.Scene {
       this.scene.stop(SCENES.UI);
       this.scene.restart();
     });
+  }
+
+  // ------------------------------------------------------------------ a pet dies (ADR-43)
+  /** Ill too long: the pet lies down and fades away; the UI says what happened. */
+  onPetDied(grave) {
+    if (!this.pet || this.dying || grave.uid !== this.petUid) return;
+    this.dying = true;
+    this.switching = true; // (no input, no more commands)
+    if (this.decor) this.closeDecor();
+    this.stopWand();
+    this.behavior.stop();
+    this.pet.stopMotion(false);
+    this.pet.play('sleep');
+    this.pet.sprite.setTint(0xb8b0c4);
+    this.tweens.add({ targets: this.pet, alpha: 0, delay: 1200, duration: 2400, onUpdate: () => this.pet?.setAlpha(this.pet.alpha) });
+  }
+
+  /** The player read the message: be with the next pet, the egg in its nest, or choose a new egg. */
+  afterDeath() {
+    if (!this.dying) return;
+    this.cameras.main.fadeOut(400, 26, 20, 35);
+    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+      for (const c of this.companions) c.destroy(); // (writes down where they were)
+      this.companions = [];
+      this.scene.stop(SCENES.UI);
+      if (gameState.pet || gameState.egg) {
+        gameState.data.flags.afterLoss = !!gameState.pet;
+        this.scene.restart();
+      } else this.scene.start(SCENES.EGG_SELECT, { family: true, from: SCENES.MENU });
+    });
+  }
+
+  onGraveTapped(grave) {
+    const days = Math.max(1, Math.round((grave.diedAt - grave.bornAt) / 86_400_000));
+    gameState.events.emit(EVENTS.TOAST, `${grave.name} the ${grave.form}. ${days === 1 ? 'One day' : `${days} days`} with you. Rest well, ${grave.name}.`, 4200);
+    if (this.pet && !this.blocked) this.pet.showEmote('dots', 1600);
   }
 
   // ------------------------------------------------------------------ rooms & travel
@@ -662,7 +701,7 @@ export class HomeScene extends Phaser.Scene {
 
   // ------------------------------------------------------------------ care (Phase 4)
   refreshCareVisuals() {
-    if (!this.pet || !gameState.pet) return;
+    if (!this.pet || gameState.pet?.uid !== this.petUid) return;
     const cfg = gameState.content.needs;
     const needs = gameState.pet.needs;
     const sick = gameState.isSick;
@@ -803,6 +842,12 @@ export class HomeScene extends Phaser.Scene {
     const name = gameState.pet.name;
     const flags = gameState.data.flags;
     const toast = (text, ms) => gameState.events.emit(EVENTS.TOAST, text, ms);
+    if (flags.afterLoss) {
+      flags.afterLoss = false;
+      this.pet.showEmote('dots', 2000);
+      toast(`${name} is still here, and needs you now.`, 3600);
+      return;
+    }
     if (flags.justSwitched) {
       flags.justSwitched = false;
       if (!gameState.pet.sleeping) {
@@ -887,6 +932,7 @@ export class HomeScene extends Phaser.Scene {
       if (target?.getData('kind') === 'friend') return this.onFriendTapped(target.getData('uid'));
       if (target?.getData('kind') === 'print') return this.onPrintTapped(target);
       if (target?.getData('kind') === 'spot') return this.behavior?.digCommand(target.getData('spot'));
+      if (target?.getData('kind') === 'grave') return this.onGraveTapped(target.getData('grave'));
       const furniture = target?.getData('furniture');
       if (furniture) return this.onFurnitureTapped(furniture);
       if (y >= floorTop) this.onFloorTapped(x, y);

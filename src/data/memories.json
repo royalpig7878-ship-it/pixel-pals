@@ -36,6 +36,9 @@
     "recovered": {
       "icon": "health"
     },
+    "passed_away": {
+      "icon": "sick"
+    },
     "favorite_food": {
       "icon": "hunger",
       "photo": "happy"

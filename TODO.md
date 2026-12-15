@@ -160,6 +160,9 @@ lists for a phase is built in that phase, or the user is asked first.
 - [x] Lamps really light and darken a room, day and night
 - [x] 218 unit tests; browser test pass in four upright and three sideways sizes
 - [ ] Play it upright on a real phone
+- [x] 1.2.1: taps upright landed above or below the finger (fixed); dark line where wall meets floor (softened)
+- [x] The dark line across furniture: room shadows are behind the furniture now
+- [x] 1.3.0: a pet that stays sick for three days without care dies: warnings, grave in the garden, new egg (ADR-43)
 
 ## Placeholders to replace (P)
 - (P) All art in `public/assets/` is procedurally generated placeholder art (see DEVELOPMENT.md)

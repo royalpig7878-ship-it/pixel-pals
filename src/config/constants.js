@@ -1,9 +1,9 @@
 // Global constants. Gameplay *content* lives in src/data; this file is for engine-level values.
 // (the size of the picture depends on how the phone is held: see view.js)
-export const GAME_VERSION = '1.2.0';
+export const GAME_VERSION = '1.3.0';
 
 export const SAVE_KEY = 'pixelpals.save';
-export const SAVE_VERSION = 8; // bump together with a new entry in GameState MIGRATIONS
+export const SAVE_VERSION = 9; // bump together with a new entry in GameState MIGRATIONS
 export const AUTOSAVE_INTERVAL_MS = 20_000;
 export const NEEDS_TICK_MS = 1_000;
 
@@ -13,10 +13,12 @@ export const FONT_INK = 'pixel_ink';
 // Render layers. World objects that stand on the floor are y-sorted inside WORLD.
 export const DEPTH = Object.freeze({
   WALL: 0,
+  // the room's own shadows (ceiling, wall base, sides): on the walls and floor only, behind everything
+  // that stands in the room, or the band along the wall base cuts across furniture standing against it
+  SHADING: 3,
   WALL_DECOR: 10,
   FLOOR_DECAL: 20,
   WORLD: 100, // + y position
-  SHADING: 1000,
   LIGHT_BEAM: 1010,
   LIGHTING: 1100,
   GLOW: 1110,
@@ -72,6 +74,8 @@ export const EVENTS = Object.freeze({
   PERSONALITY_DISCOVERED: 'pet:personality', // ({event:'hint'|'reveal'|'secondary', trait})
   JOURNAL_TOGGLE: 'ui:journal',
   PET_CONDITION_CHANGED: 'pet:condition', // (condition, {event:'sick'|'recovered', type})
+  PET_DIED: 'pet:died', // (grave) the pet was ill too long without care (ADR-43)
+  DEATH_SEEN: 'pet:death-seen', // the player closed the message: the home moves on
   INVENTORY_CHANGED: 'inventory:changed', // (itemId, count)
   COINS_CHANGED: 'player:coins', // (coins, delta, reason)
   ACHIEVEMENT_UNLOCKED: 'player:achievement', // (def)

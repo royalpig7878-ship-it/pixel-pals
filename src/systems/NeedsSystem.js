@@ -62,23 +62,28 @@ export function tickNeeds(needs, seconds, config, ctx = {}) {
 
 /**
  * Simulate time passing while the game was closed. The pet naps by itself when tired.
- * @returns {{needs:object, sleeping:boolean, simulatedSeconds:number, cappedSeconds:number}}
+ * `sickAt`: seconds into the time away at which a pet that was well fell ill (null if it did not),
+ * so the illness counts from then and not from when the player came back.
+ * @returns {{needs:object, sleeping:boolean, simulatedSeconds:number, cappedSeconds:number, sickAt:number|null}}
  */
-export function simulateOffline(needs, seconds, config, { sleeping = false, rateMultipliers } = {}) {
+export function simulateOffline(needs, seconds, config, { sleeping = false, rateMultipliers, sick = false } = {}) {
   const off = config.offline;
   const capped = Math.max(0, Math.min(seconds, off.maxHours * 3600));
   const step = off.stepMinutes * 60;
   let remaining = capped;
   let current = { ...needs };
   let asleep = sleeping;
+  let sickAt = null;
+  const sickBelow = config.sickness?.sickBelow ?? -1;
   while (remaining > 0) {
     const dt = Math.min(step, remaining);
     current = tickNeeds(current, dt, config, { sleeping: asleep, offline: true, rateMultipliers });
+    if (!sick && sickAt === null && current.health < sickBelow) sickAt = capped - remaining + dt;
     if (!asleep && current.energy < config.sleep.autoSleepBelow) asleep = true;
     else if (asleep && current.energy >= config.sleep.wakeAbove) asleep = false;
     remaining -= dt;
   }
-  return { needs: current, sleeping: asleep, simulatedSeconds: capped, cappedSeconds: seconds - capped };
+  return { needs: current, sleeping: asleep, simulatedSeconds: capped, cappedSeconds: seconds - capped, sickAt };
 }
 
 /** The need most in want of attention, or null if everything is fine. */

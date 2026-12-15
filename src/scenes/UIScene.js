@@ -4,7 +4,7 @@ import { view, onViewChange } from '../config/view.js';
 import { DEBUG } from '../config/debug.js';
 import { Data, frameIndex } from '../data/index.js';
 import { gameState } from '../core/GameState.js';
-import { formatAge } from '../systems/TimeSystem.js';
+import { formatAge, formatDuration } from '../systems/TimeSystem.js';
 import { NineSlice } from '../ui/NineSlice.js';
 import { PixelText } from '../ui/PixelText.js';
 import { PixelButton, MenuList } from '../ui/PixelButton.js';
@@ -26,6 +26,15 @@ import { DecorPanel } from '../ui/DecorPanel.js';
 import { personalityLabel } from '../systems/PersonalitySystem.js';
 import { moodOf } from '../systems/NeedsSystem.js';
 import { findAction } from '../systems/LayoutSystem.js';
+
+const deathDays = () => gameState.content.needs.sickness.death.afterHours / 24;
+
+/** What the player reads when a pet died (here, or while they were away). */
+export function deathMessage(grave, { away = false } = {}) {
+  const next = gameState.pet;
+  const after = next ? `${next.name} is still here, and needs you.` : gameState.egg ? 'The egg in the nest is waiting for you.' : 'Choose a new egg: your home is ready for it.';
+  return `${away ? 'While you were away, ' : ''}${grave.name} died.\n${grave.name} was sick for ${deathDays()} days without medicine or care.\n\nA little stone in the garden remembers ${grave.name}.\n${after}`;
+}
 
 const MOOD_LABEL = { unwell: 'unwell', exhausted: 'exhausted', starving: 'starving', sad: 'sad', happy: 'happy', content: 'content' };
 
@@ -64,6 +73,8 @@ export class UIScene extends Phaser.Scene {
     this.toastQueue = [];
     this.toastActive = false;
     this.paused = false;
+    this.notice = null; // a message that waits for OK (a pet died)
+    this.warned = null; // { level, at }: the last warning about a serious illness
 
     if (view.tall) this.createControls();
     this.createNamePanel();
@@ -100,8 +111,13 @@ export class UIScene extends Phaser.Scene {
     ev.on(EVENTS.PET_CONDITION_CHANGED, (_, change) => {
       this.refreshNamePanel();
       const name = gameState.pet.name;
-      if (change.event === 'sick') this.toast(`${name} is sick (${gameState.sickness.label.toLowerCase()}). Medicine is in the ${(gameState.whereIs('medicine') ?? 'bag').toLowerCase()}.`, 4200);
+      if (change.event === 'sick') {
+        this.toast(`${name} is sick (${gameState.sickness.label.toLowerCase()}). Medicine is in the ${(gameState.whereIs('medicine') ?? 'bag').toLowerCase()}.`, 4200);
+        this.toast(`If ${name} stays sick for ${deathDays()} days, ${name} will die. Medicine or good care makes ${name} better.`, 5200);
+      }
+      this.refreshDay();
     }, this);
+    ev.on(EVENTS.PET_DIED, (grave) => this.onPetDied(grave), this);
     // feeding: the pet is at the bowl, open the food picker (null = close it)
     ev.on(EVENTS.FOOD_MENU, (req) => {
       this.request = req && [EVENTS.FOOD_MENU, req];
@@ -186,6 +202,9 @@ export class UIScene extends Phaser.Scene {
     keys.P.on('down', () => this.togglePause());
 
     this.time.addEvent({ delay: 10_000, loop: true, callback: () => this.refreshNamePanel() });
+    // a serious illness is said again and again: a pet that stays ill too long dies (ADR-43)
+    this.time.addEvent({ delay: 60_000, loop: true, callback: () => this.warnIllness() });
+    this.time.delayedCall(1800, () => this.warnIllness());
     if (DEBUG) this.createDebugOverlay();
 
     // the phone was turned: draw everything again in its new place, with the same things open
@@ -231,13 +250,15 @@ export class UIScene extends Phaser.Scene {
       paused: this.paused,
       settings: !!this.settings,
       toasts: this.toastQueue,
+      notice: this.notice?.text ?? null,
     };
     // the pet keeps waiting for an answer: the menu only moves
     if (request && popup) popup.onDone = null;
     this.scene.restart();
   }
 
-  reopen({ journal, shop, bag, request, decor, wand, paused, settings, toasts }) {
+  reopen({ journal, shop, bag, request, decor, wand, paused, settings, toasts, notice }) {
+    if (notice) return this.showNotice(notice, () => gameState.events.emit(EVENTS.DEATH_SEEN));
     if (decor) this.setDecorMode(decor);
     if (wand) this.setWandMode(true, true);
     if (request) gameState.events.emit(...request);
@@ -299,7 +320,62 @@ export class UIScene extends Phaser.Scene {
   refreshDay() {
     const pet = gameState.pet;
     if (!this.controls || !pet) return;
-    this.controls.refreshDay(pet.sleeping ? `${pet.name} is fast asleep.` : gameState.isSick ? `${pet.name} is sick (${gameState.sickness.label.toLowerCase()}).` : `${pet.name} feels ${MOOD_LABEL[moodOf(pet.needs)] ?? 'fine'}.`);
+    const ill = gameState.illness();
+    const line = ill?.level === 'critical' || ill?.level === 'serious'
+      ? `${pet.name} is ${ill.level === 'critical' ? 'critically' : 'very'} ill: ${formatDuration(ill.left * 3_600_000)} left!`
+      : pet.sleeping ? `${pet.name} is fast asleep.` : gameState.isSick ? `${pet.name} is sick (${gameState.sickness.label.toLowerCase()}).` : `${pet.name} feels ${MOOD_LABEL[moodOf(pet.needs)] ?? 'fine'}.`;
+    this.controls.refreshDay(line);
+  }
+
+  // ------------------------------------------------------------------ illness and death (ADR-43)
+  /** Very ill: say so when it gets worse, and every few minutes in the last day. */
+  warnIllness() {
+    const pet = gameState.pet;
+    const ill = pet && gameState.illness();
+    if (!ill || ill.level === 'sick' || ill.level === 'dead') return void (this.warned = null);
+    const now = Date.now();
+    const every = gameState.content.needs.sickness.death.remindMinutes * 60_000;
+    if (this.warned?.level === ill.level && (ill.level !== 'critical' || now - this.warned.at < every)) return;
+    this.warned = { level: ill.level, at: now };
+    const where = (gameState.whereIs('medicine') ?? 'bag').toLowerCase();
+    this.toast(`${pet.name} is ${ill.level === 'critical' ? 'critically' : 'very'} ill and could die in ${formatDuration(ill.left * 3_600_000)}! Medicine is in the ${where}.`, 6000);
+    this.refreshDay();
+    this.refreshNamePanel();
+  }
+
+  /** The pet died: everything closes, and a message waits for OK. */
+  onPetDied(grave) {
+    gameState.takeDeath();
+    this.leaveDecor();
+    this.closeHello();
+    this.homeMenus?.close();
+    if (this.journal) this.toggleJournal();
+    this.closePopup();
+    this.setWandMode(false, true);
+    this.toastQueue.length = 0;
+    this.time.delayedCall(2800, () => this.showNotice(deathMessage(grave), () => gameState.events.emit(EVENTS.DEATH_SEEN)));
+  }
+
+  /** A message with only OK, over everything. */
+  showNotice(text, onOk) {
+    this.notice?.destroy();
+    const { tall } = view;
+    const W = Math.min(view.w - 24, tall ? 236 : 260);
+    const layer = this.add.container(0, 0).setDepth(120);
+    const dim = this.add.rectangle(0, 0, view.w, view.h, COLORS.night, 0.65).setOrigin(0).setInteractive();
+    const body = new PixelText(this, view.w / 2, 0, text, { ink: true, origin: [0.5, 0], align: 'center', maxWidth: W - 20 });
+    const bh = tall ? 28 : 20;
+    const H = body.textHeight + bh + 34;
+    const y0 = Math.round((view.h - H) / 2);
+    body.y = y0 + 12;
+    const panel = new NineSlice(this, (view.w - W) / 2, y0, W, H, 'panels', 0);
+    const ok = new PixelButton(this, view.w / 2, y0 + H - 10 - bh / 2, tall ? 100 : 72, bh, 'OK', () => {
+      this.notice?.destroy();
+      onOk?.();
+    });
+    layer.add([dim, panel, body, ok]);
+    const list = new MenuList(this, [ok]);
+    this.notice = { text, destroy: () => { this.notice = null; list.destroy(); layer.destroy(); } };
   }
 
   // ------------------------------------------------------------------ room navigation & activities
@@ -537,7 +613,8 @@ export class UIScene extends Phaser.Scene {
     if (!pet) return;
     this.nameText.setText(pet.name);
     const age = formatAge(Date.now() - pet.bornAt);
-    const status = pet.sleeping ? ' zZ' : gameState.isSick ? ' (sick)' : '';
+    const level = gameState.illness()?.level;
+    const status = pet.sleeping ? ' zZ' : level === 'serious' || level === 'critical' ? ' (very ill)' : gameState.isSick ? ' (sick)' : '';
     this.ageText.setText(`${'•'} ${STAGE_LABEL[pet.stage]} ${age}${status}`);
     this.ageText.x = this.nameText.x + this.nameText.textWidth + 5;
     this.resizeNamePanel();

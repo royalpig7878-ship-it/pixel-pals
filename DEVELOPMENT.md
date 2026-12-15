@@ -4,7 +4,7 @@ A pixel-art virtual pet simulator built with **Phaser 3.90**, **Vite 8** and pla
 Internal resolution **480×270** sideways and **270×400-620** upright (ADR-41), scaled by whole numbers on
 computers and to fill the screen on phones.
 
-Current status: **all 8 phases complete, plus the pet family and collection book, version 1.2.0**. What is left needs real devices or final
+Current status: **all 8 phases complete, plus the pet family and collection book, version 1.3.0**. What is left needs real devices or final
 assets; see `TODO.md`.
 
 ---
@@ -387,7 +387,8 @@ emotes, toasts) and the UI only presents choices. This keeps every rule unit-tes
 Fairness choices (brief: "avoid unfair or excessively punishing decay"):
 - Sickness is deterministic, not random: health < `sickBelow` (40) → sick; health ≥
   `recoverAbove` (70) → better on its own. Medicine cures at once. Offline health never goes below
-  `healthFloor` (35), so a long absence can make a pet sick but never worse.
+  `healthFloor` (35), so a long absence can make a pet sick. Since 1.3.0 a pet that stays sick for three days
+  dies (ADR-43).
 - Refusals (too full for a meal, healthy pet refusing medicine, too tired to play) never consume
   the item.
 - Boredom only shrinks the *happiness* gain of repeating the same activity within 20 minutes;
@@ -609,7 +610,7 @@ before a pet grows, and for photos of younger days. If a sheet cannot be loaded 
   works unchanged; `data.family` holds the other full pet records. `switchPet` swaps a record; HomeScene then
   restarts behind a short fade in the room where that pet is.
 - **Others look after themselves.** Their needs drift towards a calm level (`family.json > rest`) and they never
-  get sick. Having many pets is not more chores. They do grow up, have birthdays and find their adult form.
+  get sick (so they never die, ADR-43). Having many pets is not more chores. They do grow up, have birthdays and find their adult form.
 - **Companions** (`Companion.js`) walk, rest, nap (longer at night), visit each other and romp. They never use
   furniture, so they are never in the way of the player's pet. `roam` moves them between rooms every 2-5
   minutes, at most 3 others per room; somebody is usually in the player's room, and one may follow through a door.
@@ -652,6 +653,24 @@ lamp. `RoomSystem.paintShade` paints it into one 480x270 canvas texture, only wh
 (about 4 ms). The arcade, fish tank and a playing TV shine by themselves; by day an unlit room still gets
 light from its windows. Outdoors the lantern matters only after dark. A room without lamps follows the
 time of day. Photos use the same shade. Switching a lamp does not wake a sleeping pet.
+
+### ADR-43: A pet can die of neglect
+Asked for by the player after 1.2.1. The rule is one number: a pet that stays sick for `sickness.death.afterHours`
+(72) dies (`CareSystem.illness`, pure and tested). Sick means health under 40, which takes days of neglect.
+Medicine cures it at once, and good care (needs above 50) makes the pet better by itself in about 20 hours, so
+"three days sick" means three days with neither. Time with the game closed counts: `simulateOffline` says when
+during the time away the pet fell ill (`sickAt`), and the illness counts from then. Left completely alone, a
+well-fed pet dies after about five days.
+- Warnings: after a day of illness the pet is "very ill", in the last day "critically ill". The line under the
+  needs counts down the time left, the name tag says "(very ill)", and a message says it again when it gets
+  worse and every 10 minutes in the last day, also on opening the game. Falling ill says what will happen.
+- When it dies: the pet lies down and fades, everything closes, and a message waits for OK. The pet gets a
+  gravestone in the garden (`home.graves`, along the fence where nothing stands; tap it for the name and how
+  many days it lived) and a memory. The oldest of the other pets is who the player is with now. With nobody
+  left (and no egg in the nest) the player chooses a new egg, free, and keeps the home, coins and everything.
+  If it died while the game was closed, the title screen says so before going on.
+- Only the pet the player is with can die: the others look after themselves (ADR-40).
+- `MIGRATIONS[8]` (save version 9) restarts the clock for a pet that is sick when the update arrives.
 
 ### ADR-8h: Save version 8
 `SAVE_VERSION` is 8. `MIGRATIONS[7]` adds an empty `family`, gives the egg a room, marks older memories as the
@@ -1282,6 +1301,26 @@ turns in a row leave no extra objects or listeners. Found and fixed:
 - Seed texts (sideways) and one drawer caption (smallest phones) were a little too long.
 - Lamps hardly changed the light in a room (ADR-42), and switching one woke a sleeping pet.
 - Tapping Decorate while the pet walked through a door did nothing; now it opens right after.
+
+### Fixes from playing on an iPhone (2026-12-14, version 1.2.1)
+- Upright, every tap landed a little above or below the finger. The engine places a tap from where the page
+  says the canvas is, and that answer could be off on the phone. Each touch now also reads where the browser
+  itself saw it land on the canvas (`offsetX/Y` of the pointer event, which comes before the touch event the
+  engine reads) and corrects the engine's canvas position first (`installTouchFix` in `config/scaling.js`).
+  Tested by making the page report a canvas position 25-40 px wrong: taps still landed exactly. The page can
+  no longer scroll or bounce either.
+- A dark line ran along the bottom of every wall: the room shading's contact shadow (22% black, 3 px) sat right
+  under the baseboard's dark bottom edge, and scaled up on a phone that read as a line. Both are softer now.
+
+- The dark line was still there, across furniture too (lighter above, darker below): the room's own shadows
+  (`shading_default.png`: ceiling, wall base, sides) were drawn over everything in the room. They are behind
+  the furniture now (`DEPTH.SHADING` 3, just above walls and floors).
+
+## Pets can die of neglect (2026-12-14, version 1.3.0)
+See ADR-43. 224 unit tests pass (new: `tests/death.test.js`; the family growing-up test now looks in every two
+days, because a pet left alone for eight days dies). Tested in the browser upright: warnings and countdown, a
+pet dying with another pet in the home (that pet takes over), the grave in the garden and tapping it, and the
+only pet dying while the game was closed (message on the title screen, free egg, coins and graves kept).
 
 ---
 

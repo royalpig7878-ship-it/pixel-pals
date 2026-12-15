@@ -159,9 +159,16 @@ test('everybody grows up, also while the player is with another pet or away', ()
   const grown = [];
   pip.condition.sick = { type: 'sniffles', since: T0 };
   gs.save(T0 + HOUR);
-  const later = make(storage);
-  later.events.on(EVENTS.PET_STAGE_CHANGED, (c) => grown.push([c.pet, c.to]));
-  later.load(T0 + 8 * DAY);
+  // the player looks in every two days and cares for the one they are with (left alone for days
+  // on end, it would fall ill and die: ADR-43)
+  let later;
+  for (const day of [2, 4, 6, 8]) {
+    later = make(storage);
+    later.events.on(EVENTS.PET_STAGE_CHANGED, (c) => grown.push([c.pet, c.to]));
+    later.load(T0 + day * DAY);
+    later.pet.needs = { ...later.pet.needs, hunger: 100, happiness: 100, energy: 100, hygiene: 100, health: 100 };
+    later.save(T0 + day * DAY);
+  }
   const old = later.petByUid(pip.uid);
   assert.equal(old.stage, 'adult');
   assert.ok(old.evolution.form);
