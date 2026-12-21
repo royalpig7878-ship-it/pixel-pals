@@ -197,6 +197,30 @@
       "url": "assets/rooms/floor_moon.png"
     },
     {
+      "key": "garden_sky_overcast_day",
+      "url": "assets/rooms/garden_sky_overcast_day.png"
+    },
+    {
+      "key": "garden_sky_overcast_sunset",
+      "url": "assets/rooms/garden_sky_overcast_sunset.png"
+    },
+    {
+      "key": "garden_sky_overcast_night",
+      "url": "assets/rooms/garden_sky_overcast_night.png"
+    },
+    {
+      "key": "snow_cover",
+      "url": "assets/rooms/snow_cover.png"
+    },
+    {
+      "key": "season_wreath",
+      "url": "assets/furniture/season_wreath.png"
+    },
+    {
+      "key": "season_pumpkins",
+      "url": "assets/furniture/season_pumpkins.png"
+    },
+    {
       "key": "garden_sky_day",
       "url": "assets/rooms/garden_sky_day.png"
     },
@@ -417,7 +441,10 @@
       "stink",
       "fly",
       "leaf",
-      "petal"
+      "petal",
+      "rain",
+      "snow",
+      "leaf_autumn"
     ],
     "panels": [
       "light",

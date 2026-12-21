@@ -159,12 +159,16 @@ export class GardenView {
   }
 
   // ------------------------------------------------------------------ time of day
-  setPhase(phase) {
-    this.day = phase === 'day' || phase === 'morning';
+  setPhase(phase, weather = null) {
+    const wet = !!weather?.fall; // butterflies and fireflies stay in when it rains or snows (ADR-48)
+    this.day = (phase === 'day' || phase === 'morning') && !wet;
     this.dark = phase === 'night' || phase === 'evening';
     for (const b of this.butterflies) b.img.setVisible(this.day);
-    for (const c of this.clouds) c.setAlpha(this.day ? 0.85 : phase === 'evening' ? 0.5 : 0.15);
-    this.fireflies.emitting = this.dark;
+    for (const c of this.clouds) {
+      c.setAlpha((phase === 'day' || phase === 'morning') ? 0.85 : phase === 'evening' ? 0.5 : 0.15);
+      if (weather?.overcast) c.setTint(0xaab3c2); else c.clearTint();
+    }
+    this.fireflies.emitting = this.dark && !wet;
   }
 
   /** A bird by day, a cricket by night. */

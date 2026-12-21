@@ -165,6 +165,10 @@ lists for a phase is built in that phase, or the user is asked first.
 - [x] 1.3.0: a pet that stays sick for three days without care dies: warnings, grave in the garden, new egg (ADR-43)
 - [x] 1.3.1: mud no longer covers a dirty pet's face (ADR-44); planted soil sits inside the garden bed
 - [x] 1.4.0: tapped furniture says what it does, need changes float up from the pet, and every look-only piece got a real use (ADR-45); the sink drip falls into the basin; the shower curtain closes while the pet showers
+- [x] 1.5.0 (expansion phase 1): pets feel alive: 8 new personality behaviours, a greeting per personality, cooldowns, a favourite spot (ADR-46)
+- [x] 1.6.0 (expansion phase 2): Bond, 5 levels from Stranger to Soulmate, each unlocking something; shown in the journal (ADR-47)
+- [x] 1.7.0 (expansion phase 3): daily routine, weather (rain, snow, overcast) and seasons, with the pet reacting to them (ADR-48)
+- [ ] Expansion phase 4: quests and story events (see EXPANSION_AUDIT.md)
 
 ## Placeholders to replace (P)
 - (P) All art in `public/assets/` is procedurally generated placeholder art (see DEVELOPMENT.md)

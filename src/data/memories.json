@@ -175,6 +175,29 @@
     "photo": {
       "icon": "camera",
       "photo": "wave"
+    },
+    "bond_": {
+      "icon": "affection",
+      "photo": "happy"
+    },
+    "first_dance_together": {
+      "icon": "happiness",
+      "photo": "dance"
+    },
+    "first_present": {
+      "icon": "gem",
+      "photo": "wave"
+    },
+    "first_rain": {
+      "icon": "bath",
+      "photo": "look"
+    },
+    "first_snow": {
+      "icon": "star"
+    },
+    "first_snow_play": {
+      "icon": "star",
+      "photo": "happy"
     }
   },
   "milestones": [
@@ -261,6 +284,13 @@
       "icon": "trophy",
       "types": [
         "achievement"
+      ]
+    },
+    {
+      "label": "Became friends",
+      "icon": "affection",
+      "types": [
+        "bond_3"
       ]
     }
   ],

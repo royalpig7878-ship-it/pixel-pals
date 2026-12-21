@@ -97,7 +97,7 @@ export class HomeMenus {
     this.begin('actions');
     this.viewRoom = roomId;
     const here = gameState.data.home.currentRoom;
-    const menu = activityMenu(gameState.rooms, Data.furniture, here, gameState.creature);
+    const menu = activityMenu(gameState.rooms, Data.furniture, here, gameState.creature, gameState.bondActivities);
     const list = roomId === here ? menu.here : menu.elsewhere.filter((a) => a.room === roomId);
     const footer = roomId === here ? 0 : 12;
     const { x, w, h, head } = place();

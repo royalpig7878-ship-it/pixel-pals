@@ -2,7 +2,7 @@
 // Frame order MUST match the "icon" indices in src/data/food.json and src/data/items.json.
 import { PixelCanvas, sheet, rng } from '../lib/canvas.mjs';
 import { INK, WHITE, CREAM, PEACH, ROSE, GOLD, MINT, LEAF, SKY, PERI, PLUM, WOOD, TERRA, RED } from './palette.mjs';
-import { ACCESSORY_ORDER, accessoryIcon } from './accessories.mjs';
+import { ACCESSORY_ORDER, LATER_ACCESSORIES, accessoryIcon } from './accessories.mjs';
 
 const BROWN = { hi: '#c98448', base: '#a8652f', shade: '#7e4520' };
 const MUD = { hi: '#9a7454', base: '#7a5638', shade: '#5a3c26' };
@@ -294,7 +294,7 @@ const ICONS = {
   golden_acorn(c) { c.ellipse(8, 10, 4, 4.6, GOLD.base); c.set(6, 9, WHITE); c.set(6, 10, GOLD.hi); c.ellipse(8, 6.5, 5, 2.6, GOLD.shade); c.hline(5, 10, 6, GOLD.deep); c.vline(8, 2, 4, GOLD.deep); c.set(13, 4, WHITE); c.set(2, 12, WHITE); },
 };
 // wearables get their icon from the same drawing the pet wears
-for (const id of ACCESSORY_ORDER) ICONS[id] = null;
+for (const id of ACCESSORY_ORDER) if (!LATER_ACCESSORIES.includes(id)) ICONS[id] = null;
 
 // ---------------------------------------------------------------- special items
 Object.assign(ICONS, {
@@ -314,6 +314,9 @@ Object.assign(ICONS, {
     c.set(5, 4, WHITE); c.set(6, 3, WHITE); c.set(11, 5, GOLD.hi); c.poly([[3, 15], [5, 12], [11, 12], [13, 15]], WOOD.mid); c.hline(5, 11, 12, WOOD.light);
   },
 });
+
+// later wearables (bond gifts) at the very end
+for (const id of LATER_ACCESSORIES) ICONS[id] = null;
 
 /** A little paper packet with a picture of what grows out of it. */
 function seedPacket(c, picture, col = LEAF.shade) {

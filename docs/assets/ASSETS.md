@@ -42,7 +42,7 @@ Types: meadow, forest, ember, cosmic
 0: heart, 1: sleep, 2: exclaim, 3: question, 4: note, 5: dots, 6: sparkle, 7: sad, 8: thought, 9: sick, 10: yuck
 
 ## ui/food.png - 16x16 frames (food.json / items.json "icon")
-0: kibble, 1: meat_patty, 2: fish_bites, 3: mushroom_stew, 4: roast_veggies, 5: carrot, 6: clover_salad, 7: spicy_pepper, 8: apple, 9: banana, 10: crunchy_biscuit, 11: warm_milk, 12: mud_pie, 13: berry_tart, 14: jelly_cube, 15: star_candy, 16: sweet_syrup, 17: moon_cheese, 18: golden_honey, 19: rainbow_fruit, 20: medicine, 21: vitamins, 22: squeaky_mouse, 23: bubble_wand, 24: strawberry, 25: tomato, 26: pumpkin, 27: moon_berry, 28: fruit_salad, 29: veggie_soup, 30: berry_pancakes, 31: fish_curry, 32: pumpkin_pie, 33: garden_pizza, 34: honey_toast, 35: rainbow_cake, 36: carrot_seeds, 37: strawberry_seeds, 38: tomato_seeds, 39: pumpkin_seeds, 40: moonflower_seeds, 41: smooth_pebble, 42: blue_feather, 43: acorn, 44: snail_shell, 45: old_button, 46: glass_marble, 47: lucky_clover, 48: ladybug_charm, 49: sea_glass, 50: ancient_coin, 51: amber_bug, 52: tiny_key, 53: dino_tooth, 54: fossil_shell, 55: star_shard, 56: golden_acorn, 57: party_hat, 58: straw_hat, 59: beanie, 60: wizard_hat, 61: crown, 62: hair_ribbon, 63: flower_crown, 64: round_glasses, 65: sunglasses, 66: star_shades, 67: cozy_scarf, 68: bell_collar, 69: bow_tie, 70: flower_lei, 71: treasure_map, 72: plant_food, 73: crystal_ball
+0: kibble, 1: meat_patty, 2: fish_bites, 3: mushroom_stew, 4: roast_veggies, 5: carrot, 6: clover_salad, 7: spicy_pepper, 8: apple, 9: banana, 10: crunchy_biscuit, 11: warm_milk, 12: mud_pie, 13: berry_tart, 14: jelly_cube, 15: star_candy, 16: sweet_syrup, 17: moon_cheese, 18: golden_honey, 19: rainbow_fruit, 20: medicine, 21: vitamins, 22: squeaky_mouse, 23: bubble_wand, 24: strawberry, 25: tomato, 26: pumpkin, 27: moon_berry, 28: fruit_salad, 29: veggie_soup, 30: berry_pancakes, 31: fish_curry, 32: pumpkin_pie, 33: garden_pizza, 34: honey_toast, 35: rainbow_cake, 36: carrot_seeds, 37: strawberry_seeds, 38: tomato_seeds, 39: pumpkin_seeds, 40: moonflower_seeds, 41: smooth_pebble, 42: blue_feather, 43: acorn, 44: snail_shell, 45: old_button, 46: glass_marble, 47: lucky_clover, 48: ladybug_charm, 49: sea_glass, 50: ancient_coin, 51: amber_bug, 52: tiny_key, 53: dino_tooth, 54: fossil_shell, 55: star_shard, 56: golden_acorn, 57: party_hat, 58: straw_hat, 59: beanie, 60: wizard_hat, 61: crown, 62: hair_ribbon, 63: flower_crown, 64: round_glasses, 65: sunglasses, 66: star_shades, 67: cozy_scarf, 68: bell_collar, 69: bow_tie, 70: flower_lei, 71: treasure_map, 72: plant_food, 73: crystal_ball, 74: friend_charm
 
 ## pets/<creature>_<stage>[_<form>].png (Phase 5)
 child (32x32), teen (40x40), adult_<form> and elder_<form> (40x40) for forms
@@ -52,7 +52,7 @@ sunny, swift, cozy, wild, mystic. Same row layout as the baby sheet.
 Home screen icons (keep the edges free, phones crop them round)
 
 ## ui/fx.png - 8x8 frames
-0: heart, 1: sparkle, 2: star, 3: dust, 4: zed, 5: note, 6: shell, 7: bubble, 8: drop, 9: steam, 10: crumb, 11: stink, 12: fly, 13: leaf, 14: petal
+0: heart, 1: sparkle, 2: star, 3: dust, 4: zed, 5: note, 6: shell, 7: bubble, 8: drop, 9: steam, 10: crumb, 11: stink, 12: fly, 13: leaf, 14: petal, 15: rain, 16: snow, 17: leaf_autumn
 
 ## ui/panels.png - 16x16 nine-slice frames (4px corners)
 0: light panel, 1: dark HUD panel, 2: inset trough
@@ -97,7 +97,8 @@ Thumbnails made from the furniture and surface art (do not draw these by hand; r
 - window_porthole.png - 48x48: 0 day, 1 sunset, 2 night
 
 ## Garden and later bathroom / playroom pieces
-- rooms/garden_sky_day|sunset|night.png - 480x158 backdrop behind the garden fence
+- rooms/garden_sky_day|sunset|night.png - 480x158 backdrop behind the garden fence; garden_sky_overcast_*.png the same under grey weather
+- rooms/snow_cover.png - 48x48 tile of lying snow (see-through gaps); furniture/season_wreath.png 24x24, season_pumpkins.png 36x22 (seasonal decorations)
 - rooms/fence_*.png - 46 high fence tiles (see-through where the sky shows), rooms/floor_lawn|meadow|paving.png tiles
 - gate_garden.png - 46x66: 0 closed, 1 open
 - garden_pond.png - 98x34: 0-2 ripples (animation); garden_lantern.png - 22x54: 0 on, 1 off
@@ -108,7 +109,7 @@ Thumbnails made from the furniture and surface art (do not draw these by hand; r
 - garden/grave.png - 18x22: a gravestone for a pet that died, anchored bottom-centre
 
 ## pets/accessories.png - 32x32 frames, anchor at (16, 16)
-Columns: 0: party_hat, 1: straw_hat, 2: beanie, 3: wizard_hat, 4: crown, 5: hair_ribbon, 6: flower_crown, 7: round_glasses, 8: sunglasses, 9: star_shades, 10: cozy_scarf, 11: bell_collar, 12: bow_tie, 13: flower_lei
+Columns: 0: party_hat, 1: straw_hat, 2: beanie, 3: wizard_hat, 4: crown, 5: hair_ribbon, 6: flower_crown, 7: round_glasses, 8: sunglasses, 9: star_shades, 10: cozy_scarf, 11: bell_collar, 12: bow_tie, 13: flower_lei, 14: friend_charm
 Rows: 0 small pets, 1 large pets, 2-3 the same for one-eyed pets. The anchor is placed on the points in
 src/data/pet-anchors.json, which is regenerated with the creature sheets.
 

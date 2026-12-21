@@ -5,7 +5,7 @@ six-room house in your browser or on your phone's home screen. It wanders, naps,
 mischief on its own. Your job is to look after it, play with it and make its home your own. It keeps
 living while you're away, so check in every day.
 
-Version 1.4.0. Works with touch, mouse or keyboard, and saves automatically on your device.
+Version 1.7.0. Works with touch, mouse or keyboard, and saves automatically on your device.
 
 ---
 
@@ -32,7 +32,20 @@ Version 1.4.0. Works with touch, mouse or keyboard, and saves automatically on y
 
 Each pet also has a hidden **personality**: Playful, Lazy, Curious, Affectionate, Mischievous,
 Independent, Shy or Energetic. You work it out by watching what it does. The journal fills in the clues
-as you spot them.
+as you spot them. Some things to watch for:
+
+| Personality | Look out for |
+| --- | --- |
+| Playful | Plays with toys a lot, and **brings you a toy**: tap it (or the pet) to play together |
+| Lazy | Naps and flops anywhere, and goes back to its **favourite spot** |
+| Curious | Snoops in cupboards and **sniffs everything you moved** after decorating |
+| Affectionate | Asks for cuddles and **comes over to watch** when you tidy up |
+| Mischievous | Knocks things over and **rolls toys away**, then looks innocent |
+| Independent | Gazes out of windows, explores, **plays by itself** |
+| Shy | Hides behind furniture and **peeks out** with a tiny wave |
+| Energetic | Zoomies, and **runs laps** of the room; brings toys too |
+
+Each one also says hello its own way when you come back.
 
 ---
 
@@ -69,7 +82,45 @@ The bars at the bottom of the screen show how your pet is doing.
 ### While you're away
 
 Needs drop more slowly while the game is closed, and your pet doesn't starve overnight. Come back every
-day: a **daily streak** earns extra coins and builds your bond.
+day: a **daily streak** earns extra coins and makes affection grow faster.
+
+---
+
+## Your bond
+
+Besides its needs, each pet has a **bond** with you that grows over days and never goes down. You can see
+it on the journal's profile page, with what the next level brings.
+
+| Bond | What it unlocks |
+| --- | --- |
+| Stranger | Getting to know each other |
+| Acquaintance | It runs over to greet you when you come back |
+| Friend | **Dance together** appears in the Play menu |
+| Best Friend | Once a day it brings you a little present |
+| Soulmate | The **Friendship Charm** to wear: you can't buy it anywhere |
+
+It grows when you play together, feed it, teach tricks, take photos, spend time with it, celebrate
+birthdays, and especially when you **help right after it asks** (a thought bubble, asking for a cuddle,
+bringing you a toy). Each kind of thing only counts a few times a day, so a little of everything each day
+is the way to grow closer. Every pet in the family has its own bond.
+
+## Weather, seasons and the daily routine
+
+The weather changes every few hours and follows the real season: sunny summers, rainy autumns, and snow
+in winter. You'll see it in the garden and through the windows, and hear it too.
+
+- **Rain:** your pet likes to sit at a window and watch. Out in the garden it shakes itself off (muddy
+  paws!) and heads back inside, unless you just took it out.
+- **Snow:** the garden turns white, and many pets love pouncing in it.
+- **Sunny days:** your pet is more likely to wander out into the garden.
+- **Seasons:** petals in spring, falling leaves in autumn, pumpkins in October and a wreath on the doors
+  in December.
+
+Your pet also has a loose **daily routine**: a stretch and breakfast in the morning, playing and exploring
+before lunch, a lazy or outdoor afternoon, waiting for dinner in the evening, and a yawn and bed at night.
+Its needs, its personality and you always come first: anything you ask stops the routine straight away.
+Lazy pets sleep in; energetic ones stay up late. You can turn the routine off under **Settings > Daily
+routine**.
 
 ---
 
@@ -221,7 +272,7 @@ Press **Decorate** to make the house yours:
 
 ### Photos and the journal
 Press **Journal** to see:
-- **Profile:** name, age, personality and stage.
+- **Profile:** name, age, personality, stage and bond.
 - **Family:** all your pets.
 - **Memories:** firsts like the first meal, the first bath and birthdays.
 - **Album:** photos you take.

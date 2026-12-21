@@ -87,4 +87,24 @@ export const AMBIENCE = {
     mixInto(out, wind(8, 250, 0.3, 9));
     return finishLoop(out, 0.45);
   },
+  // weather (ADR-48): steady rain with drops pattering close by
+  rain: () => rainLoop(1300, 1.4, 0.2, 41),
+  // the same rain heard through a window: muffled
+  rain_soft: () => rainLoop(650, 1.2, 0.05, 43),
+  // snow: a hush, a soft cold wind
+  snow: () => {
+    const out = wind(12, 220, 1.2, 47);
+    return finishLoop(out, 0.45);
+  },
 };
+
+function rainLoop(cutoff, vol, drops, seed) {
+  const seconds = 8;
+  const out = wind(seconds, cutoff, vol, seed);
+  const r = rng(seed + 1);
+  for (let i = 0; i < seconds * 14; i++) {
+    const at = r() * (seconds - 0.05), f = 1400 + r() * 2600;
+    tone(out, { at, dur: 0.018, freq: f, freqEnd: f * 0.6, type: 'sine', vol: drops * (0.4 + r() * 0.6), attack: 0.002, release: 0.015, wrap: true });
+  }
+  return finishLoop(out, 0.6); // (a filter here would click where the loop joins)
+}

@@ -215,6 +215,16 @@ export class Journal {
     y += tall ? who.textHeight + 6 : rec.hinted && !rec.revealed ? 22 : 12;
     const rel = pet.relationship ?? { streak: 0, best: 0 };
     line('Together', `${rel.streak} day${rel.streak === 1 ? '' : 's'} in a row (best ${rel.best})`);
+    // bond (ADR-47): the long-term relationship, and what the next level brings
+    const bond = gameState.bond;
+    if (bond) {
+      this.text(cx, y, 'Bond');
+      this.text(vx, y, bond.name);
+      this.bar(vx + 112, y + 1, 60, bond.progress, COLORS.rose);
+      y += row;
+      const nextText = this.text(cx, y, bond.next ? `Next: ${bond.next.name}. ${bond.next.unlock}` : `${bond.unlock}.`, { color: COLORS.mutedInk, shadow: false, maxWidth: X + W - cx - 10 });
+      y += Math.max(row, nextText.textHeight + (tall ? 6 : 2));
+    }
 
     // evolution progress
     y += 6;

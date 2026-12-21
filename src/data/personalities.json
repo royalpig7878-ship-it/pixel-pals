@@ -19,7 +19,14 @@
       "flop": 0.3,
       "explore": 0.8,
       "startle": 0.4,
-      "cuddle": 0.8
+      "cuddle": 0.8,
+      "bringToy": 2.5,
+      "soloPlay": 0.8,
+      "sprint": 0.8,
+      "hideToy": 0.3,
+      "favoriteSpot": 0.3,
+      "peekOut": 0,
+      "inspectNew": 1
     },
     "walkSpeedMultiplier": 1.1,
     "idleDuration": [
@@ -28,7 +35,9 @@
     ],
     "petReaction": "happy",
     "signatures": [
-      "play"
+      "play",
+      "bringToy",
+      "chase"
     ],
     "likes": {
       "play_ball": 1.4,
@@ -49,7 +58,12 @@
       "dance": 1.5,
       "wave": 1,
       "groom": 0.5
-    }
+    },
+    "greeting": {
+      "style": "bounce",
+      "text": "{name} bounces over, ready to play!"
+    },
+    "comesOver": 0.4
   },
   "lazy": {
     "name": "Lazy",
@@ -71,7 +85,14 @@
       "flop": 3,
       "explore": 0.3,
       "startle": 0.3,
-      "cuddle": 0.6
+      "cuddle": 0.6,
+      "bringToy": 0.2,
+      "soloPlay": 0.3,
+      "sprint": 0.05,
+      "hideToy": 0.1,
+      "favoriteSpot": 3,
+      "peekOut": 0,
+      "inspectNew": 0.5
     },
     "walkSpeedMultiplier": 0.75,
     "idleDuration": [
@@ -81,7 +102,8 @@
     "petReaction": "content",
     "signatures": [
       "nap",
-      "flop"
+      "flop",
+      "favoriteSpot"
     ],
     "likes": {
       "nap": 1.5,
@@ -101,7 +123,12 @@
       "sit": 4,
       "stretch": 2.5,
       "groom": 1.5
-    }
+    },
+    "greeting": {
+      "style": "yawn",
+      "text": "{name} gives you a big sleepy yawn hello."
+    },
+    "comesOver": 0.1
   },
   "curious": {
     "name": "Curious",
@@ -123,7 +150,14 @@
       "flop": 0.3,
       "explore": 2,
       "startle": 0.6,
-      "cuddle": 0.5
+      "cuddle": 0.5,
+      "bringToy": 0.5,
+      "soloPlay": 0.8,
+      "sprint": 0.3,
+      "hideToy": 0.4,
+      "favoriteSpot": 0.4,
+      "peekOut": 0,
+      "inspectNew": 5
     },
     "walkSpeedMultiplier": 1.0,
     "idleDuration": [
@@ -133,7 +167,8 @@
     "petReaction": "happy",
     "signatures": [
       "investigate",
-      "snoop"
+      "snoop",
+      "inspectNew"
     ],
     "likes": {
       "investigate": 1.5,
@@ -152,7 +187,12 @@
       "sit": 2,
       "groom": 0.5,
       "stretch": 0.5
-    }
+    },
+    "greeting": {
+      "style": "sniff",
+      "text": "{name} trots over to sniff hello."
+    },
+    "comesOver": 0.5
   },
   "affectionate": {
     "name": "Affectionate",
@@ -174,7 +214,14 @@
       "flop": 0.5,
       "explore": 0.4,
       "startle": 0.3,
-      "cuddle": 4
+      "cuddle": 4,
+      "bringToy": 1.2,
+      "soloPlay": 0.2,
+      "sprint": 0.3,
+      "hideToy": 0.1,
+      "favoriteSpot": 0.6,
+      "peekOut": 0,
+      "inspectNew": 0.8
     },
     "walkSpeedMultiplier": 1.0,
     "idleDuration": [
@@ -184,7 +231,8 @@
     "petReaction": "love",
     "signatures": [
       "seekAttention",
-      "cuddle"
+      "cuddle",
+      "comeOver"
     ],
     "likes": {
       "seek_attention": 1.6,
@@ -201,7 +249,12 @@
       "wave": 2.5,
       "groom": 1,
       "dance": 0.5
-    }
+    },
+    "greeting": {
+      "style": "run",
+      "text": "{name} rushes over, so happy to see you!"
+    },
+    "comesOver": 0.9
   },
   "mischievous": {
     "name": "Mischievous",
@@ -223,7 +276,14 @@
       "flop": 0.3,
       "explore": 0.8,
       "startle": 0.4,
-      "cuddle": 0.5
+      "cuddle": 0.5,
+      "bringToy": 0.8,
+      "soloPlay": 0.8,
+      "sprint": 0.8,
+      "hideToy": 3,
+      "favoriteSpot": 0.3,
+      "peekOut": 0,
+      "inspectNew": 1.5
     },
     "walkSpeedMultiplier": 1.15,
     "idleDuration": [
@@ -233,7 +293,8 @@
     "petReaction": "happy",
     "signatures": [
       "mischief",
-      "knockOver"
+      "knockOver",
+      "hideToy"
     ],
     "likes": {
       "mischief": 1.6,
@@ -251,7 +312,12 @@
       "look": 1.5,
       "sit": 1,
       "dance": 0.7
-    }
+    },
+    "greeting": {
+      "style": "sly",
+      "text": "{name} waves... a little too innocently."
+    },
+    "comesOver": 0.3
   },
   "independent": {
     "name": "Independent",
@@ -273,7 +339,14 @@
       "flop": 0.6,
       "explore": 3,
       "startle": 0.3,
-      "cuddle": 0.1
+      "cuddle": 0.1,
+      "bringToy": 0.1,
+      "soloPlay": 3,
+      "sprint": 0.6,
+      "hideToy": 0.4,
+      "favoriteSpot": 1.5,
+      "peekOut": 0,
+      "inspectNew": 1.2
     },
     "walkSpeedMultiplier": 1.0,
     "idleDuration": [
@@ -283,7 +356,8 @@
     "petReaction": "content",
     "signatures": [
       "window",
-      "explore"
+      "explore",
+      "soloPlay"
     ],
     "likes": {
       "window_watch": 1.5,
@@ -300,7 +374,12 @@
       "groom": 3.5,
       "sit": 2.5,
       "stretch": 1.5
-    }
+    },
+    "greeting": {
+      "style": "glance",
+      "text": "{name} glances up. Oh, it's you. Hi."
+    },
+    "comesOver": 0.05
   },
   "shy": {
     "name": "Shy",
@@ -322,7 +401,14 @@
       "flop": 0.6,
       "explore": 0.2,
       "startle": 1.2,
-      "cuddle": 0.4
+      "cuddle": 0.4,
+      "bringToy": 0.2,
+      "soloPlay": 0.8,
+      "sprint": 0.1,
+      "hideToy": 0.1,
+      "favoriteSpot": 2,
+      "peekOut": 2.5,
+      "inspectNew": 0.6
     },
     "walkSpeedMultiplier": 0.85,
     "idleDuration": [
@@ -331,7 +417,9 @@
     ],
     "petReaction": "shy",
     "signatures": [
-      "hide"
+      "hide",
+      "peekOut",
+      "favoriteSpot"
     ],
     "likes": {
       "tv": 1.4,
@@ -346,7 +434,12 @@
       "sit": 2.5,
       "groom": 2,
       "look": 1.5
-    }
+    },
+    "greeting": {
+      "style": "peek",
+      "text": "{name} peeks out, then gives you a little wave."
+    },
+    "comesOver": 0.15
   },
   "energetic": {
     "name": "Energetic",
@@ -368,7 +461,14 @@
       "flop": 0.1,
       "explore": 1.5,
       "startle": 0.5,
-      "cuddle": 0.6
+      "cuddle": 0.6,
+      "bringToy": 2.5,
+      "soloPlay": 1,
+      "sprint": 3,
+      "hideToy": 0.6,
+      "favoriteSpot": 0.2,
+      "peekOut": 0,
+      "inspectNew": 1
     },
     "walkSpeedMultiplier": 1.4,
     "idleDuration": [
@@ -377,7 +477,9 @@
     ],
     "petReaction": "happy",
     "signatures": [
-      "zoomies"
+      "zoomies",
+      "sprint",
+      "bringToy"
     ],
     "likes": {
       "play_together": 1.5,
@@ -397,6 +499,11 @@
       "stretch": 1.5,
       "pounce": 2,
       "wave": 0.7
-    }
+    },
+    "greeting": {
+      "style": "zoom",
+      "text": "{name} zooms around the room. You're back!"
+    },
+    "comesOver": 0.5
   }
 }

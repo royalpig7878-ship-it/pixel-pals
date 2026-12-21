@@ -1,0 +1,69 @@
+{
+  "_doc": "Living-pet behaviour rules (ADR-46). cooldowns: seconds before a behaviour the pet chose itself can be chosen again. gates: what a behaviour needs (minEnergy, minHunger, minHappiness, awake pets only; sick pets never start one marked active). comeOver: how close and how long a pet watches the player.",
+  "cooldowns": {
+    "bringToy": 150,
+    "favoriteSpot": 200,
+    "hideToy": 240,
+    "soloPlay": 120,
+    "sprint": 150,
+    "peekOut": 120,
+    "inspectNew": 20,
+    "zoomies": 90,
+    "knockOver": 240,
+    "snoop": 90,
+    "hide": 90,
+    "flop": 120,
+    "explore": 150,
+    "cuddle": 90,
+    "seekAttention": 60,
+    "mischief": 90,
+    "watchWeather": 150,
+    "shakeOff": 45,
+    "snowPlay": 120
+  },
+  "gates": {
+    "bringToy": {
+      "minEnergy": 40,
+      "minHunger": 25,
+      "active": true
+    },
+    "soloPlay": {
+      "minEnergy": 30,
+      "minHunger": 20,
+      "active": true
+    },
+    "sprint": {
+      "minEnergy": 60,
+      "minHunger": 30,
+      "active": true
+    },
+    "hideToy": {
+      "minEnergy": 30,
+      "active": true
+    },
+    "zoomies": {
+      "minEnergy": 50,
+      "active": true
+    },
+    "favoriteSpot": {},
+    "peekOut": {},
+    "inspectNew": {},
+    "snowPlay": {
+      "minEnergy": 30,
+      "active": true
+    }
+  },
+  "toyOfferSeconds": 7,
+  "comeOver": {
+    "distance": 26,
+    "watchMs": [
+      1800,
+      2800
+    ]
+  },
+  "favoriteSpot": {
+    "minVisits": 2,
+    "travelChance": 0.4
+  },
+  "keepClear": 34
+}

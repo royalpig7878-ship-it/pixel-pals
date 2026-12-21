@@ -1,0 +1,101 @@
+{
+  "_doc": "Bond (ADR-47): a long-term relationship with each pet, separate from the Affection need. Points never go down. Each source gives `points` at most `perDay` times a day, and no more than `dailyMax` points come in one day, so doing one thing over and over doesn't help. `at` = total points for that level. `time`: one gain per `timeMinutes` of the game open with the pet awake. `requestSeconds`: how long after the pet asks for something (a need, a cuddle, a toy) answering counts. `memories`: memory types that count as a source (a photo, a birthday party).",
+  "dailyMax": 25,
+  "timeMinutes": 10,
+  "requestSeconds": 45,
+  "sources": {
+    "play": {
+      "points": 2,
+      "perDay": 4,
+      "label": "Playing together"
+    },
+    "feed": {
+      "points": 1,
+      "perDay": 4,
+      "label": "Meals"
+    },
+    "trick": {
+      "points": 3,
+      "perDay": 2,
+      "label": "Tricks"
+    },
+    "photo": {
+      "points": 2,
+      "perDay": 2,
+      "label": "Photos"
+    },
+    "time": {
+      "points": 2,
+      "perDay": 3,
+      "label": "Time together"
+    },
+    "request": {
+      "points": 3,
+      "perDay": 3,
+      "label": "Answering when it asks"
+    },
+    "birthday": {
+      "points": 15,
+      "perDay": 1,
+      "label": "Birthdays",
+      "uncapped": true
+    },
+    "hello": {
+      "points": 1,
+      "perDay": 2,
+      "label": "Saying hello"
+    }
+  },
+  "memories": {
+    "photo": "photo",
+    "birthday": "birthday"
+  },
+  "levels": [
+    {
+      "name": "Stranger",
+      "at": 0,
+      "unlock": "Getting to know each other"
+    },
+    {
+      "name": "Acquaintance",
+      "at": 30,
+      "unlock": "Runs over to greet you when you come back"
+    },
+    {
+      "name": "Friend",
+      "at": 100,
+      "unlock": "Dance together (in the Play menu)",
+      "activity": {
+        "id": "dance_together",
+        "label": "Dance together",
+        "behavior": "danceTogether"
+      }
+    },
+    {
+      "name": "Best Friend",
+      "at": 220,
+      "unlock": "Brings you a little present once a day"
+    },
+    {
+      "name": "Soulmate",
+      "at": 400,
+      "unlock": "A Friendship Charm to wear, only from your pet",
+      "gift": "friend_charm"
+    }
+  ],
+  "present": {
+    "pool": {
+      "strawberry": 3,
+      "banana": 2,
+      "crunchy_biscuit": 2,
+      "golden_honey": 1,
+      "carrot_seeds": 1,
+      "strawberry_seeds": 1,
+      "tomato_seeds": 1
+    }
+  },
+  "levelUp": {
+    "happiness": 10,
+    "affection": 10
+  }
+}

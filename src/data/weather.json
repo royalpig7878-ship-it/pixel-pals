@@ -1,0 +1,37 @@
+{
+  "_doc": "Weather and seasons (ADR-48). Simple states, no simulation: the season comes from the calendar month (`hemisphere` north or south), and the weather is picked from the season's `chances` once every `changeHours` hours (the same for everyone with the same save, worked out from the date, so nothing is saved). `kinds`: overcast = grey sky and windows; fall = rain | snow particles; cover = snow settles on the garden; mud = muddy paws per outing in the garden; ambience = room sound instead of the usual one (garden | indoors). `seasonal`: garden particles per season. `decorations`: seasonal pictures put up by themselves (doors = on every indoor door; garden = at a spot in the garden).",
+  "hemisphere": "north",
+  "changeHours": 4,
+  "seasons": {
+    "spring": [3, 4, 5],
+    "summer": [6, 7, 8],
+    "autumn": [9, 10, 11],
+    "winter": [12, 1, 2]
+  },
+  "chances": {
+    "spring": { "clear": 45, "cloudy": 25, "rain": 30 },
+    "summer": { "clear": 70, "cloudy": 15, "rain": 15 },
+    "autumn": { "clear": 35, "cloudy": 30, "rain": 35 },
+    "winter": { "clear": 30, "cloudy": 25, "rain": 10, "snow": 35 }
+  },
+  "kinds": {
+    "clear": { "label": "Sunny", "nightLabel": "Clear" },
+    "cloudy": { "label": "Cloudy", "overcast": true },
+    "rain": { "label": "Rainy", "overcast": true, "fall": "rain", "mud": 1, "ambience": { "garden": "rain", "indoors": "rain_soft" } },
+    "snow": { "label": "Snowy", "overcast": true, "fall": "snow", "cover": true, "ambience": { "garden": "snow" } }
+  },
+  "announce": {
+    "rain": "It's started to rain.",
+    "snow": "It's snowing!",
+    "clear": "The sun is out again.",
+    "cloudy": "Clouds are rolling in."
+  },
+  "seasonal": {
+    "spring": { "gardenFx": "petal" },
+    "autumn": { "gardenFx": "leaf_autumn" }
+  },
+  "decorations": [
+    { "texture": "season_wreath", "months": [12], "on": "doors", "offset": [0, 16] },
+    { "texture": "season_pumpkins", "months": [10], "on": "garden", "at": [66, 176] }
+  ]
+}

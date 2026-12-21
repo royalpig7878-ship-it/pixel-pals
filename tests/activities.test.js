@@ -22,6 +22,7 @@ import garden from '../src/data/garden.json' with { type: 'json' };
 import recipes from '../src/data/recipes.json' with { type: 'json' };
 import tricks from '../src/data/tricks.json' with { type: 'json' };
 import petAnchors from '../src/data/pet-anchors.json' with { type: 'json' };
+import bond from '../src/data/bond.json' with { type: 'json' };
 import { resolveCreatures } from '../src/data/resolve.js';
 import { ANIM_STATES } from '../src/systems/AnimationStateMachine.js';
 import { createGardenRecord, plant, water, harvest, plotView, growSpots, removeSpot, rollDig, STAGES } from '../src/systems/GardenSystem.js';
@@ -103,7 +104,10 @@ test('accessories: art, slot and a way to get each one', () => {
     assert.equal(ACCESSORY_ORDER[d.frame], id, `${id}: frame`);
     assert.ok(items.slots[d.slot], id);
     assert.ok(FOOD_ICON_ORDER[d.icon], id);
-    assert.ok(shop.stock[id] || garden.special.includes(id), `${id}: nowhere to be found`);
+    const bondGift = bond.levels.some((l) => l.gift === id);
+    assert.equal(!!d.bondGift, bondGift, `${id}: bondGift flag`);
+    assert.ok(shop.stock[id] || garden.special.includes(id) || bondGift, `${id}: nowhere to be found`);
+    if (bondGift) assert.ok(!shop.stock[id], `${id}: a bond gift can't be bought`);
   }
 });
 

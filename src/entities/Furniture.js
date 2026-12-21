@@ -96,7 +96,20 @@ export class Furniture {
     return { x: this.x, y: this.y - this.sprite.height };
   }
 
+  /**
+   * Fasten a picture to this piece (a wreath on a door): it shows only while the piece is closed,
+   * so it never hangs in mid-air in an open doorway. Returns the picture.
+   */
+  attach(img) {
+    (this.ornaments ??= new Set()).add(img);
+    img.once('destroy', () => this.ornaments?.delete(img));
+    img.setVisible(this.state !== 'open');
+    return img;
+  }
+
   setState(name) {
+    this.state = name;
+    for (const img of this.ornaments ?? []) img.setVisible(name !== 'open');
     const anim = this.def.animations?.[name];
     if (anim) {
       this.sprite.play(animKey(this.def.texture.key, name), true);

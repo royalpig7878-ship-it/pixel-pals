@@ -22,6 +22,10 @@ import garden from './garden.json';
 import recipes from './recipes.json';
 import tricks from './tricks.json';
 import family from './family.json';
+import behaviors from './behaviors.json';
+import bond from './bond.json';
+import weather from './weather.json';
+import routines from './routines.json';
 import petAnchors from './pet-anchors.json';
 import assets from './assets.json';
 import { resolveCreatures } from './resolve.js';
@@ -29,7 +33,7 @@ import { decorIconOrder } from './decor-icons.js';
 
 const creatures = resolveCreatures(rawCreatures, animationSets, evolution);
 
-export const Data = Object.freeze({ creatures, animationSets, personalities, needs, eggs, furniture, rooms, lighting, surfaces, assets, food, items, evolution, preferences, shop, progression, minigames, sounds, garden, recipes, tricks, petAnchors, memories, family });
+export const Data = Object.freeze({ creatures, animationSets, personalities, needs, eggs, furniture, rooms, lighting, surfaces, assets, food, items, evolution, preferences, shop, progression, minigames, sounds, garden, recipes, tricks, petAnchors, memories, family, behaviors, bond, weather, routines });
 
 const decorIcons = new Map(decorIconOrder(furniture, surfaces).map((id, i) => [id, i]));
 /** Frame of a furniture piece or surface in the 'decor_icons' thumbnail sheet. */

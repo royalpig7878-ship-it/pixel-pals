@@ -830,7 +830,7 @@ export class UIScene extends Phaser.Scene {
           `ai ${home.behavior?.current ?? '-'}  anim ${home.pet?.anim.history.slice(-3).join(' ') ?? '-'}`,
           `${gameState.pet.creatureId}  ${gameState.pet.personality.primary}`,
           `H${n.hunger.toFixed(0)} J${n.happiness.toFixed(0)} E${n.energy.toFixed(0)} C${n.hygiene.toFixed(0)} L${n.health.toFixed(0)} A${n.affection.toFixed(0)}`,
-          'T time  L lower  R refill  F speed  G grow',
+          'T time  Y weather  L lower  R refill  F speed  G grow',
         ].join('\n'));
       },
     });

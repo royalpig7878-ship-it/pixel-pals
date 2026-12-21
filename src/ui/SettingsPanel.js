@@ -13,8 +13,8 @@ const STEPS = 10; // volume goes in tenths
 const VOLUMES = [['sfxVolume', 'Sounds', 'click'], ['musicVolume', 'Music', null], ['ambienceVolume', 'Room sounds', null]];
 
 /**
- * Settings, opened from the title screen and the pause menu: three volumes, battery saver and
- * fullscreen. Changes apply (and are saved) at once; everything lives in GameState.settings.
+ * Settings, opened from the title screen and the pause menu: three volumes, battery saver, the
+ * pet's daily routine and fullscreen. Changes apply (and are saved) at once; everything lives in GameState.settings.
  * onStartOver (title screen only) adds a button next to Back that begins a whole new game.
  * Keys: up/down to choose, left/right to change, Esc or Back to leave.
  */
@@ -27,7 +27,7 @@ export class SettingsPanel {
     const { tall } = view;
     const ROW = tall ? 34 : 24;
     const btnH = (this.btnH = tall ? 28 : 20);
-    const H = 24 + VOLUMES.length * ROW + (full === 'app' ? 1 : 2) * ROW + (tall ? 36 : 30) + (TOUCH ? 14 : 0);
+    const H = 24 + VOLUMES.length * ROW + (full === 'app' ? 2 : 3) * ROW + (tall ? 36 : 30) + (TOUCH ? 14 : 0);
     const x = Math.round((view.w - W) / 2), y0 = Math.round((view.h - H) / 2);
     this.layer = scene.add.container(0, 0).setDepth(110);
     const dim = scene.add.rectangle(0, 0, view.w, view.h, COLORS.night, 0.6).setOrigin(0).setInteractive();
@@ -43,6 +43,9 @@ export class SettingsPanel {
       y += ROW;
     }
     this.toggleRow(x, y, 'Battery saver', () => gameState.settings.batterySaver, () => gameState.setSetting('batterySaver', !gameState.settings.batterySaver));
+    y += ROW;
+    // the pet's daily routine (ADR-48): breakfast, an afternoon out, dinner, bedtime
+    this.toggleRow(x, y, 'Daily routine', () => gameState.settings.routines !== false, () => gameState.setSetting('routines', gameState.settings.routines === false));
     y += ROW;
     if (full === 'ready') {
       this.toggleRow(x, y, 'Fullscreen', () => scene.scale.isFullscreen, () => {

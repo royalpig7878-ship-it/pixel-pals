@@ -4,6 +4,7 @@ import { DEBUG } from '../config/debug.js';
 import { Data, frameIndex } from '../data/index.js';
 import { gameState } from '../core/GameState.js';
 import { RoomSystem } from '../systems/RoomSystem.js';
+import { WeatherView } from '../entities/WeatherView.js';
 import { BehaviorSystem } from '../systems/BehaviorSystem.js';
 import { dayPhaseFor, DAY_PHASES, formatDuration } from '../systems/TimeSystem.js';
 import { Pet } from '../entities/Pet.js';
@@ -75,6 +76,7 @@ export class HomeScene extends Phaser.Scene {
 
     this.setupInput();
     this.createTapMarker();
+    this.weatherView = new WeatherView(this);
     this.applyTimeOfDay();
     this.time.addEvent({ delay: 30_000, loop: true, callback: () => this.applyTimeOfDay() });
 
@@ -162,6 +164,7 @@ export class HomeScene extends Phaser.Scene {
     ev.on(EVENTS.ROOM_CHANGED, () => this.refreshTrophies(), this);
     this.refreshTrophies();
     ev.on(EVENTS.MEMORY_ADDED, (mem) => this.onMemory(mem), this);
+    ev.on(EVENTS.BOND_LEVEL, (e) => this.onBondLevel(e), this);
     ev.on(EVENTS.TAKE_PHOTO, () => this.takePhoto(), this);
     ev.on(EVENTS.OUTFIT_CHANGED, (outfit) => {
       this.pet.setOutfit(outfit);
@@ -398,6 +401,7 @@ export class HomeScene extends Phaser.Scene {
     if (this.transitioning) return void this.time.delayedCall(200, () => this.openDecor()); // (half-way through a door)
     this.decorOpening = true;
     this.setHover(null);
+    this.weatherView?.hide(); // (windows may move)
     await this.behavior.hold();
     this.decorOpening = false;
     if (!this.rooms || !this.pet) return; // left the game meanwhile
@@ -426,6 +430,8 @@ export class HomeScene extends Phaser.Scene {
     if (missing.length) {
       gameState.events.emit(EVENTS.TOAST, `The house has no ${missing.join(' and no ')}! ${gameState.pet.name} will miss ${missing.length > 1 ? 'them' : 'it'}.`, 4200);
     }
+    this.applyTimeOfDay(); // (the weather in the windows, wherever they are now)
+    this.behavior.noteMoved(decor.placed.map((p) => p.uid)); // (curious pets go and check them)
     const last = decor.placed.findLast?.((p) => p.isNew) ?? decor.placed[decor.placed.length - 1];
     if (last && !gameState.pet.sleeping) this.behavior.admireCommand(last.uid, last.isNew);
     this.saveNow();
@@ -522,15 +528,29 @@ export class HomeScene extends Phaser.Scene {
 
   applyTimeOfDay() {
     const lampOn = gameState.roomState(this.rooms.current.id).lampOn !== false;
-    this.rooms.applyLighting(this.phase, { lampOn });
+    const weather = gameState.weather;
+    this.noticeWeather(weather);
+    this.rooms.applyLighting(this.phase, { lampOn, weather });
+    if (!this.decor) this.weatherView?.apply(weather, this.phase, this.rooms);
     this.applySoundscape();
   }
 
-  /** Music and background sound for this room and time of day (rooms.json "soundscape"). */
+  /** The weather changed while the player is here: say so (weather.json "announce"). */
+  noticeWeather(weather) {
+    const kind = weather?.kind ?? null;
+    if (this.weatherKind !== undefined && kind !== this.weatherKind && kind) {
+      const text = gameState.content.weather.announce?.[kind];
+      if (text) gameState.events.emit(EVENTS.TOAST, text, 2600);
+    }
+    this.weatherKind = kind;
+  }
+
+  /** Music and background sound for this room and time of day (rooms.json "soundscape"), and the rain. */
   applySoundscape() {
     const s = soundscapeFor(this.rooms.current.def, this.phase, { music: 'home' });
+    const wet = gameState.weather?.ambience;
     music(s.music);
-    ambience(s.ambience);
+    ambience((wet && (this.rooms.garden ? wet.garden : wet.indoors)) ?? s.ambience);
   }
 
   /** The pet put a foot down: what does this spot sound like? */
@@ -612,6 +632,21 @@ export class HomeScene extends Phaser.Scene {
     c.refreshLook();
     if (!c.napping) c.hello(1500);
     this.time.delayedCall(700, () => c.running && this.photograph(form ? 'evolution' : 'grew', undefined, { who: c }));
+  }
+
+  // ------------------------------------------------------------------ bond (ADR-47)
+  /** A pet and the player grew closer: say what it unlocked, and the pet celebrates its own way. */
+  onBondLevel({ pet, level, name, unlock, gift }) {
+    const who = pet === gameState.pet?.uid ? gameState.pet : gameState.family.find((p) => p.uid === pet);
+    if (!who) return;
+    const giftName = gift ? Data.items.items[gift]?.name : null;
+    gameState.events.emit(EVENTS.TOAST, `Bond: ${who.name} is your ${name.toLowerCase()} now! ${unlock}.${giftName ? ` The ${giftName} is in your bag.` : ''}`, 5200);
+    sfx('achievement');
+    if (pet === gameState.pet?.uid && this.pet && !gameState.pet.sleeping && !this.blocked) {
+      this.behavior.greetCommand(gameState.personality?.greeting?.style, { celebrate: true });
+    } else {
+      this.companions.find((c) => c.uid === pet)?.view.burst('heart', 3);
+    }
   }
 
   // ------------------------------------------------------------------ photos (ADR-36)
@@ -881,24 +916,17 @@ export class HomeScene extends Phaser.Scene {
         : `Welcome home, ${name}! Tap the floor to walk, tap ${name} to pet.`, 5200);
       return;
     }
+    // each personality says hello its own way (ADR-46)
+    const greeting = gameState.personality?.greeting;
+    const hello = greeting?.text?.replace('{name}', name) ?? `${name} is happy to see you.`;
     const report = gameState.lastOfflineReport;
     if (report && report.awaySeconds > 120) {
       const away = formatDuration(report.awaySeconds * 1000);
-      const msg = report.sleeping ? `You were away ${away}. ${name} is fast asleep.` : `You were away ${away}. ${name} missed you!`;
-      toast(msg, 4500);
-      if (!report.sleeping) {
-        this.pet.play('wave');
-        this.pet.speak('happy');
-        this.pet.showEmote('heart', 1800);
-        this.pet.burst('heart', 2);
-      }
+      toast(report.sleeping ? `You were away ${away}. ${name} is fast asleep.` : `You were away ${away}. ${hello}`, 4500);
     } else {
-      toast(`Welcome back! ${name} is happy to see you.`, 3200);
-      if (!gameState.pet.sleeping) {
-        this.pet.play('wave');
-        this.pet.speak('happy');
-      }
+      toast(gameState.pet.sleeping ? `Welcome back! ${name} is fast asleep.` : `Welcome back! ${hello}`, 3200);
     }
+    if (!gameState.pet.sleeping) this.behavior.greetCommand(greeting?.style);
     const ripe = [...new Set(gameState.plots().filter((v) => v?.ripe).map((v) => v.def.name.toLowerCase()))];
     if (ripe.length) toast(`Ripe in the garden: ${ripe.join(', ')}!`, 3600);
     if (!flags.familyTip && !gameState.family.length && !gameState.egg && gameState.pet.stage !== 'baby') {
@@ -1077,6 +1105,7 @@ export class HomeScene extends Phaser.Scene {
     const { x, y } = img;
     sfx('brush');
     gameState.wipePrints(this.rooms.current.id, img.getData('index'));
+    this.behavior.noticePlayer(x, y);
     const shine = this.add.image(x, y - 2, 'fx', frameIndex('fx', 'sparkle')).setDepth(DEPTH.FX);
     this.tweens.add({ targets: shine, y: y - 12, alpha: 0, duration: 600, onComplete: () => shine.destroy() });
   }
@@ -1091,6 +1120,7 @@ export class HomeScene extends Phaser.Scene {
   /** The player stands a knocked-over plant back up. */
   tidyUp(f) {
     this.standUp(f);
+    this.behavior.noticePlayer(f.x, f.y);
     this.pet.showEmote(pick(['question', 'dots']), 1000);
     gameState.events.emit(EVENTS.TOAST, `You put the ${f.def.name.toLowerCase()} back. ${gameState.pet.name} looks innocent.`, 2600);
   }
@@ -1109,7 +1139,7 @@ export class HomeScene extends Phaser.Scene {
   }
 
   setupDebugKeys() {
-    const k = this.input.keyboard.addKeys('T,L,R,F,H,G');
+    const k = this.input.keyboard.addKeys('T,L,R,F,H,G,Y');
     // G: grow up to the next stage (moves the birth time back)
     k.G.on('down', () => {
       const pet = gameState.pet;
@@ -1130,6 +1160,14 @@ export class HomeScene extends Phaser.Scene {
       this.phaseOverride = i + 1 < DAY_PHASES.length ? DAY_PHASES[i + 1] : null;
       this.applyTimeOfDay();
       gameState.events.emit(EVENTS.DEBUG_TIME_PHASE, this.phase, !!this.phaseOverride);
+    });
+    // Y: cycle the weather (clear, cloudy, rain, snow, then the real one again)
+    k.Y.on('down', () => {
+      const kinds = Object.keys(gameState.content.weather.kinds);
+      const i = gameState.weatherOverride ? kinds.indexOf(gameState.weatherOverride) : -1;
+      gameState.weatherOverride = i + 1 < kinds.length ? kinds[i + 1] : null;
+      this.applyTimeOfDay();
+      gameState.events.emit(EVENTS.TOAST, `Debug: weather ${gameState.weatherOverride ?? 'real'} (${gameState.weather.kind})`, 1500);
     });
     k.L.on('down', () => gameState.pet && gameState.adjustNeeds({ hunger: -20, happiness: -20, energy: -20, hygiene: -20, affection: -10 }, 'debug'));
     k.R.on('down', () => gameState.pet && gameState.adjustNeeds({ hunger: 100, happiness: 100, energy: 100, hygiene: 100, health: 100, affection: 100 }, 'debug'));

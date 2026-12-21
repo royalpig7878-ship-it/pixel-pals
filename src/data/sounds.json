@@ -383,6 +383,18 @@
     "playroom": {
       "url": "assets/audio/ambience/playroom.flac",
       "volume": 0.22
+    },
+    "rain": {
+      "url": "assets/audio/ambience/rain.flac",
+      "volume": 0.45
+    },
+    "rain_soft": {
+      "url": "assets/audio/ambience/rain_soft.flac",
+      "volume": 0.35
+    },
+    "snow": {
+      "url": "assets/audio/ambience/snow.flac",
+      "volume": 0.35
     }
   },
   "emotes": {

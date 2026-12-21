@@ -73,14 +73,15 @@ export function canPerform(actionCfg, creature) {
  * Contextual activity menu: the current room's activities first, then the rest of the home
  * (each labelled with its room). Activities the creature cannot do are marked unavailable.
  */
-export function activityMenu(rooms, furnitureDefs, currentRoom, creature) {
+export function activityMenu(rooms, furnitureDefs, currentRoom, creature, extra = []) {
   const entry = (roomId, a) => {
     // (activities with a `behavior` are things the pet does without furniture, e.g. exploring the garden)
     const placement = rooms[roomId].furniture.find((p) => p.uid === a.furniture);
     const cfg = furnitureDefs[placement?.id]?.actions?.[a.action];
     return { ...a, room: roomId, roomName: rooms[roomId].name, here: roomId === currentRoom, available: canPerform(cfg, creature) };
   };
-  const here = (rooms[currentRoom]?.activities ?? []).map((a) => entry(currentRoom, a));
+  // `extra`: things the pet does wherever it is (bond unlocks such as dancing together, ADR-47)
+  const here = [...(rooms[currentRoom]?.activities ?? []), ...extra].map((a) => entry(currentRoom, a));
   const elsewhere = roomList(rooms)
     .filter((r) => r.id !== currentRoom && r.unlocked !== false)
     .flatMap((r) => (r.activities ?? []).map((a) => entry(r.id, a)));

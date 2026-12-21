@@ -154,7 +154,17 @@ export class Companion {
   /** Tapped: it looks up, is happy, and stays put for a while so the player can choose it. */
   hello(ms = 5000) {
     const isNew = gameState.sayHello(this.uid);
+    const shy = this.record.personality?.primary === 'shy';
     this.command(async (t) => {
+      if (shy && isNew) {
+        // a shy pet needs a moment: a startled step back, a peek, then a hello (ADR-46)
+        this.view.showEmote('exclaim', 700);
+        this.view.face(-this.view.facing);
+        await wait(this.scene, 700, t);
+        if (t.cancelled) return;
+        await this.view.playOnce('look', t);
+        this.view.face(-this.view.facing);
+      }
       this.view.play('idle');
       this.view.speak('happy');
       this.view.showEmote('heart', 1400);

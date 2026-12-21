@@ -26,6 +26,9 @@ import {
 } from '../systems/ProgressionSystem.js';
 import { cannotPlay, gameRewards, recordGame, playsToday } from '../systems/MiniGameSystem.js';
 import { dayKey } from '../systems/TimeSystem.js';
+import { createHabits, noteSpot } from '../systems/PetHabits.js';
+import { createBond, gainBond, tickTogether, bondInfo, bondActivities, presentDue } from '../systems/Bond.js';
+import { weatherFor, weatherOf } from '../systems/WeatherSystem.js';
 import {
   effectiveRooms, editableItems, placementProblem, clampPlacement, newUid, findSpot, defaultItems, missingEssentials, placedCount, findAction,
   roomMismatch, addNewContent,
@@ -67,6 +70,8 @@ export function createPetRecord({ creature, personalityId, secondaryId = null, n
     tricks: {}, // trickId -> { xp, learnedAt }
     training: null, // { day, lessons, shown }
     mud: 0, // muddy paw prints still to leave indoors
+    habits: createHabits(), // learned habits, e.g. a favourite resting spot (ADR-46)
+    bond: createBond(), // long-term relationship with the player (ADR-47)
   };
 }
 
@@ -85,7 +90,7 @@ function createBaseData({ now, roomId, inventory = {} }) {
   };
 }
 
-export const DEFAULT_SETTINGS = Object.freeze({ musicVolume: 0.6, sfxVolume: 0.8, ambienceVolume: 0.7, batterySaver: false, fullscreen: null });
+export const DEFAULT_SETTINGS = Object.freeze({ musicVolume: 0.6, sfxVolume: 0.8, ambienceVolume: 0.7, batterySaver: false, fullscreen: null, routines: true });
 
 /** Direct adoption (no egg). Used by tests and debug tools. */
 export function createNewGameData({ creature, personalityId, secondaryId, name, now, needsConfig, roomId, spawn, inventory }) {
@@ -182,6 +187,16 @@ export const MIGRATIONS = {
     const now = Date.now();
     const fresh = (pet) => (pet?.condition?.sick ? { ...pet, condition: { ...pet.condition, sick: { ...pet.condition.sick, since: now } } } : pet);
     return { ...data, pet: fresh(data.pet), family: (data.family ?? []).map(fresh), home: { ...data.home, graves: data.home?.graves ?? [] } };
+  },
+  // v9 -> v10 (expansion phase 1, ADR-46): every pet learns habits (a favourite resting spot...)
+  9: (data) => {
+    const withHabits = (pet) => (pet ? { ...pet, habits: pet.habits ?? createHabits() } : pet);
+    return { ...data, pet: withHabits(data.pet), family: (data.family ?? []).map(withHabits) };
+  },
+  // v10 -> v11 (expansion phase 2, ADR-47): every pet starts a bond with the player, as a stranger
+  10: (data) => {
+    const withBond = (pet) => (pet ? { ...pet, bond: pet.bond ?? createBond() } : pet);
+    return { ...data, pet: withBond(data.pet), family: (data.family ?? []).map(withBond) };
   },
 };
 
@@ -297,6 +312,7 @@ export class GameStateStore {
     for (const [k, n] of Object.entries(cfg.needs)) pet.needs[k] = clampNeed((pet.needs[k] ?? 0) + n);
     pet.stats.timesPetted += 1;
     this.markInteraction(now);
+    this.addBond('hello', { pet, now });
     this.track('hellos', 1, now);
     return true;
   }
@@ -580,6 +596,9 @@ export class GameStateStore {
     });
     this.data.meta.lastTick = now;
     this.data.meta.playSeconds += elapsed;
+    if (this.content.bond && !this.pet.sleeping) {
+      for (let i = tickTogether(this.bondOf(), this.content.bond, Math.min(elapsed, 5)); i > 0; i--) this.addBond('time', { now });
+    }
     if (this.evo) recordCare(this.pet, this.pet.needs, elapsed * this.timeScale, this.evo);
     this.events.emit(EVENTS.NEEDS_CHANGED, this.pet.needs, before);
     this.#checkCondition(now);
@@ -678,7 +697,10 @@ export class GameStateStore {
       bump(stats, `pastime:${kind}`);
       if (byPlayer) {
         bump(stats, `player:${kind}`);
-        if (this.content.preferences?.kinds[kind]?.evolution === 'play') bump(stats, 'played');
+        if (this.content.preferences?.kinds[kind]?.evolution === 'play') {
+          bump(stats, 'played');
+          this.addBond('play', { now });
+        }
       }
       this.#progress(now);
     }
@@ -745,6 +767,78 @@ export class GameStateStore {
   get sickness() {
     const s = this.pet?.condition?.sick;
     return s ? { ...s, ...this.content.needs.sickness.types[s.type] } : null;
+  }
+
+  /** The pet's learned habits (ADR-46); older pets get them on first use. */
+  get habits() { return this.pet ? (this.pet.habits ??= createHabits()) : null; }
+  /** The pet rested on this piece: it may become its favourite spot. */
+  noteRestSpot(furnitureId) { return this.pet ? noteSpot(this.habits, furnitureId) : 0; }
+
+  // ------------------------------------------------------------------ weather (ADR-48)
+  /** The weather now: { kind, season, label, overcast, fall, cover... }, or null without weather data. */
+  weatherAt(now = Date.now()) {
+    const cfg = this.content.weather;
+    if (!cfg) return null;
+    const w = weatherFor(now, cfg, this.data?.meta.createdAt ?? '');
+    return this.weatherOverride ? weatherOf(this.weatherOverride, w.season, cfg) : w;
+  }
+  get weather() { return this.weatherAt(); }
+
+  // ------------------------------------------------------------------ bond (ADR-47)
+  /** A pet's bond record; older pets get one on first use. */
+  bondOf(pet = this.pet) { return pet ? (pet.bond ??= createBond()) : null; }
+  /** For the journal: level, name, progress to the next level and what it unlocks. */
+  get bond() { return this.content.bond && this.pet ? bondInfo(this.bondOf(), this.content.bond) : null; }
+  get bondLevel() { return this.pet?.bond?.level ?? 1; }
+  /** Play-menu activities the bond has unlocked (Friend: dance together). */
+  get bondActivities() { return this.content.bond && this.pet ? bondActivities(this.bondOf(), this.content.bond) : []; }
+  get presentDue() { return !!this.content.bond && presentDue(this.pet?.bond, this.content.bond); }
+
+  /** Something that brings the player and a pet closer (bond.json sources). */
+  addBond(source, { pet = this.pet, now = Date.now() } = {}) {
+    const cfg = this.content.bond;
+    if (!cfg || !pet) return null;
+    const res = gainBond(this.bondOf(pet), cfg, source, now);
+    if (res.levelUp) this.#bondLevelUp(pet, res.levelUp, now);
+    return res;
+  }
+
+  #bondLevelUp(pet, level, now) {
+    const cfg = this.content.bond;
+    const def = cfg.levels[level - 1];
+    if (pet === this.pet) this.adjustNeeds(cfg.levelUp, 'bond');
+    else for (const [k, n] of Object.entries(cfg.levelUp)) pet.needs[k] = clampNeed((pet.needs[k] ?? 0) + n);
+    if (def.gift && !this.itemCount(def.gift)) {
+      this.addItem(def.gift, 1);
+      this.events.emit(EVENTS.INVENTORY_CHANGED, def.gift, this.itemCount(def.gift));
+    }
+    const name = def.name.toLowerCase();
+    this.addMemory(`bond_${level}`, `You and ${pet.name} are ${level === 5 ? 'soulmates' : `${name}s`} now. Unlocked: ${def.unlock}.`, { pet: pet.uid, level }, now);
+    this.events.emit(EVENTS.BOND_LEVEL, { pet: pet.uid, level, name: def.name, unlock: def.unlock, gift: def.gift ?? null });
+  }
+
+  /** The pet asked for something (a need, a cuddle): answering soon counts for the bond. */
+  askedFor(need, now = Date.now()) {
+    if (this.content.bond) this.asking = { need, until: now + this.content.bond.requestSeconds * 1000 };
+  }
+
+  /** The player just helped with `need`: was that what the pet asked for? */
+  answered(need, now = Date.now()) {
+    const a = this.asking;
+    if (!a || a.need !== need || now > a.until) return null;
+    this.asking = null;
+    return this.addBond('request', { now });
+  }
+
+  /** Best Friend and up: today's present, added to the bag. Returns the item id or null. */
+  takePresent(now = Date.now(), random = Math.random) {
+    if (!this.content.bond || !presentDue(this.pet?.bond, this.content.bond, now)) return null;
+    const id = weightedItem(this.content.bond.present.pool, random);
+    if (!id) return null;
+    this.bondOf().presentDay = dayKey(now);
+    this.addItem(id, 1);
+    this.events.emit(EVENTS.INVENTORY_CHANGED, id, this.itemCount(id));
+    return id;
   }
 
   /** Something that can be used `perDay` times a day (the gumball machine). Uses one; false when none are left. */
@@ -844,6 +938,8 @@ export class GameStateStore {
     if (result.refused) return { ...result, food };
     if (!consumeItem(this.inventory, this.content, foodId)) return { ...result, refused: 'none', food };
     this.adjustNeeds(result.deltas, `eat:${foodId}`);
+    this.addBond('feed', { now });
+    this.answered('hunger', now);
     recordMeal(this.pet, food, result, this.content.food, now);
     result.growth = growFromFood(this.pet, food, this.content.food.growth, dayKey(now));
     this.pet.stats.interactions += 1;
@@ -869,6 +965,7 @@ export class GameStateStore {
     if (!consumeItem(this.inventory, this.content, itemId)) return { ...result, refused: 'none' };
     this.adjustNeeds(result.deltas, `item:${itemId}`);
     this.markInteraction(now);
+    this.answered('health', now);
     if (result.cured) {
       const was = cure(this.pet);
       const label = this.content.needs.sickness.types[was.type]?.label ?? 'bug';
@@ -891,6 +988,7 @@ export class GameStateStore {
     let d = scaleHappiness(deltas, boredom * joy.multiplier * fond);
     if (share !== 1) d = Object.fromEntries(Object.entries(d).map(([k, v]) => [k, Math.round(v * share * 10) / 10]));
     this.adjustNeeds(d, activityId);
+    if (byPlayer) for (const [need, v] of Object.entries(d)) if (v > 0) this.answered(need, now);
     this.pet.stats.interactions += 1;
     const noted = this.noteActivity(kind, { byPlayer, now });
     return { deltas: d, boredom, enjoyment: joy.multiplier, favorite: joy.favorite, discovered: noted.discovered };
@@ -1304,6 +1402,7 @@ export class GameStateStore {
     if (!res) return null;
     this.applyActivity('train', cfg.needs, { kind: this.kindOf('train', 'trick_stage'), now });
     this.track('lessons', 1, now);
+    this.addBond('trick', { now });
     if (res.learned) this.addMemory('trick', `${this.pet.name} learned a new trick: ${cfg.tricks[id].name}!`, { trick: id }, now);
     return res;
   }
@@ -1317,6 +1416,7 @@ export class GameStateStore {
     this.applyActivity('show', cfg.show.needs, { kind: this.kindOf('show', 'trick_stage'), now });
     const coins = reward ? this.earn(reward, 'show', now) : 0;
     this.track('shows', 1, now);
+    this.addBond('trick', { now });
     if (!this.hasMemory('first_show')) this.addMemory('first_show', `${this.pet.name} gave a show on the stage. Encore!`, {}, now);
     return { coins };
   }
@@ -1325,6 +1425,8 @@ export class GameStateStore {
     const mem = { id: uid('mem'), type, at: now, text, pet: this.pet?.uid, ...extra };
     this.data.memories.push(mem);
     this.events.emit(EVENTS.MEMORY_ADDED, mem);
+    const source = this.content.bond?.memories?.[type];
+    if (source) this.addBond(source, { pet: mem.pet === this.pet?.uid ? this.pet : this.family.find((p) => p.uid === mem.pet), now });
     // discoveries and special events (growing up, birthdays...) earn coins
     if (this.content.progression) {
       const reward = eventReward(this.content.progression, type);

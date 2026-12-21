@@ -1,0 +1,25 @@
+{
+  "_doc": "Daily routine (ADR-48): what the pet tends to do at each time of day. `weights` multiply its behaviour weights in that period (needs, personality and the player still come first). `moment`: something it does once in that period if it is awake, well, not busy with the player (`quietSeconds` since the last command) and in the mood (`chance` per choice, times the personality's `personality` factor). Hours are local time; a period may wrap past midnight. The whole routine can be turned off in Settings.",
+  "chance": 0.25,
+  "quietSeconds": 60,
+  "periods": [
+    { "id": "morning", "from": 6, "to": 9, "label": "Morning", "weights": { "nap": 0.6, "window": 1.3 }, "moment": "morningRoutine" },
+    { "id": "midmorning", "from": 9, "to": 12, "label": "Mid-morning", "weights": { "play": 1.4, "explore": 1.5, "investigate": 1.3, "bringToy": 1.3 } },
+    { "id": "afternoon", "from": 12, "to": 17, "label": "Afternoon", "weights": { "window": 1.3, "nap": 1.2, "favoriteSpot": 1.4 }, "moment": "afternoonOut" },
+    { "id": "evening", "from": 17, "to": 21, "label": "Evening", "weights": { "seekAttention": 1.6, "cuddle": 1.4, "sprint": 0.6 }, "moment": "dinnerTime" },
+    { "id": "night", "from": 21, "to": 6, "label": "Night", "weights": { "nap": 1.4, "sprint": 0.3, "explore": 0.5 }, "moment": "bedtime" }
+  ],
+  "personality": {
+    "lazy": { "morningRoutine": 0.5, "bedtime": 1.6, "afternoonOut": 0.6 },
+    "energetic": { "bedtime": 0.5, "afternoonOut": 1.5 },
+    "independent": { "dinnerTime": 0.6 },
+    "affectionate": { "dinnerTime": 1.4 },
+    "curious": { "afternoonOut": 1.4 },
+    "shy": { "afternoonOut": 0.7 }
+  },
+  "weather": {
+    "watchWeather": 3,
+    "rainIndoorsExplore": 0.4,
+    "sunnyGarden": 0.5
+  }
+}

@@ -257,6 +257,17 @@
       "usable": true,
       "use": "clue",
       "description": "Look inside for a clue about a personality."
+    },
+    "friend_charm": {
+      "name": "Friendship Charm",
+      "category": "accessory",
+      "icon": 74,
+      "slot": "neck",
+      "frame": 14,
+      "durable": true,
+      "maxOwned": 1,
+      "bondGift": true,
+      "description": "A little heart locket. Only a soulmate can give you one."
     }
   },
   "slots": {

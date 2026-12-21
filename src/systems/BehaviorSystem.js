@@ -9,6 +9,10 @@ import { HomeActivities, some } from './HomeActivities.js';
 import { ANIM_STATES } from './AnimationStateMachine.js';
 import { sfx } from './sfx.js';
 import { EVENTS } from '../config/constants.js';
+import { applyRules, favoriteSpot } from './PetHabits.js';
+import { LivingBehaviors } from './LivingBehaviors.js';
+import { RoutineBehaviors } from './RoutineBehaviors.js';
+import { routinePeriod, routineWeights, momentDone, markMoment, momentChance } from './WeatherSystem.js';
 
 const REQUEST_TEXT = {
   hunger: (n) => `${n} is hungry! (Activities > Feed)`,
@@ -46,7 +50,19 @@ export class BehaviorSystem {
     this.cuddleUntil = 0; // the pet asked for a cuddle until this scene time
     this.manualActive = false;
     this.lastManualInput = 0;
+    // living-pet behaviour (ADR-46)
+    this.used = {}; // behaviour -> scene time it last started (cooldowns)
+    this.toyOffer = null; // {toy, until}: the pet brought a toy and waits for the player
+    this.movedPieces = new Set(); // furniture uids the player moved or placed (curious pets check them)
   }
+
+  get rules() { return gameState.content.behaviors ?? {}; }
+  /** Toys in this room that are free to bat about. */
+  get looseToys() { return this.rooms.furniture.filter((f) => f.def.movable && f.hasAction('play') && !f.active && !f.knocked); }
+  /** Pieces in this room the player moved or put out that the pet hasn't checked yet. */
+  get movedHere() { return this.rooms.furniture.filter((f) => this.movedPieces.has(f.uid)); }
+  /** Beds, sofas, beanbags... in this room. */
+  get restSpots() { return this.rooms.furniture.filter((f) => !f.active && (f.hasAction('nap') || f.hasAction('rest'))); }
 
   get personality() { return gameState.personality; }
   get needs() { return gameState.pet.needs; }
@@ -175,9 +191,70 @@ export class BehaviorSystem {
     if (!this.rooms.furnitureWith('play').length) w.play = 0;
     if (!this.rooms.byCategory('window')) w.window = 0;
     if (!this.rooms.furnitureWith('nudge').length) w.mischief = 0;
-    if (this.last && w[this.last]) w[this.last] *= 0.35;
-    const name = weightedPick(w);
-    return name && typeof this[name] === 'function' ? name : 'idle';
+    // living-pet behaviours (ADR-46): only where they make sense, then cooldowns and gates
+    if (!this.looseToys.length) w.bringToy = w.soloPlay = w.hideToy = 0;
+    if (!this.movedHere.length) w.inspectNew = 0;
+    if (!this.rooms.furniture.some((f) => f.def.hideBehind && f.footprint)) w.peekOut = 0;
+    if (!this.restSpots.length && !favoriteSpot(gameState.habits)) w.favoriteSpot = 0;
+    if (phase === 'night') { w.sprint = (w.sprint ?? 0) * 0.1; w.bringToy = (w.bringToy ?? 0) * 0.3; }
+    // Best Friend and up: once a day it brings the player a little present (ADR-47)
+    w.bringPresent = gameState.presentDue && phase !== 'night' && !gameState.isSick ? 4 : 0;
+    const now = this.scene.time.now;
+    // the weather and the time of day (ADR-48)
+    this.weatherWeights(w);
+    const routine = this.routineMoment(w, n, now);
+    if (routine) return routine;
+    const ruled = applyRules(w, { cfg: this.rules, used: this.used, now, needs: n, sick: gameState.isSick });
+    if (this.last && ruled[this.last]) ruled[this.last] *= 0.35;
+    const name = weightedPick(ruled);
+    if (!name || typeof this[name] !== 'function') return 'idle';
+    this.used[name] = now;
+    return name;
+  }
+
+  // ------------------------------------------------------------------ routine & weather (ADR-48)
+  /** The routine period now (routines.json); `routineOverride` = a period id (debug). */
+  get routinePeriod() {
+    const cfg = gameState.content.routines;
+    if (!cfg) return null;
+    return cfg.periods.find((p) => p.id === this.routineOverride) ?? routinePeriod(new Date(), cfg);
+  }
+
+  /** Rain and snow: watch from a window indoors; outdoors shake it off or play in the snow. */
+  weatherWeights(w) {
+    const weather = gameState.weather;
+    const cfg = gameState.content.routines?.weather ?? {};
+    w.watchWeather = w.shakeOff = w.snowPlay = 0;
+    if (!weather?.fall) return;
+    if (!this.rooms.garden) {
+      if (this.rooms.furniture.some((f) => f.def.glass)) w.watchWeather = cfg.watchWeather ?? 3;
+    } else if (weather.fall === 'rain') {
+      w.shakeOff = 4;
+      w.chase = 0;
+      w.forage = (w.forage ?? 0) * 0.5;
+    } else {
+      w.snowPlay = gameState.isSick ? 0 : 0.6 + (w.play ?? 0) * 0.9;
+      w.chase = 0;
+    }
+  }
+
+  /**
+   * Routine: nudge the weights for this time of day, and maybe start its moment (once per period,
+   * only when the pet is well and the player hasn't just asked for something). Returns its name or null.
+   */
+  routineMoment(w, n, now) {
+    const cfg = gameState.content.routines;
+    const period = this.routinePeriod;
+    if (!cfg || !period || gameState.settings.routines === false) return null;
+    Object.assign(w, routineWeights(w, period));
+    if (!period.moment || gameState.isSick || now - this.lastPlayerAt < cfg.quietSeconds * 1000) return null;
+    if (Object.entries(n).some(([k, v]) => k !== 'hunger' && v < 20)) return null; // (a real need comes first)
+    const date = new Date();
+    const habits = gameState.habits;
+    if (momentDone(habits?.routine, date, period)) return null;
+    if (Math.random() >= momentChance(cfg, period, gameState.pet.personality.primary)) return null;
+    markMoment(habits, date, period);
+    return period.moment;
   }
 
   // ------------------------------------------------------------------ helpers
@@ -331,6 +408,7 @@ export class BehaviorSystem {
     this.pet.face(pick([-1, 1]));
     this.pet.showEmote('heart');
     this.pet.speak('asking');
+    gameState.askedFor('affection');
     if (!(await this.pet.playOnce('wave', t))) return;
     await this.strike('sit', randRange(2000, 3500), t);
   }
@@ -413,8 +491,8 @@ export class BehaviorSystem {
     await this.idleFor(t, 1500);
   }
 
-  /** Shy: tuck in behind a big piece of furniture and peek out. */
-  async hide(t) {
+  /** Shy: tuck in behind a big piece of furniture and peek out (peek: then creep out slowly and wave). */
+  async hide(t, { peek = false } = {}) {
     const options = this.rooms.furniture.filter((f) => f.def.hideBehind && f.footprint);
     if (!options.length) return this.idle(t);
     const f = pick(options);
@@ -443,6 +521,19 @@ export class BehaviorSystem {
         this.pet.play('idle');
       }
     }
+    if (peek && !t.cancelled) {
+      // creep out, slowly, with a look around first
+      this.pet.setSpeedBoost(0.45);
+      try {
+        if (!(await this.goTo(this.rooms.clampToWalkable(this.pet.x + side * 34, this.pet.y + 6), t))) return;
+      } finally {
+        this.pet.setSpeedBoost(1);
+      }
+      if (!(await this.pet.playOnce('look', t))) return;
+      this.pet.showEmote(this.needs.affection > 50 ? 'heart' : 'dots', 1100);
+      if (!(await this.pet.playOnce('wave', t))) return;
+      this.remember('first_peek_out', `${this.petName} crept out from hiding and gave a tiny wave.`);
+    }
     await this.idleFor(t, 700);
   }
 
@@ -464,7 +555,13 @@ export class BehaviorSystem {
   async explore(t) {
     const doors = this.rooms.doors;
     if (!doors.length) return this.wander(t);
-    const to = pick(doors).door.to;
+    // the weather (ADR-48): nobody goes out in the rain by choice; a sunny day draws it outside
+    const weather = gameState.weather;
+    const outdoors = (to) => !!this.rooms.rooms[to]?.outdoor;
+    const dry = doors.filter((d) => !outdoors(d.door.to));
+    const sunny = weather?.kind === 'clear' && this.getPhase() !== 'night' && doors.find((d) => outdoors(d.door.to));
+    const to = sunny && Math.random() < (gameState.content.routines?.weather?.sunnyGarden ?? 0) ? sunny.door.to
+      : pick(weather?.fall && dry.length ? dry : doors).door.to;
     if (!(await this.travelTo(to, t))) return;
     this.notePastime('explore');
     if (!(await this.pet.playOnce('look', t))) return;
@@ -501,6 +598,7 @@ export class BehaviorSystem {
     if (!(await this.goTo(p, t))) return;
     this.pet.face(pick([-1, 1]));
     this.cuddleUntil = this.scene.time.now + 6000;
+    gameState.askedFor('affection');
     this.pet.showThought('icons', gameState.content.needs.needs.affection.icon, 2600);
     this.pet.speak('asking');
     if (!(await this.hop(t))) return;
@@ -522,8 +620,8 @@ export class BehaviorSystem {
     await this.idleFor(t, 1200);
   }
 
-  /** Walk to the room that fixes the need and ask for it with a thought bubble. */
-  async request(t) {
+  /** Walk to the room that fixes the need and ask for it with a thought bubble. `text` replaces the usual toast. */
+  async request(t, { text = null } = {}) {
     const need = this.requestedNeed;
     this.requestedNeed = null;
     const cfg = gameState.content.needs.requests[need];
@@ -538,9 +636,10 @@ export class BehaviorSystem {
     this.pet.speak(need === 'health' ? 'sad' : 'asking');
     const needDef = gameState.content.needs.needs[need];
     this.pet.showThought('icons', needDef.icon, 3200);
+    gameState.askedFor(need);
     const missing = !at && ESSENTIALS[cfg.action] ? ` There's no ${ESSENTIALS[cfg.action]} in the house!` : '';
     const where = at ? this.rooms.rooms[at.room].name.toLowerCase() : null;
-    this.hooks.toast?.((REQUEST_TEXT[need]?.(this.petName, where) ?? `${this.petName} needs something.`) + missing);
+    this.hooks.toast?.((text ?? REQUEST_TEXT[need]?.(this.petName, where) ?? `${this.petName} needs something.`) + missing);
     if (!(await this.idleFor(t, 1800))) return;
     this.pet.play('sad');
     await wait(this.scene, 1800, t);
@@ -573,6 +672,10 @@ export class BehaviorSystem {
 
   /** The player just decorated: go and have a look at a new piece. */
   admireCommand(uid, isNew) {
+    if (gameState.pet.personality.primary === 'curious' && !isNew && this.movedPieces.size > 1) {
+      this.command((t) => this.inspectNew(t));
+      return;
+    }
     this.command(async (t) => {
       const f = this.rooms.byUid(uid);
       if (!f) return;
@@ -766,6 +869,7 @@ export class BehaviorSystem {
       if (cover) { this.scene.tweens.killTweensOf(cover); cover.destroy(); if (finished) sfx('rustle'); }
       if (!this.stopping) {
         const share = finished ? 1 : Math.min(1, (this.scene.time.now - started) / duration);
+        if (share > 0.5 && action === 'rest') gameState.noteRestSpot(f.id);
         if (share > 0.15 && cfg.needs) {
           gameState.applyActivity(action, cfg.needs, { share, kind: gameState.kindOf(action, f.id), byPlayer });
           if (cfg.needs.hygiene >= 10 && share > 0.5) gameState.washMud();
@@ -1284,7 +1388,10 @@ export class BehaviorSystem {
     this.pet.face(-1); // head towards the pillow
     this.pet.play('sleep');
     gameState.setSleeping(true);
-    if (!resume) this.notePastime('nap', bed.id);
+    if (!resume) {
+      this.notePastime('nap', bed.id);
+      gameState.noteRestSpot(bed.id);
+    }
     const zzz = this.scene.time.addEvent({ delay: 1800, loop: true, callback: () => this.pet.burst('zed', 1, { spread: 3, rise: 14 }) });
     const deep = resume || forceDeep || this.needs.energy < 30;
     let rested = false;
@@ -1337,6 +1444,7 @@ export class BehaviorSystem {
   }
 
   petCommand() {
+    if (this.takeToyOffer()) return;
     this.lastPlayerAt = this.scene.time.now;
     this.command(async (t) => {
       const reaction = this.personality.petReaction;
@@ -1346,6 +1454,7 @@ export class BehaviorSystem {
       const cuddle = this.scene.time.now < this.cuddleUntil;
       this.cuddleUntil = 0;
       gameState.adjustNeeds({ affection: (cuddle ? 5 : 2) * joy, happiness: cuddle ? 3 : 1 }, 'petted');
+      gameState.answered('affection');
       sfx('purr');
       this.pet.speak('happy', 0.8);
       gameState.noteActivity(gameState.kindOf(cuddle ? 'cuddle' : 'pet'), { byPlayer: true });
@@ -1384,6 +1493,7 @@ export class BehaviorSystem {
   }
 
   furnitureCommand(f) {
+    if (this.takeToyOffer(f)) return;
     this.lastPlayerAt = this.scene.time.now;
     this.command((t) => this.useFurniture(f, t, f.primaryAction, { byPlayer: true }));
   }
@@ -1425,4 +1535,4 @@ export class BehaviorSystem {
   }
 }
 
-Object.assign(BehaviorSystem.prototype, HomeActivities);
+Object.assign(BehaviorSystem.prototype, HomeActivities, LivingBehaviors, RoutineBehaviors);

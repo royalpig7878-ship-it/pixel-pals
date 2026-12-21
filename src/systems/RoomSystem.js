@@ -214,18 +214,20 @@ export class RoomSystem {
     this.shade.refresh();
   }
 
-  /** Apply the look of the time of day and the lamps. phase: morning | day | evening | night */
-  applyLighting(phase, { lampOn = true } = {}) {
+  /** Apply the look of the time of day, the weather (ADR-48) and the lamps. phase: morning | day | evening | night */
+  applyLighting(phase, { lampOn = true, weather = null } = {}) {
     const L = this.current.def.lighting ?? {};
     this.light = { phase, state: this.lightState(lampOn) };
     this.paintShade();
-    const beamOn = !!L.lightBeam?.phases?.includes(phase);
+    const beamOn = !!L.lightBeam?.phases?.includes(phase) && !weather?.overcast; // (no sunbeam on a grey day)
     this.beam?.setVisible(beamOn);
     this.motes?.setVisible(beamOn);
     if (this.motes) this.motes.emitting = beamOn;
 
-    this.sky?.setTexture(this.current.def.surfaces.sky[phase === 'night' ? 'night' : phase === 'evening' ? 'sunset' : 'day']);
-    this.garden?.setPhase(phase);
+    const skyKind = phase === 'night' ? 'night' : phase === 'evening' ? 'sunset' : 'day';
+    const grey = weather?.overcast && this.scene.textures.exists(`garden_sky_overcast_${skyKind}`);
+    this.sky?.setTexture(grey ? `garden_sky_overcast_${skyKind}` : this.current.def.surfaces.sky[skyKind]);
+    this.garden?.setPhase(phase, weather);
     const windowFrame = phase === 'night' ? 'night' : phase === 'evening' ? 'sunset' : 'day';
     const dark = phase === 'night' || phase === 'evening';
     for (const f of this.furniture) {

@@ -12,6 +12,10 @@ const SKIES = {
   day: { bands: ['#8fd0ff', '#9cd7ff', '#aadeff', '#b9e4ff', '#c8ebff', '#d8f1ff', '#e8f7ff'], far: '#a9dcc0', mid: '#86cb9d', near: '#69b681', tree: '#4f9c69', treeHi: '#6bb57f' },
   sunset: { bands: ['#6f6bb0', '#9a78b8', '#c98abb', '#ee9fae', '#ffb694', '#ffcf8f', '#ffe6a6'], far: '#b48fae', mid: '#8f7ba0', near: '#6f7f8a', tree: '#54667a', treeHi: '#6b7d8a' },
   night: { bands: ['#171b40', '#1c2250', '#222a5f', '#29336d', '#313d7a', '#3a4886', '#445491'], far: '#37487a', mid: '#2c3c68', near: '#233358', tree: '#1a2848', treeHi: '#2a3a60' },
+  // grey weather (ADR-48): no sun or stars, a low lid of cloud
+  overcast_day: { bands: ['#97a4b8', '#a2aec1', '#adb8ca', '#b8c2d2', '#c2cbda', '#ccd4e1', '#d6dce8'], far: '#97ab9f', mid: '#7f9988', near: '#698874', tree: '#587b64', treeHi: '#6c8d76', cloud: ['#c9d0dc', '#dde2ea', '#aeb7c6'] },
+  overcast_sunset: { bands: ['#665f82', '#786a8b', '#8a7693', '#9c8399', '#ad909e', '#bd9da3', '#cbaaa8'], far: '#8d8096', mid: '#77708a', near: '#626a78', tree: '#525a6a', treeHi: '#646c7a', cloud: ['#9c8fa6', '#b3a6b6', '#857a94'] },
+  overcast_night: { bands: ['#1b1f2e', '#212637', '#272d40', '#2d3449', '#343b51', '#3b4359', '#424a60'], far: '#33405a', mid: '#2b374f', near: '#232e44', tree: '#1c263a', treeHi: '#283248', cloud: ['#30374a', '#3a4256', '#272d3e'] },
 };
 
 /** The view over the garden fence (480x158): sky, hills and distant trees. */
@@ -28,7 +32,15 @@ export function buildGardenSky(kind) {
     if (i + 1 < P.bands.length && f - i > 0.72) for (let x = y % 2; x < W; x += 2) c.set(x, y, P.bands[i + 1]);
   }
   const r = rng(kind === 'night' ? 7 : 11);
-  if (kind === 'night') {
+  if (P.cloud) {
+    // soft rolls of cloud, darker underneath
+    for (let i = 0; i < 26; i++) {
+      const x = Math.floor(r() * (W + 60)) - 30, y = 6 + Math.floor(r() * 64), rx = 22 + r() * 30, ry = 6 + r() * 6;
+      c.ellipse(x, y + 2, rx, ry, P.cloud[2]);
+      c.ellipse(x, y, rx, ry * 0.85, P.cloud[0]);
+      c.ellipse(x - rx * 0.2, y - ry * 0.35, rx * 0.55, ry * 0.45, P.cloud[1]);
+    }
+  } else if (kind === 'night') {
     for (let i = 0; i < 90; i++) {
       const x = Math.floor(r() * W), y = Math.floor(r() * 92);
       c.set(x, y, i % 5 ? '#aab6e6' : '#ffffff');

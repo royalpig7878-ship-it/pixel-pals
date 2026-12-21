@@ -12,7 +12,7 @@ import { DEBUG } from './config/debug.js';
 
 gameState.init({
   saveSystem: new SaveSystem({ key: SAVE_KEY, version: SAVE_VERSION, migrations: MIGRATIONS }),
-  content: { needs: Data.needs, creatures: Data.creatures, personalities: Data.personalities, eggs: Data.eggs, food: Data.food, items: Data.items, evolution: Data.evolution, preferences: Data.preferences, shop: Data.shop, progression: Data.progression, minigames: Data.minigames, rooms: Data.rooms, furniture: Data.furniture, surfaces: Data.surfaces, garden: Data.garden, recipes: Data.recipes, tricks: Data.tricks, memories: Data.memories, family: Data.family },
+  content: { needs: Data.needs, creatures: Data.creatures, personalities: Data.personalities, eggs: Data.eggs, food: Data.food, items: Data.items, evolution: Data.evolution, preferences: Data.preferences, shop: Data.shop, progression: Data.progression, minigames: Data.minigames, rooms: Data.rooms, furniture: Data.furniture, surfaces: Data.surfaces, garden: Data.garden, recipes: Data.recipes, tricks: Data.tricks, memories: Data.memories, family: Data.family, behaviors: Data.behaviors, bond: Data.bond, weather: Data.weather, routines: Data.routines },
 });
 
 playLikeMedia(); // before the engine opens its sound output

@@ -174,5 +174,8 @@ chase; Lazy has nap, flop and favoriteSpot; Shy has hide, peekOut and favoriteSp
 
 **Docs:** an ADR in DEVELOPMENT.md, TODO.md, and the game guide's personality section.
 
+**Status:** Phase 1 is done (version 1.5.0, ADR-46 in DEVELOPMENT.md). Phase 2, Bond, is done (version 1.6.0,
+ADR-47). Phase 3, the daily routine, weather and seasons, is done (version 1.7.0, ADR-48).
+
 Phases 2-7 follow the brief's order, each with its own audit check, tests and commit, and each waits for
 your go-ahead.

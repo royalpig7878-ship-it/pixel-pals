@@ -40,6 +40,7 @@ import {
 } from './art/playroom.mjs';
 import * as decor from './art/decor.mjs';
 import * as garden from './art/garden.mjs';
+import * as weather from './art/weather.mjs';
 import { buildAccessorySheet, ACCESSORY_ORDER } from './art/accessories.mjs';
 import { decorIconOrder } from '../src/data/decor-icons.js';
 import { sheet } from './lib/canvas.mjs';
@@ -239,7 +240,11 @@ save('rooms/floor_wafer.png', decor.buildFloorWafer());
 save('rooms/floor_moon.png', decor.buildFloorMoon());
 
 // The garden, the shower, the mop, the training stage
-for (const kind of ['day', 'sunset', 'night']) save(`rooms/garden_sky_${kind}.png`, garden.buildGardenSky(kind));
+for (const kind of ['day', 'sunset', 'night', 'overcast_day', 'overcast_sunset', 'overcast_night']) save(`rooms/garden_sky_${kind}.png`, garden.buildGardenSky(kind));
+// weather and seasons (ADR-48)
+save('rooms/snow_cover.png', weather.buildSnowCover());
+save('furniture/season_wreath.png', weather.buildWreath());
+save('furniture/season_pumpkins.png', weather.buildPumpkins());
 save('rooms/fence_picket.png', garden.buildFencePicket());
 save('rooms/fence_hedge.png', garden.buildFenceHedge());
 save('rooms/fence_slats.png', garden.buildFenceSlats());
@@ -372,7 +377,8 @@ ${ICON_IDS.map((k, i) => `${i}: ${k}`).join(', ')}
 - window_porthole.png - 48x48: 0 day, 1 sunset, 2 night
 
 ## Garden and later bathroom / playroom pieces
-- rooms/garden_sky_day|sunset|night.png - 480x158 backdrop behind the garden fence
+- rooms/garden_sky_day|sunset|night.png - 480x158 backdrop behind the garden fence; garden_sky_overcast_*.png the same under grey weather
+- rooms/snow_cover.png - 48x48 tile of lying snow (see-through gaps); furniture/season_wreath.png 24x24, season_pumpkins.png 36x22 (seasonal decorations)
 - rooms/fence_*.png - 46 high fence tiles (see-through where the sky shows), rooms/floor_lawn|meadow|paving.png tiles
 - gate_garden.png - 46x66: 0 closed, 1 open
 - garden_pond.png - 98x34: 0-2 ripples (animation); garden_lantern.png - 22x54: 0 on, 1 off

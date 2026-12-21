@@ -4,7 +4,7 @@ A pixel-art virtual pet simulator built with **Phaser 3.90**, **Vite 8** and pla
 Internal resolution **480×270** sideways and **270×400-620** upright (ADR-41), scaled by whole numbers on
 computers and to fill the screen on phones.
 
-Current status: **all 8 phases complete, plus the pet family and collection book, version 1.4.0**. What is left needs real devices or final
+Current status: **all 8 phases complete, plus the pet family and collection book, version 1.7.0**. What is left needs real devices or final
 assets; see `TODO.md`.
 
 ---
@@ -117,7 +117,8 @@ tools/
   audio/sounds.mjs          The sound effects and the two music loops, as code
   preview-assets.mjs        Contact sheet of the art for visual review
   lib/png.mjs, canvas.mjs   Dependency-free PNG encoder and pixel canvas
-  art/*.mjs                 Procedural pixel art: palette, font, creatures, eggs, furniture, home (Phase 3 furniture), rooms, UI
+  art/*.mjs                 Procedural pixel art: palette, font, creatures, eggs, furniture, home (Phase 3 furniture), rooms, UI,
+                            weather (snow cover, wreath, pumpkins)
 tests/                      node:test unit tests for the Phaser-free systems
 src/
   main.js                   Boots GameState + Phaser, installs scaling, save-on-hide
@@ -137,7 +138,11 @@ src/
     animation-sets.json     Shared animation row layouts (creatures reference one by name)
     eggs.json               Rarity tiers, egg offer rules, egg types (hatch time, warmth, creature pools)
     resolve.js              Pure content resolution (attaches animation sets), shared with tests
-    personalities.json      8 personalities: behaviour weights, signatures (discovery), likes, need rates, reactions
+    personalities.json      8 personalities: behaviour weights, signatures (discovery), likes, need rates, reactions, greeting
+    behaviors.json          Living-pet rules: behaviour cooldowns, what each behaviour needs (energy, hunger...)
+    bond.json               Bond: points per kind of care, daily limits, the 5 levels and what each unlocks
+    weather.json            Seasons by month, weather chances per season, what each weather looks and sounds like, seasonal decorations
+    routines.json           The pet's day: periods with behaviour nudges and one "moment" each, personality factors, weather reactions
     evolution.json          Life stages (size, speed, need rates), 5 evolution forms + weights, birthdays, streak & discovery rules
     preferences.json        Pastime kinds (which furniture actions count as what), favourite discovery rules
     needs.json              Need rates, colours, icons, health/sleep/offline rules, care/sickness/dirt/request rules
@@ -169,6 +174,12 @@ src/
     RoomSystem.js           Builds rooms from data; lighting, glows, steam; walkable area; paths; active furniture
     RoomLight.js            Pure: shade of a room and its pools of light (tested)
     MudSheets.js            Mud on a dirty pet, made from its own sheet (pure part tested)
+    PetHabits.js            Pure: behaviour cooldowns and gates, favourite resting spot, coming over (tested)
+    Bond.js                 Pure: the long-term bond with each pet: gains, daily limits, levels, unlocks (tested)
+    WeatherSystem.js        Pure: season, weather (from the date and the save), decorations, routine periods and moments (tested)
+    RoutineBehaviors.js     Routine moments (breakfast, an afternoon out, dinner, bedtime) and weather reactions (mixed into BehaviorSystem)
+    LivingBehaviors.js      Personality behaviours: bring a toy, favourite spot, come over, peek out, hide a toy,
+                            play alone, laps, check what moved; a greeting per personality (mixed into BehaviorSystem)
     LayoutSystem.js         Pure room customization: the player's layout over rooms.json, placement rules (tested)
     Pathfinder.js           Pure grid A* around furniture (tested)
     RoomCamera.js           The window into the room: whole room sideways; upright it follows the pet, swipe to look (tested)
@@ -197,6 +208,7 @@ src/
     Companion.js            Another pet in the room: its own small behaviours around a Pet view (ADR-40)
     Outfit.js               Accessories that follow the head, eyes and neck of each frame
     GardenView.js           Crops, dig spots, butterflies / fireflies and paw prints
+    WeatherView.js          Rain and snow in the garden and in windows, snow cover, seasonal leaves / petals, decorations
     EggView.js              On-screen egg in its nest (cracks, wobbles, warming, ready state)
     Furniture.js            Placed furniture (hit areas, approach points, states/animations, doors, toy rolling)
   scenes/
@@ -695,6 +707,103 @@ for about a dozen pieces ("inspect") that was all that happened. Now:
   table (same food picker as the bowl, food drawn on the tabletop); trophy shelf = the pet admires it and the
   journal opens on Awards (only when you tapped it, never when the pet wanders there by itself).
 - `tests/furniture-uses.test.js` checks every tappable piece has a `use` and none is look-only.
+
+### ADR-46: Pets feel alive (expansion phase 1)
+The expansion brief (EXPANSION_AUDIT.md) asked that each personality show at least three behaviours of its
+own, greet the player its own way, not repeat itself, and never get in the way of care.
+- **New behaviours** (`LivingBehaviors.js`, existing animations only):
+  - `bringToy`: pushes a toy (its favourite if it is in the room) to the front of the view and waits about
+    7 s. Tapping the pet or the toy is a yes: play, plus +4 happiness, +3 affection.
+  - `favoriteSpot`: rests on the piece it rested on most (at least twice; sometimes it walks to another room
+    for it). Naps and rests count; it is saved in `pet.habits.spots`.
+  - `comeOver`: not chosen by itself. When the player wipes a paw print or stands something back up, an idling
+    pet may come over and watch. The chance comes from the personality (`comesOver`: affectionate 0.9,
+    independent 0.05).
+  - `peekOut`: hides, creeps out slowly, waves.
+  - `hideToy`: rolls a toy elsewhere, never near a door, bed or the bowl (`keepClear`).
+  - `soloPlay`: bats a toy back and forth alone, then grooms beside it.
+  - `sprint`: laps of the room.
+  - `inspectNew`: sniffs every piece the player moved or put out while decorating.
+- **Signatures**: playful play/bringToy/chase; lazy nap/flop/favoriteSpot; curious investigate/snoop/
+  inspectNew; affectionate seekAttention/cuddle/comeOver; mischievous mischief/knockOver/hideToy; independent
+  window/explore/soloPlay; shy hide/peekOut/favoriteSpot; energetic zoomies/sprint/bringToy. They also count
+  as personality clues.
+- **Greetings**: `personalities.json` `greeting` {style, text}: run, peek, glance, yawn, zoom, bounce, sniff,
+  sly. `HomeScene.greet` shows the text and `greetCommand` acts it out. A shy second pet steps back and peeks
+  before it says hello (`Companion.hello`).
+- **Rules** (`behaviors.json`, `PetHabits.applyRules`): a behaviour the pet chose cannot come back until its
+  cooldown is over. `gates` leave out what it isn't up to: active behaviours need energy (and some need
+  hunger), and a sick pet starts none. Toy behaviours need a loose toy in the room, and night tones down
+  laps and toys. The player's commands still come first, and none of these run while the pet sleeps.
+- **Save version 10**: `MIGRATIONS[9]` gives every pet `habits: { spots: {} }`.
+- `tests/habits.test.js`: every signature and weight is a real behaviour; each signature is weighted above
+  average; cooldowns and gates; learning a favourite spot; the out-of-the-way check; come-over chances; a
+  version 9 save loading with family pets.
+
+### ADR-47: Bond, a lasting relationship with each pet (expansion phase 2)
+The brief asked for a long-term Bond that is not Affection (a short-term need), grows from meaningful
+things without grinding, shows in the journal, and unlocks something at each level.
+- **Data** (`bond.json`): points per source, each counted at most `perDay` times a day, and at most
+  `dailyMax` (25) points a day in all. Playing together 2 (4 a day), a meal 1 (4), tricks 3 (2), a photo 2 (2),
+  10 minutes of time together with the pet awake 2 (3), answering when it asks 3 (3), a hello to one of the
+  others 1 (2), and a birthday 15 (on top of the daily maximum). Points never go down, and Affection is not
+  touched (except a +10 treat at each level-up).
+- **Levels**: Stranger 0, Acquaintance 30 (about 2 days), Friend 100, Best Friend 220, Soulmate 400 (about
+  3 weeks of normal play; the fastest possible is 16 days).
+- **Unlocks**:
+  - Acquaintance: it hurries over to you before its personality greeting (`greetCommand`).
+  - Friend: "Dance together" in the Play menu, wherever the pet is (`activityMenu` takes extra activities).
+  - Best Friend: once a day it brings a small present (`bringPresent`, `takePresent`).
+  - Soulmate: the Friendship Charm, a neck accessory that is never sold (`bondGift` in items.json; its icon
+    goes at the end of the icon sheet so older icon numbers stay put).
+- **Answering a request**: when the pet asks (a need thought, seeking attention, a cuddle) the game notes
+  `askedFor(need)`; feeding, medicine, a wash or petting that helps that need within 45 s counts, and so
+  does taking the toy it brought.
+- **Each pet has its own bond.** A hello or a birthday counts for the pet it belongs to.
+- **Level-up**: a memory `bond_N` (with a photo), a toast saying what it unlocked, and the pet celebrates
+  in its own personality's greeting style.
+- **Journal**: the profile shows the level, a progress bar and what the next level brings.
+- **Save version 11**: `MIGRATIONS[10]` gives every pet `bond` as a Stranger.
+- `tests/bond.test.js`: the data, the daily limits and how many days each level takes, levels and unlocks,
+  time together, which actions count (and that the pet's own play doesn't), answering requests, levelling
+  all the way up (charm once, present once a day), and a version 10 save.
+
+### ADR-48: Daily routine, weather and seasons (expansion phase 3)
+The brief asked for an optional daily routine that leaves room for needs, personality and the player, and
+a simple state-based weather that the pet reacts to, with day/night and seasonal changes.
+- **Weather is worked out, not stored** (`WeatherSystem.weatherFor`): the season comes from the month
+  (`hemisphere` in weather.json flips it for the south), and every `changeHours` (4) the weather is drawn
+  from that season's chances with a hash of the save's start time, the day and the block. So it is the
+  same after a reload, different for each save, and needs no save change. Kinds: clear, cloudy, rain and
+  (winter only) snow. `gameState.weatherOverride` and the Y debug key force one.
+- **What it looks like** (`WeatherView`, rebuilt only when weather, time of day or room change): the
+  garden gets an overcast sky (three new sky pictures), a dimmer light, rain with splashes, or snow with a
+  white cover that fades in; no sunbeam, no butterflies or fireflies while anything falls. Indoors, any
+  furniture with `glass` (the curtained window) shows grey and rain or snow in its pane. Rain and snow
+  have their own ambience (rain in the garden, softer rain indoors, winter wind for snow).
+- **Seasons**: falling petals in spring and autumn leaves in the garden on dry days; in December a wreath
+  on every inside door, in October pumpkins in the garden. A toast says when the weather changes. The
+  wreath is fastened to its door (`Furniture.attach`), so it hides while the door stands open.
+- **Reactions** (`RoutineBehaviors.js`, weights in `BehaviorSystem.weatherWeights`):
+  - rain or snow indoors: it sits at a window and watches (`watchWeather`, the top choice);
+  - rain in the garden: it shakes off (a little mud) and goes back in, unless you sent it out in the last
+    minute; no chasing butterflies;
+  - snow in the garden: it pounces in the drifts (`snowPlay`, more for playful pets);
+  - exploring never picks the garden door in rain or snow; on a sunny day it often heads outside.
+- **Routine** (`routines.json`): five periods (morning, mid-morning, afternoon, evening, night). Each
+  multiplies some existing behaviour weights (never adds new ones) and most have one **moment**:
+  morning stretch and breakfast, an afternoon in the garden if it's sunny (else TV, a book or the window),
+  waiting for dinner, and a yawn and bed. A moment happens at most once per period
+  (`habits.routine.done`, kept to 10 entries; after midnight counts as the night before), with a chance per
+  pick that personality changes (lazy pets sleep in and go to bed early, energetic ones the opposite).
+- **It never gets in the way**: no moment while the pet is sick, a need other than hunger is below 20, or
+  within 60 s of the player's last command; any player command interrupts it like any behaviour. Settings
+  has a **Daily routine** switch (`settings.routines`) that turns the nudges and moments off; weather
+  reactions stay.
+- **First memories**: the first rain, the first snow, and the first time playing in snow.
+- `tests/weather.test.js`: seasons both ways, weather stable within a block and changing across them, no
+  snow outside winter, the art, sounds and particles all exist, the routine covers each hour once and
+  names real behaviours, weights, once-a-period moments and personality chances, and the game state.
 
 ### ADR-8h: Save version 8
 `SAVE_VERSION` is 8. `MIGRATIONS[7]` adds an empty `family`, gives the egg a room, marks older memories as the

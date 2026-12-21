@@ -127,8 +127,20 @@ const DRAW = {
       c.set(Math.round(A + x), y, cols[i % cols.length] === GOLD.base ? PEACH.shade : GOLD.base);
     }
   },
+  // the Soulmate bond gift (ADR-47): a rose ribbon with a little red heart on a gold loop
+  friend_charm(c, k) {
+    band(c, 8 + k * 3, 2, ROSE);
+    c.set(A, A + 2, GOLD.base); c.set(A, A + 3, GOLD.deep); // the loop
+    const heart = ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'];
+    heart.forEach((row, y) => [...row].forEach((ch, x) => {
+      if (ch === '#') c.set(A - 3 + x, A + 4 + y, y >= 3 || x >= 4 ? RED.shade : RED.base);
+    }));
+    c.set(A - 2, A + 5, '#ffd0d0'); c.set(A - 1, A + 5, RED.hi); // shine
+  },
 };
 export const ACCESSORY_ORDER = Object.keys(DRAW);
+/** Wearables added after the icon sheet was laid out: their icons go at its end, so older icon numbers stay put. */
+export const LATER_ACCESSORIES = ['friend_charm'];
 
 /** One piece on a 32x32 frame. */
 export function drawAccessoryFrame(id, large = 0, mono = false) {
