@@ -238,16 +238,20 @@ export function buildGardenBed() {
   for (const x of [34, 65]) { c.rect(x, 6, 2, 14, WOOD.mid); c.vline(x, 6, 19, WOOD.hi); }
   c.hline(1, 98, 5, WOOD.hi); c.hline(1, 98, 6, WOOD.hi); c.hline(1, 98, 7, WOOD.mid);
   c.rect(1, 20, 98, 9, WOOD.light); c.hline(1, 98, 20, WOOD.hi); c.hline(1, 98, 28, WOOD.dark); c.hline(1, 98, 24, WOOD.mid);
-  for (const x of [1, 48, 95]) { c.rect(x, 3, 4, 26, WOOD.mid); c.vline(x, 3, 28, WOOD.hi); c.hline(x, x + 3, 3, WOOD.hi); }
+  // corner posts, and one in the middle of the front board only (through the soil it split a plot)
+  for (const x of [1, 95]) { c.rect(x, 3, 4, 26, WOOD.mid); c.vline(x, 3, 28, WOOD.hi); c.hline(x, x + 3, 3, WOOD.hi); }
+  c.rect(48, 20, 4, 9, WOOD.mid); c.vline(48, 20, 28, WOOD.hi);
   c.outline(INK);
   return c;
 }
 
-/** Darker, freshly watered soil for one plot (28x11). */
+/** Darker, freshly watered soil that fills one plot of the bed (28x11, the soil between the boards). */
 export function buildWetSoil() {
   const c = new PixelCanvas(28, 11);
-  c.ellipse(14, 5.5, 13.5, 5, SOIL.wet);
-  for (const [x, y] of [[6, 4], [12, 7], [18, 3], [22, 6]]) { c.set(x, y, SOIL.wetShade); c.set(x + 1, y, '#7a95b8'); }
+  c.rect(0, 0, 28, 11, SOIL.wet);
+  for (const [x, y] of [[0, 0], [27, 0], [0, 10], [27, 10]]) c.clear(x, y);
+  c.hline(1, 26, 0, SOIL.wetShade);
+  for (const [x, y] of [[4, 3], [10, 7], [16, 2], [21, 6], [7, 9], [24, 9]]) { c.set(x, y, SOIL.wetShade); c.set(x + 1, y, '#7a95b8'); }
   return c;
 }
 
@@ -572,8 +576,22 @@ function drawShower(f) {
   c.outline(INK);
   return c;
 }
-/** Walk-in shower (56x92): 0 off, 1-2 running. */
-export const buildShowerSheet = () => sheet([[drawShower(0), drawShower(1), drawShower(2)]], 56, 92);
+/** The curtain pulled shut, alone (drawn over the pet while it showers): see-through enough to show a shape. */
+function drawShowerCurtain() {
+  const c = new PixelCanvas(56, 92);
+  for (let x = 5; x < 51; x++) {
+    const k = (x - 5) % 6;
+    const col = k === 0 ? PERI.shade : k < 3 ? PERI.hi : PERI.base;
+    const hem = 80 + (k === 3 ? 1 : 0);
+    c.vline(x, 6, hem, withAlpha(col, 0.86));
+  }
+  for (let y = 12; y < 78; y += 12) for (let x = 9 + ((y / 12) % 2) * 6; x < 48; x += 12) { c.set(x, y, WHITE); c.set(x + 1, y, WHITE); c.set(x, y + 1, WHITE); }
+  for (let x = 6; x < 51; x += 6) c.set(x, 6, '#e6f0f4'); // rings on the rail
+  c.outline(INK);
+  return c;
+}
+/** Walk-in shower (56x92): 0 off, 1-2 running, 3 the closed curtain on its own. */
+export const buildShowerSheet = () => sheet([[drawShower(0), drawShower(1), drawShower(2), drawShowerCurtain()]], 56, 92);
 
 /** Mop and bucket (26x46). */
 export function buildMopBucket() {

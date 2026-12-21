@@ -1,6 +1,6 @@
 // Global constants. Gameplay *content* lives in src/data; this file is for engine-level values.
 // (the size of the picture depends on how the phone is held: see view.js)
-export const GAME_VERSION = '1.3.0';
+export const GAME_VERSION = '1.4.0';
 
 export const SAVE_KEY = 'pixelpals.save';
 export const SAVE_VERSION = 9; // bump together with a new entry in GameState MIGRATIONS
@@ -73,6 +73,7 @@ export const EVENTS = Object.freeze({
   PET_STAGE_CHANGED: 'pet:stage', // ({from, to, form}) grew up / evolved
   PERSONALITY_DISCOVERED: 'pet:personality', // ({event:'hint'|'reveal'|'secondary', trait})
   JOURNAL_TOGGLE: 'ui:journal',
+  OPEN_JOURNAL: 'ui:journal-open', // (tab) open the journal on a tab, e.g. the trophy shelf -> 'awards'
   PET_CONDITION_CHANGED: 'pet:condition', // (condition, {event:'sick'|'recovered', type})
   PET_DIED: 'pet:died', // (grave) the pet was ill too long without care (ADR-43)
   DEATH_SEEN: 'pet:death-seen', // the player closed the message: the home moves on

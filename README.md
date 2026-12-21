@@ -11,4 +11,6 @@ npm run dev        # http://localhost:5173  (add ?debug for the debug overlay)
 npm test
 ```
 
+New to the game? **GAME_GUIDE.md** explains everything you can do.
+
 See **DEVELOPMENT.md** for architecture, controls and status, and **TODO.md** for the roadmap.

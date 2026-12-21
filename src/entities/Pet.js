@@ -7,6 +7,7 @@ import { sfx } from '../systems/sfx.js';
 import { voiceRate } from '../systems/soundscape.js';
 import { gameState } from '../core/GameState.js';
 import { Outfit } from './Outfit.js';
+import { mudSheet } from '../systems/MudSheets.js';
 
 /**
  * The on-screen VIEW of a pet. It owns sprites and movement only; identity, needs and
@@ -42,7 +43,7 @@ export class Pet {
     // icon drawn inside a "thought" emote (need requests, food cravings)
     this.thoughtIcon = scene.add.image(x, y, 'icons', 0).setOrigin(0.5, 0.5).setDepth(DEPTH.EMOTE + 1).setVisible(false);
     // Care visuals (Phase 4): dirt overlay, sick tint, ambient fx. See setCareState().
-    this.dirt = scene.add.sprite(x, y, this.dirtKey, 0).setOrigin(0.5, 1).setVisible(false);
+    this.dirt = scene.add.sprite(x, y, '__DEFAULT').setOrigin(0.5, 1).setVisible(false); // mud, made from the sheet (MudSheets)
     // Phase 7: wearables, and a pose for tricks (lifted off the floor, turned, squashed)
     this.outfit = new Outfit(scene, this.sprite, { oneEyed: creature.oneEyed });
     this.pose = { lift: 0, angle: 0, sx: 1, sy: 1 };
@@ -75,7 +76,6 @@ export class Pet {
   get isMoving() { return !!this.motion || !!this.manual; }
   /** Frame height: older stages use bigger frames, so emotes etc. sit higher. */
   get height() { return this.spriteDef.frameHeight; }
-  get dirtKey() { return this.spriteDef.frameWidth > 32 ? 'overlay_dirt_40' : 'overlay_dirt'; }
 
   /** Generous hit box (frame-local coords) so the pet is easy to tap on phones. */
   hitArea() {
@@ -89,7 +89,6 @@ export class Pet {
     this.spriteDef = spriteDef;
     this.sprite.setTexture(spriteDef.key, 0);
     this.sprite.input.hitArea = this.hitArea();
-    this.dirt.setTexture(this.dirtKey, 0);
     this.setCareState({ ...this.care, speedMultiplier: this.careSpeed });
     if (speed) {
       this.baseSpeed = speed;
@@ -214,6 +213,7 @@ export class Pet {
     this.shadow.setPosition(x, y - 1).setDepth(depth + 0.4);
     this.emote.setPosition(x + this.facing * 6, y - this.height + 5);
     this.thoughtIcon.setPosition(this.emote.x, this.emote.y - 11);
+    if (this.dirt.visible && String(this.dirt.frame.name) !== String(this.sprite.frame.name)) this.dirt.setFrame(this.sprite.frame.name);
     this.dirt.setPosition(this.sprite.x, this.sprite.y).setDepth(depth + 0.6).setFlipX(this.sprite.flipX).setRotation(turn).setScale(sx, sy);
     this.outfit.sync();
   }
@@ -249,7 +249,10 @@ export class Pet {
     if (this.destroyed) return;
     this.care = { dirt, sick, tired };
     this.dirt.setVisible(dirt > 0);
-    if (dirt > 0) this.dirt.setFrame(dirt - 1);
+    if (dirt > 0) {
+      const key = mudSheet(this.scene.textures, this.spriteDef.key, dirt);
+      if (this.dirt.texture.key !== key) this.dirt.setTexture(key, this.sprite.frame.name);
+    }
     if (sick) this.sprite.setTint(0xdcf0cc);
     else this.sprite.clearTint();
     this.careSpeed = speedMultiplier;

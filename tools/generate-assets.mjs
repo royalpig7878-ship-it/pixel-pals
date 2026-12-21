@@ -33,7 +33,7 @@ import {
   ICON_ORDER, EMOTE_ORDER, FX_ORDER,
 } from './art/ui.mjs';
 import { INK } from './art/palette.mjs';
-import { buildFoodIcons, FOOD_ICON_ORDER, buildDirtOverlay, buildFeatherWand, buildToyBasket } from './art/food.mjs';
+import { buildFoodIcons, FOOD_ICON_ORDER, buildFeatherWand, buildToyBasket } from './art/food.mjs';
 import {
   buildArcadeSheet, buildToyChestSheet, buildBeanbag, buildToyBlocks, buildTrophyShelfSheet, buildRainbowRug,
   buildWallpaperStars, buildFloorFoam, buildMeadow, buildGroundTile, buildClothTile, buildCardSheet, buildGameProps,
@@ -181,8 +181,6 @@ save('ui/heart_small.png', buildHeartSmall());
 
 // Phase 4: food & care items, pet overlays, play-together props
 save('ui/food.png', buildFoodIcons());
-save('pets/overlay_dirt.png', buildDirtOverlay());
-save('pets/overlay_dirt_40.png', buildDirtOverlay(40));
 save('ui/feather_wand.png', buildFeatherWand());
 save('furniture/toy_basket.png', buildToyBasket());
 
@@ -325,9 +323,6 @@ ${FOOD_ICON_ORDER.map((k, i) => `${i}: ${k}`).join(', ')}
 child (32x32), teen (40x40), adult_<form> and elder_<form> (40x40) for forms
 ${Object.keys(EVOLUTION.forms).join(', ')}. Same row layout as the baby sheet.
 
-## pets/overlay_dirt.png (32x32) and overlay_dirt_40.png (40x40), same anchor as creature sheets
-0: grubby, 1: filthy
-
 ## ui/app_icon_192.png, app_icon_512.png (Phase 8)
 Home screen icons (keep the edges free, phones crop them round)
 
@@ -381,7 +376,7 @@ ${ICON_IDS.map((k, i) => `${i}: ${k}`).join(', ')}
 - rooms/fence_*.png - 46 high fence tiles (see-through where the sky shows), rooms/floor_lawn|meadow|paving.png tiles
 - gate_garden.png - 46x66: 0 closed, 1 open
 - garden_pond.png - 98x34: 0-2 ripples (animation); garden_lantern.png - 22x54: 0 on, 1 off
-- shower_stall.png - 56x92: 0 off, 1-2 running
+- shower_stall.png - 56x92: 0 off, 1-2 running, 3 the curtain pulled shut (drawn over the pet)
 - garden/crops.png - 24x30 frames, rows: ${garden.CROP_ORDER.join(', ')}; columns: sprout, small, big, ripe
 - garden/dig_spot.png - 18x14: 0 mound, 1 mound with a glint, 2 hole
 - garden/butterfly.png - 10x8: three colours x two wing frames

@@ -45,7 +45,8 @@
       76,
       48
     ],
-    "description": "A warm place to sleep."
+    "description": "A warm place to sleep.",
+    "use": "Take a nap"
   },
   "window_curtained": {
     "name": "Curtained Window",
@@ -81,7 +82,8 @@
       72,
       56
     ],
-    "description": "Lets the sunshine in."
+    "description": "Lets the sunshine in.",
+    "use": "Look outside"
   },
   "bookshelf_oak": {
     "name": "Oak Bookshelf",
@@ -100,13 +102,37 @@
       10
     ],
     "actions": {
-      "primary": "inspect",
+      "primary": "read",
       "inspect": {
         "emotes": [
           "question",
           "exclaim",
           "dots"
         ]
+      },
+      "read": {
+        "anim": "sit",
+        "face": "furniture",
+        "lookFirst": true,
+        "duration": [
+          3600,
+          4600
+        ],
+        "fx": "sparkle",
+        "fxEvery": 1100,
+        "needs": {
+          "happiness": 6,
+          "energy": 2
+        },
+        "emoteStart": "question",
+        "emoteEnd": "sparkle",
+        "sound": "page",
+        "loopSound": "page",
+        "loopSoundEvery": 1400,
+        "memory": {
+          "type": "first_read",
+          "text": "{name} looked through a picture book from the bookshelf."
+        }
       }
     },
     "tags": [
@@ -118,7 +144,8 @@
       40,
       62
     ],
-    "description": "Good for storing things."
+    "description": "Picture books to read together.",
+    "use": "Read a book"
   },
   "wardrobe_oak": {
     "name": "Oak Wardrobe",
@@ -162,7 +189,8 @@
         "label": "Change outfit...",
         "action": "dress"
       }
-    ]
+    ],
+    "use": "Change outfit"
   },
   "nightstand_lamp": {
     "name": "Nightstand Lamp",
@@ -208,7 +236,8 @@
       28,
       50
     ],
-    "description": "Tap to switch the lights."
+    "description": "Tap to switch the lights.",
+    "use": "Switch the light"
   },
   "plant_monstera": {
     "name": "Monstera Plant",
@@ -227,7 +256,7 @@
       6
     ],
     "actions": {
-      "primary": "inspect",
+      "primary": "water",
       "inspect": {
         "emotes": [
           "question",
@@ -239,6 +268,26 @@
           "exclaim",
           "note"
         ]
+      },
+      "water": {
+        "anim": "idle",
+        "face": "furniture",
+        "duration": [
+          2200,
+          2800
+        ],
+        "fx": "drop",
+        "fxEvery": 350,
+        "wobbleFurniture": true,
+        "needs": {
+          "happiness": 4
+        },
+        "emoteEnd": "sparkle",
+        "sound": "water",
+        "memory": {
+          "type": "first_plant_water",
+          "text": "{name} watered a house plant. It looks happier already."
+        }
       }
     },
     "tags": [
@@ -250,7 +299,8 @@
       26,
       40
     ],
-    "description": "Green and leafy."
+    "description": "Green and leafy.",
+    "use": "Water the plant"
   },
   "rug_oval_rose": {
     "name": "Rose Oval Rug",
@@ -280,8 +330,14 @@
     },
     "approachFloorY": 180,
     "actions": {
-      "primary": "inspect",
+      "primary": "gaze",
       "inspect": {
+        "emotes": [
+          "heart",
+          "question"
+        ]
+      },
+      "gaze": {
         "emotes": [
           "heart",
           "question"
@@ -295,7 +351,8 @@
       28,
       22
     ],
-    "description": "Something nice to look at."
+    "description": "Something nice to look at.",
+    "use": "Admire it"
   },
   "toy_ball": {
     "name": "Bouncy Ball",
@@ -331,7 +388,8 @@
       12,
       12
     ],
-    "description": "Fun to play with."
+    "description": "Fun to play with.",
+    "use": "Play with it"
   },
   "door_wood": {
     "name": "Wooden Door",
@@ -467,7 +525,8 @@
         "spread": 34,
         "whileActive": true
       }
-    ]
+    ],
+    "use": "Take a bath"
   },
   "sink_mirror": {
     "name": "Sink & Mirror",
@@ -530,14 +589,17 @@
       {
         "fx": "drop",
         "offset": [
-          0,
-          -34
+          4,
+          -30
         ],
         "spread": 0,
         "every": 4200,
-        "fall": true
+        "fall": true,
+        "fallMs": 140,
+        "scale": 0.5
       }
-    ]
+    ],
+    "use": "Brush teeth"
   },
   "towel_rack": {
     "name": "Towel Rack",
@@ -596,7 +658,8 @@
         "label": "Dry off",
         "action": "dry"
       }
-    ]
+    ],
+    "use": "Dry off"
   },
   "bath_shelf": {
     "name": "Medicine Shelf",
@@ -627,7 +690,8 @@
       42,
       24
     ],
-    "description": "Medicine is kept here."
+    "description": "Medicine is kept here.",
+    "use": "Take medicine"
   },
   "bath_mat": {
     "name": "Bath Mat",
@@ -681,7 +745,8 @@
       12,
       12
     ],
-    "description": "Fun to play with."
+    "description": "Fun to play with.",
+    "use": "Play with it"
   },
   "wall_sconce": {
     "name": "Wall Sconce",
@@ -715,7 +780,8 @@
       16,
       22
     ],
-    "description": "Tap to switch the lights."
+    "description": "Tap to switch the lights.",
+    "use": "Switch the light"
   },
   "fridge_mint": {
     "name": "Fridge",
@@ -774,7 +840,8 @@
       36,
       68
     ],
-    "description": "Cold snacks inside."
+    "description": "Cold snacks inside.",
+    "use": "Peek for a snack"
   },
   "counter_stove": {
     "name": "Counter & Stove",
@@ -830,7 +897,8 @@
         ],
         "spread": 6
       }
-    ]
+    ],
+    "use": "Cook a meal"
   },
   "wall_cabinet": {
     "name": "Wall Cabinet",
@@ -893,7 +961,8 @@
       22,
       12
     ],
-    "description": "Meals are served here."
+    "description": "Meals are served here.",
+    "use": "Eat"
   },
   "table_chairs": {
     "name": "Dining Table",
@@ -912,11 +981,28 @@
       8
     ],
     "actions": {
-      "primary": "inspect",
+      "primary": "meal",
       "inspect": {
         "emotes": [
           "question",
           "heart"
+        ]
+      },
+      "meal": {
+        "anim": "eat",
+        "face": "furniture",
+        "duration": [
+          3800,
+          4600
+        ],
+        "fx": "crumb",
+        "fxEvery": 600,
+        "emoteStart": "exclaim",
+        "emoteEnd": "heart",
+        "select": "food",
+        "foodSpot": [
+          0,
+          -26
         ]
       }
     },
@@ -928,7 +1014,8 @@
       72,
       40
     ],
-    "description": "A place to gather."
+    "description": "A proper meal at the table.",
+    "use": "Eat at the table"
   },
   "pendant_lamp": {
     "name": "Pendant Lamp",
@@ -962,7 +1049,8 @@
       26,
       46
     ],
-    "description": "Tap to switch the lights."
+    "description": "Tap to switch the lights.",
+    "use": "Switch the light"
   },
   "kitchen_mat": {
     "name": "Gingham Mat",
@@ -1037,7 +1125,8 @@
       98,
       46
     ],
-    "description": "Room for two."
+    "description": "Room for two.",
+    "use": "Rest on the sofa"
   },
   "tv_retro": {
     "name": "Retro TV",
@@ -1127,7 +1216,8 @@
         "whileActive": true,
         "rise": true
       }
-    ]
+    ],
+    "use": "Watch TV"
   },
   "floor_lamp": {
     "name": "Floor Lamp",
@@ -1168,7 +1258,8 @@
       22,
       64
     ],
-    "description": "Tap to switch the lights."
+    "description": "Tap to switch the lights.",
+    "use": "Switch the light"
   },
   "toy_yarn": {
     "name": "Yarn Ball",
@@ -1205,7 +1296,8 @@
       12,
       12
     ],
-    "description": "Fun to play with."
+    "description": "Fun to play with.",
+    "use": "Play with it"
   },
   "scratch_post": {
     "name": "Scratching Post",
@@ -1271,7 +1363,8 @@
       30,
       52
     ],
-    "description": "For sharp claws."
+    "description": "For sharp claws.",
+    "use": "Sharpen claws"
   },
   "rug_rect_sage": {
     "name": "Sage Rug",
@@ -1301,8 +1394,14 @@
     },
     "approachFloorY": 180,
     "actions": {
-      "primary": "inspect",
+      "primary": "gaze",
       "inspect": {
+        "emotes": [
+          "heart",
+          "sparkle"
+        ]
+      },
+      "gaze": {
         "emotes": [
           "heart",
           "sparkle"
@@ -1316,7 +1415,8 @@
       32,
       26
     ],
-    "description": "Something nice to look at."
+    "description": "Something nice to look at.",
+    "use": "Admire it"
   },
   "toy_basket": {
     "name": "Toy Basket",
@@ -1366,7 +1466,8 @@
       34,
       30
     ],
-    "description": "Fun to play with."
+    "description": "Fun to play with.",
+    "use": "Play with the feather"
   },
   "arcade_cabinet": {
     "name": "Arcade Cabinet",
@@ -1430,7 +1531,8 @@
       38,
       64
     ],
-    "description": "Mini-games!"
+    "description": "Mini-games!",
+    "use": "Play a mini-game"
   },
   "toy_chest": {
     "name": "Toy Chest",
@@ -1473,7 +1575,8 @@
       44,
       40
     ],
-    "description": "Fun to play with."
+    "description": "Fun to play with.",
+    "use": "Pick a toy"
   },
   "beanbag": {
     "name": "Beanbag",
@@ -1532,7 +1635,8 @@
       44,
       30
     ],
-    "description": "Squishy and comfortable."
+    "description": "Squishy and comfortable.",
+    "use": "Rest"
   },
   "toy_blocks": {
     "name": "Toy Blocks",
@@ -1551,14 +1655,38 @@
       8
     ],
     "actions": {
-      "primary": "inspect",
+      "primary": "build",
       "inspect": {
         "emotes": [
           "question",
           "sparkle"
         ]
       },
-      "nudge": {}
+      "nudge": {},
+      "build": {
+        "anim": "sit",
+        "hopEvery": 1200,
+        "duration": [
+          3200,
+          4000
+        ],
+        "wobbleFurniture": true,
+        "fx": "star",
+        "fxEvery": 800,
+        "play": true,
+        "needs": {
+          "happiness": 9,
+          "energy": -2
+        },
+        "emoteStart": "exclaim",
+        "emoteEnd": "note",
+        "loopSound": "bonk",
+        "loopSoundEvery": 1100,
+        "memory": {
+          "type": "first_tower",
+          "text": "{name} built a tower of blocks... and knocked it over. Again!"
+        }
+      }
     },
     "tags": [
       "toy"
@@ -1567,7 +1695,8 @@
       30,
       26
     ],
-    "description": "Fun to play with."
+    "description": "Build a tower. Knock it over. Repeat.",
+    "use": "Build a tower"
   },
   "trophy_shelf": {
     "name": "Trophy Shelf",
@@ -1588,8 +1717,14 @@
     },
     "approachFloorY": 180,
     "actions": {
-      "primary": "inspect",
+      "primary": "awards",
       "inspect": {
+        "emotes": [
+          "sparkle",
+          "heart"
+        ]
+      },
+      "awards": {
         "emotes": [
           "sparkle",
           "heart"
@@ -1626,7 +1761,7 @@
       60,
       30
     ],
-    "description": "Fills up with your achievements.",
+    "description": "Fills up with your achievements. Tap it to see them.",
     "ambientFx": [
       {
         "fx": "sparkle",
@@ -1638,7 +1773,8 @@
         "every": 3600,
         "twinkle": true
       }
-    ]
+    ],
+    "use": "See your awards"
   },
   "rug_rainbow": {
     "name": "Rainbow Rug",
@@ -1717,7 +1853,8 @@
     "size": [
       84,
       78
-    ]
+    ],
+    "use": "Take a nap"
   },
   "pet_cushion": {
     "name": "Pet Cushion",
@@ -1777,7 +1914,8 @@
     "size": [
       50,
       22
-    ]
+    ],
+    "use": "Take a nap"
   },
   "armchair_sea": {
     "name": "Sea Armchair",
@@ -1840,7 +1978,8 @@
     "size": [
       52,
       48
-    ]
+    ],
+    "use": "Rest"
   },
   "stool_mushroom": {
     "name": "Mushroom Stool",
@@ -1903,7 +2042,8 @@
     "size": [
       34,
       30
-    ]
+    ],
+    "use": "Bounce"
   },
   "teepee": {
     "name": "Play Teepee",
@@ -1971,7 +2111,8 @@
     "size": [
       58,
       66
-    ]
+    ],
+    "use": "Camp inside"
   },
   "fish_tank": {
     "name": "Fish Tank",
@@ -2053,7 +2194,8 @@
         "every": 1600,
         "rise": true
       }
-    ]
+    ],
+    "use": "Watch the fish"
   },
   "telescope": {
     "name": "Telescope",
@@ -2097,7 +2239,8 @@
     "size": [
       42,
       56
-    ]
+    ],
+    "use": "Look at the stars"
   },
   "rocket_ride": {
     "name": "Rocket Ride",
@@ -2183,7 +2326,8 @@
     "size": [
       46,
       64
-    ]
+    ],
+    "use": "Ride the rocket"
   },
   "toy_piano": {
     "name": "Toy Piano",
@@ -2266,11 +2410,12 @@
     "size": [
       58,
       46
-    ]
+    ],
+    "use": "Play the piano"
   },
   "gumball_machine": {
     "name": "Gumball Machine",
-    "description": "For looking at, not for chewing.",
+    "description": "One free gumball a day. Do not tell the dentist.",
     "category": "decoration",
     "layer": "floor",
     "theme": "candy",
@@ -2287,7 +2432,7 @@
       6
     ],
     "actions": {
-      "primary": "inspect",
+      "primary": "gumball",
       "inspect": {
         "emotes": [
           "exclaim",
@@ -2300,6 +2445,30 @@
           "note",
           "exclaim"
         ]
+      },
+      "gumball": {
+        "anim": "eat",
+        "lookFirst": true,
+        "duration": [
+          2000,
+          2600
+        ],
+        "perDay": 1,
+        "empty": "The gumball machine is empty until tomorrow.",
+        "wobbleFurniture": true,
+        "needs": {
+          "happiness": 6,
+          "hunger": 3
+        },
+        "emoteStart": "exclaim",
+        "emoteEnd": "heart",
+        "sound": "pop",
+        "fx": "star",
+        "fxEvery": 700,
+        "memory": {
+          "type": "first_gumball",
+          "text": "{name} got a gumball from the machine. Chewy!"
+        }
       }
     },
     "tags": [
@@ -2321,7 +2490,8 @@
         "every": 5000,
         "twinkle": true
       }
-    ]
+    ],
+    "use": "Get a gumball (one a day)"
   },
   "plant_cactus": {
     "name": "Potted Cactus",
@@ -2342,7 +2512,7 @@
       6
     ],
     "actions": {
-      "primary": "inspect",
+      "primary": "water",
       "inspect": {
         "emotes": [
           "exclaim",
@@ -2353,6 +2523,26 @@
         "emotes": [
           "exclaim"
         ]
+      },
+      "water": {
+        "anim": "idle",
+        "face": "furniture",
+        "duration": [
+          2200,
+          2800
+        ],
+        "fx": "drop",
+        "fxEvery": 350,
+        "wobbleFurniture": true,
+        "needs": {
+          "happiness": 4
+        },
+        "emoteEnd": "sparkle",
+        "sound": "water",
+        "memory": {
+          "type": "first_plant_water",
+          "text": "{name} watered a house plant. It looks happier already."
+        }
       }
     },
     "tags": [
@@ -2363,7 +2553,8 @@
     "size": [
       24,
       36
-    ]
+    ],
+    "use": "Water the plant"
   },
   "plant_flowers": {
     "name": "Flower Pot",
@@ -2384,7 +2575,7 @@
       6
     ],
     "actions": {
-      "primary": "inspect",
+      "primary": "water",
       "inspect": {
         "emotes": [
           "heart",
@@ -2396,6 +2587,26 @@
           "exclaim",
           "note"
         ]
+      },
+      "water": {
+        "anim": "idle",
+        "face": "furniture",
+        "duration": [
+          2200,
+          2800
+        ],
+        "fx": "drop",
+        "fxEvery": 350,
+        "wobbleFurniture": true,
+        "needs": {
+          "happiness": 4
+        },
+        "emoteEnd": "sparkle",
+        "sound": "water",
+        "memory": {
+          "type": "first_plant_water",
+          "text": "{name} watered a house plant. It looks happier already."
+        }
       }
     },
     "tags": [
@@ -2418,7 +2629,8 @@
         "every": 9000,
         "drift": true
       }
-    ]
+    ],
+    "use": "Water the plant"
   },
   "lamp_moon": {
     "name": "Moon Lamp",
@@ -2460,7 +2672,8 @@
     "size": [
       30,
       46
-    ]
+    ],
+    "use": "Switch the light"
   },
   "lamp_glowshroom": {
     "name": "Glowshroom",
@@ -2504,7 +2717,8 @@
     "size": [
       34,
       40
-    ]
+    ],
+    "use": "Switch the light"
   },
   "lights_fairy": {
     "name": "Fairy Lights",
@@ -2540,11 +2754,12 @@
       104,
       18
     ],
-    "outdoor": true
+    "outdoor": true,
+    "use": "Switch the light"
   },
   "clock_cuckoo": {
     "name": "Cuckoo Clock",
-    "description": "Ticks, but is never on time.",
+    "description": "Ticks, but is never on time. The cuckoo still comes out.",
     "category": "decoration",
     "layer": "wall",
     "theme": "cozy",
@@ -2554,12 +2769,30 @@
     },
     "approachFloorY": 180,
     "actions": {
-      "primary": "inspect",
+      "primary": "cuckoo",
       "inspect": {
         "emotes": [
           "question",
           "exclaim"
         ]
+      },
+      "cuckoo": {
+        "anim": "sit",
+        "lookFirst": true,
+        "duration": [
+          2400,
+          3000
+        ],
+        "needs": {
+          "happiness": 4
+        },
+        "emoteEnd": "exclaim",
+        "endSound": "chirp",
+        "fx": "note",
+        "memory": {
+          "type": "first_cuckoo",
+          "text": "{name} waited for the cuckoo clock. Cuckoo!"
+        }
       }
     },
     "tags": [
@@ -2568,7 +2801,8 @@
     "size": [
       26,
       34
-    ]
+    ],
+    "use": "Wait for the cuckoo"
   },
   "poster_space": {
     "name": "Space Poster",
@@ -2582,8 +2816,14 @@
     },
     "approachFloorY": 180,
     "actions": {
-      "primary": "inspect",
+      "primary": "gaze",
       "inspect": {
+        "emotes": [
+          "sparkle",
+          "question"
+        ]
+      },
+      "gaze": {
         "emotes": [
           "sparkle",
           "question"
@@ -2596,11 +2836,12 @@
     "size": [
       34,
       42
-    ]
+    ],
+    "use": "Admire it"
   },
   "bunting_party": {
     "name": "Party Bunting",
-    "description": "Every day is a party.",
+    "description": "Every day is a party: dance under it.",
     "category": "decoration",
     "layer": "wall",
     "theme": "candy",
@@ -2610,12 +2851,33 @@
     },
     "approachFloorY": 180,
     "actions": {
-      "primary": "inspect",
+      "primary": "party",
       "inspect": {
         "emotes": [
           "note",
           "heart"
         ]
+      },
+      "party": {
+        "anim": "dance",
+        "duration": [
+          3000,
+          3800
+        ],
+        "fx": "note",
+        "fxEvery": 500,
+        "play": true,
+        "needs": {
+          "happiness": 8,
+          "energy": -3
+        },
+        "emoteStart": "note",
+        "emoteEnd": "heart",
+        "sound": "happy",
+        "memory": {
+          "type": "first_party",
+          "text": "{name} threw a little party under the bunting."
+        }
       }
     },
     "tags": [
@@ -2625,7 +2887,8 @@
       104,
       22
     ],
-    "outdoor": true
+    "outdoor": true,
+    "use": "Have a party"
   },
   "plant_hanging": {
     "name": "Hanging Plant",
@@ -2639,12 +2902,32 @@
     },
     "approachFloorY": 180,
     "actions": {
-      "primary": "inspect",
+      "primary": "water",
       "inspect": {
         "emotes": [
           "question",
           "sparkle"
         ]
+      },
+      "water": {
+        "anim": "idle",
+        "face": "furniture",
+        "duration": [
+          2200,
+          2800
+        ],
+        "fx": "drop",
+        "fxEvery": 350,
+        "wobbleFurniture": true,
+        "needs": {
+          "happiness": 4
+        },
+        "emoteEnd": "sparkle",
+        "sound": "water",
+        "memory": {
+          "type": "first_plant_water",
+          "text": "{name} watered a house plant. It looks happier already."
+        }
       }
     },
     "tags": [
@@ -2654,7 +2937,8 @@
     "size": [
       28,
       42
-    ]
+    ],
+    "use": "Water the plant"
   },
   "window_porthole": {
     "name": "Porthole",
@@ -2699,7 +2983,8 @@
     "size": [
       48,
       48
-    ]
+    ],
+    "use": "Watch the sea"
   },
   "rug_wave": {
     "name": "Wave Rug",
@@ -2880,7 +3165,8 @@
         "every": 3800,
         "drift": true
       }
-    ]
+    ],
+    "use": "Shake the tree"
   },
   "garden_bed": {
     "name": "Vegetable Bed",
@@ -2908,15 +3194,15 @@
     "plots": [
       [
         -31,
-        -13
+        -16
       ],
       [
-        1,
-        -13
+        0,
+        -16
       ],
       [
-        32,
-        -13
+        31,
+        -16
       ]
     ],
     "actions": {
@@ -2939,7 +3225,8 @@
     "tags": [
       "plant",
       "nature"
-    ]
+    ],
+    "use": "Tend the garden"
   },
   "flower_patch": {
     "name": "Flower Patch",
@@ -3014,7 +3301,8 @@
         "every": 5200,
         "drift": true
       }
-    ]
+    ],
+    "use": "Smell the flowers"
   },
   "garden_pond": {
     "name": "Lily Pond",
@@ -3111,7 +3399,8 @@
     "tags": [
       "water",
       "nature"
-    ]
+    ],
+    "use": "Paddle"
   },
   "garden_hammock": {
     "name": "Hammock",
@@ -3178,7 +3467,8 @@
     "tags": [
       "rest",
       "soft"
-    ]
+    ],
+    "use": "Rest"
   },
   "garden_lantern": {
     "name": "Garden Lantern",
@@ -3222,7 +3512,8 @@
     },
     "tags": [
       "light"
-    ]
+    ],
+    "use": "Switch the light"
   },
   "stepping_stones": {
     "name": "Stepping Stones",
@@ -3260,7 +3551,8 @@
       92
     ],
     "frames": {
-      "off": 0
+      "off": 0,
+      "curtain": 3
     },
     "animations": {
       "running": {
@@ -3311,7 +3603,8 @@
         "memory": {
           "type": "first_shower",
           "text": "{name} took a shower and sang the whole time."
-        }
+        },
+        "cover": "curtain"
       },
       "inspect": {
         "emotes": [
@@ -3341,7 +3634,8 @@
         "spread": 16,
         "whileActive": true
       }
-    ]
+    ],
+    "use": "Take a shower"
   },
   "mop_bucket": {
     "name": "Mop & Bucket",
@@ -3383,7 +3677,8 @@
     ],
     "tags": [
       "hygiene"
-    ]
+    ],
+    "use": "Clean the house"
   },
   "trick_stage": {
     "name": "Show Stage",
@@ -3450,6 +3745,7 @@
     ],
     "tags": [
       "fun"
-    ]
+    ],
+    "use": "Learn tricks"
   }
 }

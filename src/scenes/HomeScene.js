@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { SCENES, EVENTS, NEEDS_TICK_MS, AUTOSAVE_INTERVAL_MS, DEPTH } from '../config/constants.js';
+import { SCENES, EVENTS, NEEDS_TICK_MS, AUTOSAVE_INTERVAL_MS, DEPTH, COLORS } from '../config/constants.js';
 import { DEBUG } from '../config/debug.js';
 import { Data, frameIndex } from '../data/index.js';
 import { gameState } from '../core/GameState.js';
@@ -21,6 +21,8 @@ import { findAction } from '../systems/LayoutSystem.js';
 import { DecorMode } from '../systems/DecorMode.js';
 import { RoomCamera } from '../systems/RoomCamera.js';
 import { view } from '../config/view.js';
+import { PixelText } from '../ui/PixelText.js';
+import { NineSlice } from '../ui/NineSlice.js';
 
 const WAND_LIFT = 44; // game pixels between a finger and the feather it holds
 
@@ -61,6 +63,7 @@ export class HomeScene extends Phaser.Scene {
     this.companions = [];
     this.switching = false;
     this.dying = false;
+    this.gain = this.gainTimer = this.useLabel = null; // (what furniture does: see showUse / noteGain)
     this.petUid = null; // whose position this.pet shows
     this.eggTold = false;
 
@@ -145,6 +148,7 @@ export class HomeScene extends Phaser.Scene {
     // the pet's look follows its care state (dirt, sickness, tiredness)
     const refreshCare = () => this.refreshCareVisuals();
     ev.on(EVENTS.NEEDS_CHANGED, refreshCare, this);
+    ev.on(EVENTS.NEEDS_CHANGED, (needs, before, reason) => this.noteGain(needs, before, reason), this);
     ev.on(EVENTS.PET_CONDITION_CHANGED, refreshCare, this);
     refreshCare();
     ev.on(EVENTS.PET_STAGE_CHANGED, (change) => this.onStageChanged(change), this);
@@ -788,7 +792,8 @@ export class HomeScene extends Phaser.Scene {
     this.bowlFood = null;
     if (!foodId || !bowl) return;
     const def = gameState.itemDef(foodId);
-    this.bowlFood = this.add.image(Math.round(bowl.x), Math.round(bowl.y) - 7, 'food', def.icon)
+    const [dx, dy] = (bowl.def.actions?.eat ?? bowl.action(bowl.primaryAction)).foodSpot ?? [0, -7];
+    this.bowlFood = this.add.image(Math.round(bowl.x + dx), Math.round(bowl.y + dy), 'food', def.icon)
       .setOrigin(0.5, 1).setScale(0.75).setDepth(bowl.sprite.depth + 0.5);
   }
 
@@ -1012,10 +1017,59 @@ export class HomeScene extends Phaser.Scene {
     }
     if (f.door) return this.requestRoom(f.door.to);
     if (f.knocked) return this.tidyUp(f);
+    this.showUse(f);
     // lamp switch: instant, and quiet enough to let the pet sleep on
     if (f.def.category === 'light') return gameState.pet.sleeping ? this.toggleLamp(f) : this.behavior.furnitureCommand(f);
     if (gameState.pet.sleeping && this.behavior.onBed === f) return this.behavior.wakeCommand();
     this.behavior.furnitureCommand(f);
+  }
+
+  // ------------------------------------------------------------------ what furniture does
+  /** A tapped piece says what it is for ("Sink & Mirror: Brush teeth"), just above it. */
+  showUse(f) {
+    if (!f.def.use) return;
+    this.useLabel?.destroy();
+    const text = new PixelText(this, 0, 0, `${f.def.name}: ${f.def.use}`, { color: COLORS.cream, origin: [0.5, 0] });
+    const w = text.textWidth + 10, h = text.textHeight + 6;
+    const bg = new NineSlice(this, -Math.round(w / 2), -3, w, h, 'panels', 1);
+    const cam = this.cameras.main.worldView;
+    const x = Phaser.Math.Clamp(Math.round(f.x), Math.round(cam.x + w / 2 + 2), Math.round(cam.right - w / 2 - 2));
+    const y = Math.max(Math.round(cam.y) + 4, Math.round(f.sprite.y - f.sprite.displayHeight) - h - 2);
+    const label = (this.useLabel = this.add.container(x, y, [bg, text]).setDepth(DEPTH.FX + 5).setAlpha(0));
+    this.tweens.add({ targets: label, alpha: 1, y: y - 3, duration: 160 });
+    this.tweens.add({ targets: label, alpha: 0, delay: 1900, duration: 300, onComplete: () => label.destroy() });
+  }
+
+  /** Needs that went up or down because of something the pet did: they float up from it (+12 hygiene). */
+  noteGain(needs, before, reason) {
+    if (!reason || reason === 'offline' || !this.pet || this.dying || gameState.pet?.uid !== this.petUid) return;
+    this.gain ??= {};
+    for (const k of Object.keys(needs)) this.gain[k] = (this.gain[k] ?? 0) + (needs[k] - (before[k] ?? needs[k]));
+    // (several changes at once, like a meal and its treat bonus, show together)
+    this.gainTimer ??= this.time.delayedCall(150, () => this.showGain());
+  }
+
+  showGain() {
+    const gain = this.gain ?? {};
+    this.gain = null;
+    this.gainTimer = null;
+    if (!this.pet || this.pet.destroyed) return;
+    const cfg = gameState.content.needs;
+    const rows = Object.entries(gain).map(([k, d]) => [k, Math.round(d)]).filter(([k, d]) => d && cfg.needs[k])
+      .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 3);
+    if (!rows.length) return;
+    // beside the pet (right of its body), clear of the emote bubble over its head
+    const parts = rows.flatMap(([k, d], i) => {
+      const y = -i * 10;
+      return [
+        this.add.image(0, y, 'icons', cfg.needs[k].icon).setOrigin(0, 0.5),
+        new PixelText(this, 10, y - 4, `${d > 0 ? '+' : ''}${d}`, { color: d > 0 ? COLORS.cream : COLORS.rose }),
+      ];
+    });
+    const x = Math.round(this.pet.x) + 10, y = Math.round(this.pet.y - this.pet.height * 0.55);
+    const c = this.add.container(x, y, parts).setDepth(DEPTH.FX + 4);
+    this.tweens.add({ targets: c, y: y - 16, duration: 1500, ease: 'Quad.Out' });
+    this.tweens.add({ targets: c, alpha: 0, delay: 1100, duration: 400, onComplete: () => c.destroy() });
   }
 
   /** The player wipes a muddy paw print off the floor. */

@@ -86,14 +86,15 @@ export class RoomSystem {
   /**
    * Things that always move a little: steam over the stove, a dripping tap, falling leaves...
    * (furniture.json "ambientFx": fx, offset, spread, every, and how it moves: fall | drift | rise |
-   * twinkle, default rising steam; whileActive = only while the piece is in use)
+   * twinkle, default rising steam; fallMs = how long a drop falls (it fades out as it lands), scale;
+   * behind = drawn behind the piece; whileActive = only while the piece is in use)
    */
   buildAmbience() {
     this.ambientFx = [];
     for (const f of this.furniture) {
       for (const cfg of f.def.ambientFx ?? []) {
         const x = f.x + cfg.offset[0];
-        const motion = cfg.fall ? { lifespan: 420, speedY: 10, gravityY: 170, alpha: 1 }
+        const motion = cfg.fall ? { lifespan: cfg.fallMs ?? 420, speedY: 10, gravityY: 170, alpha: cfg.fallMs ? { start: 1, end: 0.2 } : 1, scale: cfg.scale ?? 1 }
           : cfg.drift ? { lifespan: { min: 3000, max: 4200 }, speedX: { min: -9, max: 3 }, speedY: { min: 9, max: 15 }, alpha: { values: [0, 1, 1, 0], interpolation: 'linear' } }
           : cfg.rise ? { lifespan: { min: 900, max: 1500 }, speedX: { min: -5, max: 5 }, speedY: { min: -14, max: -9 }, alpha: { start: 0.9, end: 0 } }
           : cfg.twinkle ? { lifespan: 700, alpha: { values: [0, 1, 0], interpolation: 'linear' } }
@@ -105,7 +106,7 @@ export class RoomSystem {
           frequency: cfg.every ?? (cfg.whileActive ? 160 : 520),
           emitting: !cfg.whileActive,
           ...motion,
-        }).setDepth(cfg.fx === 'steam' ? DEPTH.LIGHT_BEAM + 2 : f.sprite.depth + 0.3);
+        }).setDepth(cfg.fx === 'steam' ? DEPTH.LIGHT_BEAM + 2 : f.sprite.depth + (cfg.behind ? -0.3 : 0.3));
         this.ambientFx.push({ furniture: f, emitter, whileActive: !!cfg.whileActive });
         this.objects.push(emitter);
       }

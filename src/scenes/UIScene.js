@@ -118,6 +118,11 @@ export class UIScene extends Phaser.Scene {
       this.refreshDay();
     }, this);
     ev.on(EVENTS.PET_DIED, (grave) => this.onPetDied(grave), this);
+    ev.on(EVENTS.OPEN_JOURNAL, (tab) => {
+      if (this.paused || this.settings || this.decorPanel) return;
+      if (!this.journal) this.toggleJournal();
+      this.journal?.show(tab);
+    }, this);
     // feeding: the pet is at the bowl, open the food picker (null = close it)
     ev.on(EVENTS.FOOD_MENU, (req) => {
       this.request = req && [EVENTS.FOOD_MENU, req];

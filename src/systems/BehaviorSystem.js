@@ -8,6 +8,7 @@ import { blendedWeights } from './PersonalitySystem.js';
 import { HomeActivities, some } from './HomeActivities.js';
 import { ANIM_STATES } from './AnimationStateMachine.js';
 import { sfx } from './sfx.js';
+import { EVENTS } from '../config/constants.js';
 
 const REQUEST_TEXT = {
   hunger: (n) => `${n} is hungry! (Activities > Feed)`,
@@ -627,6 +628,7 @@ export class BehaviorSystem {
     if (action === 'dress') return this.dressUp(f, t);
     if (action === 'train') return this.trainAt(f, t);
     if (action === 'show') return this.putOnShow(f, t);
+    if (action === 'awards') return this.lookAtAwards(f, t, { byPlayer });
 
     const cfg = f.action(action);
     if (cfg.select === 'food') return this.feedAt(f, t);
@@ -655,7 +657,7 @@ export class BehaviorSystem {
     if (!(await this.pet.playOnce('look', t))) return;
     this.pet.showEmote(pick(cfg.emotes ?? ['question']));
     if (action === 'gaze') {
-      gameState.adjustNeeds({ happiness: 2 * gameState.enjoyment(gameState.kindOf('gaze', f.id)).multiplier }, 'gaze');
+      gameState.applyActivity('gaze', cfg.needs ?? { happiness: 4 }, { kind: gameState.kindOf('gaze', f.id), byPlayer });
       if (Math.random() < 0.5) this.pet.burst('sparkle', 2);
     } else if (byPlayer) {
       gameState.adjustNeeds({ happiness: 1 }, 'inspect');
@@ -663,6 +665,17 @@ export class BehaviorSystem {
     this.notePastime(action, f.id, { byPlayer });
     if (action === 'gaze') await this.strike('sit', randRange(2500, 4500), t);
     else await this.idleFor(t, randRange(1000, 2000));
+  }
+
+  /** The trophy shelf: the pet admires it, and the journal opens on the awards. */
+  async lookAtAwards(f, t, { byPlayer = false } = {}) {
+    if (!(await this.goTo(f.approachPoint(this.pet.x), t))) return;
+    this.pet.faceTowards(f.x);
+    if (!(await this.pet.playOnce('look', t))) return;
+    this.pet.showEmote(pick(f.action('awards').emotes ?? ['sparkle']), 1200);
+    this.pet.burst('sparkle', 3);
+    if (byPlayer) gameState.events.emit(EVENTS.OPEN_JOURNAL, 'awards');
+    await this.idleFor(t, 1200);
   }
 
   /**
@@ -691,6 +704,13 @@ export class BehaviorSystem {
       return;
     }
     if (cfg.play && (await this.refusePlay(t))) return;
+    if (cfg.perDay && !gameState.takeDaily(`${action}:${f.id}`, cfg.perDay)) {
+      // (e.g. the gumball machine: one a day)
+      if (!(await this.pet.playOnce('look', t))) return;
+      this.pet.showEmote('dots', 1200);
+      if (byPlayer && cfg.empty) this.hooks.toast?.(cfg.empty);
+      return this.idleFor(t, 1000);
+    }
     if (cfg.lookFirst && !(await this.pet.playOnce('look', t))) return;
     if (cfg.emoteStart) this.pet.showEmote(cfg.emoteStart, 1100);
 
@@ -709,6 +729,18 @@ export class BehaviorSystem {
     this.rooms.setActive(f, true, cfg.state);
     this.pet.play(cfg.anim ?? 'idle');
     if (cfg.sound) sfx(cfg.sound);
+    // a curtain (or a lid...) drawn over the pet while it is inside: furniture frame `cover`, pulled shut from the right
+    let cover = null;
+    if (cfg.cover && f.def.frames?.[cfg.cover] !== undefined) {
+      const s = f.sprite;
+      cover = this.scene.add.image(s.x, s.y, s.texture.key, f.def.frames[cfg.cover])
+        .setOrigin(s.originX, s.originY).setFlipX(s.flipX).setDepth((this.pet.depthOverride ?? s.depth) + 0.6);
+      const w = cover.width, h = cover.height, open = { x: w * 0.8 };
+      const crop = () => (s.flipX ? cover.setCrop(0, 0, w - open.x, h) : cover.setCrop(open.x, 0, w - open.x, h));
+      crop();
+      this.scene.tweens.add({ targets: open, x: 0, duration: 380, ease: 'Quad.Out', onUpdate: crop });
+      sfx('rustle');
+    }
     const duration = randRange(cfg.duration[0], cfg.duration[1] ?? cfg.duration[0]);
     const started = this.scene.time.now;
     const timers = [];
@@ -731,6 +763,7 @@ export class BehaviorSystem {
     } finally {
       for (const tm of timers) tm.remove(false);
       ring?.destroy();
+      if (cover) { this.scene.tweens.killTweensOf(cover); cover.destroy(); if (finished) sfx('rustle'); }
       if (!this.stopping) {
         const share = finished ? 1 : Math.min(1, (this.scene.time.now - started) / duration);
         if (share > 0.15 && cfg.needs) {
@@ -748,6 +781,7 @@ export class BehaviorSystem {
       this.pet.burst('drop', 6, { spread: 12, rise: 10, delayStep: 40 });
       await this.pet.playOnce('shake', t);
     }
+    if (cfg.endSound) sfx(cfg.endSound);
     if (cfg.emoteEnd) this.pet.showEmote(cfg.emoteEnd);
     this.pet.burst('sparkle', 2);
     if (cfg.memory) this.remember(cfg.memory.type, cfg.memory.text.replace('{name}', this.petName));
@@ -787,7 +821,7 @@ export class BehaviorSystem {
    * The food is consumed when the pet starts eating; refusals consume nothing.
    */
   async feedAt(bowl, t, preset = null) {
-    const cfg = bowl.action('eat');
+    const cfg = bowl.def.actions?.eat ?? bowl.action(bowl.primaryAction); // (the bowl, or a meal at the table)
     this.pet.faceTowards(bowl.x);
     this.pet.showThought('icons', gameState.content.needs.needs.hunger.icon, 1800);
     const foodId = preset ?? (await this.hooks.chooseFood?.(t));
@@ -969,7 +1003,7 @@ export class BehaviorSystem {
     this.command(async (t) => {
       const bowlRoom = this.hooks.bowlRoom?.();
       if (bowlRoom && this.rooms.current.id !== bowlRoom && !(await this.travelTo(bowlRoom, t))) return;
-      const bowl = this.rooms.furniture.find((f) => f.action(f.primaryAction).select === 'food');
+      const bowl = this.rooms.furnitureWith('eat')[0] ?? this.rooms.furniture.find((f) => f.action(f.primaryAction).select === 'food');
       if (!bowl) {
         this.pet.showEmote('question', 1200);
         this.hooks.toast?.(`There's no food bowl in the house. Take one out of storage (Decorate).`);

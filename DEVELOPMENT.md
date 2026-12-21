@@ -4,7 +4,7 @@ A pixel-art virtual pet simulator built with **Phaser 3.90**, **Vite 8** and pla
 Internal resolution **480×270** sideways and **270×400-620** upright (ADR-41), scaled by whole numbers on
 computers and to fill the screen on phones.
 
-Current status: **all 8 phases complete, plus the pet family and collection book, version 1.3.0**. What is left needs real devices or final
+Current status: **all 8 phases complete, plus the pet family and collection book, version 1.4.0**. What is left needs real devices or final
 assets; see `TODO.md`.
 
 ---
@@ -168,6 +168,7 @@ src/
     EggSystem.js            Egg offer, creature odds/rolls, incubation, warming, name rules (tested)
     RoomSystem.js           Builds rooms from data; lighting, glows, steam; walkable area; paths; active furniture
     RoomLight.js            Pure: shade of a room and its pools of light (tested)
+    MudSheets.js            Mud on a dirty pet, made from its own sheet (pure part tested)
     LayoutSystem.js         Pure room customization: the player's layout over rooms.json, placement rules (tested)
     Pathfinder.js           Pure grid A* around furniture (tested)
     RoomCamera.js           The window into the room: whole room sideways; upright it follows the pet, swipe to look (tested)
@@ -397,8 +398,7 @@ Fairness choices (brief: "avoid unfair or excessively punishing decay"):
 
 ### ADR-18: Pet look reflects care state (Phase 4)
 `Pet.setCareState({dirt, sick, tired, speedMultiplier})` is driven by HomeScene from
-`NEEDS_CHANGED` / `PET_CONDITION_CHANGED`: a dirt overlay sheet (same 32×32 anchor as creature
-sheets, so it fits every species), stink/fly particles, a pale-green tint and sneeze drops when
+`NEEDS_CHANGED` / `PET_CONDITION_CHANGED`: mud made from the pet's own sheet (ADR-44), stink/fly particles, a pale-green tint and sneeze drops when
 sick, yawns when tired, slower walking when sick/tired. Need requests use a `thought` emote with
 the need's icon drawn inside (`Pet.showThought`).
 
@@ -412,7 +412,7 @@ emits `PET_STAGE_CHANGED`. HomeScene plays a growth scene (flash, sparkles, spri
 uninterruptible behaviour command; a sleeping pet just changes. Each stage (and each adult/elder
 form) has its own sprite sheet, named by `spriteName(stage, form)` and registered automatically by
 `resolveCreatures`; child is 32×32, teen and older 40×40 (the Pet view sizes its hit area, emotes
-and dirt overlay from the frame).
+and mud from the frame).
 
 ### ADR-20: Evolution is a deterministic score, not a dice roll (Phase 5)
 When the pet becomes an adult, `chooseForm` scores the five forms (sunny, swift, cozy, wild,
@@ -672,6 +672,30 @@ well-fed pet dies after about five days.
 - Only the pet the player is with can die: the others look after themselves (ADR-40).
 - `MIGRATIONS[8]` (save version 9) restarts the clock for a pet that is sick when the update arrives.
 
+### ADR-44: Mud is made from the pet's own picture
+One dirt overlay for every creature (two sizes) put its spots on the face of some creatures. `MudSheets.js` now
+makes a mud texture per sheet and mud level the first time it is needed, with the sheet's own frames: grubby is
+muddy paws, filthy adds a few splashes just above them. Mud goes only on the body (not its outline, not into
+the air), only in the bottom six rows, and never next to a dark line above the feet (an eye or a mouth). The
+mud sprite shows the same frame as the pet, so it moves with every animation. `tests/mud.test.js` checks every
+frame of every creature sheet.
+
+### ADR-45: Every piece of furniture says what it does, and does something
+Players could not tell what the sink, the wardrobe or a picture was for: the pet walked over and reacted, and
+for about a dozen pieces ("inspect") that was all that happened. Now:
+- A tapped piece shows its name and its `use` from `furniture.json` for two seconds ("Sink & Mirror: Brush
+  teeth"). `HomeScene.showUse`.
+- Whatever the pet does, the needs it changed float up beside it: a need icon and +12 / -2, the biggest three.
+  `HomeScene.noteGain` adds up every `NEEDS_CHANGED` in 150 ms (a meal and its bonus show as one), but not the
+  offline catch-up.
+- Nothing is only looked at any more: bookshelf = read a picture book; house plants = water them; pictures
+  and posters = admire them (a gaze, which now goes through `applyActivity` so it shows and wears off);
+  blocks = build a tower; bunting = a party dance; cuckoo clock = wait for the cuckoo; gumball machine = one
+  gumball a day (`perDay`, `GameState.takeDaily`, kept in `flags.daily`); the dining table = a meal at the
+  table (same food picker as the bowl, food drawn on the tabletop); trophy shelf = the pet admires it and the
+  journal opens on Awards (only when you tapped it, never when the pet wanders there by itself).
+- `tests/furniture-uses.test.js` checks every tappable piece has a `use` and none is look-only.
+
 ### ADR-8h: Save version 8
 `SAVE_VERSION` is 8. `MIGRATIONS[7]` adds an empty `family`, gives the egg a room, marks older memories as the
 current pet's and fills the book with that pet's creature and form.
@@ -720,10 +744,12 @@ For a placeholder, add a spec to `SPECIES` in `tools/art/creatures.mjs` and run 
 
 **Add furniture:** add an entry to `furniture.json` (name, `description`, texture, `size` in pixels,
 `layer`: wall/floor/decal, optional `theme` and `activities` for the menu,
-`footprint` for floor items, `approach` offset, `actions` with a `primary`), then place it in a
+`footprint` for floor items, `approach` offset, `actions` with a `primary`, and `use`: the few words
+shown when it is tapped, e.g. "Read a book"; ADR-45), then place it in a
 room's `furniture` list in `rooms.json`. Built-in actions: `inspect, nap, play, gaze, nudge,
-toggleLight, enter, bedtime, medicine, wand`; an action with `"select": "food"` opens the food
-picker (the bowl); any other action is a timed activity configured in JSON (ADR-15, see
+toggleLight, enter, bedtime, medicine, wand, awards`; an action with `"select": "food"` opens the food
+picker (the bowl, or the table with a `foodSpot`); `perDay` limits a timed activity to so many a day;
+`cover` names a frame drawn over the pet while it is inside (the shower curtain); any other action is a timed activity configured in JSON (ADR-15, see
 `bathtub_claw` for a full example). Multi-frame items declare `frames` (and optional `animations`).
 To sell it, add it to `shop.json` `stock` under a home tab (at most 14 items per tab) and run
 `npm run assets` so it gets a thumbnail. `tests/customization.test.js` checks sizes, thumbnails and ids.
@@ -801,7 +827,6 @@ Everything in `public/assets/` is generated placeholder pixel art:
 | --- | --- |
 | `pets/<creature>_baby.png` | 8 creature sheets (32×32 frames, 16 animation rows, shared body plan). |
 | `pets/<creature>_child.png`, `_teen.png`, `_adult_<form>.png`, `_elder_<form>.png` (Phase 5) | 12 more sheets per species: child 32×32, teen/adult/elder 40×40; bigger bodies, longer legs; forms add a tint, a mark (star, gem), an accessory (bandana, bow, tufts); elders are greyed with brows. Generated from the same body plan. |
-| `pets/overlay_dirt_40.png` | Dirt overlay for the 40×40 sheets |
 | `eggs/egg_<type>.png` | 4 egg designs: wobble frames, 3 crack stages, shell halves |
 | `eggs/nest.png`, `cushion.png`, `reveal_rays.png` | Egg nest, selection cushion, reveal sunburst |
 | `furniture/*.png` | Bed, curtained window (3 time-of-day frames), bookshelf, wardrobe, nightstand lamp (on/off), plant, rug, painting, ball (4-frame roll) |
@@ -810,7 +835,7 @@ Everything in `public/assets/` is generated placeholder pixel art:
 | `backgrounds/*.png` | Main-menu dusk scene, cloud, firefly mote |
 | `ui/*.png` | Need icons (+ journal book icon), emote bubbles (incl. thought, sick, yuck), particles (incl. stink, fly), 9-slice panels and buttons, pointer, logo, favicon |
 | `ui/food.png` (Phase 4, `tools/art/food.mjs`) | 20 food icons + medicine (16×16) |
-| `pets/overlay_dirt.png`, `ui/feather_wand.png`, `furniture/toy_basket.png` | Dirt overlay (grubby/filthy), feather wand, toy basket |
+| `ui/feather_wand.png`, `furniture/toy_basket.png` | Feather wand, toy basket (the old dirt overlays are gone: ADR-44) |
 | `ui/food.png` (Phase 6) | + vitamins, squeaky mouse, bubble wand icons; `ui/icons.png` + bag, shop, trophy, scroll |
 | `furniture/*.png` (Phase 6, `tools/art/playroom.mjs`) | Arcade cabinet (attract animation + playing frame), toy chest (closed/open), beanbag, toy blocks, trophy shelf (5 fill levels), rainbow rug |
 | `rooms/wallpaper_stars.png`, `floor_foam.png` | Playroom surfaces |
@@ -1321,6 +1346,19 @@ See ADR-43. 224 unit tests pass (new: `tests/death.test.js`; the family growing-
 days, because a pet left alone for eight days dies). Tested in the browser upright: warnings and countdown, a
 pet dying with another pet in the home (that pet takes over), the grave in the garden and tapping it, and the
 only pet dying while the game was closed (message on the title screen, free egg, coins and graves kept).
+
+### Fixes from playing (2026-12-20, version 1.3.1)
+- A dirty pet (often a sick one too) had mud spots over its eyes: see ADR-44.
+- The watered soil in the vegetable bed was an oval that hung over the front board, and the middle plot had a
+  post running through it. The post is on the front board only now, the wet soil fills each plot between the
+  boards, and the plots (`garden_bed.plots`) sit in the middle of the soil.
+- Furniture that seemed to do nothing (version 1.4.0): see ADR-45.
+- The sink's drip started at the tap's stem and fell about 19 pixels, in front of the stand. It is half size
+  now, starts at the spout's tip and fades out as it lands in the basin (`ambientFx` `fallMs`, `scale`).
+- The shower curtain stayed open while the pet showered. The shower sheet has a 4th frame, the curtain pulled
+  shut on its own; a timed activity with `"cover": "<frame>"` draws that frame over the pet while it is inside,
+  sliding shut from the right with a rustle (`performActivity`). The curtain is see-through enough to show
+  the pet's shape.
 
 ---
 

@@ -163,6 +163,8 @@ lists for a phase is built in that phase, or the user is asked first.
 - [x] 1.2.1: taps upright landed above or below the finger (fixed); dark line where wall meets floor (softened)
 - [x] The dark line across furniture: room shadows are behind the furniture now
 - [x] 1.3.0: a pet that stays sick for three days without care dies: warnings, grave in the garden, new egg (ADR-43)
+- [x] 1.3.1: mud no longer covers a dirty pet's face (ADR-44); planted soil sits inside the garden bed
+- [x] 1.4.0: tapped furniture says what it does, need changes float up from the pet, and every look-only piece got a real use (ADR-45); the sink drip falls into the basin; the shower curtain closes while the pet showers
 
 ## Placeholders to replace (P)
 - (P) All art in `public/assets/` is procedurally generated placeholder art (see DEVELOPMENT.md)

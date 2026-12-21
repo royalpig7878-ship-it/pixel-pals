@@ -747,6 +747,15 @@ export class GameStateStore {
     return s ? { ...s, ...this.content.needs.sickness.types[s.type] } : null;
   }
 
+  /** Something that can be used `perDay` times a day (the gumball machine). Uses one; false when none are left. */
+  takeDaily(key, perDay, now = Date.now()) {
+    const today = dayKey(now);
+    const daily = this.data.flags.daily?.day === today ? this.data.flags.daily : (this.data.flags.daily = { day: today, used: {} });
+    if ((daily.used[key] ?? 0) >= perDay) return false;
+    daily.used[key] = (daily.used[key] ?? 0) + 1;
+    return true;
+  }
+
   /** How ill the pet is and how long it has left: see CareSystem.illness. */
   illness(now = Date.now()) {
     return illness(this.pet, this.content.needs, now);

@@ -13,7 +13,7 @@ import { FX_ORDER, ICON_ORDER } from '../tools/art/ui.mjs';
 
 const PHASE3_ROOMS = ['bedroom', 'bathroom', 'kitchen', 'living_room'];
 // Things the BehaviorSystem knows how to do (generic timed activities need a "duration").
-const BUILT_IN_ACTIONS = new Set(['inspect', 'gaze', 'nudge', 'toggleLight', 'nap', 'play', 'enter', 'bedtime', 'medicine', 'wand', 'games', 'toys', 'garden', 'cook', 'train', 'show', 'dress', 'mop']);
+const BUILT_IN_ACTIONS = new Set(['inspect', 'gaze', 'nudge', 'toggleLight', 'nap', 'play', 'enter', 'bedtime', 'medicine', 'wand', 'games', 'toys', 'garden', 'cook', 'train', 'show', 'dress', 'mop', 'awards']);
 // Activities without furniture (room.activities[].behavior): methods of the BehaviorSystem.
 const BEHAVIOR_ACTIVITIES = new Set(['forage', 'chase']);
 
