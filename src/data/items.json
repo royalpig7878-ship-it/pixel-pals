@@ -268,6 +268,240 @@
       "maxOwned": 1,
       "bondGift": true,
       "description": "A little heart locket. Only a soulmate can give you one."
+    },
+    "plush_kit": {
+      "name": "Mochi Kit Plushie",
+      "category": "plush",
+      "icon": 75,
+      "durable": true,
+      "maxOwned": 1,
+      "play": {
+        "happiness": 7,
+        "affection": 3,
+        "seconds": [
+          5000,
+          6500
+        ],
+        "fx": "heart",
+        "verb": "cuddles"
+      },
+      "description": "A soft Mochi Kit, stitched with love. Collect all eight for the plush shelf."
+    },
+    "plush_pup": {
+      "name": "Puddle Pup Plushie",
+      "category": "plush",
+      "icon": 76,
+      "durable": true,
+      "maxOwned": 1,
+      "play": {
+        "happiness": 7,
+        "affection": 3,
+        "seconds": [
+          5000,
+          6500
+        ],
+        "fx": "heart",
+        "verb": "cuddles"
+      },
+      "description": "A soft Puddle Pup, stitched with love. Collect all eight for the plush shelf."
+    },
+    "plush_bun": {
+      "name": "Clover Bun Plushie",
+      "category": "plush",
+      "icon": 77,
+      "durable": true,
+      "maxOwned": 1,
+      "play": {
+        "happiness": 7,
+        "affection": 3,
+        "seconds": [
+          5000,
+          6500
+        ],
+        "fx": "heart",
+        "verb": "cuddles"
+      },
+      "description": "A soft Clover Bun, stitched with love. Collect all eight for the plush shelf."
+    },
+    "plush_fox": {
+      "name": "Maple Fox Plushie",
+      "category": "plush",
+      "icon": 78,
+      "durable": true,
+      "maxOwned": 1,
+      "play": {
+        "happiness": 7,
+        "affection": 3,
+        "seconds": [
+          5000,
+          6500
+        ],
+        "fx": "heart",
+        "verb": "cuddles"
+      },
+      "description": "A soft Maple Fox, stitched with love. Collect all eight for the plush shelf."
+    },
+    "plush_drake": {
+      "name": "Sprout Drake Plushie",
+      "category": "plush",
+      "icon": 79,
+      "durable": true,
+      "maxOwned": 1,
+      "play": {
+        "happiness": 7,
+        "affection": 3,
+        "seconds": [
+          5000,
+          6500
+        ],
+        "fx": "heart",
+        "verb": "cuddles"
+      },
+      "description": "A soft Sprout Drake, stitched with love. Collect all eight for the plush shelf."
+    },
+    "plush_slime": {
+      "name": "Jelly Slime Plushie",
+      "category": "plush",
+      "icon": 80,
+      "durable": true,
+      "maxOwned": 1,
+      "play": {
+        "happiness": 7,
+        "affection": 3,
+        "seconds": [
+          5000,
+          6500
+        ],
+        "fx": "heart",
+        "verb": "cuddles"
+      },
+      "description": "A soft Jelly Slime, stitched with love. Collect all eight for the plush shelf."
+    },
+    "plush_zibbit": {
+      "name": "Zibbit Plushie",
+      "category": "plush",
+      "icon": 81,
+      "durable": true,
+      "maxOwned": 1,
+      "play": {
+        "happiness": 7,
+        "affection": 3,
+        "seconds": [
+          5000,
+          6500
+        ],
+        "fx": "heart",
+        "verb": "cuddles"
+      },
+      "description": "A soft Zibbit, stitched with love. Collect all eight for the plush shelf."
+    },
+    "plush_gloom": {
+      "name": "Gloomling Plushie",
+      "category": "plush",
+      "icon": 82,
+      "durable": true,
+      "maxOwned": 1,
+      "play": {
+        "happiness": 7,
+        "affection": 3,
+        "seconds": [
+          5000,
+          6500
+        ],
+        "fx": "heart",
+        "verb": "cuddles"
+      },
+      "description": "A soft Gloomling, stitched with love. Collect all eight for the plush shelf."
+    },
+    "lavender_soap": {
+      "name": "Lavender Soap",
+      "category": "bath",
+      "icon": 83,
+      "bath": {
+        "energy": 8,
+        "happiness": 2,
+        "fx": "bubble",
+        "text": "a calm lavender bath"
+      },
+      "description": "A sleepy-smelling soap. Bath time leaves your pet rested."
+    },
+    "berry_bubbles": {
+      "name": "Berry Bubble Bath",
+      "category": "bath",
+      "icon": 84,
+      "bath": {
+        "happiness": 10,
+        "fx": "heart",
+        "text": "a bubbly berry bath"
+      },
+      "description": "Mountains of pink bubbles. The happiest bath there is."
+    },
+    "mint_scrub": {
+      "name": "Mint Scrub",
+      "category": "bath",
+      "icon": 85,
+      "bath": {
+        "health": 6,
+        "hygiene": 10,
+        "fx": "sparkle",
+        "text": "a fresh mint scrub"
+      },
+      "description": "Extra clean, extra fresh. Good for a pet's health too."
+    },
+    "toy_boat": {
+      "name": "Toy Boat",
+      "category": "bathtoy",
+      "icon": 86,
+      "durable": true,
+      "maxOwned": 1,
+      "bathToy": {
+        "frame": 0,
+        "happiness": 3
+      },
+      "description": "Floats in the bath. Every bath is an adventure on the high seas."
+    },
+    "toy_whale": {
+      "name": "Squirty Whale",
+      "category": "bathtoy",
+      "icon": 87,
+      "durable": true,
+      "maxOwned": 1,
+      "bathToy": {
+        "frame": 1,
+        "happiness": 3,
+        "squirts": true
+      },
+      "description": "Squeeze it and it squirts. Floats in the bath."
+    },
+    "bird_seed": {
+      "name": "Bird Seed",
+      "category": "special",
+      "icon": 88,
+      "description": "Fill the bird feeder in the garden and wait for visitors."
+    },
+    "sunflower_seeds": {
+      "name": "Giant Sunflower Seeds",
+      "category": "seed",
+      "icon": 109,
+      "rare": true,
+      "description": "Only found by digging. Grows taller than your pet."
+    },
+    "glimmer_seeds": {
+      "name": "Glimmerbell Seeds",
+      "category": "seed",
+      "icon": 110,
+      "rare": true,
+      "description": "Only found by digging. They tinkle when you shake the packet."
+    },
+    "mystery_egg": {
+      "name": "Mystery Egg",
+      "category": "special",
+      "icon": 113,
+      "usable": true,
+      "use": "egg",
+      "maxOwned": 1,
+      "description": "Dug up in the garden. Put it in the nest and see what hatches.",
+      "found": true
     }
   },
   "slots": {

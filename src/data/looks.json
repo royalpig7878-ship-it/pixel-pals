@@ -1,0 +1,36 @@
+{
+  "_doc": "Pet looks (expansion phase 6, ADR-51). Every pet gets a coat pattern, an eye colour and an idle habit when it hatches (picked once from its uid, so it never changes), and a trait from how it was raised when it grows up. Patterns and traits are drawn over the pet's own sheet at runtime (src/systems/PetLooks.js), using the colours in pet-colours.json; positions are in pixels from the frame's head anchor (pet-anchors.json). weight: how often a new pet gets it. A trait is picked when the pet grows up: the one whose evolution metric is furthest past its line (max: below it instead); none when nothing stands out.",
+  "patterns": {
+    "plain": { "name": "Plain", "weight": 3, "about": "One colour all over." },
+    "spots": { "name": "Spotted", "weight": 2, "about": "A few round spots on its back." },
+    "patch": { "name": "Patched", "weight": 2, "about": "One big patch, like a saddle." },
+    "stripes": { "name": "Striped", "weight": 2, "about": "Tabby stripes on its head and back." },
+    "socks": { "name": "Socks", "weight": 2, "about": "Pale paws, as if it walked through flour." },
+    "blaze": { "name": "Blaze", "weight": 1.5, "about": "A pale stripe down the middle of its face." }
+  },
+  "eyes": {
+    "ink": { "name": "Dark", "weight": 3, "color": null },
+    "brown": { "name": "Brown", "weight": 2, "color": "#7a4426" },
+    "blue": { "name": "Blue", "weight": 1.5, "color": "#2f62b8" },
+    "green": { "name": "Green", "weight": 1.5, "color": "#2f8044" },
+    "amber": { "name": "Amber", "weight": 1, "color": "#b8700e" },
+    "violet": { "name": "Violet", "weight": 0.8, "color": "#6a3aa8" }
+  },
+  "habits": {
+    "tail_chase": { "name": "Chases its tail", "weight": 1 },
+    "hops": { "name": "Does little hops", "weight": 1 },
+    "big_stretch": { "name": "Stretches nose to tail", "weight": 1 },
+    "wiggle": { "name": "Wiggles all over", "weight": 1 },
+    "sniff": { "name": "Sniffs everything", "weight": 1 },
+    "paw_wave": { "name": "Waves at nothing", "weight": 1 },
+    "twirl": { "name": "Twirls on the spot", "weight": 1 }
+  },
+  "habitWeight": 0.7,
+  "traits": {
+    "rosy": { "name": "Rosy cheeks", "metric": "sweet", "min": 0.4, "about": "Lots of sweet treats growing up." },
+    "glossy": { "name": "Glossy coat", "metric": "grime", "max": 0.15, "about": "Kept very clean growing up." },
+    "scruffy": { "name": "Scruffy fur", "metric": "explore", "min": 0.35, "about": "Always off exploring growing up." },
+    "bright": { "name": "Sparkly eyes", "metric": "play", "min": 0.4, "about": "Played and played growing up." },
+    "dreamy": { "name": "Dreamy eyes", "metric": "rest", "min": 0.4, "about": "Napped a lot growing up." }
+  }
+}

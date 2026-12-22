@@ -1,5 +1,5 @@
 {
-  "_doc": "Currency and progression rules (Phase 6). Stat keys: player.stats counters (meals, games, bought, coinsEarned, pastime:<kind>, player:<kind>, meal:<category>, played, stars3, dailyAll, decorated, surfaces, planted, watered, harvested, dug, cooked, lessons, shows, cleaned, worn), 'memory:<type>' (memories of that type), 'best:<game>' (mini-game best score), 'streak' (best care streak), 'treasures' (different treasures found). Join keys with + to add them.",
+  "_doc": "Currency and progression rules (Phase 6). Stat keys: player.stats counters (meals, games, bought, coinsEarned, pastime:<kind>, player:<kind>, meal:<category>, played, stars3, dailyAll, decorated, surfaces, planted, watered, harvested, dug, photos, cooked, lessons, shows, cleaned, worn), 'memory:<type>' (memories of that type), 'best:<game>' (mini-game best score), 'streak' (best care streak), 'treasures' (different treasures found), sets (treasure sets finished) and rareForms (pets that took a rare form). Join keys with + to add them.",
   "currency": {
     "name": "Coins",
     "ledgerSize": 30
@@ -153,6 +153,13 @@
         "goal": 1,
         "reward": 10,
         "family": true
+      },
+      {
+        "id": "photo1",
+        "text": "Take a photo of {name}",
+        "stat": "photos",
+        "goal": 1,
+        "reward": 10
       }
     ]
   },
@@ -360,10 +367,34 @@
     {
       "id": "museum",
       "name": "Museum Piece",
-      "text": "Find all 16 treasures.",
+      "text": "Find all 25 treasures.",
       "stat": "treasures",
-      "goal": 16,
+      "goal": 25,
       "reward": 200
+    },
+    {
+      "id": "set_collector",
+      "name": "Set Collector",
+      "text": "Finish a set of garden treasures.",
+      "stat": "sets",
+      "goal": 1,
+      "reward": 50
+    },
+    {
+      "id": "curator",
+      "name": "Curator",
+      "text": "Finish all five treasure sets.",
+      "stat": "sets",
+      "goal": 5,
+      "reward": 250
+    },
+    {
+      "id": "rare_beauty",
+      "name": "Rare Beauty",
+      "text": "Raise a pet into a rare form.",
+      "stat": "rareForms",
+      "goal": 1,
+      "reward": 150
     },
     {
       "id": "home_cook",

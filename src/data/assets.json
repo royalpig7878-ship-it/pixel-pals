@@ -287,6 +287,94 @@
     {
       "key": "minigame_beach_tall",
       "url": "assets/backgrounds/minigame_beach_tall.png"
+    },
+    {
+      "key": "season_garland",
+      "url": "assets/furniture/season_garland.png"
+    },
+    {
+      "key": "season_lanterns",
+      "url": "assets/furniture/season_lanterns.png"
+    },
+    {
+      "key": "season_leaves",
+      "url": "assets/furniture/season_leaves.png"
+    },
+    {
+      "key": "puddle",
+      "url": "assets/garden/puddle.png"
+    },
+    {
+      "key": "garden_sky_seaside_day",
+      "url": "assets/rooms/garden_sky_seaside_day.png"
+    },
+    {
+      "key": "garden_sky_seaside_sunset",
+      "url": "assets/rooms/garden_sky_seaside_sunset.png"
+    },
+    {
+      "key": "garden_sky_seaside_night",
+      "url": "assets/rooms/garden_sky_seaside_night.png"
+    },
+    {
+      "key": "garden_sky_seaside_overcast_day",
+      "url": "assets/rooms/garden_sky_seaside_overcast_day.png"
+    },
+    {
+      "key": "garden_sky_seaside_overcast_sunset",
+      "url": "assets/rooms/garden_sky_seaside_overcast_sunset.png"
+    },
+    {
+      "key": "garden_sky_seaside_overcast_night",
+      "url": "assets/rooms/garden_sky_seaside_overcast_night.png"
+    },
+    {
+      "key": "garden_sky_mountains_day",
+      "url": "assets/rooms/garden_sky_mountains_day.png"
+    },
+    {
+      "key": "garden_sky_mountains_sunset",
+      "url": "assets/rooms/garden_sky_mountains_sunset.png"
+    },
+    {
+      "key": "garden_sky_mountains_night",
+      "url": "assets/rooms/garden_sky_mountains_night.png"
+    },
+    {
+      "key": "garden_sky_mountains_overcast_day",
+      "url": "assets/rooms/garden_sky_mountains_overcast_day.png"
+    },
+    {
+      "key": "garden_sky_mountains_overcast_sunset",
+      "url": "assets/rooms/garden_sky_mountains_overcast_sunset.png"
+    },
+    {
+      "key": "garden_sky_mountains_overcast_night",
+      "url": "assets/rooms/garden_sky_mountains_overcast_night.png"
+    },
+    {
+      "key": "garden_sky_blossom_day",
+      "url": "assets/rooms/garden_sky_blossom_day.png"
+    },
+    {
+      "key": "garden_sky_blossom_sunset",
+      "url": "assets/rooms/garden_sky_blossom_sunset.png"
+    },
+    {
+      "key": "garden_sky_blossom_night",
+      "url": "assets/rooms/garden_sky_blossom_night.png"
+    },
+    {
+      "key": "garden_sky_blossom_overcast_day",
+      "url": "assets/rooms/garden_sky_blossom_overcast_day.png"
+    },
+    {
+      "key": "garden_sky_blossom_overcast_sunset",
+      "url": "assets/rooms/garden_sky_blossom_overcast_sunset.png"
+    },
+    {
+      "key": "garden_sky_blossom_overcast_night",
+      "url": "assets/rooms/garden_sky_blossom_overcast_night.png"
     }
   ],
   "spritesheets": [
@@ -379,6 +467,36 @@
       "url": "assets/ui/treasure_tiles.png",
       "frameWidth": 44,
       "frameHeight": 36
+    },
+    {
+      "key": "snowman",
+      "url": "assets/garden/snowman.png",
+      "frameWidth": 28,
+      "frameHeight": 36
+    },
+    {
+      "key": "birds",
+      "url": "assets/garden/birds.png",
+      "frameWidth": 14,
+      "frameHeight": 12
+    },
+    {
+      "key": "bugs",
+      "url": "assets/garden/bugs.png",
+      "frameWidth": 12,
+      "frameHeight": 12
+    },
+    {
+      "key": "bath_toys",
+      "url": "assets/garden/bath_toys.png",
+      "frameWidth": 16,
+      "frameHeight": 12
+    },
+    {
+      "key": "activity_props",
+      "url": "assets/ui/activity_props.png",
+      "frameWidth": 16,
+      "frameHeight": 16
     }
   ],
   "frameNames": {
@@ -444,7 +562,11 @@
       "petal",
       "rain",
       "snow",
-      "leaf_autumn"
+      "leaf_autumn",
+      "ember",
+      "paint",
+      "paint_blue",
+      "puff"
     ],
     "panels": [
       "light",
@@ -473,6 +595,22 @@
       "ball_beach",
       "chest",
       "coins"
+    ],
+    "activity_props": [
+      "bubble",
+      "bubble_gold",
+      "bubble_soap",
+      "pop",
+      "arrow_left",
+      "arrow_up",
+      "arrow_down",
+      "arrow_right",
+      "paw",
+      "bone",
+      "claw",
+      "claw_shut",
+      "board",
+      "star_big"
     ]
   }
 }

@@ -4,7 +4,7 @@ A pixel-art virtual pet simulator built with **Phaser 3.90**, **Vite 8** and pla
 Internal resolution **480×270** sideways and **270×400-620** upright (ADR-41), scaled by whole numbers on
 computers and to fill the screen on phones.
 
-Current status: **all 8 phases complete, plus the pet family and collection book, version 1.7.0**. What is left needs real devices or final
+Current status: **all 8 phases complete, plus the pet family and collection book, and expansion phases 1-6, version 1.10.0**. What is left needs real devices or final
 assets; see `TODO.md`.
 
 ---
@@ -118,7 +118,8 @@ tools/
   preview-assets.mjs        Contact sheet of the art for visual review
   lib/png.mjs, canvas.mjs   Dependency-free PNG encoder and pixel canvas
   art/*.mjs                 Procedural pixel art: palette, font, creatures, eggs, furniture, home (Phase 3 furniture), rooms, UI,
-                            weather (snow cover, wreath, pumpkins)
+                            weather (snow cover, wreath, pumpkins), collectibles (new treasures, set prizes);
+                            creatures.mjs also draws the rare forms (crystal, golden, shadow, rainbow, ancient)
 tests/                      node:test unit tests for the Phaser-free systems
 src/
   main.js                   Boots GameState + Phaser, installs scaling, save-on-hide
@@ -133,6 +134,10 @@ src/
     GameState.js            THE single source of truth (pet, needs, rooms, memories, settings)
     EventBus.js             Tiny emitter used by GameState (Phaser-free)
     Cancel.js               CancelToken + wait() + random helpers for async behaviours
+    ActivityState.js        Room activities' records and rewards: plushies, nightlight, wet fur, puzzle, course,
+                            paintings, feeder, birds, bugs, garden views, baking, birthday party (mixed into GameState)
+    CollectionState.js      Looks, rare forms, treasure sets and the mystery egg (mixed into GameState, ADR-51)
+    words.js                "a" / "an" and capitals for messages
   data/                     ALL content is data
     creatures.json          8 species: category, rarity, stats, personality pool, names, stages, sprites
     animation-sets.json     Shared animation row layouts (creatures reference one by name)
@@ -143,15 +148,20 @@ src/
     bond.json               Bond: points per kind of care, daily limits, the 5 levels and what each unlocks
     weather.json            Seasons by month, weather chances per season, what each weather looks and sounds like, seasonal decorations
     routines.json           The pet's day: periods with behaviour nudges and one "moment" each, personality factors, weather reactions
-    evolution.json          Life stages (size, speed, need rates), 5 evolution forms + weights, birthdays, streak & discovery rules
+    quests.json             Personal quests (by personality, tier and what the house has), long-term quests in steps, furniture collections
+    activities.json         Room activities: sleep poses, nightlight colours, plushies, wet fur, songs, puzzle, course, paintings,
+                            birds, bugs, garden views, hide and seek, birthday party
+    evolution.json          Life stages (size, speed, need rates), 5 evolution forms + weights, 5 rare forms (rareOrder), birthdays, streak & discovery rules
     preferences.json        Pastime kinds (which furniture actions count as what), favourite discovery rules
     needs.json              Need rates, colours, icons, health/sleep/offline rules, care/sickness/dirt/request rules
     food.json               Foods (category, icon, effects, tags), categories, starter pantry, fridge finds
     items.json              Care items, toys, seeds, accessories (slot head/face/neck) and special items (`use`)
-    garden.json             Crops, dig odds, dig spots, 16 treasures with rarities, tree finds, mud rules
-    recipes.json            Home cooking: ingredients and servings
+    garden.json             Crops, dig odds, dig spots, 25 treasures with rarities, 5 treasure sets, noses, mystery egg, tree finds, mud rules
+    recipes.json            Home cooking and oven bakes: ingredients, servings, seasons, oven timing
     tricks.json             Tricks as steps, lesson and show rules
     pet-anchors.json        GENERATED: where hats, glasses and scarves sit on every animation frame
+    pet-colours.json        GENERATED: every pet sheet's fur colours and the pupil key colour, for the looks (ADR-51)
+    looks.json              Coat patterns, eye colours, habits and upbringing traits (ADR-51)
     surfaces.json           Wallpapers, wall panels and floors (texture, theme set, `starter` = free)
     decor-icons.js          Order of the furniture/surface thumbnails in ui/decor_icons.png
     shop.json               Shop tabs (pet / home section), prices, daily limits for rare foods, daily special discount
@@ -170,6 +180,9 @@ src/
     AnimationSystem.js      Builds Phaser animations from creature/egg data
     AnimationStateMachine.js  Base/one-shot animation states with priorities (tested)
     FamilySystem.js         Pure rules for several pets: rest, roaming, switching, egg prices, collection book (tested)
+    PetLooks.js             Pure look rules: picking a look, the upbringing trait, the overlay pixels (tested)
+    RareForms.js            Pure rare-form rules: goals, progress words, offers (tested)
+    Collections.js          Pure treasure-set, nose and mystery-egg rules (tested)
     EggSystem.js            Egg offer, creature odds/rolls, incubation, warming, name rules (tested)
     RoomSystem.js           Builds rooms from data; lighting, glows, steam; walkable area; paths; active furniture
     RoomLight.js            Pure: shade of a room and its pools of light (tested)
@@ -177,6 +190,14 @@ src/
     PetHabits.js            Pure: behaviour cooldowns and gates, favourite resting spot, coming over (tested)
     Bond.js                 Pure: the long-term bond with each pet: gains, daily limits, levels, unlocks (tested)
     WeatherSystem.js        Pure: season, weather (from the date and the save), decorations, routine periods and moments (tested)
+    QuestSystem.js          Pure: quest progress, which quests a pet is offered, claiming a step or a quest once (tested)
+    RoomActivities.js       Pure room-activity rules: sleep poses, plushies, puzzle/course times, paintings, birds, bugs,
+                            baking, birthdays, hiding spots, the mini-games' rules (tested)
+    ActivityBehaviors.js    The pet's part in room activities: lullaby, nightlight, plush cuddles, soaps, hair dryer,
+                            music, fire, hide and seek, baking, puzzle, easel, course, feeder, swimming, bugs,
+                            weather play, garden views, machine games (mixed into BehaviorSystem)
+    RoomExtras.js           What room activities show on furniture: plushies on the shelf, the painting on the easel,
+                            the nightlight colour, the feeder, the fire
     RoutineBehaviors.js     Routine moments (breakfast, an afternoon out, dinner, bedtime) and weather reactions (mixed into BehaviorSystem)
     LivingBehaviors.js      Personality behaviours: bring a toy, favourite spot, come over, peek out, hide a toy,
                             play alone, laps, check what moved; a greeting per personality (mixed into BehaviorSystem)
@@ -207,7 +228,9 @@ src/
     Pet.js                  On-screen view of the pet (sprite, shadow, emotes, thought bubbles, care look, movement)
     Companion.js            Another pet in the room: its own small behaviours around a Pet view (ADR-40)
     Outfit.js               Accessories that follow the head, eyes and neck of each frame
+    LookCover.js            A pet's coat pattern and eye colour laid over any creature sprite (ADR-51)
     GardenView.js           Crops, dig spots, butterflies / fireflies and paw prints
+    GardenVisitors.js       Birds at the feeder, bugs to catch, the rain puddle and the snowman
     WeatherView.js          Rain and snow in the garden and in windows, snow cover, seasonal leaves / petals, decorations
     EggView.js              On-screen egg in its nest (cracks, wobbles, warming, ready state)
     Furniture.js            Placed furniture (hit areas, approach points, states/animations, doors, toy rolling)
@@ -221,12 +244,20 @@ src/
     HatchScene.js           Hatching cutscene + creature reveal over the paused home
     NamingScene.js          Name entry (on-screen + physical keyboard); performs the hatch
     MiniGameScene.js        Mini-game shell over the paused home: intro, countdown, HUD, results
+    HomeActivityViews.js    HomeScene's part in room activities: songs, the fire, covering eyes, bath toys, room extras
+    HomeCollectionViews.js  HomeScene's part in evolution and collectibles: the rare-form offer, set and egg messages
   minigames/
     BerryCatch.js           Catch falling fruit, dodge pebbles
     MemoryMatch.js          Turn over cards, find the 6 pairs
     HopHop.js               Auto-runner: jump over blocks, grab stars, 3 hearts
     BallCatch.js            Run and jump to catch balls; catches in a row count more
     TreasureHunt.js         Dig up islands: numbers tell the distance to the nearest chest
+    BubblePop.js            Pop the bubbles rising from the bath, not the soapy ones (bathtub)
+    DanceAlong.js           Copy the pet's dance moves, one more each round (record player)
+    ThreeInARow.js          Paws against bones, best of three, against the pet (board game)
+    ClawCatch.js            Steer the claw over a plushie: the day's first catch goes on the shelf (claw machine)
+    SnackStack.js           Drop snacks on the stack; the overhang falls off (Snack Stack cabinet)
+    backdrops.js            Shared backgrounds for the room mini-games: tiles, stage, cabinet
   ui/
     PixelText.js            Crisp bitmap text with drop shadow, whole-pixel alignment
     NineSlice.js            Renderer-agnostic 9-slice panels
@@ -238,12 +269,14 @@ src/
     HomeMenus.js            Room picker + contextual activity menu popups
     FoodMenu.js             Food picker grid (feeding); favourites ♥, known dislikes x
     FamilyPages.js          Journal's Family tab: the pets, the nest, the collection book
-    Journal.js              Pet journal: profile, family, memories, likes, awards (daily tasks + achievements)
+    Journal.js              Pet journal: profile, family, memories, album (photos and paintings), likes, finds
+                            (treasures, tricks, plushies, birds, bugs), quests, awards
     ItemBrowser.js          Shared item-grid modal (tabs, info box, action button) for the bag and shop
     BagMenu.js              Inventory: feed, use or play with what you own
     ShopMenu.js             Shop: prices, daily special, sold out / owned / too expensive
     DecorPanel.js           Decorate-mode controls: top bar, storage / walls / floor drawer, selected piece
-    ActivityMenus.js        Garden, cooking and lesson menus ("ask" menus the pet waits for)
+    ActivityMenus.js        Garden, cooking, baking (with the oven timing bar), lesson and pick-one menus
+                            ("ask" menus the pet waits for)
     WardrobeMenu.js         Outfits with a live portrait
     saveFile.js             Back up the save to a file, pick a save file
     GameMenu.js             Arcade game picker (bests, fewer-coins notice)
@@ -804,6 +837,146 @@ a simple state-based weather that the pet reacts to, with day/night and seasonal
 - `tests/weather.test.js`: seasons both ways, weather stable within a block and changing across them, no
   snow outside winter, the art, sounds and particles all exist, the routine covers each hour once and
   names real behaviours, weights, once-a-period moments and personality chances, and the game state.
+
+### ADR-49: Quests (expansion phase 4)
+The brief asked for daily, personal and long-term quests, kept apart from achievements, with visible
+progress, rewards claimed once, never a quest that cannot be done, and none required.
+- **Daily quests are the daily tasks** (progression.json): the brief's daily examples were already
+  there; a "Take a photo" task was added. They still pay automatically, and moved from the Awards page to
+  the new **Quests** page.
+- **Personal quests** (`quests.json` `personal`, saved in `pet.quests`): up to `active` (3) at a time,
+  earliest `tier` first in an order of the pet's own (hash of the pet and quest). On top of those, one
+  personality quest per personality, but only once that trait is discovered, so a quest never gives the
+  hidden personality away. A quest is offered only when it can be done (`requires`: the garden, another
+  pet, furniture with an action), is old enough (`minStage` / `minBond`), and is not already complete.
+  Progress keys starting `pet:` count what the player does **with this pet** from when the quest starts
+  (`pet.quests.counts`, bumped next to the player stats); others (tricks, bond, rooms, discoveries) are
+  read from the pet. The shy quest's `effect: brave` makes the pet hide much less afterwards.
+- **Long-term quests** (`long`, saved in `player.quests.long`): goals in steps over the whole save,
+  using existing stats where they exist (creatures, forms, treasures), the furthest stage any pet has
+  reached, different recipes cooked (`recipe:<id>`, counted from now), and four furniture collections
+  (sold in the shop, none of them in a new house). They overlap some achievements on purpose but pay in
+  items rather than doubling coins.
+- **Claiming** (`GameState.claimQuest`): the quest is marked done (or moved to its next step) before
+  anything is paid, then the game saves; a second claim, or one after a reload, finds nothing to pay.
+  An accessory the player already owns is paid as half its shop price.
+- **Feedback**: a toast when a quest can be claimed (once, `told`), a gold dot on the Journal button, the
+  line under the room on a phone, and a memory for each finished personal quest and long-term quest.
+- **Journal**: tabs are now as wide as their labels (eight tabs). Quests page 1 is today and the pet's
+  quests; the long-term quests follow, split into pages by each row's measured height.
+- **Save version 12**: `MIGRATIONS[11]` adds `quests` to every pet and the player.
+- `tests/quests.test.js`: the data (keys, items, requirements, one quest per personality, collections
+  that can be bought, goals that can be reached), what a new pet is offered, counting from the start,
+  claiming once (also after a reload), long-term steps and owned accessories, collections, and a version
+  11 save.
+
+### ADR-50: Room activities (expansion phase 5)
+The brief asked for a small number of polished interactions in the existing rooms, each with a clear
+purpose, readable feedback and animations, working with mouse, keyboard and touch, and no furniture
+that does nothing. Everything the phase listed was built.
+- **Where the code lives.** Pure rules in `systems/RoomActivities.js` (tested); the save side in
+  `core/ActivityState.js`, mixed into `GameStateStore` with `Object.defineProperties` so its getters
+  survive; the pet's side in `systems/ActivityBehaviors.js`, mixed into `BehaviorSystem` the same way.
+  `BehaviorSystem.useFurniture` asks `activityAction` first and falls back to the old code when it
+  returns null, so existing furniture behaves exactly as before. `systems/RoomExtras.js` draws what an
+  activity leaves on furniture (plushies, the painting, the nightlight colour, the feeder, the fire);
+  `scenes/HomeActivityViews.js` holds the HomeScene hooks (songs, fire, covering eyes, bath toys).
+  Tunables are in `data/activities.json`; furniture actions in `furniture.json`.
+- **Bedroom.** The pet sleeps in one of three poses (`sleep`, `sleep_curl`, `sleep_sprawl`, new sheet
+  rows), chosen by personality, cold weather and chance. The baby mobile plays a lullaby and turns. The
+  nightlight has five colours (pick menu; changing it does not wake a sleeping pet); while it is on and
+  the lamp is off, it lights the room and the pet sleeps soundly. The plush shelf shows every plushie
+  owned (one per creature: claw machine, digging, shop, quests); the pet cuddles its favourite. The
+  blanket fort is a hideout and a sleep spot.
+- **Bathroom.** Three soaps (pick menu before a bath, or "Just water") add to the bath's effect; owned
+  bath toys float in the tub. A bath, shower, swim, puddle or rain leaves the pet wet for a while; the
+  hair dryer (or sunbathing, or the fire) dries it, worth a little extra. Bubble Pop is played at the tub.
+- **Living room.** The record player plays four songs (they replace the room music until the song
+  ends or the room changes); the pet dances to the lively ones, relaxes to the calm one, may doze to the
+  lullaby. Dance Along is its mini-game. Hide and seek: the screen goes dark while the player counts, the
+  pet hides behind a big piece (`hideBehind`), and the player has three guesses; a tail peeks out after
+  a while. The fireplace burns for a few minutes (warmth, drying, a nap), with marshmallows (three a
+  day). The board game is Three in a Row against the pet, cleverer as it grows.
+- **Kitchen.** The oven bakes (separate from the stove's recipes): a timing bar decides raw, good,
+  perfect or burnt, and the servings. Seasonal bakes and holiday meals show only in their season (the
+  recipes quest counts only the year-round ones). A birthday cake eaten within two days after a
+  birthday is a party, once per birthday.
+- **Playroom.** A treat puzzle (faster with practice; a treat when it has refilled), an easel (a
+  painting made from a seed, the pet's personality and the room's light, kept in the save as a short
+  string; shown on the canvas and in the album, where it can be thrown away), an obstacle course
+  (timed, a best time), and two machines: the claw machine (Claw Catch; the day's first catch is the
+  prize: a new plushie, or coins for one already owned) and the Snack Stack cabinet. Machine games are
+  played on their furniture, not listed in the arcade.
+- **Garden.** The feeder takes a bag of bird seed and stays full for a few hours; birds visit by season
+  and time (only the owl at night) and go in the bird book. Bugs come out by season, weather and time;
+  tap one and the pet pounces (a chance, by personality and energy), and it goes in the bug book. Water
+  creatures (dogs, slimes, dragons) swim in the pond with a waterline across the sprite; others paddle.
+  Rain makes a puddle to jump in, snow a snowman to build (it stays until the snow goes), sun a spot to
+  sunbathe, clouds shapes to watch. The view over the fence can be changed (three new ones, bought once).
+  Spring garlands, summer lanterns and autumn leaves join the seasonal decorations.
+- **Menus.** Weather activities are offered only in their weather and time of day; a room's activity
+  list is paged ("More...") when it does not fit. A small bug under the pointer wins a tap over the
+  furniture it is on. New tall pieces are placed back against the wall.
+- **Journal.** The album holds paintings with photos; Finds has a second page with the plushie, bird and
+  bug collections (silhouettes and hints for the missing ones).
+- **Save version 13**: `MIGRATIONS[12]` adds `activity` records to every pet and the player; the new
+  pieces (`since: 13` in rooms.json) are added to existing homes.
+- `tests/room-activities.test.js`: the data, the pure rules (sleep poses, plushies, times, paintings,
+  birds and bugs, baking, offered activities, hiding spots, the mini-games' rules), a version 12 save,
+  the claw prize once a day, a dug-up plushie, bake servings and seasons, the birthday party once,
+  garden views bought once, wet fur and the nightlight.
+
+### ADR-51: Evolution and collectibles (expansion phase 6)
+The brief asked for appearance variations, a bigger collection book, garden collectibles with
+discovery rewards, and optional rare forms with no hidden or unfair requirements. The five forms stay
+as they were. The player chose: all five rare forms, each with its own art and its requirement shown
+openly; the player picks when a pet could change; pets from older saves get a look too; and a mystery
+egg turns up very rarely. Everything the phase listed was built.
+- **Where the code lives.** Pure rules in `systems/PetLooks.js` (looks), `systems/RareForms.js` and
+  `systems/Collections.js` (sets, noses, the mystery egg), all tested. The save side is
+  `core/CollectionState.js`, mixed into `GameStateStore` with `Object.defineProperties`, like
+  ActivityState. `scenes/HomeCollectionViews.js` holds the HomeScene side (offering a rare form, the
+  set and egg messages). Tunables are in `data/looks.json`, `evolution.json` (rare forms), and
+  `garden.json` (sets, noses, mysteryEgg).
+- **Looks.** Every pet has a coat pattern (plain, spots, a patch, stripes, socks, a blaze), an eye
+  colour (six) and a little habit of its own (seven: chasing its tail, hops, a big stretch...). All are
+  picked once from its uid, so they never change and old pets get theirs on load. A grown-up also gets
+  one trait from how it was raised (rosy cheeks for sweets, a glossy coat for a clean life, scruffy fur
+  for exploring, sparkly eyes for play, dreamy eyes for naps), or none if nothing stood out.
+  A new pet's look is picked from its egg's uid, so the hatching and naming screens can show it.
+- **How looks are drawn.** No new sheets: `LookCover` (entities/LookCover.js) lays an overlay sprite
+  over any creature sprite, like the outfit does, and follows its frame, flip, scale and tint. The
+  overlay texture is made once per sheet and look by `lookSheet`. The art generator draws open pupils
+  in a key colour (`PUPIL`, one step off the outline ink) and writes each sheet's fur colours to
+  `data/pet-colours.json`. `lookPixels` finds fur by exact colour and places marks relative to the
+  frame's head and eye anchors (pet-anchors.json). It never touches the outline, the face or anything
+  outside the creature. The cover is used for the home pet, the other pets, the wardrobe and book
+  portraits, mini-games, photos, the hatching and the naming screen.
+- **Rare forms.** Crystal (find the three crystals), Golden (20 awards), Shadow (a mischievous,
+  independent or shy pet whose doings are a quarter mischief), Rainbow (Best Friends, 5 tricks, 5 of
+  its own quests) and Ancient (an elder visited on 25 days). They live in `evolution.forms` with
+  `rare: true` and in `rareOrder`; `formOrder` keeps only the five, so growing up never picks one.
+  `rareFormsFor` adds the sheets: 72 more pet sheets (all 8 creatures, adult and elder; Ancient elder
+  only). When a pet the player is with could take one, a dialog shows the pet as it would look and why:
+  "Become ...", "Stay ..." (no, and not asked again) or "Ask me later". The collection book's Rare page
+  shows each requirement and the pet's progress, and can make the change too, also after a no. A pet
+  that became a rare form keeps `baseForm`; only the elder-only Ancient is still offered to it.
+- **Garden finds.** 9 new treasures (25 in all), in five sets: Nature Walk, Lost Toys, Fossils, Crystals
+  and Buried Treasure. A finished set pays coins and a decoration that can only be won (nature frame,
+  rocking horse, fossil display, crystal lamp, treasure chest; `reward: true` in furniture.json, never
+  in the shop). A pet's personality gives it a nose for one set (`noses`), whose treasures it finds
+  more often. Two rare seeds can be dug up: giant sunflowers and glimmerbells, slow crops with their own
+  foods. The mystery egg comes up at most once a week (4% of digs, not while one waits) and goes into
+  the nest from the bag; it hatches rarer creatures more often.
+- **Journal.** The profile lists the pet's look. Finds page 1 shows the treasures set by set with
+  their prizes and the pet's nose; page 2 the plushies, birds and bugs; page 3 the tricks. The book has
+  Forms, Rare and Looks pages for each creature.
+- **Save version 14**: `MIGRATIONS[13]` adds `player.finds` (claimed sets, the last mystery egg).
+  Looks are given on load (`giveLooks`), so no migration is needed for them.
+- `tests/collectibles.test.js`: the looks data and rolls, the upbringing trait, the overlay pixels
+  (only fur and pupils, real colours), colours and anchors for every sheet, looks for new, hatched and
+  old pets, a version 13 save, the rare forms' data, goals, offers, taking and turning one down, the
+  garden data and sets, a nose, and the mystery egg from the dig to the nest.
 
 ### ADR-8h: Save version 8
 `SAVE_VERSION` is 8. `MIGRATIONS[7]` adds an empty `family`, gives the egg a room, marks older memories as the

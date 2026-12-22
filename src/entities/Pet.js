@@ -8,6 +8,7 @@ import { voiceRate } from '../systems/soundscape.js';
 import { gameState } from '../core/GameState.js';
 import { Outfit } from './Outfit.js';
 import { mudSheet } from '../systems/MudSheets.js';
+import { LookCover } from './LookCover.js';
 
 /**
  * The on-screen VIEW of a pet. It owns sprites and movement only; identity, needs and
@@ -44,6 +45,8 @@ export class Pet {
     this.thoughtIcon = scene.add.image(x, y, 'icons', 0).setOrigin(0.5, 0.5).setDepth(DEPTH.EMOTE + 1).setVisible(false);
     // Care visuals (Phase 4): dirt overlay, sick tint, ambient fx. See setCareState().
     this.dirt = scene.add.sprite(x, y, '__DEFAULT').setOrigin(0.5, 1).setVisible(false); // mud, made from the sheet (MudSheets)
+    // its own coat pattern, eye colour and trait (ADR-51), made from the sheet too (PetLooks)
+    this.cover = new LookCover(scene, this.sprite);
     // Phase 7: wearables, and a pose for tricks (lifted off the floor, turned, squashed)
     this.outfit = new Outfit(scene, this.sprite, { oneEyed: creature.oneEyed });
     this.pose = { lift: 0, angle: 0, sx: 1, sy: 1 };
@@ -53,9 +56,11 @@ export class Pet {
     this.speedBoost = 1;
     this.careTimer = scene.time.addEvent({ delay: 2600, loop: true, callback: () => this.careFx() });
 
+    this.clips = creature.animations;
+    this.sleepStyle = null;
     // All animation changes go through the state machine; nothing else calls sprite.play().
     this.anim = new AnimationStateMachine(
-      { play: (name, loop) => !this.destroyed && this.sprite.play(animKey(this.spriteDef.key, name), loop) },
+      { play: (name, loop) => !this.destroyed && this.sprite.play(animKey(this.spriteDef.key, this.clipFor(name)), loop) },
       Object.keys(creature.animations),
     );
     this.sprite.on(Phaser.Animations.Events.ANIMATION_COMPLETE, (a) => {
@@ -98,6 +103,22 @@ export class Pet {
     this.face(this.facing);
     this.sync();
   }
+  /**
+   * The clip that shows a state. Sleep has three ways (ADR-50): the plain one, curled up and sprawled
+   * out; `sleepStyle` picks one and the state stays 'sleep' for everything else.
+   */
+  clipFor(name) {
+    if (name === 'sleep' && this.sleepStyle && this.clips[this.sleepStyle]) return this.sleepStyle;
+    return name;
+  }
+
+  /** 'sleep_curl' | 'sleep_sprawl' | null (plain). Changes the clip at once if it is asleep. */
+  setSleepStyle(style) {
+    if (this.sleepStyle === style) return;
+    this.sleepStyle = style;
+    if (this.anim.base === 'sleep' && !this.anim.oneShot) this.anim.refresh();
+  }
+
   get currentAnim() { return this.anim.state; }
   get animName() { return this.anim.state; }
 
@@ -214,8 +235,16 @@ export class Pet {
     this.emote.setPosition(x + this.facing * 6, y - this.height + 5);
     this.thoughtIcon.setPosition(this.emote.x, this.emote.y - 11);
     if (this.dirt.visible && String(this.dirt.frame.name) !== String(this.sprite.frame.name)) this.dirt.setFrame(this.sprite.frame.name);
+    this.cover.sync(depth + 0.55);
     this.dirt.setPosition(this.sprite.x, this.sprite.y).setDepth(depth + 0.6).setFlipX(this.sprite.flipX).setRotation(turn).setScale(sx, sy);
     this.outfit.sync();
+  }
+
+  /** Its own look (ADR-51): { pattern, eyes, habit, trait } or null for none. */
+  setPetLook(look) {
+    if (this.destroyed) return;
+    this.cover.set(look);
+    this.sync();
   }
 
   /** Dress the pet: { head, face, neck } item ids. */
@@ -230,6 +259,28 @@ export class Pet {
     this.sync();
   }
 
+  /**
+   * Swimming (ADR-50): everything below the water line is hidden, and the shadow with it. y in world
+   * pixels, or null to show the whole pet again.
+   */
+  setWaterline(y) {
+    if (this.destroyed) return this;
+    this.waterMask?.destroy();
+    this.waterMask = null;
+    const parts = [this.sprite, this.dirt, this.cover.img, ...Object.values(this.outfit.pieces ?? {})];
+    if (y === null) {
+      for (const p of parts) p.clearMask();
+      this.shadow.setVisible(true);
+      return this;
+    }
+    const shape = this.scene.make.graphics({ add: false }).fillStyle(0xffffff).fillRect(-2000, y - 4000, 6000, 4000);
+    this.waterMask = shape;
+    const mask = shape.createGeometryMask();
+    for (const p of parts) p.setMask(mask);
+    this.shadow.setVisible(false);
+    return this;
+  }
+
   /** Fade the whole pet (sprite + shadow), e.g. when stepping through a doorway. */
   setAlpha(a) {
     if (this.destroyed) return this;
@@ -237,6 +288,7 @@ export class Pet {
     this.sprite.setAlpha(a);
     this.shadow.setAlpha(a);
     this.dirt.setAlpha(a);
+    this.cover.sync();
     this.outfit.sync();
     return this;
   }
@@ -339,6 +391,7 @@ export class Pet {
     this.emote.destroy();
     this.thoughtIcon.destroy();
     this.dirt.destroy();
+    this.cover.destroy();
     this.outfit.destroy();
   }
 }

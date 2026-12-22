@@ -16,7 +16,7 @@ export class GameMenu {
     this.onDone = onDone;
     gameState.events.emit(EVENTS.UI_MODAL, true);
     const cfg = gameState.content.minigames;
-    this.games = Object.entries(cfg.games).sort((a, b) => a[1].order - b[1].order);
+    this.games = Object.entries(cfg.games).filter(([, d]) => !d.machine).sort((a, b) => a[1].order - b[1].order); // (machine games are played at their furniture)
     const tall = view.tall; // upright: the text goes under the button
     const W = tall ? 260 : 380, ROW = tall ? 58 : 36, H = 52 + this.games.length * ROW;
     const x = Math.round((view.w - W) / 2), y = Math.round((view.h - H) / 2) - 8;

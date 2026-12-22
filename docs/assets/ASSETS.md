@@ -26,11 +26,14 @@ One sheet per species: mochi_kit, puddle_pup, clover_bun, maple_fox, sprout_drak
 | 13 | dance | 6 |
 | 14 | shake | 3 |
 | 15 | sneeze | 4 |
+| 16 | sleep_curl | 3 |
+| 17 | sleep_sprawl | 3 |
+| 18 | swim | 4 |
 
 ## eggs/egg_<type>.png - 32x32 frames, 8 columns
 Row 0: wobble (upright, lean left, upright, lean right).
 Row 1: crack 1, crack 2, crack 3, bottom shell half, top shell half.
-Types: meadow, forest, ember, cosmic
+Types: meadow, forest, ember, cosmic, mystery
 
 ## eggs/reveal_rays.png - 160x160 frames
 0-1: alternating sunburst used behind the creature reveal
@@ -42,17 +45,17 @@ Types: meadow, forest, ember, cosmic
 0: heart, 1: sleep, 2: exclaim, 3: question, 4: note, 5: dots, 6: sparkle, 7: sad, 8: thought, 9: sick, 10: yuck
 
 ## ui/food.png - 16x16 frames (food.json / items.json "icon")
-0: kibble, 1: meat_patty, 2: fish_bites, 3: mushroom_stew, 4: roast_veggies, 5: carrot, 6: clover_salad, 7: spicy_pepper, 8: apple, 9: banana, 10: crunchy_biscuit, 11: warm_milk, 12: mud_pie, 13: berry_tart, 14: jelly_cube, 15: star_candy, 16: sweet_syrup, 17: moon_cheese, 18: golden_honey, 19: rainbow_fruit, 20: medicine, 21: vitamins, 22: squeaky_mouse, 23: bubble_wand, 24: strawberry, 25: tomato, 26: pumpkin, 27: moon_berry, 28: fruit_salad, 29: veggie_soup, 30: berry_pancakes, 31: fish_curry, 32: pumpkin_pie, 33: garden_pizza, 34: honey_toast, 35: rainbow_cake, 36: carrot_seeds, 37: strawberry_seeds, 38: tomato_seeds, 39: pumpkin_seeds, 40: moonflower_seeds, 41: smooth_pebble, 42: blue_feather, 43: acorn, 44: snail_shell, 45: old_button, 46: glass_marble, 47: lucky_clover, 48: ladybug_charm, 49: sea_glass, 50: ancient_coin, 51: amber_bug, 52: tiny_key, 53: dino_tooth, 54: fossil_shell, 55: star_shard, 56: golden_acorn, 57: party_hat, 58: straw_hat, 59: beanie, 60: wizard_hat, 61: crown, 62: hair_ribbon, 63: flower_crown, 64: round_glasses, 65: sunglasses, 66: star_shades, 67: cozy_scarf, 68: bell_collar, 69: bow_tie, 70: flower_lei, 71: treasure_map, 72: plant_food, 73: crystal_ball, 74: friend_charm
+0: kibble, 1: meat_patty, 2: fish_bites, 3: mushroom_stew, 4: roast_veggies, 5: carrot, 6: clover_salad, 7: spicy_pepper, 8: apple, 9: banana, 10: crunchy_biscuit, 11: warm_milk, 12: mud_pie, 13: berry_tart, 14: jelly_cube, 15: star_candy, 16: sweet_syrup, 17: moon_cheese, 18: golden_honey, 19: rainbow_fruit, 20: medicine, 21: vitamins, 22: squeaky_mouse, 23: bubble_wand, 24: strawberry, 25: tomato, 26: pumpkin, 27: moon_berry, 28: fruit_salad, 29: veggie_soup, 30: berry_pancakes, 31: fish_curry, 32: pumpkin_pie, 33: garden_pizza, 34: honey_toast, 35: rainbow_cake, 36: carrot_seeds, 37: strawberry_seeds, 38: tomato_seeds, 39: pumpkin_seeds, 40: moonflower_seeds, 41: smooth_pebble, 42: blue_feather, 43: acorn, 44: snail_shell, 45: old_button, 46: glass_marble, 47: lucky_clover, 48: ladybug_charm, 49: sea_glass, 50: ancient_coin, 51: amber_bug, 52: tiny_key, 53: dino_tooth, 54: fossil_shell, 55: star_shard, 56: golden_acorn, 57: party_hat, 58: straw_hat, 59: beanie, 60: wizard_hat, 61: crown, 62: hair_ribbon, 63: flower_crown, 64: round_glasses, 65: sunglasses, 66: star_shades, 67: cozy_scarf, 68: bell_collar, 69: bow_tie, 70: flower_lei, 71: treasure_map, 72: plant_food, 73: crystal_ball, 74: friend_charm, 75: plush_kit, 76: plush_pup, 77: plush_bun, 78: plush_fox, 79: plush_drake, 80: plush_slime, 81: plush_zibbit, 82: plush_gloom, 83: lavender_soap, 84: berry_bubbles, 85: mint_scrub, 86: toy_boat, 87: toy_whale, 88: bird_seed, 89: star_cookies, 90: banana_bread, 91: carrot_cake, 92: birthday_cake, 93: clover_wrap, 94: blossom_buns, 95: ice_lolly, 96: apple_crumble, 97: winter_feast, 98: marshmallow, 99: painting, 100: wooden_top, 101: faded_duck, 102: tin_robot, 103: fern_fossil, 104: trilobite, 105: amethyst, 106: rose_quartz, 107: moon_crystal, 108: silver_coin, 109: sunflower_seeds, 110: glimmer_seeds, 111: sunflower_hearts, 112: glimmer_pod, 113: mystery_egg
 
 ## pets/<creature>_<stage>[_<form>].png (Phase 5)
 child (32x32), teen (40x40), adult_<form> and elder_<form> (40x40) for forms
-sunny, swift, cozy, wild, mystic. Same row layout as the baby sheet.
+sunny, swift, cozy, wild, mystic, crystal, golden, shadow, rainbow, ancient. Same row layout as the baby sheet.
 
 ## ui/app_icon_192.png, app_icon_512.png (Phase 8)
 Home screen icons (keep the edges free, phones crop them round)
 
 ## ui/fx.png - 8x8 frames
-0: heart, 1: sparkle, 2: star, 3: dust, 4: zed, 5: note, 6: shell, 7: bubble, 8: drop, 9: steam, 10: crumb, 11: stink, 12: fly, 13: leaf, 14: petal, 15: rain, 16: snow, 17: leaf_autumn
+0: heart, 1: sparkle, 2: star, 3: dust, 4: zed, 5: note, 6: shell, 7: bubble, 8: drop, 9: steam, 10: crumb, 11: stink, 12: fly, 13: leaf, 14: petal, 15: rain, 16: snow, 17: leaf_autumn, 18: ember, 19: paint, 20: paint_blue, 21: puff
 
 ## ui/panels.png - 16x16 nine-slice frames (4px corners)
 0: light panel, 1: dark HUD panel, 2: inset trough
@@ -87,7 +90,7 @@ Home screen icons (keep the edges free, phones crop them round)
 ## ui/decor_icons.png - 40x32 frames, 10 columns (Phase 7)
 Thumbnails made from the furniture and surface art (do not draw these by hand; run
 `npm run assets` after adding a piece). Order:
-0: bed_cozy, 1: window_curtained, 2: bookshelf_oak, 3: wardrobe_oak, 4: nightstand_lamp, 5: plant_monstera, 6: rug_oval_rose, 7: picture_landscape, 8: toy_ball, 9: bathtub_claw, 10: sink_mirror, 11: towel_rack, 12: bath_shelf, 13: bath_mat, 14: toy_duck, 15: wall_sconce, 16: fridge_mint, 17: counter_stove, 18: wall_cabinet, 19: food_bowl, 20: table_chairs, 21: pendant_lamp, 22: kitchen_mat, 23: sofa_peach, 24: tv_retro, 25: floor_lamp, 26: toy_yarn, 27: scratch_post, 28: rug_rect_sage, 29: picture_portrait, 30: toy_basket, 31: arcade_cabinet, 32: toy_chest, 33: beanbag, 34: toy_blocks, 35: trophy_shelf, 36: rug_rainbow, 37: bed_canopy, 38: pet_cushion, 39: armchair_sea, 40: stool_mushroom, 41: teepee, 42: fish_tank, 43: telescope, 44: rocket_ride, 45: toy_piano, 46: gumball_machine, 47: plant_cactus, 48: plant_flowers, 49: lamp_moon, 50: lamp_glowshroom, 51: lights_fairy, 52: clock_cuckoo, 53: poster_space, 54: bunting_party, 55: plant_hanging, 56: window_porthole, 57: rug_wave, 58: rug_leaf, 59: rug_heart, 60: rug_galaxy, 61: tree_apple, 62: garden_bed, 63: flower_patch, 64: garden_pond, 65: garden_hammock, 66: garden_lantern, 67: stepping_stones, 68: shower_stall, 69: mop_bucket, 70: trick_stage, 71: wallpaper_rose_stripes, 72: wallpaper_mint, 73: wallpaper_sage, 74: wallpaper_lemon, 75: wallpaper_stars, 76: wallpaper_ocean, 77: wallpaper_forest, 78: wallpaper_candy, 79: wallpaper_space, 80: wainscot_cream, 81: wainscot_tiles, 82: wainscot_walnut, 83: panel_ocean, 84: panel_forest, 85: panel_candy, 86: panel_space, 87: fence_picket, 88: fence_hedge, 89: fence_slats, 90: floor_oak, 91: floor_checker_mint, 92: floor_walnut, 93: floor_terracotta, 94: floor_foam, 95: floor_sand, 96: floor_moss, 97: floor_wafer, 98: floor_moon, 99: floor_lawn, 100: floor_meadow, 101: floor_paving
+0: bed_cozy, 1: window_curtained, 2: bookshelf_oak, 3: wardrobe_oak, 4: nightstand_lamp, 5: plant_monstera, 6: rug_oval_rose, 7: picture_landscape, 8: toy_ball, 9: bathtub_claw, 10: sink_mirror, 11: towel_rack, 12: bath_shelf, 13: bath_mat, 14: toy_duck, 15: wall_sconce, 16: fridge_mint, 17: counter_stove, 18: wall_cabinet, 19: food_bowl, 20: table_chairs, 21: pendant_lamp, 22: kitchen_mat, 23: sofa_peach, 24: tv_retro, 25: floor_lamp, 26: toy_yarn, 27: scratch_post, 28: rug_rect_sage, 29: picture_portrait, 30: toy_basket, 31: arcade_cabinet, 32: toy_chest, 33: beanbag, 34: toy_blocks, 35: trophy_shelf, 36: rug_rainbow, 37: bed_canopy, 38: pet_cushion, 39: armchair_sea, 40: stool_mushroom, 41: teepee, 42: fish_tank, 43: telescope, 44: rocket_ride, 45: toy_piano, 46: gumball_machine, 47: plant_cactus, 48: plant_flowers, 49: lamp_moon, 50: lamp_glowshroom, 51: lights_fairy, 52: clock_cuckoo, 53: poster_space, 54: bunting_party, 55: plant_hanging, 56: window_porthole, 57: rug_wave, 58: rug_leaf, 59: rug_heart, 60: rug_galaxy, 61: tree_apple, 62: garden_bed, 63: flower_patch, 64: garden_pond, 65: garden_hammock, 66: garden_lantern, 67: stepping_stones, 68: shower_stall, 69: mop_bucket, 70: trick_stage, 71: blanket_fort, 72: baby_mobile, 73: nightlight, 74: plush_shelf, 75: hair_dryer, 76: record_player, 77: fireplace, 78: board_game, 79: puzzle_box, 80: easel, 81: agility_course, 82: claw_machine, 83: arcade_stack, 84: bird_feeder, 85: nature_frame, 86: rocking_horse, 87: fossil_display, 88: crystal_lamp, 89: treasure_chest, 90: wallpaper_rose_stripes, 91: wallpaper_mint, 92: wallpaper_sage, 93: wallpaper_lemon, 94: wallpaper_stars, 95: wallpaper_ocean, 96: wallpaper_forest, 97: wallpaper_candy, 98: wallpaper_space, 99: wainscot_cream, 100: wainscot_tiles, 101: wainscot_walnut, 102: panel_ocean, 103: panel_forest, 104: panel_candy, 105: panel_space, 106: fence_picket, 107: fence_hedge, 108: fence_slats, 109: floor_oak, 110: floor_checker_mint, 111: floor_walnut, 112: floor_terracotta, 113: floor_foam, 114: floor_sand, 115: floor_moss, 116: floor_wafer, 117: floor_moon, 118: floor_lawn, 119: floor_meadow, 120: floor_paving
 
 ## Phase 7 multi-frame furniture
 - fish_tank.png - 56x54: 0-3 swimming (animation)
@@ -103,7 +106,7 @@ Thumbnails made from the furniture and surface art (do not draw these by hand; r
 - gate_garden.png - 46x66: 0 closed, 1 open
 - garden_pond.png - 98x34: 0-2 ripples (animation); garden_lantern.png - 22x54: 0 on, 1 off
 - shower_stall.png - 56x92: 0 off, 1-2 running, 3 the curtain pulled shut (drawn over the pet)
-- garden/crops.png - 24x30 frames, rows: carrot, strawberry, tomato, pumpkin, moonflower; columns: sprout, small, big, ripe
+- garden/crops.png - 24x30 frames, rows: carrot, strawberry, tomato, pumpkin, moonflower, sunflower, glimmerbell; columns: sprout, small, big, ripe
 - garden/dig_spot.png - 18x14: 0 mound, 1 mound with a glint, 2 hole
 - garden/butterfly.png - 10x8: three colours x two wing frames
 - garden/grave.png - 18x22: a gravestone for a pet that died, anchored bottom-centre

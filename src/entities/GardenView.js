@@ -3,6 +3,7 @@ import { DEPTH } from '../config/constants.js';
 import { ROOM_W } from '../config/view.js';
 import { gameState } from '../core/GameState.js';
 import { sfx } from '../systems/sfx.js';
+import { GardenVisitors } from './GardenVisitors.js';
 
 /**
  * What lives in the garden besides furniture: crops and wet soil on the vegetable bed, buried
@@ -32,6 +33,7 @@ export class GardenView {
       scene.time.addEvent({ delay: 5000, loop: true, callback: () => this.refresh() }), // things grow
       scene.time.addEvent({ delay: 9000, loop: true, callback: () => this.call() }),
     ];
+    this.visitors = new GardenVisitors(scene, rooms); // birds, bugs, puddles, the snowman (ADR-50)
     this.refresh();
   }
 
@@ -135,6 +137,7 @@ export class GardenView {
 
   update(delta) {
     if (this.destroyed) return;
+    this.visitors.update(delta);
     for (const c of this.clouds) {
       c.x += (c.getData('v') * delta) / 1000;
       if (c.x > ROOM_W + c.width) c.x = -c.width;
@@ -169,6 +172,7 @@ export class GardenView {
       if (weather?.overcast) c.setTint(0xaab3c2); else c.clearTint();
     }
     this.fireflies.emitting = this.dark && !wet;
+    this.visitors.setWeather(weather?.kind ?? 'clear');
   }
 
   /** A bird by day, a cricket by night. */
@@ -182,6 +186,7 @@ export class GardenView {
 
   destroy() {
     this.destroyed = true;
+    this.visitors.destroy();
     for (const t of this.timers) t.remove(false);
     for (const o of [...this.crops, ...this.graves, ...this.clouds, ...this.spots.values(), ...this.butterflies.map((b) => b.img), this.fireflies]) o.destroy();
     this.spots.clear();

@@ -86,6 +86,17 @@ export class PixelButton extends Phaser.GameObjects.Container {
     return this.refresh(false);
   }
 
+  /** A small gold dot in the top right corner: something is waiting behind this button. */
+  setBadge(on) {
+    if (!this.badge && on) {
+      const s = this.scene, x = this.bg.panelWidth - 6, y = 5;
+      this.badge = s.add.container(x, y, [s.add.circle(0, 0, 4, 0x3a2433), s.add.circle(0, 0, 3, 0xf2b84b), s.add.rectangle(-1, -1, 1, 1, 0xfff3c8)]);
+      this.add(this.badge);
+    }
+    this.badge?.setVisible(!!on);
+    return this;
+  }
+
   setLabel(text) {
     this.label?.setText(text);
     this.layoutContent(this.bg.panelWidth, this.bg.panelHeight);

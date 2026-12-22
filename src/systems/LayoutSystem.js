@@ -14,7 +14,7 @@ export const SURFACE_SLOT = Object.freeze({ wallpaper: 'wallpaper', panel: 'wain
 export const ESSENTIALS = Object.freeze({ eat: 'food bowl', bedtime: 'bed', bathe: 'bathtub', medicine: 'medicine shelf' });
 
 const MIN_FLOOR_Y = 170; // furniture against the back wall
-const MAX_ACTIVITIES = 9; // what fits in the activity menu
+const MAX_ACTIVITIES = 30; // (the activity menu shows them on pages)
 const FRONT_GAP = 10; // room to walk in front of the frontmost furniture
 const DOOR_CLEAR = { half: 17, top: 150, bottom: 186 };
 const WALL_BOTTOM_GAP = 2;

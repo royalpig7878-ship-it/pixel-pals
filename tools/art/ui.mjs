@@ -377,7 +377,11 @@ const FX = {
   // weather (ADR-48)
   rain: { rows: ['......w.', '......b.', '.....b..', '.....d..', '....d...', '....d...', '...d....', '...d....'], pal: { b: '#c4d8f2', d: '#5f7fb2', w: '#eef5ff' } },
   snow: { rows: ['........', '...w....', '..wWw...', '...w....'], pal: { w: '#e8f0fa', W: '#ffffff' } },
-  leaf_autumn: { rows: ['........', '....ll..', '..llhl..', '..lhll..', '..ll....', '.s......'], pal: { l: '#e0822c', h: '#f6b04c', s: '#a2561c' } },
+  leaf_autumn: { rows: ['........', '....ll..', '..llhl..', '..lhll..', '..ll....', '.s......'], pal: { l: '#e0822c', h: '#f6b04c', s: '#a2561c' } },  // room activities (ADR-50)
+  ember: { rows: ['........', '...o....', '..oyo...', '.oyyyo..', '..oyo...', '...o....'], pal: { o: '#ff8a2a', y: '#fff3b0' } },
+  paint: { rows: ['........', '..rr....', '.rrrr...', '.rrrrr..', '..rrr...', '...r....'], pal: { r: ROSE.base } },
+  paint_blue: { rows: ['........', '...bb...', '..bbbb..', '.bbbbb..', '..bbb...', '..b.....'], pal: { b: SKY.shade } },
+  puff: { rows: ['........', '..ww....', '.wwww...', '.wwwww..', '..www...'], pal: { w: '#f2f6ff' } },
 };
 export const FX_ORDER = Object.keys(FX);
 
@@ -385,7 +389,7 @@ export function buildFx() {
   const frames = FX_ORDER.map((key) => {
     const c = new PixelCanvas(8, 8);
     c.map(FX[key].rows, FX[key].pal);
-    if (!['dust', 'steam', 'stink', 'fly', 'rain', 'snow'].includes(key)) c.outline(INK);
+    if (!['dust', 'steam', 'stink', 'fly', 'rain', 'snow', 'puff'].includes(key)) c.outline(INK);
     return c;
   });
   return sheet([frames], 8, 8);

@@ -1,5 +1,5 @@
 {
-  "_doc": "Mini-games (Phase 6). Coins = min(maxCoins, round(score*coinsPerPoint)); after fullRewardPlays per day coins are multiplied by reducedMultiplier. Needs are applied once per game (happiness scaled by how much the pet enjoys games). Drops roll at 2+ stars.",
+  "_doc": "Mini-games (Phase 6). Coins = min(maxCoins, round(score*coinsPerPoint)); after fullRewardPlays per day coins are multiplied by reducedMultiplier. Needs are applied once per game (happiness scaled by how much the pet enjoys games). Drops roll at 2+ stars. machine = played only at that furniture (the bath, the record player, the board game, the claw machine, the Snack Stack cabinet), not at the arcade.",
   "minEnergy": 15,
   "fullRewardPlays": 5,
   "reducedMultiplier": 0.5,
@@ -145,6 +145,148 @@
         "banana": 3,
         "tomato": 2,
         "moon_cheese": 1
+      }
+    },
+    "bubble_pop": {
+      "name": "Bubble Pop",
+      "order": 6,
+      "icon": 84,
+      "machine": "bathtub_claw",
+      "description": "Pop the bubbles rising from {name}'s bath. Gold ones are worth 3. Don't pop the soapy faces!",
+      "controls": "Click bubbles / arrows + Space",
+      "controlsTouch": "Tap the bubbles",
+      "seconds": 40,
+      "stars": [
+        25,
+        45,
+        65
+      ],
+      "coinsPerPoint": 0.45,
+      "maxCoins": 28,
+      "needs": {
+        "happiness": 8,
+        "hygiene": 10,
+        "affection": 3,
+        "energy": -4
+      },
+      "drops": {
+        "warm_milk": 2,
+        "jelly_cube": 2,
+        "sweet_syrup": 1
+      }
+    },
+    "dance_along": {
+      "name": "Dance Along",
+      "order": 7,
+      "icon": 89,
+      "machine": "record_player",
+      "description": "{name} shows you a dance. Copy the moves in the same order; every round adds one more.",
+      "controls": "Arrow keys or click the arrows",
+      "controlsTouch": "Tap the arrows",
+      "seconds": 90,
+      "stars": [7, 18, 30],
+      "coinsPerPoint": 1,
+      "maxCoins": 30,
+      "needs": {
+        "happiness": 10,
+        "affection": 5,
+        "energy": -8
+      },
+      "drops": {
+        "star_candy": 2,
+        "jelly_cube": 2,
+        "sweet_syrup": 1
+      }
+    },
+    "three_row": {
+      "name": "Three in a Row",
+      "order": 8,
+      "icon": 93,
+      "machine": "board_game",
+      "description": "Paws against bones: get three in a row before {name} does. Best of three games.",
+      "controls": "Click a square / arrows + Enter",
+      "controlsTouch": "Tap a square",
+      "seconds": 120,
+      "rounds": 3,
+      "stars": [
+        10,
+        20,
+        30
+      ],
+      "coinsPerPoint": 1,
+      "maxCoins": 30,
+      "scores": {
+        "win": 10,
+        "draw": 4,
+        "loss": 1
+      },
+      "smarts": {
+        "baby": 0.35,
+        "child": 0.55,
+        "teen": 0.7,
+        "adult": 0.8,
+        "elder": 0.9
+      },
+      "needs": {
+        "happiness": 7,
+        "affection": 5,
+        "energy": -2
+      },
+      "drops": {
+        "crunchy_biscuit": 3,
+        "warm_milk": 2,
+        "moon_cheese": 1
+      }
+    },
+    "claw_catch": {
+      "name": "Claw Catch",
+      "order": 9,
+      "icon": 75,
+      "machine": "claw_machine",
+      "description": "Move the claw over a plushie and drop it. Three tries! The first plushie you win each day is yours to keep.",
+      "controls": "Arrows to move, Space to drop",
+      "controlsTouch": "Drag to move, tap DROP",
+      "seconds": 60,
+      "tries": 3,
+      "stars": [
+        10,
+        20,
+        30
+      ],
+      "coinsPerPoint": 0.8,
+      "maxCoins": 24,
+      "needs": {
+        "happiness": 8,
+        "affection": 2,
+        "energy": -3
+      },
+      "drops": {}
+    },
+    "snack_stack": {
+      "name": "Snack Stack",
+      "order": 10,
+      "icon": 90,
+      "machine": "arcade_stack",
+      "description": "Drop each snack onto the stack. Whatever hangs over the edge falls off. How high can you go?",
+      "controls": "Space / click to drop",
+      "controlsTouch": "Tap to drop",
+      "seconds": 60,
+      "stars": [
+        6,
+        12,
+        18
+      ],
+      "coinsPerPoint": 1.6,
+      "maxCoins": 30,
+      "needs": {
+        "happiness": 8,
+        "affection": 2,
+        "energy": -4
+      },
+      "drops": {
+        "banana_bread": 1,
+        "star_candy": 2,
+        "crunchy_biscuit": 3
       }
     }
   }

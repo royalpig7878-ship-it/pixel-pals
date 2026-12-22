@@ -168,7 +168,10 @@ lists for a phase is built in that phase, or the user is asked first.
 - [x] 1.5.0 (expansion phase 1): pets feel alive: 8 new personality behaviours, a greeting per personality, cooldowns, a favourite spot (ADR-46)
 - [x] 1.6.0 (expansion phase 2): Bond, 5 levels from Stranger to Soulmate, each unlocking something; shown in the journal (ADR-47)
 - [x] 1.7.0 (expansion phase 3): daily routine, weather (rain, snow, overcast) and seasons, with the pet reacting to them (ADR-48)
-- [ ] Expansion phase 4: quests and story events (see EXPANSION_AUDIT.md)
+- [x] 1.8.0 (expansion phase 4): quests, daily, personal (by personality and progress) and long-term, claimed in the journal (ADR-49)
+- [x] 1.9.0 (expansion phase 5): room activities in every room: sleep poses, mobile, nightlight colours, plush shelf, fort; soaps, bath toys, hair dryer, Bubble Pop; record player, Dance Along, hide and seek, fireplace, Three in a Row; oven baking, seasonal and birthday bakes; treat puzzle, easel, obstacle course, claw machine, Snack Stack; bird feeder, bugs, swimming, puddles, snowman, sunbathing, cloud watching, garden views, more seasonal decorations (ADR-50)
+- [x] 1.10.0 (expansion phase 6): every pet has its own coat pattern, eye colour, habit and grown-up trait; five rare forms (Crystal, Golden, Shadow, Rainbow, Ancient) with open requirements, chosen by the player; 25 treasures in five sets with decoration prizes; a nose for one set by personality; two rare seeds; a mystery egg about once a week at most; the book's Rare and Looks pages (ADR-51)
+- [ ] Expansion phase 7 (see EXPANSION_AUDIT.md)
 
 ## Placeholders to replace (P)
 - (P) All art in `public/assets/` is procedurally generated placeholder art (see DEVELOPMENT.md)
@@ -183,6 +186,7 @@ lists for a phase is built in that phase, or the user is asked first.
 - (P) Playroom furniture/surfaces, mini-game backdrops, cards, game props, toy icons (tools/art/playroom.mjs, food.mjs, ui.mjs)
 - (P) Phase 7 furniture, wallpapers, panels and floors (tools/art/decor.mjs)
 - (P) Garden, shower, stage, accessories, crops, treasures (tools/art/garden.mjs, accessories.mjs, food.mjs)
+- (P) Rare-form art, coat patterns and set prizes (tools/art/creatures.mjs, collectibles.mjs; looks are drawn at runtime by PetLooks.js)
 - (P) All sounds and music are generated chiptune placeholders (tools/audio/)
 - (P) Prices, coin rewards and mini-game thresholds are prototype values (shop.json, progression.json, minigames.json)
 

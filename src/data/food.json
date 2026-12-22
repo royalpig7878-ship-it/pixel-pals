@@ -527,6 +527,189 @@
       ],
       "cooked": true,
       "description": "Layers of joy. Worth every ingredient."
+    },
+    "star_cookies": {
+      "name": "Star Cookies",
+      "category": "treat",
+      "icon": 89,
+      "effects": {
+        "hunger": 8,
+        "happiness": 14
+      },
+      "tags": [
+        "sweet",
+        "cooked",
+        "baked"
+      ],
+      "cooked": true,
+      "description": "Crunchy little stars, warm from the oven."
+    },
+    "banana_bread": {
+      "name": "Banana Bread",
+      "category": "snack",
+      "icon": 90,
+      "effects": {
+        "hunger": 16,
+        "happiness": 8,
+        "energy": 4
+      },
+      "tags": [
+        "cooked",
+        "baked"
+      ],
+      "cooked": true,
+      "description": "A soft slice that smells of home."
+    },
+    "carrot_cake": {
+      "name": "Carrot Cake",
+      "category": "treat",
+      "icon": 91,
+      "effects": {
+        "hunger": 14,
+        "happiness": 14,
+        "health": 3
+      },
+      "tags": [
+        "sweet",
+        "cooked",
+        "baked"
+      ],
+      "cooked": true,
+      "description": "Cake with a vegetable in it. That counts, right?"
+    },
+    "birthday_cake": {
+      "name": "Birthday Cake",
+      "category": "treat",
+      "icon": 92,
+      "effects": {
+        "hunger": 18,
+        "happiness": 22,
+        "affection": 5
+      },
+      "tags": [
+        "sweet",
+        "cooked",
+        "baked",
+        "party"
+      ],
+      "cooked": true,
+      "description": "Candles on top! Best on your pet's birthday."
+    },
+    "clover_wrap": {
+      "name": "Clover Wrap",
+      "category": "meal",
+      "icon": 93,
+      "effects": {
+        "hunger": 26,
+        "health": 6,
+        "energy": 4
+      },
+      "tags": [
+        "cooked"
+      ],
+      "cooked": true,
+      "description": "A crunchy green wrap. Good fuel for a busy day."
+    },
+    "blossom_buns": {
+      "name": "Blossom Buns",
+      "category": "treat",
+      "icon": 94,
+      "effects": {
+        "hunger": 12,
+        "happiness": 16,
+        "affection": 3
+      },
+      "tags": [
+        "sweet",
+        "cooked",
+        "baked",
+        "seasonal"
+      ],
+      "cooked": true,
+      "description": "Spring only: soft buns with petal icing."
+    },
+    "ice_lolly": {
+      "name": "Ice Lolly",
+      "category": "treat",
+      "icon": 95,
+      "effects": {
+        "hunger": 6,
+        "happiness": 16,
+        "energy": 4
+      },
+      "tags": [
+        "sweet",
+        "cooked",
+        "seasonal"
+      ],
+      "cooked": true,
+      "description": "Summer only: a fruity, freezing treat."
+    },
+    "apple_crumble": {
+      "name": "Apple Crumble",
+      "category": "meal",
+      "icon": 96,
+      "effects": {
+        "hunger": 24,
+        "happiness": 12
+      },
+      "tags": [
+        "sweet",
+        "cooked",
+        "baked",
+        "seasonal"
+      ],
+      "cooked": true,
+      "description": "Autumn only: apples under a golden crumble."
+    },
+    "winter_feast": {
+      "name": "Winter Feast",
+      "category": "meal",
+      "icon": 97,
+      "effects": {
+        "hunger": 40,
+        "happiness": 18,
+        "health": 5,
+        "affection": 4
+      },
+      "tags": [
+        "cooked",
+        "seasonal"
+      ],
+      "cooked": true,
+      "description": "Winter only: a roast with everything. Share it."
+    },
+    "sunflower_hearts": {
+      "name": "Sunflower Hearts",
+      "category": "rare",
+      "icon": 111,
+      "effects": {
+        "hunger": 12,
+        "happiness": 8,
+        "energy": 6,
+        "health": 3
+      },
+      "tags": [
+        "healthy",
+        "golden"
+      ],
+      "description": "Crunchy seeds from a giant sunflower. A golden snack."
+    },
+    "glimmer_pod": {
+      "name": "Glimmer Pod",
+      "category": "rare",
+      "icon": 112,
+      "effects": {
+        "hunger": 10,
+        "happiness": 14,
+        "energy": 10,
+        "health": 4
+      },
+      "tags": [
+        "rare",
+        "magic"
+      ],
+      "description": "It rings like a little bell when you bite it."
     }
   },
   "starterPantry": {

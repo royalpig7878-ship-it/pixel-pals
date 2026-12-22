@@ -7,6 +7,12 @@ import { PixelText } from './PixelText.js';
 import { PixelButton, MenuList } from './PixelButton.js';
 import { ItemBrowser, RECIPE_GRID } from './ItemBrowser.js';
 import { sfx } from '../systems/sfx.js';
+import { bakeQuality } from '../systems/RoomActivities.js';
+import { goalText } from '../systems/RareForms.js';
+import { spriteName } from '../data/resolve.js';
+import { ensureSheets } from '../systems/CreatureSheets.js';
+import { animKey } from '../systems/AnimationSystem.js';
+import { LookCover } from '../entities/LookCover.js';
 
 // Menus the pet waits for (EVENTS.GARDEN_MENU, COOK_MENU, TRAIN_MENU). All of them resolve once
 // through finish(choice); choice is null when the player closes them.
@@ -191,8 +197,9 @@ export class TrainMenu extends ChoicePanel {
 
 /** Recipes for the stove. A grid like the bag, with the ingredients of the selected dish below. */
 export class CookMenu extends ItemBrowser {
-  constructor(scene, onDone) {
-    super(scene, { title: 'What shall we cook?', tabs: [{ id: 'recipes', label: 'Recipes' }], grid: RECIPE_GRID });
+  constructor(scene, onDone, { bake = false } = {}) {
+    super(scene, { title: bake ? 'What shall we bake?' : 'What shall we cook?', tabs: [{ id: 'recipes', label: bake ? 'Oven' : 'Recipes' }], grid: RECIPE_GRID });
+    this.bake = bake;
     this.onDone = onDone;
     this.needs = scene.add.container(0, 0);
     this.layer.add(this.needs);
@@ -201,14 +208,15 @@ export class CookMenu extends ItemBrowser {
   }
 
   entries() {
-    return gameState.recipes.map((r) => ({
+    const { bake } = this;
+    return (bake ? gameState.bakes : gameState.recipes).map((r) => ({
       id: r.id,
       def: r.def,
       recipe: r,
       dim: !r.ready,
       highlight: r.ready,
-      lines: [r.def.description, r.ready ? `Makes ${r.makes}. Everything is here!` : 'Some ingredients are missing.'],
-      action: r.ready ? 'Cook!' : 'Missing items',
+      lines: [r.def.description, `${r.season ? `A ${r.season} recipe. ` : ''}${r.ready ? `Makes ${r.makes}${bake ? ' (more if perfectly baked)' : ''}. Everything is here!` : 'Some ingredients are missing.'}`],
+      action: r.ready ? (bake ? 'Bake!' : 'Cook!') : 'Missing items',
       enabled: r.ready,
     }));
   }
@@ -247,5 +255,114 @@ export class CookMenu extends ItemBrowser {
     if (this.closed) return;
     super.close();
     if (!this.done) this.finish(null);
+  }
+}
+
+/** A short list to pick one thing from (a song, a soap, a nightlight colour). EVENTS.PICK_MENU */
+export class PickMenu extends ChoicePanel {
+  constructor(scene, onDone, { title, options }) {
+    const tall = view.tall, row = tall ? 27 : 21;
+    super(scene, onDone, { width: tall ? 230 : 250, height: 52 + options.length * row, title });
+    const { x, y, W, H } = this;
+    this.page(() => {
+      const buttons = options.map((o, i) => this.button(x + W / 2, y + 34 + i * row, W - 40, row - 4, o.label, () => this.finish(o.id), o.enabled !== false));
+      buttons.push(this.button(x + W / 2, y + H - 14, 70, 17, 'Cancel', () => this.finish(null)));
+      return buttons;
+    });
+  }
+}
+
+/**
+ * A rare form (EVENTS.RARE_MENU, ADR-51): the pet could become one. Shows it as it would look, says
+ * why it can, and the player chooses. Resolves 'take' | 'keep' (no, and don't ask again) | null (later).
+ */
+export class RareMenu extends ChoicePanel {
+  constructor(scene, onDone, { form }) {
+    const tall = view.tall;
+    const pet = gameState.pet;
+    const def = gameState.evo.forms[form];
+    const status = gameState.rareStatus(pet).find((r) => r.form === form);
+    super(scene, onDone, { width: tall ? 250 : 320, height: tall ? 238 : 190, title: `A rare form: ${def.name}!` });
+    const { x, y, W, H } = this;
+    const s = scene;
+    const now = gameState.formNameOf(pet);
+    const px = tall ? x + W / 2 : x + 54, py = tall ? y + 78 : y + 96;
+    this.page(() => {
+      const bw = tall ? W - 40 : 128;
+      const bx = tall ? x + W / 2 : x + W - 80;
+      const by = tall ? y + H - 66 : y + H - 74;
+      return [
+        this.button(bx, by, bw, 20, `Become ${def.name}`, () => this.finish('take')),
+        this.button(bx, by + 24, bw, 20, `Stay ${gameState.evo.forms[pet.evolution.form]?.name ?? 'as it is'}`, () => this.finish('keep')),
+        this.button(bx, by + 48, bw, 18, 'Ask me later', () => this.finish(null)),
+      ];
+    });
+    this.content.add(s.add.ellipse(px, py + 1, 44, 8, 0x000000, 0.15));
+    const tx = tall ? x + 14 : x + 106, tw = tall ? W - 28 : W - 120;
+    this.text(tx, tall ? y + 88 : y + 28, `${pet.name} the ${now} could become a ${def.name} ${gameState.creature.species}. ${def.description}`, { maxWidth: tw });
+    if (status) this.text(tx, tall ? y + 128 : y + 76, `Why: ${goalText(status.goal)}.`, { maxWidth: tw, color: COLORS.mutedInk, shadow: false });
+    // the pet as it would look, with its own pattern and eyes
+    const creature = gameState.creature;
+    const sheet = creature.sprites[spriteName(pet.stage, form)];
+    ensureSheets(s, [sheet], creature).then((ok) => {
+      if (!ok || this.destroyed) return;
+      const img = s.add.sprite(px, py, sheet.key, 0).setOrigin(0.5, 1).setScale(2);
+      if (s.anims.exists(animKey(sheet.key, 'idle'))) img.play(animKey(sheet.key, 'idle'));
+      this.content.add(img);
+      const cover = new LookCover(s, img, { container: this.content }).set(pet.look);
+      const follow = () => cover.sync();
+      s.events.on('postupdate', follow);
+      img.once('destroy', () => s.events.off('postupdate', follow));
+    });
+    sfx('sparkle');
+  }
+}
+
+/**
+ * The oven (EVENTS.BAKE_MENU): the bake browns along the bar; take it out while it is golden. Resolves
+ * 'perfect' | 'good' | 'raw' | 'burnt', or null if the player walks away.
+ */
+export class BakeMenu extends ChoicePanel {
+  constructor(scene, onDone, { recipe }) {
+    const cfg = gameState.content.recipes.bake;
+    const def = gameState.itemDef(gameState.content.recipes.recipes[recipe].makes[0]);
+    const tall = view.tall;
+    super(scene, onDone, { width: tall ? 250 : 300, height: 112, title: `Baking ${def.name.toLowerCase()}...` });
+    const { x, y, W } = this;
+    const s = scene;
+    const bw = W - 40, bx = x + 20, by = y + 40;
+    this.page(() => [this.button(x + W / 2, y + 90, 140, 20, 'Take it out!', () => this.takeOut())]); // (first: a page clears the panel)
+    const zone = (a, b, color) => this.content.add(s.add.rectangle(bx + a * bw, by, (b - a) * bw, 10, color).setOrigin(0));
+    zone(0, cfg.good[0], 0xf3dfb8);
+    zone(cfg.good[0], cfg.good[1], 0xe8b45c);
+    zone(cfg.perfect[0], cfg.perfect[1], 0xd98a2b);
+    zone(cfg.good[1], 1, 0x6b4a3a);
+    this.content.add(s.add.rectangle(bx - 1, by - 1, bw + 2, 12).setOrigin(0).setStrokeStyle(1, COLORS.ink));
+    this.text(bx, by + 14, 'doughy');
+    this.text(bx + ((cfg.perfect[0] + cfg.perfect[1]) / 2) * bw, by + 14, 'golden', { origin: [0.5, 0] });
+    this.text(bx + bw, by + 14, 'burnt', { origin: [1, 0] });
+    this.content.add(s.add.image(x + 22, y + 22, 'food', def.icon).setScale(0.75));
+    const marker = s.add.rectangle(bx, by - 3, 3, 16, COLORS.ink).setOrigin(0.5, 0);
+    this.content.add(marker);
+    this.progress = { at: 0 };
+    this.tween = s.tweens.add({
+      targets: this.progress, at: 1, duration: cfg.seconds * 1000,
+      onUpdate: () => marker.setX(bx + this.progress.at * bw),
+      onComplete: () => this.takeOut(),
+    });
+    sfx('click', { volume: 0.4 });
+  }
+
+  takeOut() {
+    if (this.done) return;
+    this.tween?.stop();
+    const quality = bakeQuality(gameState.content.recipes.bake, this.progress.at);
+    sfx(quality === 'perfect' ? 'golden' : quality === 'burnt' ? 'miss' : 'pop');
+    this.finish(quality);
+  }
+
+  destroy() {
+    this.tween?.stop();
+    super.destroy();
   }
 }

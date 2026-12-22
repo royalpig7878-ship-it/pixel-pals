@@ -23,6 +23,7 @@ export const ANIM_STATES = Object.freeze({
   sit: { loop: true, fallback: 'idle' },
   groom: { loop: true, fallback: 'sit' },
   dance: { loop: true, fallback: 'idle' },
+  swim: { loop: true, fallback: 'idle' },
   blink: { loop: false, priority: 0, from: ['idle'] },
   look: { loop: false, priority: 1, from: AWAKE },
   sneeze: { loop: false, priority: 1, from: AWAKE },

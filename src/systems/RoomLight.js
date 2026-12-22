@@ -18,7 +18,11 @@ export function lightSources(roomDef, rules, phase, state, furniture) {
   const list = [];
   for (const f of furniture) {
     const { light, category } = f.def;
-    if (light) {
+    if (light?.nightlight) {
+      // a nightlight shines only while it is on and the lamps are off (ADR-50)
+      if (!f.active || state === 'on') continue;
+      list.push({ x: f.x + light.offset[0], y: f.y + light.offset[1], reach: light.radius * rules.screen.reach, amount: rules.screen.amount * (light.strength ?? 1) });
+    } else if (light) {
       const lamp = category === 'light';
       if (lamp ? state !== 'on' : light.whenActive && !f.active) continue;
       const { reach, amount } = lamp ? rules.lamp : rules.screen;

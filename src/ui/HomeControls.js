@@ -49,6 +49,7 @@ export class HomeControls {
   refreshDay(feeling) {
     if (!this.feeling) return;
     if (feeling) this.feeling.setText(feeling);
+    if (gameState.pet && gameState.quests.ready) return this.task.setText('A quest reward is waiting in the journal!');
     const next = dailyProgress(gameState.data, gameState.content.progression).find((d) => !d.done);
     if (!next) return this.task.setText('Today: all tasks are done!');
     const text = `${fillName(next.def.text, gameState.pet.name)}${next.goal > 1 ? ` (${next.value}/${next.goal})` : ''}`;

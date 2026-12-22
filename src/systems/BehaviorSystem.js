@@ -12,6 +12,7 @@ import { EVENTS } from '../config/constants.js';
 import { applyRules, favoriteSpot } from './PetHabits.js';
 import { LivingBehaviors } from './LivingBehaviors.js';
 import { RoutineBehaviors } from './RoutineBehaviors.js';
+import { ActivityBehaviors } from './ActivityBehaviors.js';
 import { routinePeriod, routineWeights, momentDone, markMoment, momentChance } from './WeatherSystem.js';
 
 const REQUEST_TEXT = {
@@ -166,6 +167,8 @@ export class BehaviorSystem {
     if (gameState.learnedTricks.length && n.energy > 30) w.showOff = 0.5 + gameState.learnedTricks.length * 0.1;
     w.startle = (w.startle ?? 0) * 0.4;
     if (this.quirks.length) w.quirk = 1.6;
+    // its very own habit (ADR-51)
+    if (gameState.pet.look?.habit && n.energy > 20) w.habit = gameState.content.looks?.habitWeight ?? 0.7;
     // nothing to do for a while and not very happy: boredom shows
     if (n.happiness < 60 && this.scene.time.now - this.lastPlayerAt > 240_000) w.bored = 2.5;
     if (n.energy < 30) w.nap *= 6;
@@ -200,6 +203,13 @@ export class BehaviorSystem {
     // Best Friend and up: once a day it brings the player a little present (ADR-47)
     w.bringPresent = gameState.presentDue && phase !== 'night' && !gameState.isSick ? 4 : 0;
     const now = this.scene.time.now;
+    // a shy pet that was helped to feel braver (its quest, ADR-49) hides much less
+    if (gameState.pet.habits?.brave) {
+      if (w.hide) w.hide *= 0.35;
+      if (w.peekOut) w.peekOut *= 0.5;
+    }
+    // things to do with the room activities (ADR-50)
+    this.activityWeights(w, n, phase);
     // the weather and the time of day (ADR-48)
     this.weatherWeights(w);
     const routine = this.routineMoment(w, n, now);
@@ -309,6 +319,58 @@ export class BehaviorSystem {
     }
     if (!(await this.pet.playOnce(habit, t))) return;
     await this.idleFor(t, ms * 0.6);
+  }
+
+  /** Something only this pet does (looks.json habits, ADR-51): chasing its tail, little hops... */
+  async habit(t) {
+    const p = this.pet;
+    const step = (ms) => wait(this.scene, ms, t);
+    switch (gameState.pet.look?.habit) {
+      case 'tail_chase':
+        for (let i = 0; i < 7; i++) {
+          p.face(-p.facing);
+          if (!(await step(150))) return;
+        }
+        p.burst('star', 2, { spread: 10, rise: 16 });
+        p.showEmote('dots', 1000);
+        break;
+      case 'hops':
+        for (let i = 0; i < 3; i++) if (!(await this.hop(t))) return;
+        break;
+      case 'big_stretch':
+        if (!(await p.playOnce('stretch', t))) return;
+        p.showEmote('sleep', 900);
+        if (!(await p.playOnce('stretch', t))) return;
+        break;
+      case 'wiggle':
+        if (!(await p.playOnce('shake', t))) return;
+        if (!(await p.playOnce('shake', t))) return;
+        p.burst('sparkle', 2);
+        break;
+      case 'sniff':
+        for (let i = 0; i < 2; i++) {
+          if (!(await p.playOnce('look', t))) return;
+          p.face(-p.facing);
+        }
+        p.showEmote('question', 900);
+        break;
+      case 'paw_wave':
+        p.showEmote('note', 900);
+        if (!(await this.strike('wave', 1600, t))) return;
+        break;
+      case 'twirl':
+        p.burst('note', 2, { delayStep: 300 });
+        for (let i = 0; i < 4; i++) {
+          p.face(-p.facing);
+          if (!(await step(220))) return;
+        }
+        if (!(await p.playOnce('happy', t))) return;
+        break;
+      default:
+        return this.idle(t);
+    }
+    gameState.adjustNeeds({ happiness: 1 }, 'habit');
+    await this.idleFor(t, 900);
   }
 
   // ------------------------------------------------------------------ Phase 8: room habits, sounds
@@ -734,6 +796,8 @@ export class BehaviorSystem {
     if (action === 'awards') return this.lookAtAwards(f, t, { byPlayer });
 
     const cfg = f.action(action);
+    const special = this.activityAction(f, action, t, { byPlayer }); // room activities (ADR-50)
+    if (special) return special;
     if (cfg.select === 'food') return this.feedAt(f, t);
     if (cfg.duration) return this.performActivity(f, action, t, { byPlayer });
     if (!(await this.goTo(f.approachPoint(this.pet.x), t))) return;
@@ -852,7 +916,11 @@ export class BehaviorSystem {
     every(cfg.loopSound ? cfg.loopSoundEvery ?? 1500 : 0, () => sfx(cfg.loopSound));
     every(cfg.hopEvery, () => { if (['idle', 'sit', 'groom', 'dance'].includes(this.pet.currentAnim)) this.pet.playOnce('happy'); });
     every(cfg.wobbleFurniture ? 650 : 0, () => f.wobble());
-    if (cfg.settle) timers.push(this.scene.time.delayedCall(duration * 0.35, () => this.pet.play(cfg.settle)));
+    if (cfg.settle) timers.push(this.scene.time.delayedCall(duration * 0.35, () => {
+      if (cfg.settle === 'sleep') this.chooseSleepStyle(f.def.doze);
+      this.pet.play(cfg.settle);
+    }));
+    const extrasOff = this.bathStarted(f); // soaps and bath toys (ADR-50)
 
     let ring = null;
     if (cfg.ring) {
@@ -865,6 +933,7 @@ export class BehaviorSystem {
       finished = await wait(this.scene, duration, t);
     } finally {
       for (const tm of timers) tm.remove(false);
+      extrasOff();
       ring?.destroy();
       if (cover) { this.scene.tweens.killTweensOf(cover); cover.destroy(); if (finished) sfx('rustle'); }
       if (!this.stopping) {
@@ -880,6 +949,8 @@ export class BehaviorSystem {
       }
     }
     if (!finished) return;
+    this.bathFinished(f);
+    if (cfg.shakeOff) gameState.makeWet(); // (the hair dryer, the fire or the sun dry it again)
     if (cfg.shakeOff) {
       // shake the water off: a wobble and a spray of drops
       this.pet.burst('drop', 6, { spread: 12, rise: 10, delayStep: 40 });
@@ -1386,6 +1457,7 @@ export class BehaviorSystem {
       }
     }
     this.pet.face(-1); // head towards the pillow
+    this.chooseSleepStyle(bed.def.doze ?? null);
     this.pet.play('sleep');
     gameState.setSleeping(true);
     if (!resume) {
@@ -1413,6 +1485,7 @@ export class BehaviorSystem {
         this.getOffBed();
       }
       if (rested && !this.stopping) {
+        this.afterSleep(deep);
         // wake-up routine: a big stretch and a sparkle
         this.pet.showEmote('sparkle');
         sfx('yawn', { volume: 0.7 });
@@ -1536,3 +1609,4 @@ export class BehaviorSystem {
 }
 
 Object.assign(BehaviorSystem.prototype, HomeActivities, LivingBehaviors, RoutineBehaviors);
+Object.defineProperties(BehaviorSystem.prototype, Object.getOwnPropertyDescriptors(ActivityBehaviors));

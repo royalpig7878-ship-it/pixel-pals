@@ -17,7 +17,7 @@ import { Journal } from '../ui/Journal.js';
 import { ShopMenu } from '../ui/ShopMenu.js';
 import { BagMenu } from '../ui/BagMenu.js';
 import { GameMenu } from '../ui/GameMenu.js';
-import { GardenMenu, CookMenu, TrainMenu } from '../ui/ActivityMenus.js';
+import { GardenMenu, CookMenu, TrainMenu, PickMenu, BakeMenu, RareMenu } from '../ui/ActivityMenus.js';
 import { WardrobeMenu } from '../ui/WardrobeMenu.js';
 import { backUpSave } from '../ui/saveFile.js';
 import { SettingsPanel } from '../ui/SettingsPanel.js';
@@ -141,6 +141,7 @@ export class UIScene extends Phaser.Scene {
     const menus = {
       [EVENTS.GAMES_MENU]: GameMenu, [EVENTS.GARDEN_MENU]: GardenMenu, [EVENTS.COOK_MENU]: CookMenu,
       [EVENTS.TRAIN_MENU]: TrainMenu, [EVENTS.WARDROBE_MENU]: WardrobeMenu,
+      [EVENTS.PICK_MENU]: PickMenu, [EVENTS.BAKE_MENU]: BakeMenu, [EVENTS.RARE_MENU]: RareMenu,
     };
     for (const [event, Menu] of Object.entries(menus)) {
       ev.on(event, (req) => {
@@ -168,8 +169,26 @@ export class UIScene extends Phaser.Scene {
       if (def) this.toast(`Daily task done: ${def.text.replaceAll('{name}', gameState.pet.name)} +${def.reward} coins`, 3200);
       if (info?.allDone) this.toast(`All daily tasks done! Bonus +${info.bonus} coins`, 3400);
     }, this);
-    ev.on(EVENTS.NEW_DAY, ({ bonus }) => this.toast(`A new day! Daily bonus +${bonus} coins. Today's tasks are in the journal${TOUCH ? '' : ' (J)'}.`, 4400), this);
+    ev.on(EVENTS.NEW_DAY, ({ bonus }) => this.toast(`A new day! Daily bonus +${bonus} coins. Today's quests are in the journal${TOUCH ? '' : ' (J)'}.`, 4400), this);
+    ev.on(EVENTS.QUEST_READY, ({ title }) => {
+      this.toast(`Quest complete: ${title}! Claim the reward in the journal${TOUCH ? '' : ' (J)'}.`, 4200);
+      this.refreshQuests();
+      this.refreshDay();
+    }, this);
+    ev.on(EVENTS.PET_CHANGED, () => this.refreshQuests(), this); // (each pet has its own quests)
+    ev.on(EVENTS.QUEST_CLAIMED, ({ text }) => {
+      this.toast(`Quest reward: ${text}!`, 3600);
+      this.refreshQuests();
+      this.refreshDay();
+    }, this);
     ev.on(EVENTS.WAND_MODE, (on) => this.setWandMode(on), this);
+    // hide and seek (ADR-50): where to look, and how many guesses are left
+    ev.on(EVENTS.HIDE_SEEK, ({ state, guesses, wrong }) => {
+      if (state !== 'seeking') return;
+      const name = gameState.pet.name;
+      const left = `${guesses} guess${guesses === 1 ? '' : 'es'} left`;
+      this.toast(wrong ? `Not behind the ${wrong.toLowerCase()}. ${left}.` : `Where is ${name} hiding? ${TOUCH ? 'Tap' : 'Click'} what ${name} might be behind (${left}).`, 3600);
+    }, this);
     ev.on(EVENTS.ROOM_CHANGED, (roomId) => {
       this.closeHello();
       this.refreshRoomPanel(roomId, true);
@@ -306,7 +325,8 @@ export class UIScene extends Phaser.Scene {
       ['book', 'Journal', () => this.toggleJournal()],
       ['brush', 'Decorate', () => this.openDecor()],
       menu,
-    ], { onDay: () => { this.toggleJournal(); this.journal?.show('awards'); } });
+    ], { onDay: () => { this.toggleJournal(); this.journal?.show('quests'); } });
+    this.journalButton = this.controls.buttons[5];
   }
 
   /** The strip of the lower panel where the needs (or the egg's progress) go. */
@@ -386,7 +406,10 @@ export class UIScene extends Phaser.Scene {
   // ------------------------------------------------------------------ room navigation & activities
   createNavButtons() {
     this.homeMenus = new HomeMenus(this);
-    if (this.controls) return this.refreshDay();
+    if (this.controls) {
+      this.refreshQuests();
+      return this.refreshDay();
+    }
     const nav = [
       ['home', 'Rooms (M, 1-6)', () => this.homeMenus.toggle('rooms')],
       ['paw', 'Activities (Q)', () => this.homeMenus.toggle('actions')],
@@ -402,6 +425,13 @@ export class UIScene extends Phaser.Scene {
       b.hit.on('pointerdown', () => this.hideTooltip());
       return b;
     });
+    this.journalButton = this.navButtons[2];
+    this.refreshQuests();
+  }
+
+  /** The dot on the journal button: a quest reward is waiting (ADR-49). */
+  refreshQuests() {
+    this.journalButton?.setBadge(!!gameState.pet && gameState.quests.ready > 0);
   }
 
   /** Which room we are in, bottom right next to the menu. Tapping it opens the room list. */

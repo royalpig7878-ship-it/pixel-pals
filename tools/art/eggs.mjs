@@ -10,6 +10,7 @@ export const EGG_DESIGNS = {
   forest: { base: '#c9b27a', shade: '#a8925c', deep: '#856f42', hi: '#e6d4a2', pattern: 'zigzag', p1: '#4f8f3e', p2: '#2c6634' },
   ember: { base: '#ff9a5a', shade: '#e0703a', deep: '#b04f2a', hi: '#ffd0a0', pattern: 'flames', p1: '#ffd23f', p2: '#fff1a8' },
   cosmic: { base: '#4a3a8a', shade: '#362a6c', deep: '#241c4c', hi: '#7a68c0', pattern: 'stars', p1: '#fff1a8', p2: '#9cf0ff' },
+  mystery: { base: '#f1e6cf', shade: '#d6c4a2', deep: '#b39d78', hi: '#ffffff', pattern: 'mystery', p1: '#a77ad8', p2: '#5fc0d8' },
 };
 
 const CX = 16, CY = 18.5, RX = 8.5, RY = 11;
@@ -59,6 +60,19 @@ function drawEggBody(design, { crack = 0 } = {}) {
       }
       for (const [x, y] of [[13, 11], [19, 13], [16, 16]]) c.set(x, y, design.p1);
       break;
+    case 'mystery': {
+      // question marks, and a band of colour that changes from one side to the other
+      const mark = (x, y, col) => {
+        c.hline(x, x + 2, y, col); c.set(x + 3, y + 1, col); c.set(x + 2, y + 2, col); c.set(x + 1, y + 3, col); c.set(x + 1, y + 5, col);
+      };
+      mark(10, 9, design.p1); mark(17, 20, design.p2);
+      for (let x = 6; x < 27; x++) {
+        const y = Math.round(17 + Math.sin(x * 0.6) * 1.2);
+        for (const yy of [y, y + 1]) if (inside(x, yy, 0.95)) c.set(x, yy, x < 16 ? design.p1 : design.p2);
+      }
+      for (const [x, y] of [[20, 11], [9, 24], [21, 27]]) if (inside(x, y)) c.set(x, y, design.p1);
+      break;
+    }
     case 'stars': {
       for (let i = 0; i < 14; i++) {
         const x = 9 + Math.floor(r() * 14), y = 10 + Math.floor(r() * 18);

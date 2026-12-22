@@ -41,7 +41,7 @@ const make = (storage = new FakeStorage(), version = SAVE_VERSION) => new GameSt
 
 // Living-pet behaviour (expansion phase 1, ADR-46).
 const T0 = new Date(2026, 11, 20, 10).getTime();
-const behaviorSource = ['BehaviorSystem', 'HomeActivities', 'LivingBehaviors', 'RoutineBehaviors']
+const behaviorSource = ['BehaviorSystem', 'HomeActivities', 'LivingBehaviors', 'RoutineBehaviors', 'ActivityBehaviors']
   .map((f) => fs.readFileSync(`src/systems/${f}.js`, 'utf8')).join('\n');
 const isBehavior = (name) => new RegExp(`\\basync ${name}\\(`).test(behaviorSource);
 const GREETINGS = ['run', 'peek', 'glance', 'yawn', 'zoom', 'bounce', 'sniff', 'sly'];

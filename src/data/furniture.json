@@ -82,7 +82,12 @@
       72,
       56
     ],
-    "glass": [18, 9, 36, 35],
+    "glass": [
+      18,
+      9,
+      36,
+      35
+    ],
     "description": "Lets the sunshine in.",
     "use": "Look outside"
   },
@@ -498,13 +503,17 @@
         "shakeOff": true,
         "sound": "splash",
         "loopSound": "bubbles",
-        "loopSoundEvery": 1800
+        "loopSoundEvery": 1800,
+        "products": true
       },
       "inspect": {
         "emotes": [
           "question",
           "sparkle"
         ]
+      },
+      "bubblegame": {
+        "game": "bubble_pop"
       }
     },
     "tags": [
@@ -869,6 +878,9 @@
           "heart",
           "exclaim"
         ]
+      },
+      "bake": {
+        "bake": true
       }
     },
     "tags": [
@@ -1127,7 +1139,14 @@
       46
     ],
     "description": "Room for two.",
-    "use": "Rest on the sofa"
+    "use": "Rest on the sofa",
+    "doze": {
+      "spot": [
+        0,
+        -12
+      ],
+      "style": "sleep_sprawl"
+    }
   },
   "tv_retro": {
     "name": "Retro TV",
@@ -1637,7 +1656,14 @@
       30
     ],
     "description": "Squishy and comfortable.",
-    "use": "Rest"
+    "use": "Rest",
+    "doze": {
+      "spot": [
+        0,
+        -8
+      ],
+      "style": "sleep_curl"
+    }
   },
   "toy_blocks": {
     "name": "Toy Blocks",
@@ -1980,7 +2006,14 @@
       52,
       48
     ],
-    "use": "Rest"
+    "use": "Rest",
+    "doze": {
+      "spot": [
+        0,
+        -12
+      ],
+      "style": "sleep_curl"
+    }
   },
   "stool_mushroom": {
     "name": "Mushroom Stool",
@@ -2113,7 +2146,14 @@
       58,
       66
     ],
-    "use": "Camp inside"
+    "use": "Camp inside",
+    "doze": {
+      "spot": [
+        0,
+        -5
+      ],
+      "style": "sleep_curl"
+    }
   },
   "fish_tank": {
     "name": "Fish Tank",
@@ -3383,6 +3423,26 @@
           "heart",
           "exclaim"
         ]
+      },
+      "swim": {
+        "categories": [
+          "dogs",
+          "slimes",
+          "dragons"
+        ],
+        "duration": [
+          6000,
+          8000
+        ],
+        "needs": {
+          "happiness": 12,
+          "hygiene": 8,
+          "energy": -6
+        },
+        "memory": {
+          "type": "first_swim",
+          "text": "{name} swam a whole lap of the pond!"
+        }
       }
     },
     "activities": [
@@ -3395,6 +3455,11 @@
         "id": "pond_fish",
         "label": "Watch the goldfish",
         "action": "gaze"
+      },
+      {
+        "id": "swim",
+        "label": "Swim in the pond",
+        "action": "swim"
       }
     ],
     "tags": [
@@ -3469,7 +3534,14 @@
       "rest",
       "soft"
     ],
-    "use": "Rest"
+    "use": "Rest",
+    "doze": {
+      "spot": [
+        0,
+        -18
+      ],
+      "style": "sleep_sprawl"
+    }
   },
   "garden_lantern": {
     "name": "Garden Lantern",
@@ -3748,5 +3820,1100 @@
       "fun"
     ],
     "use": "Learn tricks"
+  },
+  "blanket_fort": {
+    "name": "Blanket Fort",
+    "description": "Two chairs, one quilt, a whole secret world.",
+    "category": "seat",
+    "layer": "floor",
+    "texture": {
+      "key": "furn_blanket_fort",
+      "url": "assets/furniture/blanket_fort.png",
+      "frameWidth": 72,
+      "frameHeight": 50
+    },
+    "size": [
+      72,
+      50
+    ],
+    "frames": {
+      "dark": 0,
+      "lit": 1
+    },
+    "footprint": {
+      "w": 66,
+      "h": 8
+    },
+    "approach": [
+      0,
+      10
+    ],
+    "doze": {
+      "spot": [
+        0,
+        -6
+      ],
+      "inside": true,
+      "style": "sleep_curl"
+    },
+    "actions": {
+      "primary": "hideout",
+      "hideout": {
+        "spot": [
+          0,
+          -7
+        ],
+        "inside": true,
+        "anim": "sit",
+        "settle": "sleep",
+        "state": "lit",
+        "after": "dark",
+        "duration": [
+          7000,
+          9000
+        ],
+        "fx": "heart",
+        "fxEvery": 2400,
+        "needs": {
+          "energy": 6,
+          "happiness": 9,
+          "affection": 2
+        },
+        "emoteStart": "exclaim",
+        "emoteEnd": "heart",
+        "sound": "rustle",
+        "memory": {
+          "type": "first_fort",
+          "text": "{name} held a secret meeting in the blanket fort."
+        }
+      },
+      "inspect": {
+        "emotes": [
+          "heart",
+          "exclaim"
+        ]
+      }
+    },
+    "activities": [
+      {
+        "id": "fort",
+        "label": "Hide in the blanket fort",
+        "action": "hideout"
+      }
+    ],
+    "tags": [
+      "cozy",
+      "fun"
+    ],
+    "hideBehind": true,
+    "use": "Hide in the fort"
+  },
+  "baby_mobile": {
+    "name": "Baby Mobile",
+    "description": "Stars and moons that turn to a lullaby. Babies drift off under it.",
+    "category": "decoration",
+    "layer": "wall",
+    "texture": {
+      "key": "furn_baby_mobile",
+      "url": "assets/furniture/baby_mobile.png",
+      "frameWidth": 44,
+      "frameHeight": 46
+    },
+    "size": [
+      44,
+      46
+    ],
+    "frames": {
+      "still": 0
+    },
+    "animations": {
+      "spin": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "frameRate": 3
+      }
+    },
+    "approachFloorY": 186,
+    "actions": {
+      "primary": "lullaby",
+      "lullaby": {
+        "stages": [
+          "baby"
+        ],
+        "duration": [
+          9000,
+          11000
+        ],
+        "song": "lullaby",
+        "needs": {
+          "energy": 10,
+          "happiness": 6,
+          "affection": 2
+        },
+        "memory": {
+          "type": "first_lullaby",
+          "text": "{name} fell asleep under the turning stars of the mobile."
+        }
+      }
+    },
+    "activities": [
+      {
+        "id": "mobile",
+        "label": "Play the lullaby",
+        "action": "lullaby"
+      }
+    ],
+    "tags": [
+      "cozy",
+      "music"
+    ],
+    "use": "Play the lullaby"
+  },
+  "nightlight": {
+    "name": "Nightlight",
+    "description": "A little star that keeps the dark away. Tap to change its colour.",
+    "category": "nightlight",
+    "layer": "wall",
+    "texture": {
+      "key": "furn_nightlight",
+      "url": "assets/furniture/nightlight.png",
+      "frameWidth": 14,
+      "frameHeight": 16
+    },
+    "size": [
+      14,
+      16
+    ],
+    "frames": {
+      "off": 0,
+      "star": 1,
+      "ocean": 2,
+      "mint": 3,
+      "rose": 4,
+      "lilac": 5
+    },
+    "approachFloorY": 182,
+    "light": {
+      "offset": [
+        0,
+        -9
+      ],
+      "radius": 40,
+      "nightlight": true,
+      "strength": 0.7
+    },
+    "activities": [
+      {
+        "id": "nightlight",
+        "label": "Nightlight colour",
+        "action": "nightlight"
+      }
+    ],
+    "actions": {
+      "primary": "nightlight",
+      "nightlight": {}
+    },
+    "tags": [
+      "light",
+      "cozy"
+    ],
+    "use": "Change the colour"
+  },
+  "plush_shelf": {
+    "name": "Plush Shelf",
+    "description": "A home for every plushie you collect. Your pet picks one to cuddle.",
+    "category": "storage",
+    "layer": "wall",
+    "texture": {
+      "key": "furn_plush_shelf",
+      "url": "assets/furniture/plush_shelf.png"
+    },
+    "size": [
+      70,
+      26
+    ],
+    "approachFloorY": 182,
+    "showcase": "plush",
+    "actions": {
+      "primary": "cuddle",
+      "cuddle": {
+        "needs": {
+          "happiness": 8,
+          "affection": 3
+        },
+        "memory": {
+          "type": "first_plush_cuddle",
+          "text": "{name} cuddled the {plush} plushie and wouldn't let go."
+        }
+      }
+    },
+    "activities": [
+      {
+        "id": "plush",
+        "label": "Cuddle a plushie",
+        "action": "cuddle"
+      }
+    ],
+    "tags": [
+      "cozy",
+      "toy"
+    ],
+    "use": "Cuddle a plushie"
+  },
+  "hair_dryer": {
+    "name": "Hair Dryer",
+    "description": "Warm air for wet fur. Fluffy in no time.",
+    "category": "tool",
+    "layer": "wall",
+    "texture": {
+      "key": "furn_hair_dryer",
+      "url": "assets/furniture/hair_dryer.png",
+      "frameWidth": 24,
+      "frameHeight": 30
+    },
+    "size": [
+      24,
+      30
+    ],
+    "frames": {
+      "off": 0,
+      "on": 1
+    },
+    "approachFloorY": 186,
+    "actions": {
+      "primary": "blowdry",
+      "blowdry": {
+        "duration": [
+          3200,
+          4200
+        ],
+        "needs": {
+          "happiness": 4,
+          "hygiene": 4
+        },
+        "noisy": true,
+        "memory": {
+          "type": "first_blowdry",
+          "text": "{name} got blow-dried and came out twice as fluffy."
+        }
+      }
+    },
+    "activities": [
+      {
+        "id": "dryer",
+        "label": "Dry the fur",
+        "action": "blowdry"
+      }
+    ],
+    "tags": [
+      "hygiene"
+    ],
+    "use": "Dry the fur"
+  },
+  "record_player": {
+    "name": "Record Player",
+    "description": "Pick a song: dance to it, chill to it, or nod off to it.",
+    "category": "music",
+    "layer": "floor",
+    "texture": {
+      "key": "furn_record_player",
+      "url": "assets/furniture/record_player.png",
+      "frameWidth": 36,
+      "frameHeight": 40
+    },
+    "size": [
+      36,
+      40
+    ],
+    "frames": {
+      "stopped": 0
+    },
+    "animations": {
+      "playing": {
+        "frames": [
+          1,
+          2
+        ],
+        "frameRate": 4
+      }
+    },
+    "footprint": {
+      "w": 32,
+      "h": 6
+    },
+    "approach": [
+      0,
+      9
+    ],
+    "actions": {
+      "primary": "music",
+      "music": {},
+      "dance": {
+        "game": "dance_along",
+        "state": "playing",
+        "after": "stopped"
+      }
+    },
+    "activities": [
+      {
+        "id": "music",
+        "label": "Put on a song",
+        "action": "music"
+      },
+      {
+        "id": "dance_along",
+        "label": "Dance along (game)",
+        "action": "dance"
+      }
+    ],
+    "tags": [
+      "music",
+      "fun"
+    ],
+    "use": "Put on a song"
+  },
+  "fireplace": {
+    "name": "Fireplace",
+    "description": "Light a fire, warm up, toast a marshmallow.",
+    "category": "fireplace",
+    "layer": "floor",
+    "texture": {
+      "key": "furn_fireplace",
+      "url": "assets/furniture/fireplace.png",
+      "frameWidth": 72,
+      "frameHeight": 66
+    },
+    "size": [
+      72,
+      66
+    ],
+    "frames": {
+      "cold": 0
+    },
+    "animations": {
+      "burning": {
+        "frames": [
+          1,
+          2,
+          3,
+          2
+        ],
+        "frameRate": 6
+      }
+    },
+    "footprint": {
+      "w": 68,
+      "h": 8
+    },
+    "approach": [
+      0,
+      12
+    ],
+    "light": {
+      "offset": [
+        0,
+        -16
+      ],
+      "radius": 80,
+      "whenActive": true,
+      "strength": 1
+    },
+    "doze": {
+      "spot": [
+        0,
+        6
+      ],
+      "style": "sleep_curl",
+      "needsActive": true
+    },
+    "actions": {
+      "primary": "fire",
+      "fire": {
+        "minutes": 20,
+        "needs": {
+          "happiness": 6,
+          "energy": 4
+        },
+        "cold": {
+          "happiness": 6
+        },
+        "memory": {
+          "type": "first_fire",
+          "text": "{name} curled up in front of the crackling fire."
+        }
+      },
+      "marshmallow": {
+        "icon": 98,
+        "perDay": 3,
+        "needs": {
+          "hunger": 6,
+          "happiness": 8
+        },
+        "memory": {
+          "type": "first_marshmallow",
+          "text": "{name} toasted a marshmallow. Golden and gooey!"
+        }
+      }
+    },
+    "activities": [
+      {
+        "id": "fire",
+        "label": "Sit by the fire",
+        "action": "fire"
+      },
+      {
+        "id": "marshmallow",
+        "label": "Toast a marshmallow",
+        "action": "marshmallow"
+      }
+    ],
+    "tags": [
+      "cozy",
+      "warm"
+    ],
+    "use": "Light the fire"
+  },
+  "board_game": {
+    "name": "Board Game Table",
+    "description": "Three in a row: paws against bones. Your pet plays to win.",
+    "category": "table",
+    "layer": "floor",
+    "texture": {
+      "key": "furn_board_game",
+      "url": "assets/furniture/board_game.png"
+    },
+    "size": [
+      50,
+      28
+    ],
+    "footprint": {
+      "w": 44,
+      "h": 6
+    },
+    "approach": [
+      0,
+      9
+    ],
+    "actions": {
+      "primary": "boardgame",
+      "boardgame": {
+        "game": "three_row"
+      }
+    },
+    "activities": [
+      {
+        "id": "board",
+        "label": "Play a board game",
+        "action": "boardgame"
+      }
+    ],
+    "tags": [
+      "fun",
+      "smart"
+    ],
+    "use": "Play a board game"
+  },
+  "puzzle_box": {
+    "name": "Treat Puzzle",
+    "description": "Slide the blocks to find the treat. Pets get faster with practice.",
+    "category": "toy",
+    "layer": "floor",
+    "texture": {
+      "key": "furn_puzzle_box",
+      "url": "assets/furniture/puzzle_box.png",
+      "frameWidth": 24,
+      "frameHeight": 20
+    },
+    "size": [
+      24,
+      20
+    ],
+    "frames": {
+      "shut": 0,
+      "open": 1
+    },
+    "footprint": {
+      "w": 20,
+      "h": 4
+    },
+    "approach": [
+      -16,
+      2
+    ],
+    "actions": {
+      "primary": "puzzle",
+      "puzzle": {
+        "refillMinutes": 90,
+        "needs": {
+          "happiness": 6
+        },
+        "treat": {
+          "hunger": 5,
+          "happiness": 4
+        },
+        "memory": {
+          "type": "first_puzzle",
+          "text": "{name} solved the treat puzzle all by itself!"
+        }
+      }
+    },
+    "activities": [
+      {
+        "id": "puzzle",
+        "label": "Solve the treat puzzle",
+        "action": "puzzle"
+      }
+    ],
+    "tags": [
+      "toy",
+      "smart"
+    ],
+    "use": "Solve the puzzle"
+  },
+  "easel": {
+    "name": "Easel",
+    "description": "Paws in the paint: every picture goes in the album.",
+    "category": "art",
+    "layer": "floor",
+    "texture": {
+      "key": "furn_easel",
+      "url": "assets/furniture/easel.png"
+    },
+    "size": [
+      36,
+      54
+    ],
+    "footprint": {
+      "w": 22,
+      "h": 5
+    },
+    "approach": [
+      -20,
+      3
+    ],
+    "canvas": {
+      "x": -12,
+      "y": -46,
+      "w": 24,
+      "h": 20
+    },
+    "actions": {
+      "primary": "paint",
+      "paint": {
+        "duration": [
+          5500,
+          7000
+        ],
+        "perDay": 4,
+        "needs": {
+          "happiness": 8,
+          "energy": -2,
+          "hygiene": -2
+        },
+        "memory": {
+          "type": "painting",
+          "text": "{name} painted a picture."
+        }
+      }
+    },
+    "activities": [
+      {
+        "id": "paint",
+        "label": "Paint a picture",
+        "action": "paint"
+      }
+    ],
+    "tags": [
+      "fun",
+      "art"
+    ],
+    "use": "Paint a picture"
+  },
+  "agility_course": {
+    "name": "Obstacle Course",
+    "description": "Over the hurdle, through the hoop, into the tunnel. Beat your best time!",
+    "category": "toy",
+    "layer": "floor",
+    "texture": {
+      "key": "furn_agility_course",
+      "url": "assets/furniture/agility_course.png"
+    },
+    "size": [
+      124,
+      40
+    ],
+    "footprint": {
+      "w": 118,
+      "h": 6
+    },
+    "approach": [
+      -70,
+      2
+    ],
+    "actions": {
+      "primary": "course",
+      "course": {
+        "needs": {
+          "happiness": 10,
+          "energy": -7
+        },
+        "seconds": 7,
+        "memory": {
+          "type": "first_course",
+          "text": "{name} ran the obstacle course in {time} seconds."
+        }
+      }
+    },
+    "activities": [
+      {
+        "id": "course",
+        "label": "Run the obstacle course",
+        "action": "course"
+      }
+    ],
+    "tags": [
+      "fun",
+      "sport"
+    ],
+    "use": "Run the course"
+  },
+  "claw_machine": {
+    "name": "Claw Machine",
+    "description": "Grab a plushie! One prize a day.",
+    "category": "arcade",
+    "layer": "floor",
+    "texture": {
+      "key": "furn_claw_machine",
+      "url": "assets/furniture/claw_machine.png",
+      "frameWidth": 42,
+      "frameHeight": 68
+    },
+    "size": [
+      42,
+      68
+    ],
+    "frames": {
+      "idle": 0,
+      "playing": 2
+    },
+    "animations": {
+      "attract": {
+        "frames": [
+          0,
+          1,
+          2,
+          1
+        ],
+        "frameRate": 3
+      }
+    },
+    "initialState": "attract",
+    "footprint": {
+      "w": 38,
+      "h": 6
+    },
+    "approach": [
+      0,
+      10
+    ],
+    "light": {
+      "offset": [
+        0,
+        -44
+      ],
+      "radius": 30,
+      "texture": "glow_cool",
+      "strength": 0.6
+    },
+    "actions": {
+      "primary": "claw",
+      "claw": {
+        "game": "claw_catch",
+        "state": "playing",
+        "after": "attract"
+      }
+    },
+    "activities": [
+      {
+        "id": "claw",
+        "label": "Try the claw machine",
+        "action": "claw"
+      }
+    ],
+    "tags": [
+      "fun",
+      "screen"
+    ],
+    "hideBehind": true,
+    "use": "Try the claw machine"
+  },
+  "arcade_stack": {
+    "name": "Snack Stack Cabinet",
+    "description": "An arcade game of its own: stack the snacks sky-high.",
+    "category": "arcade",
+    "layer": "floor",
+    "texture": {
+      "key": "furn_arcade_stack",
+      "url": "assets/furniture/arcade_stack.png",
+      "frameWidth": 38,
+      "frameHeight": 64
+    },
+    "size": [
+      38,
+      64
+    ],
+    "frames": {
+      "playing": 2
+    },
+    "animations": {
+      "attract": {
+        "frames": [
+          0,
+          1,
+          2,
+          1
+        ],
+        "frameRate": 2
+      }
+    },
+    "initialState": "attract",
+    "footprint": {
+      "w": 34,
+      "h": 6
+    },
+    "approach": [
+      0,
+      10
+    ],
+    "light": {
+      "offset": [
+        0,
+        -40
+      ],
+      "radius": 34,
+      "texture": "glow_cool"
+    },
+    "actions": {
+      "primary": "stack",
+      "stack": {
+        "game": "snack_stack",
+        "state": "playing",
+        "after": "attract"
+      }
+    },
+    "activities": [
+      {
+        "id": "stack",
+        "label": "Play Snack Stack",
+        "action": "stack"
+      }
+    ],
+    "tags": [
+      "fun",
+      "screen"
+    ],
+    "hideBehind": true,
+    "use": "Play Snack Stack"
+  },
+  "bird_feeder": {
+    "name": "Bird Feeder",
+    "description": "Fill it with seed and see who comes to visit.",
+    "category": "garden",
+    "layer": "floor",
+    "outdoor": "only",
+    "theme": "garden",
+    "texture": {
+      "key": "furn_bird_feeder",
+      "url": "assets/furniture/bird_feeder.png",
+      "frameWidth": 28,
+      "frameHeight": 60
+    },
+    "size": [
+      28,
+      60
+    ],
+    "frames": {
+      "empty": 0,
+      "full": 1
+    },
+    "footprint": {
+      "w": 10,
+      "h": 4
+    },
+    "approach": [
+      -18,
+      4
+    ],
+    "actions": {
+      "primary": "feedbirds",
+      "feedbirds": {
+        "item": "bird_seed",
+        "hours": 3,
+        "needs": {
+          "happiness": 4
+        },
+        "memory": {
+          "type": "first_bird",
+          "text": "A {bird} came to the feeder while {name} watched."
+        }
+      }
+    },
+    "activities": [
+      {
+        "id": "birds",
+        "label": "Fill the bird feeder",
+        "action": "feedbirds"
+      }
+    ],
+    "tags": [
+      "nature"
+    ],
+    "use": "Fill the feeder"
+  },
+  "nature_frame": {
+    "name": "Nature Frame",
+    "category": "decoration",
+    "layer": "wall",
+    "texture": {
+      "key": "furn_nature_frame",
+      "url": "assets/furniture/nature_frame.png"
+    },
+    "approachFloorY": 180,
+    "actions": {
+      "primary": "gaze",
+      "inspect": {
+        "emotes": [
+          "heart",
+          "sparkle"
+        ]
+      },
+      "gaze": {
+        "emotes": [
+          "heart",
+          "sparkle"
+        ]
+      }
+    },
+    "tags": [
+      "art",
+      "nature"
+    ],
+    "size": [
+      30,
+      26
+    ],
+    "reward": true,
+    "description": "A feather, a clover and a pressed leaf. The prize for the Nature Walk set.",
+    "use": "Admire it"
+  },
+  "rocking_horse": {
+    "name": "Rocking Horse",
+    "category": "decoration",
+    "layer": "floor",
+    "texture": {
+      "key": "furn_rocking_horse",
+      "url": "assets/furniture/rocking_horse.png"
+    },
+    "footprint": {
+      "w": 34,
+      "h": 6
+    },
+    "approach": [
+      -22,
+      4
+    ],
+    "actions": {
+      "primary": "rock",
+      "inspect": {
+        "emotes": [
+          "note",
+          "heart"
+        ]
+      },
+      "rock": {
+        "anim": "idle",
+        "face": "furniture",
+        "duration": [
+          2400,
+          3200
+        ],
+        "wobbleFurniture": true,
+        "hopEvery": 1000,
+        "fx": "note",
+        "fxEvery": 800,
+        "needs": {
+          "happiness": 7,
+          "energy": -1
+        },
+        "emoteStart": "exclaim",
+        "emoteEnd": "heart",
+        "memory": {
+          "type": "first_rocking_horse",
+          "text": "{name} gave the old rocking horse a push and laughed as it rocked."
+        }
+      }
+    },
+    "tags": [
+      "toy"
+    ],
+    "size": [
+      40,
+      34
+    ],
+    "reward": true,
+    "description": "Old, but it still rocks. The prize for the Lost Toys set.",
+    "use": "Rock it"
+  },
+  "fossil_display": {
+    "name": "Fossil Display",
+    "category": "decoration",
+    "layer": "floor",
+    "texture": {
+      "key": "furn_fossil_display",
+      "url": "assets/furniture/fossil_display.png"
+    },
+    "footprint": {
+      "w": 30,
+      "h": 6
+    },
+    "approach": [
+      0,
+      10
+    ],
+    "actions": {
+      "primary": "study",
+      "inspect": {
+        "emotes": [
+          "question",
+          "exclaim"
+        ]
+      },
+      "study": {
+        "anim": "sit",
+        "face": "furniture",
+        "lookFirst": true,
+        "duration": [
+          3000,
+          4000
+        ],
+        "fx": "sparkle",
+        "fxEvery": 1200,
+        "needs": {
+          "happiness": 4
+        },
+        "emoteStart": "question",
+        "emoteEnd": "exclaim",
+        "memory": {
+          "type": "first_fossil_look",
+          "text": "{name} stared at the fossils for a long time. Old bones are interesting."
+        }
+      }
+    },
+    "tags": [
+      "art",
+      "nature"
+    ],
+    "size": [
+      34,
+      44
+    ],
+    "reward": true,
+    "description": "A glass case for very old things. The prize for the Fossils set.",
+    "use": "Look at the fossils"
+  },
+  "crystal_lamp": {
+    "name": "Crystal Lamp",
+    "category": "light",
+    "layer": "floor",
+    "texture": {
+      "key": "furn_crystal_lamp",
+      "url": "assets/furniture/crystal_lamp.png",
+      "frameWidth": 22,
+      "frameHeight": 44
+    },
+    "frames": {
+      "on": 0,
+      "off": 1
+    },
+    "footprint": {
+      "w": 14,
+      "h": 5
+    },
+    "approach": [
+      0,
+      10
+    ],
+    "light": {
+      "offset": [
+        0,
+        -30
+      ],
+      "radius": 46,
+      "texture": "glow_cool"
+    },
+    "actions": {
+      "primary": "toggleLight"
+    },
+    "tags": [
+      "light",
+      "magic"
+    ],
+    "size": [
+      22,
+      44
+    ],
+    "reward": true,
+    "description": "A big crystal that glows. The prize for the Crystals set.",
+    "use": "Switch the light"
+  },
+  "treasure_chest": {
+    "name": "Treasure Chest",
+    "category": "decoration",
+    "layer": "floor",
+    "texture": {
+      "key": "furn_treasure_chest",
+      "url": "assets/furniture/treasure_chest.png"
+    },
+    "footprint": {
+      "w": 36,
+      "h": 6
+    },
+    "approach": [
+      -24,
+      4
+    ],
+    "actions": {
+      "primary": "gaze",
+      "inspect": {
+        "emotes": [
+          "sparkle",
+          "exclaim"
+        ]
+      },
+      "gaze": {
+        "emotes": [
+          "sparkle",
+          "heart"
+        ],
+        "needs": {
+          "happiness": 5
+        }
+      }
+    },
+    "snoopable": true,
+    "tags": [
+      "treasure"
+    ],
+    "size": [
+      40,
+      30
+    ],
+    "reward": true,
+    "description": "Full of glittering coins (painted on). The prize for the Buried Treasure set.",
+    "use": "Admire it"
   }
 }

@@ -202,4 +202,111 @@ function gamesMusic() {
   return finishLoop(out, 0.75);
 }
 
-export const MUSIC = { title: titleMusic, home: homeMusic, night: nightMusic, garden: gardenMusic, games: gamesMusic };
+// ------------------------------------------------------------------ record player songs (1.9.0, ADR-50)
+/** Kick on the beat, a soft noise snare on 2 and 4, hats in between. */
+function drums(out, beats, beat, { swing = 0, vol = 1 } = {}) {
+  for (let i = 0; i < beats; i++) {
+    const at = i * beat;
+    if (i % 2 === 0) tone(out, { at, dur: 0.07, freq: 140, freqEnd: 45, type: 'sine', vol: 0.6 * vol, release: 0.06, wrap: true });
+    else {
+      const s = buffer(0.15);
+      tone(s, { dur: 0.05, freq: 3500, type: 'noise', vol: 0.28 * vol, release: 0.08, seed: i });
+      mixInto(out, lowpass(s, 4200), at, 1, true);
+    }
+    const h = buffer(0.05);
+    tone(h, { dur: 0.01, freq: 9000, type: 'noise', vol: 0.1 * vol, release: 0.02, seed: 200 + i });
+    mixInto(out, h, at + beat * (0.5 + swing), 1, true);
+  }
+}
+
+/** Bouncy Beat: 116 bpm, a walking square bass and a cheeky lead. */
+function bouncySong() {
+  const beat = 60 / 116, bar = beat * 4;
+  const prog = ['C', 'C', 'F', 'G', 'Am', 'F', 'G', 'C'];
+  const out = buffer(bar * prog.length);
+  const bass = layer(out);
+  prog.forEach((c, i) => {
+    const [r, t, f] = CHORDS[c];
+    [r, r, t, f].forEach((n, k) => tone(bass, { at: i * bar + k * beat, dur: beat * 0.55, freq: `${n}2`, type: 'square', duty: 0.25, vol: 0.28, release: 0.03, wrap: true }));
+  });
+  mixInto(out, lowpass(bass, 800));
+  drums(out, prog.length * 4, beat);
+  const lead = layer(out);
+  melody(lead, [
+    [['E5', 0.5], ['G5', 0.5], [null, 0.5], ['G5', 0.5], ['A5', 1], ['G5', 1]], [['E5', 0.5], ['D5', 0.5], ['C5', 1], [null, 2]],
+    [['F5', 0.5], ['A5', 0.5], [null, 0.5], ['A5', 0.5], ['C6', 1], ['A5', 1]], [['G5', 0.5], ['F5', 0.5], ['D5', 1], ['B4', 2]],
+    [['C5', 0.5], ['E5', 0.5], ['A5', 1], ['G5', 0.5], ['E5', 0.5], ['C5', 1]], [['F5', 1], ['E5', 0.5], ['D5', 0.5], ['C5', 2]],
+    [['D5', 0.5], ['G5', 0.5], ['B5', 1], ['A5', 0.5], ['G5', 0.5], ['F5', 1]], [['E5', 1], ['G5', 1], ['C6', 2]],
+  ], { beat, type: 'square', duty: 0.125, vol: 0.2, legato: 0.75 });
+  echo(lead, beat * 0.75, 0.18, true);
+  mixInto(out, lead);
+  return finishLoop(out, 0.75);
+}
+
+/** Sunny Swing: 104 bpm with a swung beat and plucked chords. */
+function swingSong() {
+  const beat = 60 / 104, bar = beat * 4;
+  const prog = ['F', 'Dm', 'G', 'C', 'F', 'Dm', 'G', 'C'];
+  const out = buffer(bar * prog.length);
+  prog.forEach((c, i) => {
+    const [r, t, f] = CHORDS[c];
+    for (let k = 0; k < 4; k++) tone(out, { at: i * bar + k * beat, dur: beat * 0.6, freq: `${k % 2 ? t : r}2`, type: 'triangle', vol: 0.34, release: 0.05, wrap: true });
+    for (const k of [1, 3]) for (const n of [t, f]) pluck(out, { at: i * bar + k * beat, freq: `${n}4`, dur: beat * 0.6, type: 'triangle', vol: 0.1, wrap: true });
+  });
+  drums(out, prog.length * 4, beat, { swing: 0.17, vol: 0.8 });
+  const lead = layer(out);
+  melody(lead, [
+    [['A4', 0.67], ['C5', 0.33], ['F5', 1], ['E5', 0.67], ['F5', 0.33], ['A5', 1]], [['F5', 2], ['D5', 2]],
+    [['B4', 0.67], ['D5', 0.33], ['G5', 1], ['F5', 0.67], ['G5', 0.33], ['B5', 1]], [['C6', 2], ['G5', 2]],
+    [['A5', 0.67], ['G5', 0.33], ['F5', 1], ['C5', 0.67], ['F5', 0.33], ['A5', 1]], [['D6', 2], ['A5', 2]],
+    [['G5', 0.67], ['F5', 0.33], ['E5', 1], ['D5', 0.67], ['E5', 0.33], ['G5', 1]], [['C5', 3], [null, 1]],
+  ], { beat, type: 'triangle', vol: 0.32, legato: 0.85 });
+  echo(lead, beat * 0.67, 0.2, true);
+  mixInto(out, lead);
+  return finishLoop(out, 0.75);
+}
+
+/** Rainy Day Chill: 72 bpm, soft keys and a slow melody. */
+function chillSong() {
+  const beat = 60 / 72, bar = beat * 4;
+  const prog = ['Am', 'F', 'C', 'G', 'Am', 'F', 'Dm', 'Em'];
+  const out = buffer(bar * prog.length);
+  prog.forEach((c, i) => {
+    const [r, t, f] = CHORDS[c];
+    tone(out, { at: i * bar, dur: bar * 0.95, freq: `${r}2`, type: 'sine', vol: 0.4, attack: 0.1, release: 0.4, wrap: true });
+    for (let k = 0; k < 4; k++) pluck(out, { at: i * bar + k * beat, freq: `${[r, t, f, t][k]}4`, dur: beat * 1.6, type: 'sine', vol: 0.12, wrap: true });
+  });
+  const lead = layer(out);
+  melody(lead, [
+    [['E5', 2], ['C5', 1], ['A4', 1]], [['C5', 3], [null, 1]], [['G5', 2], ['E5', 1], ['C5', 1]], [['D5', 3], [null, 1]],
+    [['E5', 1], ['A5', 2], ['G5', 1]], [['F5', 2], ['C5', 2]], [['D5', 1], ['F5', 1], ['A5', 1], ['G5', 1]], [['E5', 4]],
+  ], { beat, type: 'sine', vol: 0.3, attack: 0.04, release: 0.2, legato: 0.95 });
+  echo(lead, beat, 0.3, true);
+  mixInto(out, lowpass(lead, 3000));
+  return finishLoop(out, 0.7);
+}
+
+/** Lullaby: a slow music box in three-four (the record player and the baby mobile). */
+function lullabySong() {
+  const beat = 60 / 76, bar = beat * 3;
+  const prog = ['C', 'G', 'Am', 'F', 'C', 'G', 'F', 'C'];
+  const out = buffer(bar * prog.length);
+  prog.forEach((c, i) => {
+    const [r, t, f] = CHORDS[c];
+    tone(out, { at: i * bar, dur: bar * 0.9, freq: `${r}3`, type: 'sine', vol: 0.26, attack: 0.08, release: 0.3, wrap: true });
+    for (const k of [1, 2]) pluck(out, { at: i * bar + k * beat, freq: `${k === 1 ? t : f}4`, dur: beat * 1.4, type: 'sine', vol: 0.08, wrap: true });
+  });
+  const lead = layer(out);
+  musicBox(lead, [
+    [['E5', 2], ['G5', 1]], [['D5', 2], ['B4', 1]], [['C5', 1], ['E5', 1], ['A5', 1]], [['F5', 3]],
+    [['E5', 1], ['G5', 1], ['C6', 1]], [['B5', 2], ['D5', 1]], [['A4', 1], ['C5', 1], ['F5', 1]], [['E5', 3]],
+  ], { beat, vol: 0.36, ring: 3 });
+  echo(lead, beat * 1.5, 0.3, true);
+  mixInto(out, lead);
+  return finishLoop(out, 0.65);
+}
+
+export const MUSIC = {
+  title: titleMusic, home: homeMusic, night: nightMusic, garden: gardenMusic, games: gamesMusic,
+  song_bouncy: bouncySong, song_swing: swingSong, song_chill: chillSong, lullaby: lullabySong,
+};

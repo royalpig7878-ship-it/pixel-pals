@@ -335,6 +335,22 @@
       "volume": 0.42,
       "vary": 0.06,
       "minGap": 0.5
+    },
+    "crackle": {
+      "url": "assets/audio/sfx/crackle.flac",
+      "volume": 0.35
+    },
+    "whoosh": {
+      "url": "assets/audio/sfx/whoosh.flac",
+      "volume": 0.3
+    },
+    "tweet": {
+      "url": "assets/audio/sfx/tweet.flac",
+      "volume": 0.25
+    },
+    "scribble": {
+      "url": "assets/audio/sfx/scribble.flac",
+      "volume": 0.35
     }
   },
   "music": {
@@ -356,6 +372,22 @@
     },
     "games": {
       "url": "assets/audio/music/games.flac",
+      "volume": 0.5
+    },
+    "song_bouncy": {
+      "url": "assets/audio/music/song_bouncy.flac",
+      "volume": 0.5
+    },
+    "song_swing": {
+      "url": "assets/audio/music/song_swing.flac",
+      "volume": 0.5
+    },
+    "song_chill": {
+      "url": "assets/audio/music/song_chill.flac",
+      "volume": 0.5
+    },
+    "lullaby": {
+      "url": "assets/audio/music/lullaby.flac",
       "volume": 0.5
     }
   },

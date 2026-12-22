@@ -5,7 +5,7 @@ six-room house in your browser or on your phone's home screen. It wanders, naps,
 mischief on its own. Your job is to look after it, play with it and make its home your own. It keeps
 living while you're away, so check in every day.
 
-Version 1.7.0. Works with touch, mouse or keyboard, and saves automatically on your device.
+Version 1.10.0. Works with touch, mouse or keyboard, and saves automatically on your device.
 
 ---
 
@@ -147,6 +147,27 @@ routine**.
 | Wild | Neglect, grime and mischief |
 | Mystic | Let it explore, and feed it rare and strange foods |
 
+**Every pet is a little different.** Two pets of the same kind never look quite alike. Each one hatches
+with its own coat (plain, spotted, a patch, stripes, socks or a blaze), its own eye colour, and a little
+habit you'll catch it doing now and then, like chasing its tail or doing little hops. When it grows up,
+how you raised it can show too: lots of sweet treats give it rosy cheeks, a very clean life a glossy
+coat, exploring scruffy fur, lots of play sparkly eyes, and lots of naps dreamy eyes. Its **Profile**
+page in the journal says what it has.
+
+**Rare forms.** A grown-up pet can also earn one of five rare forms. Nothing is hidden: the collection
+book shows what each one takes, and how far your pet is.
+
+| Rare form | What it takes |
+| --- | --- |
+| Crystal | Find all three crystals in the garden |
+| Golden | Win 20 awards |
+| Shadow | A mischievous, independent or shy pet that gets up to lots of mischief |
+| Rainbow | Become Best Friends, teach it 5 tricks and finish 5 of its own quests |
+| Ancient | Visit it on 25 different days; once it is an elder it can become Ancient |
+
+When your pet gets there, you're asked whether it should change (you see how it would look first). Say
+no and it keeps its form; you can still change your mind in the collection book.
+
 ---
 
 ## The house
@@ -166,6 +187,10 @@ everything you can do in each room.
 | Ball | Play with it |
 | Plant | Water it |
 | Picture | Admire it |
+| Baby mobile | Plays a lullaby and turns; a little one drifts off to sleep |
+| Nightlight | Pick its colour (five of them). On with the lamp off, it lights the room and your pet sleeps soundly |
+| Plush shelf (shop) | Shows every plushie you own; your pet cuddles its favourite |
+| Blanket fort (shop) | A hideout to curl up in, and a cosy place to sleep |
 
 ### Bathroom
 | Furniture | What it does |
@@ -177,6 +202,7 @@ everything you can do in each room.
 | Shelf | Take medicine (a healthy pet refuses it) |
 | Rubber duck | Play with it |
 | Mop and bucket | Clean the house (wipes up mess and paw prints) |
+| Hair dryer | Dry a wet pet (a bit nicer than drip-drying). Shy pets aren't sure about the noise |
 
 ### Living room
 | Furniture | What it does |
@@ -186,6 +212,9 @@ everything you can do in each room.
 | Sofa | Rest |
 | Yarn ball | Play with it |
 | Scratching post | Sharpen claws (makes your pet happy) |
+| Record player | Put on a song: your pet dances to the lively ones and relaxes to the calm one. Also **Dance Along** |
+| Fireplace (shop) | Light a fire to warm up and dry off (a pet may nod off), and toast marshmallows (three a day) |
+| Board game (shop) | **Three in a Row** against your pet, best of three. It gets cleverer as it grows |
 
 ### Kitchen
 | Furniture | What it does |
@@ -193,6 +222,7 @@ everything you can do in each room.
 | Food bowl | Eat: pick any food from the pantry |
 | Dining table | Have a meal at the table |
 | Stove | **Cook a meal** together from ingredients (fruit salad, fish curry, veggie soup and more) |
+| Oven (the stove) | **Bake**: cookies, banana bread, carrot cake, birthday cake, and seasonal bakes |
 | Fridge | Peek inside: sometimes your pet finds a snack |
 
 ### Playroom
@@ -204,17 +234,37 @@ everything you can do in each room.
 | Beanbag | Flop and rest |
 | Toy blocks | Build a tower and knock it over |
 | Trophy shelf | Opens your awards page |
+| Treat puzzle (shop) | Your pet works out how to get the treat; it gets quicker with practice |
+| Easel (shop) | Your pet paints a picture. It stays on the canvas and goes in your album |
+| Obstacle course (shop) | Hurdle, hoop and tunnel against the clock; beat your best time |
+| Claw machine (shop) | **Claw Catch**: the first plushie you catch each day is yours |
+| Snack Stack (shop) | **Snack Stack**: drop snacks onto a wobbly tower |
 
 ### Garden
 | Thing | What it does |
 | --- | --- |
 | Vegetable bed | **Plant, water and harvest** crops |
 | Apple tree | Shake it: now and then a snack or some seeds fall out |
-| Pond | Paddle in the water |
+| Pond | Paddle in the water. Dogs, slimes and dragons **swim** a lap |
+| Bird feeder | Fill it with bird seed (shop, Special) and birds drop by for a few hours |
 | Flowers | Smell them |
 | Hammock | Rest |
 | Disturbed soil | **Dig it up** for seeds, food, coins and treasures |
 | Butterflies | Chase them |
+| Bugs | Tap a ladybug, beetle, snail or cricket and your pet pounces on it (then lets it go) |
+| Puddle (rain) | Jump in it. Splosh! |
+| Snow | Build a snowman; it stays until the snow melts |
+| Sunny spot (sunny mornings and days) | Sunbathe: dries wet fur too |
+| Clouds (cloudy days) | Lie back and spot shapes |
+| The view (activities menu) | Change what's over the fence: Meadow, Seaside, Mountains or Blossom Hills (new views cost coins once) |
+
+**Treasure sets.** The 25 garden treasures come in five sets: Nature Walk, Lost Toys, Fossils, Crystals
+and Buried Treasure. Finish a set and you win coins and a decoration you can't buy (a nature frame, a
+rocking horse, a fossil display, a crystal lamp or a treasure chest); it waits in Decorate's storage.
+Each personality has a nose for one set and digs up its treasures more often: the journal's Finds page
+says which. Very rarely, at most about once a week, your pet digs up a **Mystery Egg**. It waits in
+your bag (Special) until the nest is free; use it there to put it in the nest. Rarer creatures hatch
+from it more often.
 
 ---
 
@@ -237,6 +287,40 @@ everything you can do in each room.
 
 Mini-games earn coins and stars.
 
+Five more games are played on furniture around the house:
+
+| Game | Where | How to play |
+| --- | --- | --- |
+| Bubble Pop | Bathtub | Pop the bubbles rising from the bath. Gold ones are worth 3; don't pop the soapy ones |
+| Dance Along | Record player | Watch your pet's moves, then copy them with the arrows. One more move each round |
+| Three in a Row | Board game | Paws against bones: get three in a row before your pet does |
+| Claw Catch | Claw machine | Steer the claw over a plushie and drop it. A new plushie goes on your shelf; one you already have pays coins |
+| Snack Stack | Snack Stack cabinet | Drop each snack onto the stack. Whatever hangs over falls off, so aim well |
+
+### Room activities
+- **Sleep:** your pet sleeps in its own way: curled up, sprawled out or snug, depending on its
+  personality and the weather. Snowy weather curls it up.
+- **Wet fur:** after a bath, a shower, a swim, a puddle or rain your pet is wet for a while. Dry it
+  with the towel, the hair dryer, the fire or a spot of sun.
+- **Bath extras:** before a bath you can add a soap (lavender leaves it rested, berry bubbles make it
+  happy, mint scrubs it extra clean and healthy). Bath toys you own float in the tub.
+- **Hide and seek** (living room): cover your eyes while your pet hides behind something big. You get
+  three guesses; if you're stuck, watch for a tail peeking out.
+- **Baking** (kitchen): tap **Take it out!** while the bar is in the golden part. Perfect bakes make an
+  extra serving; doughy or burnt ones make one fewer. Seasonal bakes and holiday meals only show in
+  their season.
+- **Birthday cake:** eat one in the two days after a birthday and it's a party, once per birthday.
+- **Plushies:** there is one of each creature. Win them at the claw machine, sometimes dig one up in
+  the garden, or buy the kit and pup plushies in the shop.
+- **Paintings:** each one is different. Find them in the album; you can throw away the ones you don't
+  want.
+- **Birds and bugs:** each kind you see goes in the Journal (Finds, page 2). Birds change with the season
+  and the time of day; bugs come out by season and weather (most hide from the rain).
+- **Seasonal decorations:** a wreath in December, garlands in spring, lanterns in summer,
+  leaves in September and November, pumpkins in October.
+- Weather activities only show in the activities menu when the weather is right. A long menu has a
+  **More...** button.
+
 ### Tricks
 Teach your pet **Sit, Spin, High Jump, Roll Over, Play Dead, Dance** and **Backflip** at the trick
 stage. Practise to get better, then **Put on a show**.
@@ -251,6 +335,10 @@ Plant seeds in the vegetable bed, water them, and harvest them when they're read
 | Tomatoes | 1.5 hours |
 | Pumpkin | 4 hours |
 | Moonflower | 8 hours |
+| Giant Sunflower | 6 hours |
+| Glimmerbell | 12 hours |
+
+The sunflower and glimmerbell seeds can't be bought: now and then your pet digs some up.
 
 Harvested food goes into your pantry, so you can feed it to your pet or cook with it.
 
@@ -272,13 +360,15 @@ Press **Decorate** to make the house yours:
 
 ### Photos and the journal
 Press **Journal** to see:
-- **Profile:** name, age, personality, stage and bond.
+- **Profile:** name, age, looks, personality, stage and bond.
 - **Family:** all your pets.
 - **Memories:** firsts like the first meal, the first bath and birthdays.
-- **Album:** photos you take.
+- **Album:** photos you take, and your pet's paintings.
 - **Likes:** favourite foods and pastimes.
-- **Finds:** treasures from the garden.
-- **Awards:** daily tasks and achievements.
+- **Finds:** the garden treasures set by set; page 2 has the plushie, bird and bug collections; page 3
+  the tricks.
+- **Quests:** today's quests, your pet's own quests and long-term quests.
+- **Awards:** achievements.
 
 ---
 
@@ -286,7 +376,8 @@ Press **Journal** to see:
 
 You earn **coins** from:
 - the daily bonus (more for a longer streak)
-- daily tasks
+- daily quests
+- quest rewards (coins, and things like hats, seeds, decorations and special items)
 - mini-games
 - achievements
 - special moments: growing up, evolving, birthdays, learning a trick, your first harvest
@@ -296,11 +387,25 @@ Spend them in the **Shop**:
 - **Home shop:** furniture, decorations, wallpaper, floors and garden pieces. There's also a daily
   special.
 
-**Daily tasks:** three a day, picked from things like "Feed your pet 2 meals", "Give it a bath",
-"Watch TV together", "Water 2 plants", "Play a mini-game", "Cook a meal together" and "Practise tricks
-twice". Finishing all three earns a bonus.
+**Daily quests:** three a day, picked from things like "Feed your pet 2 meals", "Give it a bath",
+"Watch TV together", "Water 2 plants", "Play a mini-game", "Cook a meal together", "Take a photo" and
+"Practise tricks twice". Their coins come straight away; finishing all three earns a bonus.
 
-**Achievements:** 41 to collect, from *First Bite* and *Squeaky Clean* to *Treasure Hunter*,
+**Your pet's quests:** each pet has about three quests of its own, like "Discover Pip's favourite food",
+"Teach Pip 5 tricks" or "Become friends with Pip". Once you discover its personality it gets one more
+that suits it: a shy pet can be helped to feel braver (and hides much less afterwards), a lazy one
+needs getting moving. When one is done a new one takes its place.
+
+**Long-term quests:** bigger goals in steps, such as raising a pet from baby to elder, discovering all
+eight creatures, collecting evolution forms, finding every garden treasure, cooking every recipe, and
+furniture collections (cosy lights, house plants, a comfy corner, playtime). Some rewards can only be
+found here, like the Flower Crown.
+
+When a quest is done you'll get a message and a gold dot on the **Journal** button: open **Quests** and
+press **Claim** for the reward. Nothing is ever required; do quests whenever you like. If a reward is
+something you already own, you get coins instead.
+
+**Achievements:** 44 to collect, from *First Bite* and *Squeaky Clean* to *Treasure Hunter*,
 *Shape Shifter* and *The Whole Book*.
 
 ---
@@ -312,8 +417,9 @@ You can raise more than one pet.
   house.
 - Pets say hello, play together and become friends.
 - Tap another pet to play with it.
-- The **collection book** records every creature and every evolution form you've raised. Fill the whole
-  book!
+- The **collection book** records every creature and every evolution form you've raised. Each creature
+  has a page for its five forms, one for the rare forms (with what each takes), and one for the coats and
+  eye colours you've seen. Fill the whole book!
 
 ---
 

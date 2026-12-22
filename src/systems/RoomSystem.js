@@ -3,6 +3,8 @@ import { DEPTH } from '../config/constants.js';
 import { ROOM_W, ROOM_H } from '../config/view.js';
 import { Furniture } from '../entities/Furniture.js';
 import { GardenView } from '../entities/GardenView.js';
+import { RoomExtras } from './RoomExtras.js';
+import { gameState } from '../core/GameState.js';
 import { registerStripAnimation, registerFrameAnimation } from './AnimationSystem.js';
 import { Data, frameIndex } from '../data/index.js';
 import { lightState, lightSources, roomShade, paintShade } from './RoomLight.js';
@@ -77,6 +79,7 @@ export class RoomSystem {
       f.moveTo(p.x, p.y);
     }
     this.buildLighting(def);
+    this.extras = new RoomExtras(this.scene, this);
     this.buildAmbience();
     this.refreshPrints();
     if (def.outdoor) this.garden = new GardenView(this.scene, this);
@@ -191,6 +194,7 @@ export class RoomSystem {
 
   /** Keep the light on a lamp (or window) while it is being dragged (decorate mode). */
   syncGlow(f) {
+    this.extras?.follow(f);
     for (const g of this.glows) if (g.furniture === f) g.glow.setPosition(f.x + f.def.light.offset[0], f.y + f.def.light.offset[1]);
     if (f.def.light || f.def.category === 'window') this.paintShade();
   }
@@ -225,8 +229,11 @@ export class RoomSystem {
     if (this.motes) this.motes.emitting = beamOn;
 
     const skyKind = phase === 'night' ? 'night' : phase === 'evening' ? 'sunset' : 'day';
-    const grey = weather?.overcast && this.scene.textures.exists(`garden_sky_overcast_${skyKind}`);
-    this.sky?.setTexture(grey ? `garden_sky_overcast_${skyKind}` : this.current.def.surfaces.sky[skyKind]);
+    // the view over the fence: the meadow, or a theme bought in the shop (ADR-50)
+    const theme = this.current.def.outdoor && gameState.gardenTheme !== 'meadow' ? `${gameState.gardenTheme}_` : '';
+    const sky = (kind) => (this.scene.textures.exists(`garden_sky_${theme}${kind}`) ? `garden_sky_${theme}${kind}` : null);
+    const grey = weather?.overcast ? sky(`overcast_${skyKind}`) : null;
+    this.sky?.setTexture(grey ?? (theme ? sky(skyKind) : null) ?? this.current.def.surfaces.sky[skyKind]);
     this.garden?.setPhase(phase, weather);
     const windowFrame = phase === 'night' ? 'night' : phase === 'evening' ? 'sunset' : 'day';
     const dark = phase === 'night' || phase === 'evening';
@@ -235,7 +242,10 @@ export class RoomSystem {
       if (f.def.category === 'light') f.setState(lampOn ? 'on' : 'off');
     }
     for (const { glow, whenActive, furniture } of this.glows) {
-      if (whenActive) {
+      if (furniture.def.light.nightlight) {
+        glow.setVisible(furniture.active && !lampOn);
+        glow.setAlpha((dark ? 1 : 0.4) * (furniture.def.light.strength ?? 1));
+      } else if (whenActive) {
         glow.setVisible(furniture.active);
         glow.setAlpha((dark ? 1 : 0.5) * (furniture.def.light.strength ?? 1));
       } else {
@@ -315,6 +325,8 @@ export class RoomSystem {
     for (const o of this.objects) o.destroy();
     for (const p of this.prints ?? []) p.destroy();
     this.garden?.destroy();
+    this.extras?.destroy();
+    this.extras = null;
     this.prints = [];
     this.garden = this.sky = null;
     this.furniture = [];

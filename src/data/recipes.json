@@ -1,5 +1,5 @@
 {
-  "_doc": "Home cooking at the stove (action \"cook\"). needs = ingredients used up from the pantry; staples are free. makes = food id and how many servings.",
+  "_doc": "Home cooking at the stove (action \"cook\"). needs = ingredients used up from the pantry; staples are free. makes = food id and how many servings. bake = made in the oven (the Bake menu, with a timing game: perfect adds a serving). season = only in that season (holiday meals). party = served on a birthday it starts a party.",
   "seconds": [
     4200,
     5200
@@ -99,6 +99,134 @@
         "rainbow_cake",
         2
       ]
+    },
+    "clover_wrap": {
+      "order": 9,
+      "needs": {
+        "clover_salad": 1,
+        "meat_patty": 1
+      },
+      "makes": [
+        "clover_wrap",
+        2
+      ]
+    },
+    "star_cookies": {
+      "order": 10,
+      "needs": {
+        "star_candy": 1,
+        "warm_milk": 1
+      },
+      "makes": [
+        "star_cookies",
+        3
+      ],
+      "bake": true
+    },
+    "banana_bread": {
+      "order": 11,
+      "needs": {
+        "banana": 2,
+        "warm_milk": 1
+      },
+      "makes": [
+        "banana_bread",
+        2
+      ],
+      "bake": true
+    },
+    "carrot_cake": {
+      "order": 12,
+      "needs": {
+        "carrot": 2,
+        "sweet_syrup": 1
+      },
+      "makes": [
+        "carrot_cake",
+        2
+      ],
+      "bake": true
+    },
+    "birthday_cake": {
+      "order": 13,
+      "needs": {
+        "strawberry": 1,
+        "warm_milk": 1,
+        "sweet_syrup": 1
+      },
+      "makes": [
+        "birthday_cake",
+        2
+      ],
+      "bake": true,
+      "party": true
+    },
+    "blossom_buns": {
+      "order": 14,
+      "needs": {
+        "strawberry": 1,
+        "crunchy_biscuit": 1
+      },
+      "makes": [
+        "blossom_buns",
+        3
+      ],
+      "bake": true,
+      "season": "spring"
+    },
+    "ice_lolly": {
+      "order": 15,
+      "needs": {
+        "strawberry": 1,
+        "banana": 1
+      },
+      "makes": [
+        "ice_lolly",
+        3
+      ],
+      "season": "summer"
+    },
+    "apple_crumble": {
+      "order": 16,
+      "needs": {
+        "apple": 2,
+        "crunchy_biscuit": 1
+      },
+      "makes": [
+        "apple_crumble",
+        2
+      ],
+      "bake": true,
+      "season": "autumn"
+    },
+    "winter_feast": {
+      "order": 17,
+      "needs": {
+        "roast_veggies": 1,
+        "meat_patty": 1,
+        "pumpkin": 1
+      },
+      "makes": [
+        "winter_feast",
+        2
+      ],
+      "season": "winter"
+    }
+  },
+  "bake": {
+    "seconds": 6,
+    "perfect": [
+      0.62,
+      0.8
+    ],
+    "good": [
+      0.45,
+      0.92
+    ],
+    "perfectBonus": 1,
+    "needs": {
+      "happiness": 6,
+      "affection": 3
     }
   }
 }

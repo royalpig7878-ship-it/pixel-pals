@@ -19,7 +19,17 @@
     "mischief": 90,
     "watchWeather": 150,
     "shakeOff": 45,
-    "snowPlay": 120
+    "snowPlay": 120,
+    "doze": 240,
+    "warmUp": 200,
+    "plushCuddle": 180,
+    "puzzleTime": 240,
+    "bugHunt": 90,
+    "birdWatch": 120,
+    "sunbathe": 300,
+    "cloudWatch": 240,
+    "puddleJump": 90,
+    "habit": 100
   },
   "gates": {
     "bringToy": {
@@ -49,6 +59,17 @@
     "peekOut": {},
     "inspectNew": {},
     "snowPlay": {
+      "minEnergy": 30,
+      "active": true
+    },
+    "bugHunt": {
+      "minEnergy": 30,
+      "active": true
+    },
+    "puzzleTime": {
+      "minEnergy": 25
+    },
+    "puddleJump": {
       "minEnergy": 30,
       "active": true
     }

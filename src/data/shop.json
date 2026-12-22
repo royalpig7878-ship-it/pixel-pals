@@ -42,6 +42,11 @@
       "section": "home"
     },
     {
+      "id": "fun",
+      "label": "Fun",
+      "section": "home"
+    },
+    {
       "id": "decor",
       "label": "Decor",
       "section": "home"
@@ -191,23 +196,23 @@
       "price": 70
     },
     "teepee": {
-      "tab": "furniture",
+      "tab": "fun",
       "price": 160
     },
     "fish_tank": {
-      "tab": "furniture",
+      "tab": "fun",
       "price": 180
     },
     "telescope": {
-      "tab": "furniture",
+      "tab": "fun",
       "price": 140
     },
     "rocket_ride": {
-      "tab": "furniture",
+      "tab": "fun",
       "price": 220
     },
     "toy_piano": {
-      "tab": "furniture",
+      "tab": "fun",
       "price": 190
     },
     "gumball_machine": {
@@ -496,6 +501,94 @@
       "tab": "special",
       "price": 60,
       "perDay": 1
+    },
+    "blanket_fort": {
+      "tab": "fun",
+      "price": 150
+    },
+    "plush_shelf": {
+      "tab": "fun",
+      "price": 90
+    },
+    "fireplace": {
+      "tab": "furniture",
+      "price": 240
+    },
+    "board_game": {
+      "tab": "fun",
+      "price": 120
+    },
+    "puzzle_box": {
+      "tab": "small",
+      "price": 70
+    },
+    "easel": {
+      "tab": "fun",
+      "price": 130
+    },
+    "agility_course": {
+      "tab": "fun",
+      "price": 200
+    },
+    "claw_machine": {
+      "tab": "fun",
+      "price": 280
+    },
+    "arcade_stack": {
+      "tab": "fun",
+      "price": 240
+    },
+    "baby_mobile": {
+      "tab": "fun",
+      "price": 80
+    },
+    "nightlight": {
+      "tab": "furniture",
+      "price": 40
+    },
+    "hair_dryer": {
+      "tab": "furniture",
+      "price": 60
+    },
+    "record_player": {
+      "tab": "fun",
+      "price": 140
+    },
+    "bird_feeder": {
+      "tab": "garden",
+      "price": 90
+    },
+    "plush_kit": {
+      "tab": "toys",
+      "price": 60
+    },
+    "plush_pup": {
+      "tab": "toys",
+      "price": 60
+    },
+    "lavender_soap": {
+      "tab": "care",
+      "price": 25
+    },
+    "berry_bubbles": {
+      "tab": "care",
+      "price": 30
+    },
+    "mint_scrub": {
+      "tab": "care",
+      "price": 30
+    },
+    "toy_boat": {
+      "tab": "toys",
+      "price": 45
+    },
+    "toy_whale": {
+      "tab": "toys",
+      "price": 50
+    },
+    "bird_seed": {
+      "tab": "special",
+      "price": 8
     }
   }
 }

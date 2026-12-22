@@ -117,6 +117,23 @@ export const SFX = {
       mixInto(b, lowpass(n, 3800), at);
     }
   }),
+  // --- room activities (1.9.0)
+  crackle: () => T(0.9, (b) => {
+    const r = rng(17);
+    tone(b, { dur: 0.8, freq: 1200, type: 'noise', vol: 0.12, attack: 0.1, release: 0.1, seed: 21 });
+    lowpass(b, 900);
+    for (let i = 0; i < 11; i++) tone(b, { at: r() * 0.8, dur: 0.008, freq: 3000 + r() * 3000, type: 'noise', vol: 0.5 + r() * 0.3, release: 0.01, seed: 40 + i });
+  }),
+  whoosh: () => T(1, (b) => {
+    tone(b, { dur: 0.9, freq: 3000, type: 'noise', vol: 0.4, attack: 0.15, release: 0.15, seed: 12, vibrato: { rate: 9, depth: 0.2 } });
+    lowpass(b, 1800);
+  }),
+  tweet: () => T(0.5, (b) => {
+    for (const [at, f] of [[0, 3400], [0.12, 2900], [0.2, 3600]]) tone(b, { at, dur: 0.07, freq: f, freqEnd: f * 0.8, type: 'sine', vol: 0.38, attack: 0.006, release: 0.03 });
+  }),
+  scribble: () => T(0.5, (b) => {
+    for (const at of [0, 0.15, 0.3]) { const n = buffer(0.12); tone(n, { dur: 0.08, freq: 6000, type: 'noise', vol: 0.4, attack: 0.02, release: 0.04, seed: 9 + at * 20 }); mixInto(b, lowpass(n, 6000), at); }
+  }),
   chirp: () => T(0.55, (b) => {
     for (const [at, f] of [[0, 2600], [0.1, 3000], [0.2, 2700], [0.36, 3200]]) tone(b, { at, dur: 0.05, freq: f, freqEnd: f * 1.25, type: 'sine', vol: 0.4, attack: 0.008, release: 0.03 });
   }),

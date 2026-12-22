@@ -211,6 +211,40 @@
         3,
         3
       ]
+    },
+    "sleep_curl": {
+      "row": 16,
+      "frames": 3,
+      "frameRate": 2.2,
+      "repeat": -1,
+      "sequence": [
+        0,
+        0,
+        1,
+        2,
+        2,
+        1
+      ]
+    },
+    "sleep_sprawl": {
+      "row": 17,
+      "frames": 3,
+      "frameRate": 2.6,
+      "repeat": -1,
+      "sequence": [
+        0,
+        1,
+        1,
+        0,
+        2,
+        2
+      ]
+    },
+    "swim": {
+      "row": 18,
+      "frames": 4,
+      "frameRate": 6,
+      "repeat": -1
     }
   }
 }

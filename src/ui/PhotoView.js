@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { ROOM_W } from '../config/view.js';
 import { Data, frameIndex } from '../data/index.js';
 import { Outfit } from '../entities/Outfit.js';
+import { LookCover } from '../entities/LookCover.js';
 import { roomShade } from '../systems/RoomLight.js';
 import { ensureSheets } from '../systems/CreatureSheets.js';
 import { PHOTO_W, PHOTO_H } from '../systems/PhotoSystem.js';
@@ -32,20 +33,22 @@ function rebuild(scene, photo) {
   strip(floor, S.floor.top, S.floor.bottom - S.floor.top);
   if (S.baseboard) strip(S.baseboard.texture, S.baseboard.top, scene.textures.get(S.baseboard.texture).source[0].height);
 
-  const addPet = ([key, frame, px, py, flip], outfit) => {
+  const addPet = ([key, frame, px, py, flip], outfit, look) => {
     const found = spriteByKey(key);
     if (!found || !scene.textures.exists(key)) return;
     c.add(image('shadow_small', px, py - 1));
     const sprite = scene.make.sprite({ x: px, y: py, key, frame }, false).setOrigin(0.5, 1).setFlipX(!!flip);
     c.add(sprite);
+    if (look) new LookCover(scene, sprite, { container: c }).set(look);
     if (outfit) new Outfit(scene, sprite, { oneEyed: found.creature.oneEyed, container: c }).set(outfit);
   };
   const friends = photo.friends ?? [];
   // back to front: after `i` pieces of furniture come the friends behind the pet, the pet, the others
   const addPets = (i) => {
-    for (const f of friends) if (f[5] === i && f[6]) addPet(f, f[7]);
-    if (i === Math.min(photo.behind, photo.items.length)) addPet(photo.pet, photo.outfit);
-    for (const f of friends) if (f[5] === i && !f[6]) addPet(f, f[7]);
+    const looks = photo.friendLooks ?? [];
+    friends.forEach((f, j) => { if (f[5] === i && f[6]) addPet(f, f[7], looks[j]); });
+    if (i === Math.min(photo.behind, photo.items.length)) addPet(photo.pet, photo.outfit, photo.look);
+    friends.forEach((f, j) => { if (f[5] === i && !f[6]) addPet(f, f[7], looks[j]); });
   };
   photo.items.forEach(([id, x, y, f, angle], i) => {
     addPets(i);

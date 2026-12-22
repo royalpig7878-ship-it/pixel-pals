@@ -1,0 +1,468 @@
+{
+  "_doc": "Room activities (version 1.9.0, ADR-50). Tunables for systems/RoomActivities.js and the activities in BehaviorSystem (ActivityBehaviors.js). Furniture actions are in furniture.json.",
+  "sleep": {
+    "_doc": "How a pet sleeps: personality picks the pose, cold weather curls it up, otherwise a mix.",
+    "byPersonality": {
+      "lazy": "sleep_sprawl",
+      "energetic": "sleep_sprawl",
+      "shy": "sleep_curl",
+      "independent": "sleep_curl"
+    },
+    "styles": [
+      "sleep",
+      "sleep_curl",
+      "sleep_sprawl"
+    ],
+    "cold": "sleep_curl",
+    "ownStyleChance": 0.65,
+    "dozeChance": 0.45,
+    "doze": {
+      "seconds": [
+        9,
+        14
+      ],
+      "energy": 9
+    }
+  },
+  "nightlight": {
+    "_doc": "Colours in nightlight.png frame order. A nightlight that is on lets the pet sleep soundly at night.",
+    "colors": [
+      {
+        "id": "star",
+        "label": "Starlight gold",
+        "tint": "#ffd77a"
+      },
+      {
+        "id": "ocean",
+        "label": "Ocean blue",
+        "tint": "#8fd0ff"
+      },
+      {
+        "id": "mint",
+        "label": "Mint green",
+        "tint": "#97f0b6"
+      },
+      {
+        "id": "rose",
+        "label": "Rose pink",
+        "tint": "#ffa6c6"
+      },
+      {
+        "id": "lilac",
+        "label": "Lilac",
+        "tint": "#c8acff"
+      }
+    ],
+    "default": "star",
+    "soundSleep": {
+      "happiness": 5,
+      "energy": 4
+    }
+  },
+  "plush": {
+    "_doc": "One plushie per creature. Won at the claw machine (one a day), found when digging, bought (two of them), or given by quests.",
+    "byCreature": {
+      "mochi_kit": "plush_kit",
+      "puddle_pup": "plush_pup",
+      "clover_bun": "plush_bun",
+      "maple_fox": "plush_fox",
+      "sprout_drake": "plush_drake",
+      "jelly_slime": "plush_slime",
+      "zibbit": "plush_zibbit",
+      "gloomling": "plush_gloom"
+    },
+    "digChance": 0.04,
+    "clawPerDay": 1,
+    "allOwnedCoins": 15
+  },
+  "wet": {
+    "_doc": "Minutes a pet stays wet after a bath, shower, swim, puddle or rain. Drying it (towel, hair dryer) is worth a little extra.",
+    "minutes": 20,
+    "dryBonus": {
+      "happiness": 3,
+      "affection": 1
+    }
+  },
+  "music": {
+    "_doc": "Songs for the record player: music loops in sounds.json. mood: dance (the pet dances), calm (it relaxes), sleepy (it may doze).",
+    "songs": [
+      {
+        "id": "bouncy",
+        "label": "Bouncy Beat",
+        "music": "song_bouncy",
+        "mood": "dance"
+      },
+      {
+        "id": "swing",
+        "label": "Sunny Swing",
+        "music": "song_swing",
+        "mood": "dance"
+      },
+      {
+        "id": "chill",
+        "label": "Rainy Day Chill",
+        "music": "song_chill",
+        "mood": "calm"
+      },
+      {
+        "id": "lullaby",
+        "label": "Lullaby",
+        "music": "lullaby",
+        "mood": "sleepy"
+      }
+    ],
+    "minutes": 4,
+    "dance": {
+      "seconds": [
+        6,
+        8
+      ],
+      "needs": {
+        "happiness": 9,
+        "energy": -4
+      }
+    },
+    "calm": {
+      "needs": {
+        "happiness": 5,
+        "energy": 3
+      }
+    }
+  },
+  "hideSeek": {
+    "_doc": "The pet hides behind a big piece of furniture; you have `guesses` taps to find it. Shy pets hide best.",
+    "guesses": 3,
+    "peekAfter": 9,
+    "found": {
+      "happiness": 10,
+      "affection": 5,
+      "energy": -3
+    },
+    "notFound": {
+      "happiness": 6,
+      "affection": 2
+    },
+    "goodHiders": [
+      "shy",
+      "independent",
+      "mischievous"
+    ]
+  },
+  "fire": {
+    "_doc": "A lit fire burns for `minutes` (furniture.json). Marshmallows need a lit fire.",
+    "coldWeather": [
+      "snow",
+      "rain"
+    ]
+  },
+  "puzzle": {
+    "_doc": "Seconds to solve: base x practice^solves (not below min), x personality.",
+    "base": 9,
+    "min": 3,
+    "practice": 0.88,
+    "byPersonality": {
+      "curious": 0.8,
+      "playful": 0.9,
+      "lazy": 1.25,
+      "energetic": 1.1
+    }
+  },
+  "painting": {
+    "_doc": "A painting is 12x9 cells of the pet's colours, in a style that suits its personality.",
+    "w": 12,
+    "h": 9,
+    "styles": {
+      "energetic": "stripes",
+      "playful": "dots",
+      "curious": "swirl",
+      "lazy": "blobs",
+      "shy": "dots",
+      "affectionate": "hearts",
+      "mischievous": "splats",
+      "independent": "stripes"
+    },
+    "palettes": {
+      "warm": [
+        "#ff8fa3",
+        "#ffd23f",
+        "#ffb38a",
+        "#fff1dc"
+      ],
+      "cool": [
+        "#8fd3ff",
+        "#7ed6a0",
+        "#94a9ee",
+        "#fff1dc"
+      ],
+      "night": [
+        "#634189",
+        "#8fd3ff",
+        "#ffd23f",
+        "#2b1d2e"
+      ],
+      "garden": [
+        "#6dbb4f",
+        "#ffd23f",
+        "#ff8fa3",
+        "#d6f1ff"
+      ]
+    }
+  },
+  "course": {
+    "_doc": "Seconds for the obstacle course: base x energy factor x practice, x personality.",
+    "base": 9,
+    "min": 4.5,
+    "practice": 0.93,
+    "byPersonality": {
+      "energetic": 0.8,
+      "playful": 0.9,
+      "lazy": 1.25
+    }
+  },
+  "birds": {
+    "_doc": "Who visits the feeder: weights by time of day and season (birds.png row order).",
+    "species": {
+      "sparrow": {
+        "label": "Sparrow",
+        "weight": 5
+      },
+      "robin": {
+        "label": "Robin",
+        "weight": 3,
+        "seasons": {
+          "winter": 3
+        }
+      },
+      "bluebird": {
+        "label": "Bluebird",
+        "weight": 2,
+        "seasons": {
+          "spring": 2
+        }
+      },
+      "goldfinch": {
+        "label": "Goldfinch",
+        "weight": 2,
+        "seasons": {
+          "summer": 2
+        }
+      },
+      "owl": {
+        "label": "Owl",
+        "weight": 0,
+        "phases": {
+          "night": 4,
+          "evening": 1
+        }
+      },
+      "hummingbird": {
+        "label": "Hummingbird",
+        "weight": 0.6,
+        "seasons": {
+          "summer": 3,
+          "spring": 1
+        },
+        "noNight": true
+      }
+    },
+    "visitEvery": [
+      12,
+      24
+    ],
+    "stay": [
+      6,
+      11
+    ],
+    "max": 2
+  },
+  "bugs": {
+    "_doc": "Bugs that show up in the garden: weights by weather, time and season (bugs.png row order). catch = base chance, energetic pets catch more.",
+    "species": {
+      "butterfly": {
+        "label": "Butterfly",
+        "weight": 4,
+        "phases": [
+          "morning",
+          "day"
+        ],
+        "seasons": [
+          "spring",
+          "summer"
+        ],
+        "catch": 0.6
+      },
+      "ladybug": {
+        "label": "Ladybug",
+        "weight": 4,
+        "phases": [
+          "morning",
+          "day",
+          "evening"
+        ],
+        "catch": 0.8
+      },
+      "beetle": {
+        "label": "Beetle",
+        "weight": 3,
+        "catch": 0.75
+      },
+      "bee": {
+        "label": "Bumblebee",
+        "weight": 3,
+        "phases": [
+          "day"
+        ],
+        "seasons": [
+          "spring",
+          "summer"
+        ],
+        "catch": 0.5
+      },
+      "firefly": {
+        "label": "Firefly",
+        "weight": 5,
+        "phases": [
+          "evening",
+          "night"
+        ],
+        "seasons": [
+          "summer",
+          "autumn",
+          "spring"
+        ],
+        "catch": 0.55
+      },
+      "snail": {
+        "label": "Snail",
+        "weight": 6,
+        "weather": [
+          "rain",
+          "cloudy"
+        ],
+        "catch": 0.95
+      },
+      "dragonfly": {
+        "label": "Dragonfly",
+        "weight": 2,
+        "phases": [
+          "day"
+        ],
+        "seasons": [
+          "summer"
+        ],
+        "catch": 0.4
+      },
+      "cricket": {
+        "label": "Cricket",
+        "weight": 3,
+        "phases": [
+          "evening",
+          "night"
+        ],
+        "seasons": [
+          "summer",
+          "autumn"
+        ],
+        "catch": 0.6
+      }
+    },
+    "every": [
+      14,
+      28
+    ],
+    "stay": [
+      10,
+      18
+    ],
+    "byPersonality": {
+      "energetic": 1.25,
+      "playful": 1.15,
+      "lazy": 0.75
+    },
+    "caught": {
+      "happiness": 8,
+      "energy": -4
+    },
+    "missed": {
+      "happiness": 2,
+      "energy": -3
+    }
+  },
+  "gardenThemes": {
+    "_doc": "Views over the garden fence (garden_sky_<theme>_<light>.png). meadow is the original one.",
+    "meadow": {
+      "label": "Meadow",
+      "price": 0
+    },
+    "seaside": {
+      "label": "Seaside",
+      "price": 180
+    },
+    "mountains": {
+      "label": "Mountains",
+      "price": 180
+    },
+    "blossom": {
+      "label": "Blossom Hills",
+      "price": 180
+    }
+  },
+  "weather": {
+    "_doc": "Garden activities that need a kind of weather (rooms.json activities with `weather`).",
+    "puddleJump": {
+      "needs": {
+        "happiness": 12,
+        "energy": -5
+      },
+      "mud": 1
+    },
+    "buildSnowman": {
+      "needs": {
+        "happiness": 12,
+        "energy": -6
+      },
+      "seconds": 7
+    },
+    "sunbathe": {
+      "needs": {
+        "happiness": 6,
+        "energy": 8
+      },
+      "seconds": [
+        8,
+        11
+      ]
+    },
+    "cloudWatch": {
+      "needs": {
+        "happiness": 6
+      },
+      "seconds": [
+        7,
+        9
+      ],
+      "shapes": [
+        "a fish",
+        "a bunny",
+        "a cupcake",
+        "a dragon",
+        "a teapot",
+        "a sock",
+        "a whale",
+        "a crown"
+      ]
+    }
+  },
+  "swim": {
+    "_doc": "Creatures (categories) that swim instead of just paddling: furniture.json garden_pond swim.categories."
+  },
+  "birthday": {
+    "_doc": "A birthday cake within `days` days after a birthday starts a party.",
+    "days": 2,
+    "party": {
+      "happiness": 15,
+      "affection": 6
+    },
+    "coins": 20
+  }
+}

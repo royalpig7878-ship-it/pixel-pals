@@ -99,7 +99,11 @@ test('weather data: pictures, particles and sounds all exist', () => {
     assert.ok(x >= 0 && y >= 0 && x + w <= f.size[0] && y + h <= f.size[1], `${id}: glass`);
   }
   assert.deepEqual(decorationsFor(at(2026, 12, 20), weather).map((d) => d.texture), ['season_wreath']);
-  assert.deepEqual(decorationsFor(at(2026, 6, 1), weather), []);
+  assert.deepEqual(decorationsFor(at(2026, 6, 1), weather).map((d) => d.texture), ['season_lanterns']);
+  assert.deepEqual(decorationsFor(at(2026, 4, 1), weather).map((d) => d.texture), ['season_garland']);
+  assert.deepEqual(decorationsFor(at(2026, 10, 1), weather).map((d) => d.texture), ['season_pumpkins']);
+  assert.deepEqual(decorationsFor(at(2026, 11, 1), weather).map((d) => d.texture), ['season_leaves']);
+  assert.deepEqual(decorationsFor(at(2026, 1, 10), weather), []);
 });
 
 test('the routine covers every hour of the day once, and names real behaviours', () => {

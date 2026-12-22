@@ -121,17 +121,36 @@ export function recordInBook(book, pet, { hatched = false } = {}) {
 
 export const formsOf = (creature, formOrder) => formOrder.filter((f) => (creature.evolution?.forms ?? formOrder).includes(f));
 
-/** How full the book is: { creatures, allCreatures, forms, allForms }. */
-export function bookProgress(book, creatures, formOrder) {
-  const out = { creatures: 0, allCreatures: 0, forms: 0, allForms: 0 };
+/**
+ * How full the book is: { creatures, allCreatures, forms, allForms, rare, allRare, looks, allLooks }.
+ * Rare forms (ADR-51) every creature can take; looks are the coat patterns and eye colours seen.
+ */
+export function bookProgress(book, creatures, formOrder, { rare = [], looks = null } = {}) {
+  const out = { creatures: 0, allCreatures: 0, forms: 0, allForms: 0, rare: 0, allRare: 0, looks: 0, allLooks: 0 };
+  const lookCount = looks ? Object.keys(looks.patterns).length + Object.keys(looks.eyes).length : 0;
   for (const [id, c] of Object.entries(creatures)) {
     const forms = formsOf(c, formOrder);
     out.allCreatures += 1;
     out.allForms += forms.length;
+    out.allRare += rare.length;
+    out.allLooks += lookCount;
     if (!book?.[id]) continue;
     out.creatures += 1;
     out.forms += forms.filter((f) => book[id].forms?.[f]).length;
+    out.rare += rare.filter((f) => book[id].forms?.[f]).length;
+    if (looks) out.looks += Object.keys(book[id].looks?.patterns ?? {}).filter((p) => looks.patterns[p]).length + Object.keys(book[id].looks?.eyes ?? {}).filter((e) => looks.eyes[e]).length;
   }
+  return out;
+}
+
+/** Write a pet's coat pattern and eye colour into its creature's page (ADR-51). Returns what was new. */
+export function recordLook(book, pet) {
+  const page = book[pet.creatureId];
+  if (!page || !pet.look) return { pattern: null, eyes: null };
+  const looks = (page.looks ??= { patterns: {}, eyes: {} });
+  const out = { pattern: null, eyes: null };
+  if (pet.look.pattern && !looks.patterns[pet.look.pattern]) { looks.patterns[pet.look.pattern] = pet.uid; out.pattern = pet.look.pattern; }
+  if (pet.look.eyes && !looks.eyes[pet.look.eyes]) { looks.eyes[pet.look.eyes] = pet.uid; out.eyes = pet.look.eyes; }
   return out;
 }
 

@@ -181,7 +181,8 @@ export class DecorMode {
       return false;
     }
     const x = Math.round(this.scene.roomView.middle); // where the player is looking
-    const wish = { wall: { x, y: 90 }, decal: { x, y: 225 } }[def.layer] ?? { x, y: 200 };
+    // tall pieces (a fireplace, a wardrobe) stand back against the wall rather than mid-floor
+    const wish = { wall: { x, y: 90 }, decal: { x, y: 225 } }[def.layer] ?? { x, y: def.size[1] >= 56 ? 170 : 200 };
     const spot = gameState.findSpot(this.roomId, id, wish);
     const res = spot ? gameState.placeFurniture(this.roomId, id, spot.x, spot.y) : { ok: false };
     if (!res.ok) {

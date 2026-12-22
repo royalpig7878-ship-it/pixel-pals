@@ -378,7 +378,8 @@ test('every mini-game in the data has a class in the scene', () => {
 test('special items: icons, shop and what they do', () => {
   for (const [id, def] of Object.entries(items.items).filter(([, d]) => d.category === 'special')) {
     assert.equal(FOOD_ICON_ORDER[def.icon], id, `${id}: icon`);
-    assert.ok(shop.stock[id]?.price > 0 && shop.stock[id].tab === 'special', id);
+    // (the mystery egg is only ever dug up)
+    if (!def.found) assert.ok(shop.stock[id]?.price > 0 && shop.stock[id].tab === 'special', id);
   }
   const gs = newGame();
   for (const id of ['treasure_map', 'plant_food', 'crystal_ball']) gs.addItem(id, 1);

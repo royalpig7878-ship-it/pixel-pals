@@ -114,17 +114,22 @@ export function removeSpot(cfg, garden, id, now) {
   return true;
 }
 
-export function rollTreasure(cfg, random = Math.random) {
+export function rollTreasure(cfg, random = Math.random, nose = null) {
   const rarity = weightedItem(Object.fromEntries(Object.entries(cfg.rarities).map(([id, r]) => [id, r.weight])), random);
   const ids = Object.keys(cfg.treasures).filter((id) => cfg.treasures[id].rarity === rarity);
-  return ids[Math.floor(random() * ids.length)];
+  // a pet with a nose for a set (ADR-51) finds those more often
+  const liked = nose ? new Set(cfg.sets?.[nose]?.treasures ?? []) : null;
+  if (!liked?.size) return ids[Math.floor(random() * ids.length)];
+  return weightedItem(Object.fromEntries(ids.map((id) => [id, liked.has(id) ? cfg.noseWeight ?? 2 : 1])), random);
 }
 
 /**
- * What is buried here: { type: 'treasure'|'seed'|'food'|'special', id } or { type: 'coins', amount }.
+ * What is buried here: { type: 'treasure'|'seed'|'food'|'special'|'egg', id } or { type: 'coins', amount }.
  * The very first dig is always a treasure; special items the player already has turn into one.
+ * `nose`: the set the pet has a nose for; `eggReady`: a mystery egg may come up (Collections.js).
  */
-export function rollDig(cfg, { first = false, owns = () => false } = {}, random = Math.random) {
+export function rollDig(cfg, { first = false, owns = () => false, nose = null, eggReady = false } = {}, random = Math.random) {
+  if (!first && eggReady && cfg.mysteryEgg && random() < cfg.mysteryEgg.chance) return { type: 'egg', id: cfg.mysteryEgg.item };
   const type = first ? 'treasure' : weightedItem(cfg.dig, random);
   if (type === 'seed') return { type, id: weightedItem(cfg.digSeeds, random) };
   if (type === 'food') return { type, id: weightedItem(cfg.digFoods, random) };
@@ -133,7 +138,7 @@ export function rollDig(cfg, { first = false, owns = () => false } = {}, random 
     const id = cfg.special.find((s) => !owns(s));
     if (id) return { type, id };
   }
-  return { type: 'treasure', id: rollTreasure(cfg, random) };
+  return { type: 'treasure', id: rollTreasure(cfg, random, nose) };
 }
 
 // ------------------------------------------------------------------ muddy paws

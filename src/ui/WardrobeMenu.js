@@ -3,6 +3,7 @@ import { view } from '../config/view.js';
 import { gameState } from '../core/GameState.js';
 import { animKey } from '../systems/AnimationSystem.js';
 import { Outfit } from '../entities/Outfit.js';
+import { LookCover } from '../entities/LookCover.js';
 import { ensureSheets, hasSheet } from '../systems/CreatureSheets.js';
 import { sfx } from '../systems/sfx.js';
 import { NineSlice } from './NineSlice.js';
@@ -23,6 +24,7 @@ export function addPortrait(scene, container, x, y, scale = 2, pet = gameState.p
   const sprite = scene.add.sprite(x, y, creature.sprites.baby.key, 0).setOrigin(0.5, 1).setScale(scale).setVisible(false);
   container.add(sprite);
   const outfit = new Outfit(scene, sprite, { oneEyed: creature.oneEyed, container });
+  const cover = new LookCover(scene, sprite, { container }).set(pet.look);
   const show = () => {
     if (!sprite.scene) return; // the menu is closed again
     const def = hasSheet(scene, wanted) ? wanted : creature.sprites.baby;
@@ -34,9 +36,9 @@ export function addPortrait(scene, container, x, y, scale = 2, pet = gameState.p
   };
   if (hasSheet(scene, wanted)) show();
   else ensureSheets(scene, [wanted], creature).then(show);
-  const follow = () => outfit.sync();
+  const follow = () => { outfit.sync(); cover.sync(); };
   scene.events.on('postupdate', follow);
-  sprite.once('destroy', () => scene.events.off('postupdate', follow));
+  sprite.once('destroy', () => { scene.events.off('postupdate', follow); cover.destroy(); });
   sprite.outfit = outfit;
   return sprite;
 }

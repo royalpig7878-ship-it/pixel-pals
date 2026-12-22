@@ -16,9 +16,19 @@ import { MemoryMatch } from '../minigames/MemoryMatch.js';
 import { HopHop } from '../minigames/HopHop.js';
 import { BallCatch } from '../minigames/BallCatch.js';
 import { TreasureHunt } from '../minigames/TreasureHunt.js';
+import { BubblePop } from '../minigames/BubblePop.js';
+import { DanceAlong } from '../minigames/DanceAlong.js';
+import { ThreeInARow } from '../minigames/ThreeInARow.js';
+import { ClawCatch } from '../minigames/ClawCatch.js';
+import { SnackStack } from '../minigames/SnackStack.js';
 import { Outfit } from '../entities/Outfit.js';
+import { LookCover } from '../entities/LookCover.js';
 
-const GAMES = { berry_catch: BerryCatch, memory_match: MemoryMatch, hop_hop: HopHop, ball_catch: BallCatch, treasure_hunt: TreasureHunt };
+const GAMES = {
+  berry_catch: BerryCatch, memory_match: MemoryMatch, hop_hop: HopHop, ball_catch: BallCatch, treasure_hunt: TreasureHunt,
+  // played at a piece of furniture (minigames.json `machine`, ADR-50)
+  bubble_pop: BubblePop, dance_along: DanceAlong, three_row: ThreeInARow, claw_catch: ClawCatch, snack_stack: SnackStack,
+};
 const SHORT = { hunger: 'Food', happiness: 'Joy', energy: 'Energy', hygiene: 'Clean', health: 'Health', affection: 'Love' };
 
 /**
@@ -83,6 +93,7 @@ export class MiniGameScene extends Phaser.Scene {
     }
 
     this.showIntro(name);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.game_?.destroy?.()); // (key and pointer listeners)
     this.keys = this.input.keyboard.addKeys('ESC');
     this.keys.ESC.on('down', () => (this.state === 'results' ? this.close() : this.quit()));
   }
@@ -101,7 +112,8 @@ export class MiniGameScene extends Phaser.Scene {
     s.anim('idle');
     // it plays in whatever it is wearing at home
     const outfit = new Outfit(this, s, { oneEyed: gameState.creature.oneEyed }).set(gameState.outfit);
-    const follow = () => outfit.sync();
+    const cover = new LookCover(this, s).set(gameState.pet.look);
+    const follow = () => { outfit.sync(); cover.sync(); };
     this.events.on(Phaser.Scenes.Events.POST_UPDATE, follow);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.events.off(Phaser.Scenes.Events.POST_UPDATE, follow));
     return s;
@@ -169,6 +181,7 @@ export class MiniGameScene extends Phaser.Scene {
     this.time.delayedCall(900, () => {
       msg.destroy();
       this.result = gameState.finishMiniGame(this.gameId, this.points);
+      if (this.game_.prize) this.result.prize = this.game_.prize; // (the claw machine's plushie)
       gameState.save();
       this.showResults();
     });

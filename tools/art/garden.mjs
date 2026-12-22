@@ -313,6 +313,28 @@ const CROPS = {
       c.circle(12, 9, 2, GOLD.hi);
     }
   },
+  // rare seeds, only from digging (ADR-51)
+  sunflower(c, s) {
+    const h = [5, 12, 20, 24][s];
+    c.vline(12, 28 - h, 28, LEAF.shade); c.vline(13, 28 - h + 2, 28, LEAF.base);
+    for (let y = 26; y > 32 - h; y -= 5) { c.ellipse(9, y, 2.6, 1.4, LEAF.base); c.ellipse(16, y - 2, 2.6, 1.4, LEAF.shade); }
+    if (s === 2) c.circle(12, 28 - h, 2.4, LEAF.hi);
+    if (s === 3) {
+      const cy = 28 - h + 2;
+      for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; c.ellipse(12 + Math.cos(a) * 5, cy + Math.sin(a) * 5, 2, 2, i % 2 ? GOLD.base : GOLD.hi); }
+      c.circle(12, cy, 3.2, WOOD.dark); c.set(11, cy - 1, WOOD.light); c.set(13, cy + 1, WOOD.light);
+    }
+  },
+  glimmerbell(c, s) {
+    const h = [4, 9, 15, 17][s];
+    c.line(12, 28, 12, 28 - h, MINT.shade); c.line(12, 28 - h, 15, 26 - h, MINT.shade);
+    for (let y = 26; y > 30 - h; y -= 4) c.ellipse(9.5, y, 2.4, 1.3, MINT.base);
+    if (s >= 2) for (const [x, y] of s === 3 ? [[16, 29 - h], [9, 31 - h], [15, 36 - h]] : [[16, 29 - h]]) {
+      c.poly([[x - 2.5, y + 3], [x, y - 1], [x + 2.5, y + 3]], s === 3 ? PERI.hi : PERI.base);
+      c.set(x, y + 3, GOLD.hi);
+    }
+    if (s === 3) { c.set(6, 10, WHITE); c.set(19, 8, WHITE); c.set(18, 16, GOLD.hi); }
+  },
 };
 export const CROP_ORDER = Object.keys(CROPS);
 export function buildCropSheet() {

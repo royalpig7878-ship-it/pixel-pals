@@ -262,7 +262,8 @@ test('one hat, one head: putting it on takes it off the other pet', () => {
 test('the collection book: 8 creatures, 40 forms, coins for something new', () => {
   const gs = home();
   const order = Data.evolution.formOrder;
-  assert.deepEqual(gs.bookProgress, { creatures: 1, allCreatures: 8, forms: 0, allForms: 40 });
+  const four = ({ creatures, allCreatures, forms, allForms }) => ({ creatures, allCreatures, forms, allForms });
+  assert.deepEqual(four(gs.bookProgress), { creatures: 1, allCreatures: 8, forms: 0, allForms: 40 });
   const news = [];
   gs.events.on(EVENTS.BOOK_NEW, (n) => news.push(n));
   hatchAnother(gs, 'Twin', { random: () => 0 }); // another mochi kit: nothing new
@@ -278,7 +279,7 @@ test('the collection book: 8 creatures, 40 forms, coins for something new', () =
 
   const book = {};
   for (const id of Object.keys(Data.creatures)) for (const form of order) recordInBook(book, { creatureId: id, name: 'A', bornAt: 1, evolution: { form } });
-  assert.deepEqual(bookProgress(book, Data.creatures, order), { creatures: 8, allCreatures: 8, forms: 40, allForms: 40 });
+  assert.deepEqual(four(bookProgress(book, Data.creatures, order)), { creatures: 8, allCreatures: 8, forms: 40, allForms: 40 });
   assert.equal(recordInBook(book, { creatureId: 'zibbit', name: 'B', bornAt: 2, evolution: { form: 'wild' } }).form, null);
   assert.equal(book.zibbit.forms.wild.name, 'A'); // the first one stays in the book
   for (const id of Object.keys(Data.creatures)) assert.ok(eggsWith(Data.eggs.eggs, id).length, `${id} is in no egg`);

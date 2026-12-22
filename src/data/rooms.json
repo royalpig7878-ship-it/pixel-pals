@@ -140,6 +140,20 @@
         "id": "toy_ball",
         "x": 196,
         "y": 226
+      },
+      {
+        "uid": "bedroom_mobile",
+        "id": "baby_mobile",
+        "x": 394,
+        "y": 96,
+        "since": 13
+      },
+      {
+        "uid": "bedroom_nightlight",
+        "id": "nightlight",
+        "x": 294,
+        "y": 146,
+        "since": 13
       }
     ],
     "ambient": {
@@ -181,6 +195,18 @@
         "label": "Play ball",
         "furniture": "bedroom_ball",
         "action": "play"
+      },
+      {
+        "id": "mobile",
+        "label": "Play the lullaby",
+        "action": "lullaby",
+        "furniture": "bedroom_mobile"
+      },
+      {
+        "id": "nightlight",
+        "label": "Nightlight colour",
+        "action": "nightlight",
+        "furniture": "bedroom_nightlight"
       }
     ],
     "soundscape": {
@@ -346,6 +372,13 @@
         "x": 424,
         "y": 180,
         "since": 7
+      },
+      {
+        "uid": "bathroom_dryer",
+        "id": "hair_dryer",
+        "x": 194,
+        "y": 140,
+        "since": 13
       }
     ],
     "ambient": {},
@@ -392,6 +425,18 @@
         "label": "Clean the house",
         "furniture": "bathroom_mop",
         "action": "mop"
+      },
+      {
+        "id": "dryer",
+        "label": "Dry the fur",
+        "action": "blowdry",
+        "furniture": "bathroom_dryer"
+      },
+      {
+        "id": "bubble_pop",
+        "label": "Bubble bath (game)",
+        "furniture": "bathroom_tub",
+        "action": "bubblegame"
       }
     ],
     "soundscape": {
@@ -582,6 +627,13 @@
         "id": "toy_yarn",
         "x": 250,
         "y": 230
+      },
+      {
+        "uid": "living_record",
+        "id": "record_player",
+        "x": 262,
+        "y": 184,
+        "since": 13
       }
     ],
     "ambient": {
@@ -617,6 +669,23 @@
         "label": "Scratching post",
         "furniture": "living_scratch",
         "action": "scratch"
+      },
+      {
+        "id": "music",
+        "label": "Put on a song",
+        "action": "music",
+        "furniture": "living_record"
+      },
+      {
+        "id": "dance_along",
+        "label": "Dance along (game)",
+        "action": "dance",
+        "furniture": "living_record"
+      },
+      {
+        "id": "hide_seek",
+        "label": "Hide and seek",
+        "behavior": "hideSeek"
       }
     ],
     "soundscape": {
@@ -819,6 +888,12 @@
         "label": "Look outside",
         "furniture": "kitchen_window",
         "action": "gaze"
+      },
+      {
+        "id": "bake",
+        "label": "Bake something",
+        "furniture": "kitchen_counter",
+        "action": "bake"
       }
     ],
     "soundscape": {
@@ -1194,6 +1269,13 @@
         "id": "toy_ball",
         "x": 176,
         "y": 240
+      },
+      {
+        "uid": "garden_feeder",
+        "id": "bird_feeder",
+        "x": 222,
+        "y": 178,
+        "since": 13
       }
     ],
     "ambient": {
@@ -1251,6 +1333,64 @@
         "label": "Play ball",
         "furniture": "garden_ball",
         "action": "play"
+      },
+      {
+        "id": "birds",
+        "label": "Fill the bird feeder",
+        "action": "feedbirds",
+        "furniture": "garden_feeder"
+      },
+      {
+        "id": "swim",
+        "label": "Swim in the pond",
+        "furniture": "garden_pond_1",
+        "action": "swim"
+      },
+      {
+        "id": "bugs",
+        "label": "Look for bugs",
+        "behavior": "bugHunt"
+      },
+      {
+        "id": "puddles",
+        "label": "Jump in puddles",
+        "behavior": "puddleJump",
+        "weather": [
+          "rain"
+        ]
+      },
+      {
+        "id": "snowman",
+        "label": "Build a snowman",
+        "behavior": "buildSnowman",
+        "weather": [
+          "snow"
+        ]
+      },
+      {
+        "id": "sunbathe",
+        "label": "Sunbathe",
+        "behavior": "sunbathe",
+        "weather": [
+          "clear"
+        ],
+        "phases": [
+          "morning",
+          "day"
+        ]
+      },
+      {
+        "id": "clouds",
+        "label": "Watch the clouds",
+        "behavior": "cloudWatch",
+        "weather": [
+          "cloudy"
+        ]
+      },
+      {
+        "id": "view",
+        "label": "Change the garden view",
+        "behavior": "gardenView"
       }
     ],
     "soundscape": {

@@ -13,9 +13,11 @@ import { FX_ORDER, ICON_ORDER } from '../tools/art/ui.mjs';
 
 const PHASE3_ROOMS = ['bedroom', 'bathroom', 'kitchen', 'living_room'];
 // Things the BehaviorSystem knows how to do (generic timed activities need a "duration").
-const BUILT_IN_ACTIONS = new Set(['inspect', 'gaze', 'nudge', 'toggleLight', 'nap', 'play', 'enter', 'bedtime', 'medicine', 'wand', 'games', 'toys', 'garden', 'cook', 'train', 'show', 'dress', 'mop', 'awards']);
+import { ACTIVITY_ACTIONS, ACTIVITY_BEHAVIORS } from '../src/systems/ActivityBehaviors.js';
+
+const BUILT_IN_ACTIONS = new Set([...ACTIVITY_ACTIONS, 'inspect', 'gaze', 'nudge', 'toggleLight', 'nap', 'play', 'enter', 'bedtime', 'medicine', 'wand', 'games', 'toys', 'garden', 'cook', 'train', 'show', 'dress', 'mop', 'awards']);
 // Activities without furniture (room.activities[].behavior): methods of the BehaviorSystem.
-const BEHAVIOR_ACTIVITIES = new Set(['forage', 'chase']);
+const BEHAVIOR_ACTIVITIES = new Set(['forage', 'chase', ...ACTIVITY_BEHAVIORS]);
 
 test('every room of the brief exists, in menu order', () => {
   assert.deepEqual(roomList(rooms).map((r) => r.id), ['bedroom', 'bathroom', 'living_room', 'kitchen', 'playroom', 'garden']);
@@ -124,7 +126,7 @@ test('contextual activity menu: current room first, the rest labelled', () => {
   const cat = { category: 'cats' };
   const dog = { category: 'dogs' };
   const m = activityMenu(rooms, furniture, 'bathroom', cat);
-  assert.deepEqual(m.here.map((a) => a.id), ['bath', 'shower', 'brush', 'medicine', 'duck', 'towel', 'mop']);
+  assert.deepEqual(m.here.map((a) => a.id), ['bath', 'shower', 'brush', 'medicine', 'duck', 'towel', 'mop', 'dryer', 'bubble_pop']);
   assert.ok(m.here.every((a) => a.here && a.room === 'bathroom'));
   assert.ok(m.elsewhere.every((a) => !a.here && a.room !== 'bathroom' && a.roomName));
   const scratchCat = activityMenu(rooms, furniture, 'living_room', cat).here.find((a) => a.id === 'scratch');

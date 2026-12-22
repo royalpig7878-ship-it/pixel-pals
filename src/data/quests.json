@@ -1,0 +1,690 @@
+{
+  "_doc": "Quests (expansion phase 4, ADR-49). Daily quests are the daily tasks in progression.json. personal: a pet has up to `active` at a time, earliest tier first, plus a personality quest once that trait is discovered. Progress keys: pet:<stat> (counted for that pet from when the quest starts: played, meals, cooked, lessons, harvested, dug, cleaned, games, photos, hellos, answered, player:<kind>), petTricks, petStage, bond, rooms, petMemory:<type>, and for long-term quests stage, owned:<collection>, recipes or any progression stat. parts: several goals that all count. requires: garden, family, action:<furniture action>. effect brave: the pet hides less afterwards. Rewards: coins and items (an accessory the player already has becomes coins).",
+  "active": 3,
+  "ownedAccessoryCoins": 0.5,
+  "personal": [
+    {
+      "id": "shy_brave",
+      "personality": [
+        "shy"
+      ],
+      "title": "Help {name} feel braver",
+      "parts": [
+        {
+          "text": "Pet {name}",
+          "progress": "pet:player:seek_attention",
+          "goal": 10
+        },
+        {
+          "text": "Play together",
+          "progress": "pet:played",
+          "goal": 5
+        },
+        {
+          "text": "Go out in the garden together",
+          "progress": "pet:player:outdoors",
+          "goal": 2
+        }
+      ],
+      "requires": [
+        "garden"
+      ],
+      "effect": "brave",
+      "reward": {
+        "coins": 40,
+        "items": {
+          "bow_tie": 1
+        }
+      }
+    },
+    {
+      "id": "lazy_moving",
+      "personality": [
+        "lazy"
+      ],
+      "title": "Get {name} moving",
+      "parts": [
+        {
+          "text": "Play outside",
+          "progress": "pet:player:outdoors",
+          "goal": 3
+        },
+        {
+          "text": "Play a mini-game",
+          "progress": "pet:games",
+          "goal": 2
+        }
+      ],
+      "requires": [
+        "garden"
+      ],
+      "reward": {
+        "coins": 30,
+        "items": {
+          "beanie": 1
+        }
+      }
+    },
+    {
+      "id": "energetic_tired",
+      "personality": [
+        "energetic"
+      ],
+      "title": "Wear {name} out",
+      "parts": [
+        {
+          "text": "Play together",
+          "progress": "pet:played",
+          "goal": 12
+        }
+      ],
+      "reward": {
+        "coins": 30,
+        "items": {
+          "sunglasses": 1
+        }
+      }
+    },
+    {
+      "id": "curious_digging",
+      "personality": [
+        "curious"
+      ],
+      "title": "Feed {name}'s curiosity",
+      "parts": [
+        {
+          "text": "Dig in the garden",
+          "progress": "pet:dug",
+          "goal": 4
+        },
+        {
+          "text": "Watch TV together",
+          "progress": "pet:player:tv",
+          "goal": 2
+        }
+      ],
+      "requires": [
+        "garden",
+        "action:watch"
+      ],
+      "reward": {
+        "coins": 30,
+        "items": {
+          "round_glasses": 1
+        }
+      }
+    },
+    {
+      "id": "affectionate_cuddles",
+      "personality": [
+        "affectionate"
+      ],
+      "title": "Cuddle time with {name}",
+      "parts": [
+        {
+          "text": "Pet {name}",
+          "progress": "pet:player:seek_attention",
+          "goal": 20
+        }
+      ],
+      "reward": {
+        "coins": 25,
+        "items": {
+          "cozy_scarf": 1
+        }
+      }
+    },
+    {
+      "id": "mischief_manners",
+      "personality": [
+        "mischievous"
+      ],
+      "title": "Teach {name} some manners",
+      "parts": [
+        {
+          "text": "Practise tricks",
+          "progress": "pet:lessons",
+          "goal": 4
+        },
+        {
+          "text": "Clean up after {name}",
+          "progress": "pet:cleaned",
+          "goal": 4
+        }
+      ],
+      "requires": [
+        "action:train"
+      ],
+      "reward": {
+        "coins": 30,
+        "items": {
+          "bell_collar": 1
+        }
+      }
+    },
+    {
+      "id": "independent_trust",
+      "personality": [
+        "independent"
+      ],
+      "title": "Earn {name}'s trust",
+      "parts": [
+        {
+          "text": "Help when {name} asks",
+          "progress": "pet:answered",
+          "goal": 3
+        },
+        {
+          "text": "Reach Acquaintance",
+          "progress": "bond",
+          "goal": 2
+        }
+      ],
+      "reward": {
+        "coins": 35,
+        "items": {
+          "hair_ribbon": 1
+        }
+      }
+    },
+    {
+      "id": "playful_games",
+      "personality": [
+        "playful"
+      ],
+      "title": "Game time with {name}",
+      "parts": [
+        {
+          "text": "Play a mini-game",
+          "progress": "pet:games",
+          "goal": 4
+        },
+        {
+          "text": "Play with the feather wand",
+          "progress": "pet:player:play_together",
+          "goal": 2
+        }
+      ],
+      "reward": {
+        "coins": 30,
+        "items": {
+          "party_hat": 1
+        }
+      }
+    },
+    {
+      "id": "fav_food",
+      "tier": 1,
+      "title": "Discover {name}'s favourite food",
+      "progress": "petMemory:favorite_food",
+      "goal": 1,
+      "reward": {
+        "coins": 15,
+        "items": {
+          "strawberry_seeds": 3
+        }
+      }
+    },
+    {
+      "id": "fav_pastime",
+      "tier": 1,
+      "title": "Find out what {name} loves doing most",
+      "progress": "petMemory:favorite_pastime",
+      "goal": 1,
+      "reward": {
+        "coins": 15,
+        "items": {
+          "star_candy": 2
+        }
+      }
+    },
+    {
+      "id": "play8",
+      "tier": 1,
+      "title": "Play with {name} 8 times",
+      "progress": "pet:played",
+      "goal": 8,
+      "reward": {
+        "coins": 20,
+        "items": {
+          "toy_duck": 1
+        }
+      }
+    },
+    {
+      "id": "photos3",
+      "tier": 1,
+      "title": "Take 3 photos of {name}",
+      "progress": "pet:photos",
+      "goal": 3,
+      "reward": {
+        "coins": 20,
+        "items": {
+          "poster_space": 1
+        }
+      }
+    },
+    {
+      "id": "dig3",
+      "tier": 1,
+      "title": "Dig up 3 things with {name}",
+      "progress": "pet:dug",
+      "goal": 3,
+      "requires": [
+        "garden"
+      ],
+      "reward": {
+        "coins": 10,
+        "items": {
+          "treasure_map": 1
+        }
+      }
+    },
+    {
+      "id": "rooms5",
+      "tier": 2,
+      "title": "Try something together in 5 different rooms",
+      "progress": "rooms",
+      "goal": 5,
+      "reward": {
+        "coins": 30,
+        "items": {
+          "rug_heart": 1
+        }
+      }
+    },
+    {
+      "id": "bond3",
+      "tier": 2,
+      "title": "Become friends with {name}",
+      "progress": "bond",
+      "goal": 3,
+      "reward": {
+        "coins": 30,
+        "items": {
+          "bunting_party": 1
+        }
+      }
+    },
+    {
+      "id": "cook3",
+      "tier": 2,
+      "title": "Cook 3 meals with {name}",
+      "progress": "pet:cooked",
+      "goal": 3,
+      "requires": [
+        "action:cook"
+      ],
+      "reward": {
+        "coins": 20,
+        "items": {
+          "golden_honey": 1
+        }
+      }
+    },
+    {
+      "id": "harvest4",
+      "tier": 2,
+      "title": "Grow and harvest 4 crops with {name}",
+      "progress": "pet:harvested",
+      "goal": 4,
+      "requires": [
+        "garden"
+      ],
+      "reward": {
+        "coins": 15,
+        "items": {
+          "pumpkin_seeds": 3,
+          "plant_food": 1
+        }
+      }
+    },
+    {
+      "id": "family_hello",
+      "tier": 2,
+      "title": "Introduce {name} to the family",
+      "progress": "pet:hellos",
+      "goal": 3,
+      "requires": [
+        "family"
+      ],
+      "reward": {
+        "coins": 25,
+        "items": {
+          "jelly_cube": 2
+        }
+      }
+    },
+    {
+      "id": "tricks5",
+      "tier": 3,
+      "title": "Teach {name} 5 tricks",
+      "progress": "petTricks",
+      "goal": 5,
+      "requires": [
+        "action:train"
+      ],
+      "reward": {
+        "coins": 40,
+        "items": {
+          "star_shades": 1
+        }
+      }
+    },
+    {
+      "id": "grown",
+      "tier": 3,
+      "title": "Raise {name} into an adult",
+      "progress": "petStage",
+      "goal": 3,
+      "reward": {
+        "coins": 50,
+        "items": {
+          "moon_cheese": 1
+        }
+      }
+    },
+    {
+      "id": "bond4",
+      "tier": 3,
+      "minBond": 3,
+      "title": "Become best friends with {name}",
+      "progress": "bond",
+      "goal": 4,
+      "reward": {
+        "coins": 60,
+        "items": {
+          "crystal_ball": 1
+        }
+      }
+    }
+  ],
+  "long": [
+    {
+      "id": "raise",
+      "title": "Raise a pet from baby to elder",
+      "progress": "stage",
+      "labels": [
+        "Baby",
+        "Child",
+        "Teenager",
+        "Adult",
+        "Elder"
+      ],
+      "steps": [
+        {
+          "goal": 1,
+          "reward": {
+            "coins": 20
+          }
+        },
+        {
+          "goal": 2,
+          "reward": {
+            "coins": 30,
+            "items": {
+              "party_hat": 1
+            }
+          }
+        },
+        {
+          "goal": 3,
+          "reward": {
+            "coins": 50,
+            "items": {
+              "treasure_map": 1
+            }
+          }
+        },
+        {
+          "goal": 4,
+          "reward": {
+            "coins": 100,
+            "items": {
+              "wizard_hat": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "creatures",
+      "title": "Discover all eight creatures",
+      "progress": "creatures",
+      "steps": [
+        {
+          "goal": 2,
+          "reward": {
+            "items": {
+              "moonflower_seeds": 2
+            }
+          }
+        },
+        {
+          "goal": 4,
+          "reward": {
+            "coins": 40,
+            "items": {
+              "crystal_ball": 1
+            }
+          }
+        },
+        {
+          "goal": 6,
+          "reward": {
+            "coins": 80,
+            "items": {
+              "rainbow_fruit": 1
+            }
+          }
+        },
+        {
+          "goal": 8,
+          "reward": {
+            "coins": 100,
+            "items": {
+              "crown": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "forms",
+      "title": "Collect evolution forms",
+      "progress": "forms",
+      "steps": [
+        {
+          "goal": 5,
+          "reward": {
+            "coins": 40
+          }
+        },
+        {
+          "goal": 15,
+          "reward": {
+            "coins": 80,
+            "items": {
+              "star_shades": 1
+            }
+          }
+        },
+        {
+          "goal": 40,
+          "reward": {
+            "coins": 300,
+            "items": {
+              "rug_galaxy": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "treasures",
+      "title": "Find the garden treasures",
+      "progress": "treasures",
+      "steps": [
+        {
+          "goal": 4,
+          "reward": {
+            "items": {
+              "treasure_map": 1
+            }
+          }
+        },
+        {
+          "goal": 12,
+          "reward": {
+            "coins": 50,
+            "items": {
+              "plant_food": 2
+            }
+          }
+        },
+        {
+          "goal": 25,
+          "reward": {
+            "coins": 150,
+            "items": {
+              "golden_honey": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "recipes",
+      "title": "Cook every year-round recipe",
+      "progress": "recipes",
+      "steps": [
+        {
+          "goal": 3,
+          "reward": {
+            "coins": 30,
+            "items": {
+              "tomato_seeds": 3
+            }
+          }
+        },
+        {
+          "goal": 8,
+          "reward": {
+            "coins": 100,
+            "items": {
+              "rainbow_fruit": 1
+            }
+          }
+        },
+        {
+          "goal": 13,
+          "reward": {
+            "coins": 150,
+            "items": {
+              "plush_drake": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "set_lights",
+      "title": "Collection: cosy lights",
+      "progress": "owned:lights",
+      "steps": [
+        {
+          "goal": 3,
+          "reward": {
+            "coins": 60,
+            "items": {
+              "crystal_ball": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "set_plants",
+      "title": "Collection: house plants",
+      "progress": "owned:plants",
+      "steps": [
+        {
+          "goal": 3,
+          "reward": {
+            "items": {
+              "flower_crown": 1,
+              "moonflower_seeds": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "set_comfy",
+      "title": "Collection: comfy corner",
+      "progress": "owned:comfy",
+      "steps": [
+        {
+          "goal": 3,
+          "reward": {
+            "coins": 60,
+            "items": {
+              "flower_lei": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "set_play",
+      "title": "Collection: playtime",
+      "progress": "owned:play",
+      "steps": [
+        {
+          "goal": 4,
+          "reward": {
+            "coins": 150,
+            "items": {
+              "rug_wave": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "collections": {
+    "lights": {
+      "name": "Cosy lights",
+      "pieces": [
+        "lights_fairy",
+        "lamp_moon",
+        "lamp_glowshroom"
+      ]
+    },
+    "plants": {
+      "name": "House plants",
+      "pieces": [
+        "plant_flowers",
+        "plant_cactus",
+        "plant_hanging"
+      ]
+    },
+    "comfy": {
+      "name": "Comfy corner",
+      "pieces": [
+        "armchair_sea",
+        "pet_cushion",
+        "stool_mushroom"
+      ]
+    },
+    "play": {
+      "name": "Playtime",
+      "pieces": [
+        "teepee",
+        "rocket_ride",
+        "toy_piano",
+        "gumball_machine"
+      ]
+    }
+  }
+}

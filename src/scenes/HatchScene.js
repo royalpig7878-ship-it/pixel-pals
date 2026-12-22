@@ -8,6 +8,7 @@ import { sfx } from '../systems/sfx.js';
 import { PixelButton } from '../ui/PixelButton.js';
 import { NineSlice } from '../ui/NineSlice.js';
 import { RarityStars } from '../ui/RarityStars.js';
+import { LookCover } from '../entities/LookCover.js';
 
 let CX = 240;
 let CY = 128; // egg / creature feet line
@@ -60,6 +61,7 @@ export class HatchScene extends Phaser.Scene {
     const { key } = this.creature.sprites.baby;
     this.pet = this.add.sprite(CX, CY, key, 0).setOrigin(0.5, 1).setScale(SCALE).setDepth(12);
     this.pet.play(animKey(key, 'idle'));
+    this.coverPet();
     this.showInfo();
   }
 
@@ -133,10 +135,20 @@ export class HatchScene extends Phaser.Scene {
     const key = this.creature.sprites.baby.key;
     this.pet = this.add.sprite(CX, CY, key, 0).setOrigin(0.5, 1).setScale(0).setDepth(12);
     this.pet.play(animKey(key, 'idle'));
+    this.coverPet();
     await this.tween({ targets: this.pet, scale: SCALE, duration: 420, ease: 'Back.Out' });
     sfx('fanfare');
     this.celebrate();
     this.showInfo();
+  }
+
+  /** The coat and eyes this pet hatches with (ADR-51), over the pet as it grows into view. */
+  coverPet() {
+    if (!this.data_.look) return;
+    const cover = new LookCover(this, this.pet).set(this.data_.look);
+    const follow = () => cover.sync(12.5);
+    this.events.on('postupdate', follow);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { this.events.off('postupdate', follow); cover.destroy(); });
   }
 
   celebrate() {

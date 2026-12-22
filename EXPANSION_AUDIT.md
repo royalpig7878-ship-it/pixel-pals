@@ -65,16 +65,16 @@ Status: **Have** = already built. **Part** = partly there, and the brief wants m
 | Feature | Status | What exists today |
 | --- | --- | --- |
 | Five forms, chosen by how you raised it | **Have** | Sunny, Swift, Cozy, Wild, Mystic, scored from the care log |
-| Variation within a form | **Missing** | A form is a colour tint plus one mark, so every pet of that species and form looks the same |
-| Collection book | **Have** | Records creatures and forms, with coin rewards |
-| Rare forms | **Missing** | Deliberately not started, as the brief advises |
+| Variation within a form | **Have** (1.10.0) | Each pet has its own coat pattern, eye colour and habit, and grows up with a trait from how it was raised |
+| Collection book | **Have** | Records creatures, forms, rare forms and the looks seen, with coin rewards |
+| Rare forms | **Have** (1.10.0) | Crystal, Golden, Shadow, Rainbow and Ancient, with open requirements; the player chooses |
 
 ### Priority 7: garden finds
 | Feature | Status | What exists today |
 | --- | --- | --- |
-| Digging, treasures, rarity, Finds page | **Have** | 16 treasures in 4 rarities, plus seeds, food and coins from digging. The tree drops finds too |
-| Personality affects finds | **Missing** | |
-| Mystery eggs, fossils, crystals | **Missing** | Would be new treasure entries and art |
+| Digging, treasures, rarity, Finds page | **Have** | 25 treasures in 4 rarities and 5 sets with decoration prizes, plus seeds, food and coins. The tree drops finds too |
+| Personality affects finds | **Have** (1.10.0) | Each personality has a nose for one treasure set |
+| Mystery eggs, fossils, crystals | **Have** (1.10.0) | Fossils, crystals, old toys, coins, two rare seeds, and a mystery egg about once a week at most |
 
 ### Priority 8: competitions and events
 | Feature | Status | What exists today |
@@ -175,7 +175,9 @@ chase; Lazy has nap, flop and favoriteSpot; Shy has hide, peekOut and favoriteSp
 **Docs:** an ADR in DEVELOPMENT.md, TODO.md, and the game guide's personality section.
 
 **Status:** Phase 1 is done (version 1.5.0, ADR-46 in DEVELOPMENT.md). Phase 2, Bond, is done (version 1.6.0,
-ADR-47). Phase 3, the daily routine, weather and seasons, is done (version 1.7.0, ADR-48).
+ADR-47). Phase 3, the daily routine, weather and seasons, is done (version 1.7.0, ADR-48). Phase 4, quests, is done
+(version 1.8.0, ADR-49). Phase 5, room activities, is done (version 1.9.0, ADR-50). Phase 6, evolution and
+collectibles, is done (version 1.10.0, ADR-51).
 
 Phases 2-7 follow the brief's order, each with its own audit check, tests and commit, and each waits for
 your go-ahead.

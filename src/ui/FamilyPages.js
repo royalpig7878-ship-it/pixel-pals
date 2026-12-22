@@ -1,3 +1,4 @@
+import Phaser from 'phaser';
 import { view } from '../config/view.js';
 import { TOUCH } from '../config/device.js';
 import { Data, frameIndex } from '../data/index.js';
@@ -12,6 +13,8 @@ import { sfx } from '../systems/sfx.js';
 import { PixelButton } from './PixelButton.js';
 import { RarityStars } from './RarityStars.js';
 import { addPortrait } from './WardrobeMenu.js';
+import { LookCover } from '../entities/LookCover.js';
+import { goalText } from '../systems/RareForms.js';
 
 const CARD_H = 78, GAP = 4;
 const FOUND = 0xfff6c2, EMPTY = 0xf3e3d0, SHADOW = 0xd2bda6;
@@ -194,7 +197,7 @@ export class FamilyPages {
     const { tall } = view;
     const { book, bookProgress: p } = gameState;
     this.text(x + w - 12, top - 1, `Creatures ${p.creatures}/${p.allCreatures}`, { origin: [1, 0] });
-    this.text(x + w - 12, top + 10, `Forms ${p.forms}/${p.allForms}`, { origin: [1, 0] });
+    this.text(x + w - 12, top + 10, `Forms ${p.forms}/${p.allForms}${tall ? '' : `, rare ${p.rare}/${p.allRare}`}`, { origin: [1, 0] });
 
     const ids = Object.keys(Data.creatures);
     const perRow = tall ? Math.ceil(ids.length / 2) : ids.length;
@@ -218,12 +221,30 @@ export class FamilyPages {
     const from = eggsWith(Data.eggs.eggs, this.creature).join(', ');
     this.text(tall ? x + 12 : x + w - 12, tall ? ny + 12 : ny, page ? `Hatched ${page.pets} time${page.pets === 1 ? '' : 's'}` : `May hatch from: ${from}`, tall ? { maxWidth: w - 24 } : { origin: [1, 0] });
 
+    // what the page below shows: the five forms, the rare forms, or the looks seen (ADR-51)
+    const tabs = [['forms', 'Forms'], ['rare', 'Rare'], ['looks', 'Looks']];
+    tabs.forEach(([id, label], i) => {
+      const bx = tall ? x + 12 + 26 + i * 56 : x + 166 + i * 52;
+      const b = new PixelButton(s, bx, tall ? ny + 30 : ny + 3, tall ? 52 : 48, tall ? 18 : 14, label, () => {
+        if (this.bookView === id) return;
+        this.bookView = id;
+        this.form = null;
+        sfx('click');
+        this.redraw();
+      });
+      b.setAlpha(id === (this.bookView ?? 'forms') ? 1 : 0.65);
+      this.content.add(b);
+    });
+    const gy0 = tall ? fy + 18 : fy;
+    if (this.bookView === 'rare') return this.rarePage(c, page, gy0, p);
+    if (this.bookView === 'looks') return this.looksPage(c, page, gy0, p);
+
     const forms = formsOf(c, gameState.evo.formOrder);
     const across = tall ? 3 : forms.length;
     const small = tall && h < 440; // short screens: the pictures at their own size
     const fw = Math.floor((w - 20) / across), fh = small ? 54 : 86;
     forms.forEach((form, i) => {
-      const fx = x + 10 + (i % across) * fw, gy = fy + Math.floor(i / across) * (fh + 3), got = page?.forms[form];
+      const fx = x + 10 + (i % across) * fw, gy = gy0 + Math.floor(i / across) * (fh + 3), got = page?.forms[form];
       this.box(fx + 1, gy, fw - 3, fh, { chosen: form === this.form, fill: got ? FOUND : EMPTY, line: got ? 0xe8a52e : 0xdcc4a8, onTap: () => { this.form = form; sfx('click'); this.redraw(); } });
       this.adult(c, form, fx + fw / 2 - 1, gy + fh - 13, !got, small ? 1 : 2);
       this.text(fx + fw / 2 - 1, gy + fh - 11, gameState.evo.forms[form].name, { origin: [0.5, 0] });
@@ -234,13 +255,104 @@ export class FamilyPages {
     const about = !def ? `${TOUCH ? 'Tap' : 'Click'} a form to see how to raise it. Pets get their form when they grow up (7 days).`
       : got ? `${def.name} ${c.species}: ${got.name}, ${shortDate(got.at)}. ${def.description}`
       : `${def.name}, not found yet. ${def.hint}`;
-    this.text(x + 12, tall ? fy + Math.ceil(forms.length / across) * (fh + 3) + 4 : top + 172, about, { maxWidth: w - 24 });
+    this.text(x + 12, tall ? gy0 + Math.ceil(forms.length / across) * (fh + 3) + 4 : top + 172, about, { maxWidth: w - 24 });
+  }
+
+  /**
+   * The rare forms (ADR-51): every creature can take each one. Each says plainly what it takes; on the
+   * page of the creature the player is with, it also shows how far that pet is, and can change it.
+   */
+  rarePage(c, page, gy0, p) {
+    const { x, w, h, top } = this.area;
+    const { tall } = view;
+    const evo = gameState.evo;
+    const forms = evo.rareOrder;
+    const across = tall ? 3 : forms.length;
+    const small = tall && h < 440;
+    const fw = Math.floor((w - 20) / across), fh = small ? 54 : 86;
+    forms.forEach((form, i) => {
+      const fx = x + 10 + (i % across) * fw, gy = gy0 + Math.floor(i / across) * (fh + 3), got = page?.forms[form];
+      this.box(fx + 1, gy, fw - 3, fh, { chosen: form === this.form, fill: got ? FOUND : EMPTY, line: got ? 0xe8a52e : 0xdcc4a8, onTap: () => { this.form = form; sfx('click'); this.redraw(); } });
+      const stage = (evo.forms[form].stages ?? ['adult']).includes('adult') ? 'adult' : 'elder';
+      this.adult(c, form, fx + fw / 2 - 1, gy + fh - 13, !got, small ? 1 : 2, stage);
+      this.text(fx + fw / 2 - 1, gy + fh - 11, evo.forms[form].name, { origin: [0.5, 0] });
+    });
+    const ty = tall ? gy0 + Math.ceil(forms.length / across) * (fh + 3) + 4 : top + 172;
+    const def = this.form && evo.forms[this.form];
+    if (!def) {
+      this.text(x + 12, ty, `Rare forms ${p.rare}/${p.allRare}. ${TOUCH ? 'Tap' : 'Click'} one to see what it takes. A pet that gets there can choose to change.`, { maxWidth: w - 24 });
+      return;
+    }
+    const got = page?.forms[this.form];
+    const pet = gameState.pet;
+    const mine = pet && pet.creatureId === this.creature;
+    const status = mine ? gameState.rareStatus(pet).find((r) => r.form === this.form) : null;
+    // found: who and what it is like; not yet: what it takes, and how far the pet here is
+    let text = got ? `${def.name} ${c.species}: ${got.name}, ${shortDate(got.at)}. ${def.description}` : `${def.name}: ${def.hint}`;
+    if (status?.current) text += ` ${pet.name} is one!`;
+    else if (status) text += ` ${pet.name}: ${goalText(status.goal)}.`;
+    const can = mine && gameState.canTakeRare(this.form);
+    const t = this.text(x + 12, ty, text, { maxWidth: w - (can && !tall ? 150 : 24) });
+    if (can) {
+      const bx = tall ? x + w / 2 : x + w - 72, by = tall ? ty + t.textHeight + 14 : ty + 8;
+      this.button = new PixelButton(this.scene, bx, by, tall ? 180 : 128, 20, `Make ${pet.name} ${def.name}`, () => {
+        if (!gameState.takeRareForm(this.form)) return;
+        sfx('sparkle');
+        this.journal.close?.();
+      });
+      this.content.add(this.button);
+    }
+  }
+
+  /** The looks seen of a creature (ADR-51): coat patterns as pictures, eye colours as dots. */
+  looksPage(c, page, gy0, p) {
+    const s = this.scene;
+    const { x, w, top } = this.area;
+    const { tall } = view;
+    const cfg = Data.looks;
+    const seen = page?.looks ?? { patterns: {}, eyes: {} };
+    const ids = Object.keys(cfg.patterns);
+    const across = tall ? 3 : ids.length;
+    const fw = Math.floor((w - 20) / across), fh = 50;
+    ids.forEach((id, i) => {
+      const fx = x + 10 + (i % across) * fw, gy = gy0 + Math.floor(i / across) * (fh + 3), got = !!seen.patterns[id];
+      this.box(fx + 1, gy, fw - 3, fh, { fill: got ? FOUND : EMPTY, line: got ? 0xe8a52e : 0xdcc4a8 });
+      this.lookPicture(c, { pattern: id, eyes: 'ink' }, fx + fw / 2 - 1, gy + fh - 12, !got);
+      this.text(fx + fw / 2 - 1, gy + fh - 11, got ? cfg.patterns[id].name : '???', { origin: [0.5, 0] });
+    });
+    let y = gy0 + Math.ceil(ids.length / across) * (fh + 3) + 4;
+    this.text(x + 12, y, 'Eyes');
+    Object.entries(cfg.eyes).forEach(([id, e], i) => {
+      const ex = x + (tall ? 50 : 56) + i * (tall ? 34 : 60), got = !!seen.eyes[id];
+      const col = e.color ? Phaser.Display.Color.HexStringToColor(e.color).color : 0x2b1d2e;
+      this.content.add(s.add.rectangle(ex, y + 4, 8, 8, got ? col : SHADOW).setStrokeStyle(1, 0x2b1d2e));
+      if (!tall) this.text(ex + 7, y, got ? e.name : '???');
+    });
+    y += tall ? 14 : 14;
+    const total = Object.keys(cfg.patterns).length + Object.keys(cfg.eyes).length;
+    const here = Object.keys(seen.patterns).length + Object.keys(seen.eyes).length;
+    this.text(x + 12, Math.max(y, tall ? y : top + 172), `Looks of this creature ${here}/${total}, all creatures ${p.looks}/${p.allLooks}. Every pet hatches with its own coat and eyes, so hatch more to see them all.`, { maxWidth: w - 24 });
+  }
+
+  /** A creature as a child with a coat pattern; only its shadow when nobody had that coat yet. */
+  lookPicture(creature, look, x, y, shadow) {
+    const s = this.scene;
+    const def = creature.sprites.child ?? creature.sprites.baby;
+    const holder = s.add.container(0, 0);
+    this.content.add(holder);
+    ensureSheets(s, [def], creature).then((ok) => {
+      if (!ok || !holder.active || !holder.scene) return;
+      const img = s.make.sprite({ x, y, key: def.key, frame: 0 }, false).setOrigin(0.5, 1);
+      holder.add(img);
+      if (shadow) return img.setTintFill(SHADOW);
+      new LookCover(s, img, { container: holder }).set(look);
+    });
   }
 
   /** A grown-up form; only its shadow when the player never had one. */
-  adult(creature, form, x, y, shadow, scale = 2) {
+  adult(creature, form, x, y, shadow, scale = 2, stage = 'adult') {
     const s = this.scene;
-    const def = creature.sprites[spriteName('adult', form)] ?? creature.sprites.baby;
+    const def = creature.sprites[spriteName(stage, form)] ?? creature.sprites.baby;
     const holder = s.add.container(0, 0);
     this.content.add(holder);
     ensureSheets(s, [def], creature).then((ok) => {

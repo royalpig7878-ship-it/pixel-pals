@@ -36,6 +36,7 @@ export class Companion {
     this.view = new Pet(scene, { creature, spriteDef: this.sheet, speed: this.speed, x, y, facing: record.position.facing ?? 1, record });
     this.view.sprite.setData('kind', 'friend').setData('uid', record.uid);
     this.view.setOutfit(record.outfit);
+    this.view.setPetLook(record.look);
     this.view.setCareState({ sick: !!record.condition?.sick });
     this.running = true;
     this.next = null;

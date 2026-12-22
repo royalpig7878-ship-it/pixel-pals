@@ -16,8 +16,10 @@ import { PixelText } from './PixelText.js';
 import { PixelButton } from './PixelButton.js';
 import { addPortrait } from './WardrobeMenu.js';
 import { FamilyPages } from './FamilyPages.js';
+import { paintingTexture } from '../systems/RoomExtras.js';
+import { plushIds } from '../systems/RoomActivities.js';
 
-const TABS = [['profile', 'Profile'], ['family', 'Family'], ['memories', 'Memories'], ['album', 'Album'], ['likes', 'Likes'], ['finds', 'Finds'], ['awards', 'Awards']];
+const TABS = [['profile', 'Profile'], ['family', 'Family'], ['memories', 'Memories'], ['album', 'Album'], ['likes', 'Likes'], ['finds', 'Finds'], ['quests', 'Quests'], ['awards', 'Awards']];
 const STAMPS_W = 112; // the milestone stamps left of the memory list (upright: above it)
 // Where the pages are. Laid out every time the journal opens: upright it is a tall, narrow book.
 let X, Y, W, H, TOP, LIST_TOP, LIST_BOTTOM, CHARS, AWARDS_PER_PAGE, AWARD_H, PHOTO_COLS, PHOTOS_PER_PAGE;
@@ -29,7 +31,7 @@ function place() {
   LIST_BOTTOM = Y + H - (tall ? 32 : 26);
   CHARS = tall ? 29 : 40; // letters on a line of the memory list
   AWARD_H = tall ? 16 : 11;
-  AWARDS_PER_PAGE = tall ? Math.floor((Y + H - 32 - (TOP + 108)) / AWARD_H) : 22;
+  AWARDS_PER_PAGE = tall ? Math.floor((Y + H - 32 - (TOP + 22)) / AWARD_H) : 28;
   PHOTO_COLS = tall ? 2 : 4;
   PHOTOS_PER_PAGE = PHOTO_COLS * (tall ? Math.floor((LIST_BOTTOM - TOP) / (PHOTO_H + 24)) : 2);
 }
@@ -71,17 +73,33 @@ export class Journal {
     const bg = new NineSlice(scene, X, Y, W, H, 'panels', 0);
     bg.setInteractive(new Phaser.Geom.Rectangle(0, 0, W, H), Phaser.Geom.Rectangle.Contains);
     this.layer.add([dim, bg]);
-    this.tabButtons = TABS.map(([id, label], i) => {
-      const b = view.tall
-        ? new PixelButton(scene, X + 38 + (i % 4) * 62, Y + 16 + Math.floor(i / 4) * 23, 60, 21, label, () => this.open(id))
-        : new PixelButton(scene, X + 35 + i * 56, Y + 15, 55, 18, label, () => this.open(id));
-      this.layer.add(b);
-      return { id, b };
+    // each tab as wide as its label, the rows filled edge to edge: upright two rows of five (Close
+    // last), sideways one row with a small x at the end
+    const measure = (label) => {
+      const t = new PixelText(scene, 0, 0, label, {});
+      const w = t.textWidth;
+      t.destroy();
+      return w;
+    };
+    const items = [...TABS.map(([id, label]) => ({ id, label })), ...(view.tall ? [{ id: null, label: 'Close' }] : [])];
+    const rows = view.tall ? [items.slice(0, 5), items.slice(5)] : [items];
+    const left = X + 8, right = view.tall ? X + W - 8 : X + W - 30, gap = view.tall ? 3 : 2;
+    const tabH = view.tall ? 21 : 18;
+    this.tabButtons = [];
+    rows.forEach((row, r) => {
+      const widths = row.map((it) => measure(it.label));
+      const pad = (right - left - widths.reduce((a, b) => a + b, 0) - gap * (row.length - 1)) / row.length;
+      let x = left;
+      row.forEach((it, i) => {
+        const w = Math.floor(widths[i] + pad);
+        const cy = view.tall ? Y + 16 + r * 23 : Y + 15;
+        const b = new PixelButton(scene, x + w / 2, cy, w, tabH, it.label, it.id ? () => this.open(it.id) : () => this.close());
+        this.layer.add(b);
+        if (it.id) this.tabButtons.push({ id: it.id, b });
+        x += w + gap;
+      });
     });
-    const close = view.tall
-      ? new PixelButton(scene, X + 38 + 3 * 62, Y + 39, 60, 21, 'Close', () => this.close())
-      : new PixelButton(scene, X + W - 16, Y + 15, 22, 18, 'x', () => this.close());
-    this.layer.add(close);
+    if (!view.tall) this.layer.add(new PixelButton(scene, X + W - 16, Y + 15, 22, 18, 'x', () => this.close()));
     this.content = scene.add.container(0, 0);
     this.layer.add(this.content);
 
@@ -197,6 +215,14 @@ export class Journal {
     const stageLabel = gameState.stageDef?.label ?? pet.stage;
     line('Stage', `${stageLabel}, ${formatAge(now - pet.bornAt)} old`);
     line('Born', new Date(pet.bornAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }));
+    // its own look (ADR-51): coat, eyes, the trait it grew up with, and its little habit
+    const look = gameState.lookWords(pet);
+    if (look.pattern) {
+      this.text(cx, y, 'Looks');
+      const words = `${look.pattern}, ${look.eyes.toLowerCase()} eyes${look.trait ? `, ${look.trait.toLowerCase()}` : ''}.${look.habit ? ` ${look.habit}.` : ''}`;
+      const t = this.text(vx, y, words, { maxWidth: X + W - vx - 10 });
+      y += Math.max(row, t.textHeight + (tall ? 6 : 3));
+    }
     const next = nextStageInfo(creature, pet, now);
     if (next) {
       const label = gameState.evo.stages[next.stage]?.label ?? next.stage;
@@ -233,7 +259,8 @@ export class Journal {
     y += 13;
     const scores = formScores(pet, creature, gameState.evo, now);
     const top = Math.max(0.01, ...scores.map((f) => f.score));
-    const lead = evolved ?? scores[0].form;
+    const base = pet.evolution?.baseForm; // (a rare form: the form it had before, ADR-51)
+    const lead = base ?? evolved ?? scores[0].form;
     // forms side by side in two columns so the hint for the leading one fits underneath
     scores.forEach(({ form, score }, i) => {
       const f = gameState.evo.forms[form];
@@ -245,7 +272,8 @@ export class Journal {
     });
     y += Math.ceil(scores.length / 2) * row + 4;
     const lf = gameState.evo.forms[lead];
-    this.text(cx, y, evolved ? lf.description : `Leaning ${lf.name}: ${lf.hint}`, { maxWidth: X + W - cx - 10 });
+    const about = !evolved ? `Leaning ${lf.name}: ${lf.hint}` : base ? `${gameState.evo.forms[evolved].description} Once ${lf.name}.` : lf.description;
+    this.text(cx, y, about, { maxWidth: X + W - cx - 10 });
   }
 
   /** A wooden picture frame with the bedroom wallpaper behind the pet. */
@@ -330,8 +358,9 @@ export class Journal {
   }
 
   // ------------------------------------------------------------------ photo album
+  /** Photos and the pets' paintings (ADR-50), newest first. */
   get photos() {
-    return gameState.data.memories.filter((m) => m.photo).reverse();
+    return gameState.data.memories.filter((m) => m.photo || m.painting).reverse();
   }
 
   album() {
@@ -359,7 +388,8 @@ export class Journal {
     container.add(s.add.rectangle(x + 2, y + 2, w, h, 0xcbb196).setOrigin(0));
     const card = s.add.rectangle(x, y, w, h, 0xffffff).setOrigin(0).setStrokeStyle(1, 0xc9ab8c);
     container.add(card);
-    addPhoto(s, container, x + 3, y + 3, memory.photo, scale);
+    if (memory.photo) addPhoto(s, container, x + 3, y + 3, memory.photo, scale);
+    else this.paintingPicture(container, x + 3, y + 3, memory.painting, scale);
     container.add(s.add.image(x + 9, y + h - 8, 'icons', frameIndex('icons', memoryStyle(Data.memories, memory.type).icon)));
     container.add(new PixelText(s, x + 18, y + h - 11, caption, { ink: true }));
     if (onTap) {
@@ -367,6 +397,16 @@ export class Journal {
       card.on('pointerup', onTap);
     }
     return card;
+  }
+
+  /** A painting on a cream mount, in the size of a photo. */
+  paintingPicture(container, x, y, p, scale) {
+    const s = this.scene;
+    container.add(s.add.rectangle(x, y, PHOTO_W * scale, PHOTO_H * scale, 0xf3e3c8).setOrigin(0));
+    const k = Math.floor(Math.min((PHOTO_W * scale - 8) / p.w, (PHOTO_H * scale - 8) / p.h));
+    const img = s.add.image(x + (PHOTO_W * scale) / 2, y + (PHOTO_H * scale) / 2, paintingTexture(s, p)).setScale(k);
+    container.add(s.add.rectangle(img.x, img.y, p.w * k + 4, p.h * k + 4, 0x8a5a44).setStrokeStyle(1, 0x5b3a30));
+    container.add(img);
   }
 
   /** One photo, large, with its story. */
@@ -399,7 +439,8 @@ export class Journal {
         bin.setLabel('Really?');
         return;
       }
-      gameState.removePhoto(memory.id);
+      if (memory.painting && !memory.photo) delete memory.painting; // (the memory stays in the book)
+      else gameState.removePhoto(memory.id);
       gameState.save();
       this.closeViewer();
       this.show(this.tab);
@@ -424,6 +465,8 @@ export class Journal {
     if (this.tab === 'memories') return paginate([...gameState.data.memories].reverse()).length;
     if (this.tab === 'album') return Math.max(1, Math.ceil(this.photos.length / PHOTOS_PER_PAGE));
     if (this.tab === 'awards') return Math.ceil(gameState.content.progression.achievements.length / AWARDS_PER_PAGE);
+    if (this.tab === 'quests') return 1 + this.longPages().length;
+    if (this.tab === 'finds') return 3;
     return 1;
   }
 
@@ -495,65 +538,249 @@ export class Journal {
   }
 
   // ------------------------------------------------------------------ treasures & tricks
+  /** Finds, page 1 (ADR-51): the garden treasures, set by set, with the prize for each finished set. */
   finds() {
+    if (this.page === 1) return this.collections();
+    if (this.page === 2) return this.tricksPage();
+    this.pager(X + W - (view.tall ? W / 2 : 70), Y + H - 16, 3);
     const s = this.scene;
     const { treasures, rarities } = gameState.gardenCfg;
     const found = gameState.collection;
     const ids = Object.keys(treasures);
     const { tall } = view;
     this.text(X + 12, TOP, `Treasures ${ids.filter((id) => found[id]).length}/${ids.length}`);
-    const cw = 50, ch = 40, cols = tall ? 5 : 8, x0 = X + (W - cw * cols) / 2;
+    const nose = gameState.nose && gameState.gardenCfg.sets[gameState.nose];
+    const noseText = nose ? `${gameState.pet.name} has a nose for ${nose.name.toLowerCase()}` : null;
+    if (noseText && !tall) this.text(X + W - 12, TOP, noseText, { origin: [1, 0], color: COLORS.mutedInk, shadow: false });
     const about = (id) => {
       const t = treasures[id], r = rarities[t.rarity];
       this.hint.setText(found[id] ? `${t.name} (${r.label.toLowerCase()}, found ${found[id]}x): ${t.description}` : `Something ${r.label.toLowerCase()} is still buried in the garden.`);
     };
-    ids.forEach((id, i) => {
-      const cx = x0 + (i % cols) * cw, cy = TOP + 14 + Math.floor(i / cols) * ch;
-      const has = found[id] > 0;
-      const slot = s.add.rectangle(cx + 2, cy, cw - 4, ch - 4, has ? 0xfff6c2 : 0xf3e3d0).setOrigin(0).setStrokeStyle(1, has ? 0xe8a52e : 0xdcc4a8).setInteractive();
-      slot.on('pointerover', () => about(id));
-      slot.on('pointerdown', () => about(id));
-      const icon = s.add.image(cx + cw / 2, cy + 15, 'food', treasures[id].icon);
-      if (!has) icon.setTintFill(0xd2bda6);
-      this.content.add([slot, icon]);
-      this.text(cx + cw / 2, cy + 26, has ? `x${found[id]}` : '?', { origin: [0.5, 0] });
-    });
-    const under = TOP + 18 + Math.ceil(ids.length / cols) * ch;
-    this.hint = this.text(X + 12, under, `${TOUCH ? 'Tap' : 'Point at'} a treasure to read about it. Dig in the garden to find more.`, { maxWidth: W - 24 });
-
-    let y = under + (tall ? 36 : 30);
-    const tricks = gameState.tricks;
-    this.text(X + 12, y, `Tricks ${tricks.filter((t) => t.learned).length}/${tricks.length}`);
-    y += 14;
-    tricks.forEach((t, i) => {
-      const per = tall ? 2 : 3, tx = X + 12 + (i % per) * (tall ? 124 : 140), ty = y + Math.floor(i / per) * 14;
-      this.text(tx, ty, t.def.name);
-      this.bar(tx + 66, ty + 1, 50, t.progress, t.learned ? COLORS.gold : COLORS.peach);
-    });
-    this.text(X + 12, tall ? y + Math.ceil(tricks.length / 2) * 14 + 8 : Y + H - 16, tricks.every((t) => t.learned) ? `${gameState.pet.name} knows every trick there is!` : 'Practise on the show stage in the playroom.');
+    const aboutSet = (set) => {
+      const r = set.def.reward ?? {};
+      const prize = [r.coins ? `${r.coins} coins` : null, r.item ? `the ${gameState.itemDef(r.item)?.name}` : null].filter(Boolean).join(' and ');
+      this.hint.setText(`${set.def.name}: ${set.claimed ? `finished! You won ${prize}.` : `find all ${set.total} to win ${prize}.`}${set.def.note ? ` ${set.def.note}` : ''}`);
+    };
+    const cw = tall ? 34 : 37, ch = 30, labelW = tall ? 0 : 128;
+    let y = TOP + 14;
+    for (const set of gameState.sets) {
+      const lx = X + 12;
+      const label = this.text(lx, tall ? y : y + 4, `${set.def.name} ${set.found}/${set.total}`);
+      // (a PixelText is a container: it needs its own hit area)
+      label.setInteractive({ hitArea: new Phaser.Geom.Rectangle(0, 0, label.textWidth, label.textHeight + 2), hitAreaCallback: Phaser.Geom.Rectangle.Contains, useHandCursor: true });
+      label.on('pointerdown', () => aboutSet(set)).on('pointerover', () => aboutSet(set));
+      const prize = gameState.itemDef(set.def.reward?.item)?.name;
+      if (prize) this.text(tall ? X + W - 12 : lx, tall ? y : y + 15, set.claimed ? `Won: ${prize}` : `Prize: ${prize}`, { origin: [tall ? 1 : 0, 0], color: COLORS.mutedInk, shadow: false });
+      const ry = tall ? y + 12 : y;
+      set.def.treasures.forEach((id, i) => {
+        const cx = X + 10 + labelW + i * cw;
+        const has = found[id] > 0;
+        const slot = s.add.rectangle(cx + 2, ry, cw - 4, ch - 3, has ? 0xfff6c2 : 0xf3e3d0).setOrigin(0).setStrokeStyle(1, has ? 0xe8a52e : 0xdcc4a8).setInteractive();
+        slot.on('pointerover', () => about(id));
+        slot.on('pointerdown', () => about(id));
+        const icon = s.add.image(cx + cw / 2, ry + 10, 'food', treasures[id].icon);
+        if (!has) icon.setTintFill(0xd2bda6);
+        this.content.add([slot, icon]);
+        this.text(cx + cw / 2, ry + 18, has ? `x${found[id]}` : '?', { origin: [0.5, 0] });
+      });
+      if (set.claimed) this.content.add(s.add.image(X + 10 + labelW + set.total * cw + 8, ry + 13, 'icons', frameIndex('icons', 'star')));
+      y = ry + ch + (tall ? 4 : 0);
+    }
+    if (noseText && tall) {
+      this.text(X + 12, y + 2, `${noseText}.`, { color: COLORS.mutedInk, shadow: false, maxWidth: W - 24 });
+      y += 14;
+    }
+    this.hint = this.text(X + 12, y + 2, `${TOUCH ? 'Tap' : 'Point at'} a treasure or a set. Dig in the garden to find more.`, { maxWidth: W - 24 });
   }
 
-  // ------------------------------------------------------------------ awards (Phase 6)
-  awards() {
+  /** Finds, page 3: the tricks the pet knows. */
+  tricksPage() {
+    const { tall } = view;
+    let y = TOP;
+    const tricks = gameState.tricks;
+    this.text(X + 12, y, `Tricks ${tricks.filter((t) => t.learned).length}/${tricks.length}`);
+    y += 16;
+    tricks.forEach((t, i) => {
+      const per = tall ? 1 : 2, tx = X + 12 + (i % per) * 200, ty = y + Math.floor(i / per) * (tall ? 18 : 16);
+      this.text(tx, ty, t.def.name);
+      this.bar(tx + 80, ty + 1, 70, t.progress, t.learned ? COLORS.gold : COLORS.peach);
+      if (t.learned) this.text(tx + 156, ty, 'learned', { color: COLORS.mutedInk, shadow: false });
+    });
+    y += Math.ceil(tricks.length / (tall ? 1 : 2)) * (tall ? 18 : 16) + 10;
+    this.text(X + 12, y, tricks.every((t) => t.learned) ? `${gameState.pet.name} knows every trick there is!` : 'Practise on the show stage in the playroom.', { maxWidth: W - 24 });
+    this.pager(X + W - (tall ? W / 2 : 70), Y + H - 16, 3);
+  }
+
+  /** Finds, page 2 (ADR-50): plushies on the shelf, birds at the feeder and bugs caught in the garden. */
+  collections() {
+    const s = this.scene;
+    const acts = gameState.acts;
+    const { tall } = view;
+    const rows = [
+      { title: 'Plushies', hint: 'Win them at the claw machine, find them digging, or buy them.', ids: acts.plush ? plushIds(acts.plush) : [],
+        has: (id) => gameState.itemCount(id) > 0, icon: (id) => ['food', gameState.itemDef(id).icon], name: (id) => gameState.itemDef(id).name, count: () => '' },
+      { title: 'Birds', hint: 'Fill the bird feeder in the garden with bird seed and watch.', ids: Object.keys(acts.birds?.species ?? {}),
+        has: (id) => gameState.playerActs.birds[id] > 0, icon: (id, i) => ['birds', i * 2], name: (id) => acts.birds.species[id].label, count: (id) => `x${gameState.playerActs.birds[id]}` },
+      { title: 'Bugs', hint: 'Tap a bug in the garden and your pet pounces. Some only come out at night, in the rain or in summer.', ids: Object.keys(acts.bugs?.species ?? {}),
+        has: (id) => gameState.playerActs.bugs[id] > 0, icon: (id, i) => ['bugs', i * 2], name: (id) => acts.bugs.species[id].label, count: (id) => `x${gameState.playerActs.bugs[id]}` },
+    ];
+    const cw = tall ? 32 : 46, ch = 30;
+    let y = TOP;
+    for (const row of rows) {
+      const got = row.ids.filter(row.has).length;
+      this.text(X + 12, y, `${row.title} ${got}/${row.ids.length}`);
+      y += 12;
+      const x0 = X + (W - cw * Math.min(row.ids.length, 8)) / 2;
+      row.ids.forEach((id, i) => {
+        const cx = x0 + (i % 8) * cw, cy = y + Math.floor(i / 8) * ch;
+        const has = row.has(id);
+        const slot = s.add.rectangle(cx + 2, cy, cw - 4, ch - 4, has ? 0xfff6c2 : 0xf3e3d0).setOrigin(0).setStrokeStyle(1, has ? 0xe8a52e : 0xdcc4a8).setInteractive();
+        const about = () => this.hint.setText(has ? `${row.name(id)}${row.count(id) ? ` (${row.count(id)})` : ''}` : `Not found yet. ${row.hint}`);
+        slot.on('pointerover', about);
+        slot.on('pointerdown', about);
+        const [sheet, frame] = row.icon(id, i);
+        const icon = s.add.image(cx + cw / 2, cy + (ch - 4) / 2, sheet, frame).setScale(sheet === 'food' ? 1 : 1.4);
+        if (!has) icon.setTintFill(0xd2bda6);
+        this.content.add([slot, icon]);
+      });
+      y += Math.ceil(row.ids.length / 8) * ch + 6;
+    }
+    this.hint = this.text(X + 12, y, `${TOUCH ? 'Tap' : 'Point at'} one to see what it is.`, { maxWidth: W - 24 });
+    this.pager(X + W - (tall ? W / 2 : 70), Y + H - 16, 3);
+  }
+
+  // ------------------------------------------------------------------ quests (ADR-49)
+  /** Page 1: today's quests and this pet's own; the pages after it: the long-term quests. */
+  quests() {
+    const all = gameState.quests;
+    const pages = this.pages;
+    this.page = Math.min(this.page, pages - 1);
+    if (this.page === 0) this.questsToday(all);
+    else this.questsLong(this.longPages()[this.page - 1]);
+    this.pager(X + W / 2, Y + H - (view.tall ? 16 : 12), pages);
+  }
+
+  questsToday(all) {
     const s = this.scene;
     const prog = gameState.content.progression;
     const name = gameState.pet.name;
     const { tall } = view;
     let y = TOP;
-    const daily = dailyProgress(gameState.data, prog);
     const allDone = gameState.data.player.daily?.allDone;
-    this.text(X + 12, y, allDone ? `Today's tasks: all done! (+${prog.daily.allDoneBonus} bonus)` : `Today's tasks (all done: +${prog.daily.allDoneBonus} bonus)`);
+    this.text(X + 12, y, allDone ? `Today: all done! (+${prog.daily.allDoneBonus} bonus)` : `Today (all done: +${prog.daily.allDoneBonus} bonus)`);
     y += 12;
-    for (const t of daily) {
+    for (const t of dailyProgress(gameState.data, prog)) {
       this.content.add(s.add.image(X + 18, y + 3, 'icons', frameIndex('icons', t.done ? 'star' : 'scroll')).setAlpha(t.done ? 1 : 0.8));
       this.text(X + 28, y, fillName(t.def.text, name));
       if (tall) y += 11; // the bar goes below the text
       this.bar(X + (tall ? 28 : 230), y + 1, tall ? 130 : 70, t.value / t.goal, t.done ? COLORS.gold : COLORS.peach);
       this.text(X + (tall ? 170 : 306), y, `${t.value}/${t.goal}`);
-      this.text(X + (tall ? 206 : 340), y, `+${t.def.reward}`);
+      this.text(X + (tall ? 206 : 340), y, t.done ? 'done' : `+${t.def.reward}`);
       y += tall ? 14 : 11;
     }
-    y += 6;
+    y += tall ? 10 : 7;
+    this.text(X + 12, y, `${name}'s quests`);
+    y += tall ? 14 : 12;
+    if (!all.personal.length) {
+      this.text(X + 28, y, `${name} has done every quest there is for now. Well done!`, { maxWidth: W - 40 });
+      return;
+    }
+    for (const q of all.personal) y = this.questRow(q, y);
+  }
+
+  questsLong(list) {
+    let y = TOP;
+    this.text(X + 12, y, 'Long-term quests');
+    y += view.tall ? 16 : 14;
+    for (const q of list) y = this.questRow(q, y);
+  }
+
+  /** The long-term quests split into pages by how tall each row really is (texts wrap upright). */
+  longPages() {
+    const pages = [[]];
+    const top = TOP + (view.tall ? 16 : 14);
+    let y = top;
+    for (const q of gameState.quests.long) {
+      const h = this.questRowHeight(q);
+      if (y + h > LIST_BOTTOM && pages.at(-1).length) {
+        pages.push([]);
+        y = top;
+      }
+      pages.at(-1).push(q);
+      y += h;
+    }
+    return pages;
+  }
+
+  /** What questRow writes under the title: how far along, and the reward. */
+  questInfo(q) {
+    const done = q.finished;
+    let detail;
+    if (q.kind === 'personal') {
+      detail = q.parts.length > 1 ? q.parts.map((p) => `${fillName(p.text, gameState.pet.name)} ${p.value}/${p.goal}`).join(', ') : null;
+    } else if (done) {
+      detail = 'All done!';
+    } else {
+      const label = q.def.labels ? `${q.def.labels[q.value]} (goal: ${q.def.labels[q.goal]})` : `${q.value}/${q.goal}`;
+      detail = q.steps > 1 ? `Step ${q.step + 1} of ${q.steps}: ${label}` : label;
+    }
+    const reward = done ? null : q.kind === 'personal' ? q.def.reward : q.def.steps[q.step].reward;
+    const rewardText = reward ? `Reward: ${gameState.questReward(reward)}` : null;
+    return [detail, rewardText].filter(Boolean).join(view.tall ? '\n' : '. ');
+  }
+
+  /** The height questRow will take, measured with the same texts. */
+  questRowHeight(q) {
+    const { tall } = view;
+    const measure = (str, maxWidth) => {
+      if (!str) return 0;
+      const t = new PixelText(this.scene, 0, 0, str, { maxWidth });
+      const h = t.textHeight;
+      t.destroy();
+      return h;
+    };
+    const infoH = measure(this.questInfo(q), tall ? W - 44 : 300);
+    return tall ? measure(q.title, W - 44) + 3 + infoH + 2 + (q.complete ? 20 : 8) + 8 : 10 + infoH + 4;
+  }
+
+  /** One quest: what to do, how far along, what it gives, and Claim when it is done. Returns the next y. */
+  questRow(q, y) {
+    const s = this.scene;
+    const { tall } = view;
+    const done = q.finished;
+    this.content.add(s.add.image(X + 18, y + 3, 'icons', frameIndex('icons', done || q.complete ? 'star' : 'scroll')).setAlpha(done ? 0.6 : 1));
+    const title = this.text(X + 28, y, q.title, { maxWidth: tall ? W - 44 : 250 });
+    let line = y + (tall ? title.textHeight + 3 : 10);
+    // how far along (the parts of a personal quest, or the step of a long-term one) and the reward
+    const info = this.questInfo(q);
+    const below = info ? this.text(X + 28, line, info, { color: COLORS.mutedInk, shadow: false, maxWidth: tall ? W - 44 : 300 }) : null;
+    // right side: the bar, or Claim
+    const rx = X + W - (tall ? 40 : 52), ry = tall ? line + (below?.textHeight ?? 0) + 2 : y;
+    if (q.complete) {
+      const b = new PixelButton(s, rx, ry + (tall ? 8 : 6), tall ? 60 : 64, tall ? 20 : 17, 'Claim', () => this.claim(q));
+      this.content.add(b);
+    } else if (!done) {
+      this.bar(rx - (tall ? 60 : 30), ry + 1, tall ? 70 : 60, q.value / q.goal, COLORS.peach);
+      if (q.kind === 'personal' && q.parts.length === 1) this.text(rx - (tall ? 60 : 30) - 30, ry, `${q.value}/${q.goal}`);
+    }
+    const used = (tall ? ry + (q.complete ? 20 : 8) : line + (below?.textHeight ?? 0)) - y + (tall ? 8 : 4);
+    return y + used;
+  }
+
+  claim(q) {
+    const res = gameState.claimQuest(q.kind, q.def.id);
+    if (!res.ok) return;
+    sfx('coin');
+    this.show('quests');
+  }
+
+
+  // ------------------------------------------------------------------ awards (Phase 6)
+  awards() {
+    const s = this.scene;
+    const prog = gameState.content.progression;
+    const { tall } = view;
+    let y = TOP;
     const list = prog.achievements;
     const got = list.filter((a) => gameState.data.player.achievements?.[a.id]).length;
     this.text(X + 12, y + 1, `Achievements ${got}/${list.length}`);

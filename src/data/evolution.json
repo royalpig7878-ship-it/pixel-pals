@@ -1,5 +1,5 @@
 {
-  "_doc": "Growth stages, evolution forms and relationship rules (Phase 5, ADR-19..21). Ages are real hours since hatching.",
+  "_doc": "Growth stages, evolution forms and relationship rules (Phase 5, ADR-19..21). Ages are real hours since hatching. Rare forms (rare: true, in rareOrder; ADR-51) are never picked by the scores: a pet that meets a rare form's goal is offered it, and the player chooses. stages: the stages that can take it. goal types: set (a Finds set complete), achievements (count), mischief (one of these personalities and this metric at least min), milestones (every part: bond level, tricks, own quests), elder (an elder visited on this many days).",
   "stages": {
     "baby": {
       "label": "Baby",
@@ -154,6 +154,129 @@
         "tintAmount": 0.22,
         "mark": "gem"
       }
+    },
+    "crystal": {
+      "name": "Crystal",
+      "rare": true,
+      "description": "Glitters like the crystals in the garden. Little crystals grow on its back.",
+      "hint": "Find every crystal in the garden: the Crystals set on the Finds page.",
+      "goal": {
+        "type": "set",
+        "set": "crystals"
+      },
+      "stages": [
+        "adult",
+        "elder"
+      ],
+      "art": {
+        "tint": "#bfe8ff",
+        "tintAmount": 0.45,
+        "mark": "gem",
+        "rare": "crystal"
+      }
+    },
+    "golden": {
+      "name": "Golden",
+      "rare": true,
+      "description": "Shines like a trophy and wears a tiny crown.",
+      "hint": "Win 20 awards (the Awards page of the journal).",
+      "goal": {
+        "type": "achievements",
+        "count": 20
+      },
+      "stages": [
+        "adult",
+        "elder"
+      ],
+      "art": {
+        "tint": "#ffd23f",
+        "tintAmount": 0.68,
+        "mark": "star",
+        "rare": "golden",
+        "accessory": "crown",
+        "accessoryColor": "#ffc21a"
+      }
+    },
+    "shadow": {
+      "name": "Shadow",
+      "rare": true,
+      "description": "A creature of the night, with glowing eyes and smoky fur.",
+      "hint": "A Mischievous, Independent or Shy pet that gets up to mischief: a quarter of everything it does.",
+      "goal": {
+        "type": "mischief",
+        "personalities": [
+          "mischievous",
+          "independent",
+          "shy"
+        ],
+        "metric": "mischief",
+        "min": 0.25
+      },
+      "stages": [
+        "adult",
+        "elder"
+      ],
+      "art": {
+        "tint": "#3a2c55",
+        "tintAmount": 0.6,
+        "mark": "moon",
+        "rare": "shadow"
+      }
+    },
+    "rainbow": {
+      "name": "Rainbow",
+      "rare": true,
+      "description": "Every colour at once. Some say it brings luck.",
+      "hint": "Become Best Friends, teach it 5 tricks and finish 5 of its own quests.",
+      "goal": {
+        "type": "milestones",
+        "parts": [
+          {
+            "key": "bond",
+            "min": 4,
+            "label": "Best Friend"
+          },
+          {
+            "key": "tricks",
+            "min": 5,
+            "label": "tricks"
+          },
+          {
+            "key": "quests",
+            "min": 5,
+            "label": "own quests"
+          }
+        ]
+      },
+      "stages": [
+        "adult",
+        "elder"
+      ],
+      "art": {
+        "tint": "#ffffff",
+        "tintAmount": 0.3,
+        "mark": "star",
+        "rare": "rainbow"
+      }
+    },
+    "ancient": {
+      "name": "Ancient",
+      "rare": true,
+      "description": "Old as the hills: mossy, wise, with softly glowing runes.",
+      "hint": "Visit it on 25 different days. Once it is an elder it can become Ancient.",
+      "goal": {
+        "type": "elder",
+        "days": 25
+      },
+      "stages": [
+        "elder"
+      ],
+      "art": {
+        "tint": "#8f9a80",
+        "tintAmount": 0.35,
+        "mark": "rune",
+        "rare": "ancient"
+      }
     }
   },
   "formOrder": [
@@ -162,6 +285,13 @@
     "cozy",
     "wild",
     "mystic"
+  ],
+  "rareOrder": [
+    "crystal",
+    "golden",
+    "shadow",
+    "rainbow",
+    "ancient"
   ],
   "metrics": {
     "_doc": "Activity shares use pet.evolution.points (kinds from preferences.json); food shares use meal tags.",

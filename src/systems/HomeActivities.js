@@ -2,8 +2,8 @@ import { wait, randRange, pick } from '../core/Cancel.js';
 import { gameState } from '../core/GameState.js';
 import { EVENTS } from '../config/constants.js';
 import { sfx } from './sfx.js';
+import { aOrAn } from '../core/words.js';
 
-const aOrAn = (w) => (/^[aeiou]/i.test(w) ? `an ${w.toLowerCase()}` : `a ${w.toLowerCase()}`);
 /** "a tomato", but "carrot seeds" without an article. */
 export const some = (w) => (/s$/.test(w) ? w.toLowerCase() : aOrAn(w));
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -59,6 +59,7 @@ export const HomeActivities = {
     if (!find) return;
     garden.showHole(p.x, p.y);
     this.showFind(find);
+    if (find.plush) this.scene.time.delayedCall(1400, () => this.pet?.showThought('food', gameState.itemDef(find.plush).icon, 2400));
     if (!(await this.hop(t))) return;
     await this.idleFor(t, 1200);
   },
@@ -74,11 +75,16 @@ export const HomeActivities = {
     }
     sfx('find');
     this.pet.showThought('food', find.def.icon, 2400);
-    const special = find.rarity === 'legendary' || find.type === 'special';
+    const special = find.rarity === 'legendary' || find.type === 'special' || find.type === 'egg';
     this.pet.burst(special ? 'star' : 'sparkle', find.isNew || special ? 5 : 2, { spread: 12, rise: 20, delayStep: 60 });
     if (find.type === 'food' || find.type === 'seed') this.hooks.toast?.(`${name} dug up ${some(find.def.name)}!`);
     // (a new treasure or special find is a memory, which shows its own message)
     else if (find.type === 'treasure' && !find.isNew) this.hooks.toast?.(`Another ${find.def.name.toLowerCase()}. You swap it for ${find.coins} coins.`);
+    // a new treasure: how far its set is now (ADR-51)
+    if (find.type === 'treasure' && find.isNew && !find.sets?.length) {
+      const set = gameState.sets.find((s) => s.def.treasures.includes(find.id));
+      if (set && !set.done) this.scene.time.delayedCall(3400, () => this.hooks.toast?.(`${set.def.name} set: ${set.found} of ${set.total} found.`));
+    }
   },
 
   /** Run after butterflies (by day) or fireflies (after dark). They always get away. */
@@ -191,6 +197,7 @@ export const HomeActivities = {
         map: 'The garden has enough marked spots already. Dig those up first.',
         grow: 'Nothing is growing in the vegetable bed right now.',
         clue: `The crystal ball stays dark: you know all about ${this.petName}'s personality.`,
+        egg: 'There is already an egg in the nest. Hatch that one first.',
       }[res.use] ?? 'That does nothing right now.');
       return this.idleFor(t, 900);
     }
@@ -198,6 +205,12 @@ export const HomeActivities = {
     this.pet.burst(res.use === 'grow' ? 'leaf' : 'sparkle', 6, { spread: 14, rise: 22, delayStep: 60 });
     if (res.use === 'map') this.hooks.toast?.(`The map marks ${res.count} new place${res.count > 1 ? 's' : ''} to dig in the garden!`);
     if (res.use === 'grow') this.hooks.toast?.(`Whoosh! ${res.count === 1 ? 'The plant in the garden is' : `${res.count} plants in the garden are`} ripe.`);
+    if (res.use === 'egg') {
+      // the mystery egg is in the nest now: everyone goes to look (ADR-51)
+      this.pet.showEmote('exclaim', 1000);
+      if (!(await wait(this.scene, 900, t))) return;
+      return this.hooks.newEgg?.();
+    }
     if (!(await this.hop(t))) return;
     await this.idleFor(t, 900);
   },

@@ -9,6 +9,7 @@ import { sanitizeName, NAME_MAX } from '../systems/EggSystem.js';
 import { PixelText } from '../ui/PixelText.js';
 import { PixelButton } from '../ui/PixelButton.js';
 import { NineSlice } from '../ui/NineSlice.js';
+import { LookCover } from '../entities/LookCover.js';
 
 const ROWS = ['ABCDEFGHIJ', 'KLMNOPQRST', "UVWXYZ-'.", '1234567890'];
 /** Sideways the pet sits left of the keyboard; upright above it, and the keys are bigger. */
@@ -58,6 +59,11 @@ export class NamingScene extends Phaser.Scene {
     this.preview = this.add.sprite(petX, petY, key, 0).setOrigin(0.5, 1).setScale(this.look.frameWidth > 36 ? 2 : 3);
     this.preview.play(animKey(key, 'idle'));
     this.preview.setInteractive({ useHandCursor: true }).on('pointerdown', () => this.cheer());
+    // its own coat and eyes (ADR-51): a new pet's come from its egg, which is still in the nest
+    const cover = new LookCover(this, this.preview).set(this.rename ? gameState.pet.look : gameState.eggLook());
+    const follow = () => cover.sync();
+    this.events.on('postupdate', follow);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { this.events.off('postupdate', follow); cover.destroy(); });
 
     // name field
     this.field = new NineSlice(this, fx, fy, fw, 22, 'panels', 2);

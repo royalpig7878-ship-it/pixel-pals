@@ -7,6 +7,12 @@
 import { PixelCanvas, sheet, rgba } from '../lib/canvas.mjs';
 import { INK, CREAM, PEACH, ROSE, GOLD, SKY, WHITE } from './palette.mjs';
 
+/**
+ * Open eyes are drawn in this colour: it looks just like INK, but the game finds these pixels to
+ * give each pet its own eye colour (src/systems/PetLooks.js, ADR-51).
+ */
+export const PUPIL = '#2b1d2f';
+
 export const FRAME = 32;
 
 // ------------------------------------------------------------------ species body plans
@@ -323,6 +329,7 @@ function drawFace(spec, ctx) {
   const fx = ctx.fx;
   const ey = ctx.ey;
   const kind = spec.eyes ?? 'normal';
+  const pupil = spec.glowEyes ?? PUPIL;
 
   if (kind === 'cyclops') {
     const ex = Math.round(fx), eyY = ey + 1;
@@ -330,7 +337,7 @@ function drawFace(spec, ctx) {
       case 'open': case 'half': case 'sad':
         c.ellipse(ex, eyY + 0.5, 3.2, 3.2, INK);
         c.ellipse(ex, eyY + 0.5, 2.3, 2.3, '#ffffff', eyes === 'open' ? null : (nx, ny) => ny > -0.1);
-        c.rect(ex - 1 + (o.look ?? 0), eyY - (eyes === 'open' ? 1 : 0), 2, 2, INK);
+        c.rect(ex - 1 + (o.look ?? 0), eyY - (eyes === 'open' ? 1 : 0), 2, 2, pupil);
         if (eyes === 'open') c.set(ex - 1, eyY - 1, '#ffffff');
         break;
       case 'closed': case 'sleep':
@@ -350,12 +357,12 @@ function drawFace(spec, ctx) {
     for (const ex of eyeXs) {
       switch (eyes) {
         case 'open':
-          c.rect(ex, ey - (big ? 1 : 0), w, h, INK);
+          c.rect(ex, ey - (big ? 1 : 0), w, h, pupil);
           c.set(ex, ey - (big ? 1 : 0), '#ffffff');
           if (big) c.set(ex + 2, ey + 1, '#ffffff');
           break;
         case 'half':
-          c.rect(ex, ey + 1, w, 2, INK);
+          c.rect(ex, ey + 1, w, 2, pupil);
           c.set(ex, ey + 1, '#ffffff');
           break;
         case 'closed':
@@ -371,7 +378,7 @@ function drawFace(spec, ctx) {
           c.set(ex + w, ey + 2, INK);
           break;
         case 'sad':
-          c.rect(ex, ey + 1, w, 2, INK);
+          c.rect(ex, ey + 1, w, 2, pupil);
           c.set(ex + (ex === eyeXs[0] ? w - 1 : 0), ey + 1, '#ffffff');
           break;
         default: break;
@@ -444,6 +451,7 @@ export function drawCreatureFrame(spec, o = {}) {
   drawBackHead(spec, ctx);
   drawBody(spec, ctx);
   drawMark(spec, ctx);
+  drawRareBody(spec, ctx);
   drawFeet(spec, ctx);
   drawFrontHead(spec, ctx);
   drawAccessory(spec, ctx);
@@ -452,6 +460,7 @@ export function drawCreatureFrame(spec, o = {}) {
   drawAntennae(spec, ctx);
   drawFace(spec, ctx);
   drawFormMark(spec, ctx);
+  drawRareTop(spec, ctx);
   if (spec.elder) drawBrows(spec, ctx);
   // where hats, glasses and scarves go on this frame: [head x, head top, eyes x, eyes y, neck y]
   c.anchor = [Math.round(cx), Math.round(top), Math.round(fx), ey + (spec.eyes === 'cyclops' ? 2 : 1), ey + (lying ? 5 : 6)];
@@ -480,6 +489,15 @@ function drawAccessory(spec, ctx) {
       c.poly([[bx, by], [bx - 4, by - 3], [bx - 4, by + 2]], col);
       c.poly([[bx, by], [bx + 4, by - 3], [bx + 4, by + 2]], col);
       c.rect(bx - 1, by - 1, 2, 2, dark);
+      break;
+    }
+    case 'crown': {
+      // a little crown on the top of the head
+      const x = Math.round(cx - 1), y = Math.round(top - (lying ? 0 : 1));
+      c.rect(x - 3, y - 1, 7, 2, col);
+      for (const dx of [-3, 0, 3]) { c.set(x + dx, y - 2, col); c.set(x + dx, y - 3, col); }
+      c.hline(x - 3, x + 3, y, dark);
+      c.set(x, y - 1, RUBY);
       break;
     }
     case 'tufts': {
@@ -511,6 +529,12 @@ function drawFormMark(spec, ctx) {
     c.hline(x - 1, x + 1, y, GOLD.base);
     c.set(x, y, '#ffffff');
     c.set(x - 1, y + 1, GOLD.shade); c.set(x + 1, y + 1, GOLD.shade);
+  } else if (spec.formMark === 'moon') {
+    for (const [dx, dy] of [[0, -2], [-1, -1], [-1, 0], [-1, 1], [0, 2]]) c.set(x + dx, y + dy, '#ffe27a');
+    c.set(x - 2, y, '#fff6c8');
+  } else if (spec.formMark === 'rune') {
+    c.set(x, y - 2, RUNE); c.set(x - 1, y - 1, RUNE); c.set(x + 1, y - 1, RUNE); c.vline(x, y - 1, y + 1, RUNE);
+    c.set(x - 1, y + 1, RUNE); c.set(x + 1, y + 1, RUNE);
   } else if (spec.formMark === 'gem') {
     c.set(x, y - 1, SKY.hi);
     c.hline(x - 1, x + 1, y, SKY.base);
@@ -518,6 +542,95 @@ function drawFormMark(spec, ctx) {
     c.set(x, y + 1, SKY.shade);
   }
 }
+
+// ------------------------------------------------------------------ rare forms (ADR-51)
+const RUBY = '#e8455f';
+const RUNE = '#7ff0d0';
+const RAINBOW = ['#ff7a8a', '#ffb25a', '#ffe066', '#7fdc7a', '#6fc4ff', '#b08aff'];
+
+/** Every pixel of the body (inside the ellipse, `limit` < 1 keeps away from the edge) gets `fn`. */
+function eachBodyPixel(ctx, limit, fn) {
+  const { c, cx, cy, rx, ry } = ctx;
+  for (let y = Math.floor(cy - ry); y <= cy + ry; y++) {
+    for (let x = Math.floor(cx - rx); x <= cx + rx; x++) {
+      if (c.alpha(x, y) && insideBody(ctx, x + 0.5, y + 0.5, limit)) fn(x, y);
+    }
+  }
+}
+
+/** Rare-form looks painted on the body before the outline. */
+function drawRareBody(spec, ctx) {
+  if (!spec.rare) return;
+  const { c, P, cx, cy, rx, ry, top, lying } = ctx;
+  const mixAt = (x, y, col, t) => c.set(x, y, mix(hexOf(c.get(x, y)), col, t), true);
+  switch (spec.rare) {
+    case 'crystal': {
+      // crystals growing out of its back, and the cut lines of a gem on the body
+      for (const [ang, len, w] of [[-2.35, 6, 2.2], [-1.95, 4.5, 1.8], [-2.8, 4, 1.6]]) {
+        const ex = cx + Math.cos(ang) * rx * 0.92, ey = cy + Math.sin(ang) * ry * 0.92;
+        const nx = Math.cos(ang), ny = Math.sin(ang), px = -ny, py = nx;
+        const tip = [ex + nx * len, ey + ny * len];
+        c.poly([[ex + px * w - nx, ey + py * w - ny], tip, [ex - px * w - nx, ey - py * w - ny]], '#8fd0f4');
+        c.poly([[ex + px * w * 0.2 - nx, ey + py * w * 0.2 - ny], tip, [ex - px * w - nx, ey - py * w - ny]], '#e2f6ff');
+      }
+      for (const k of [-7, -3]) for (let i = 0; i < 4; i++) {
+        const x = Math.round(cx + k + i), y = Math.round(cy + 3 - i);
+        if (insideBody(ctx, x, y, 0.85)) c.set(x, y, '#9ccfee');
+      }
+      break;
+    }
+    case 'golden':
+      // a shine across the body
+      for (const k of [-5, -3]) for (let i = 0; i < 5; i++) {
+        const x = Math.round(cx + k + i), y = Math.round(cy + 3 - i);
+        if (insideBody(ctx, x, y, 0.85)) c.set(x, y, k === -5 ? '#ffffff' : GOLD.hi);
+      }
+      break;
+    case 'shadow': {
+      // smoky flames on its head and a darker underside
+      const t = top + (lying ? 2 : 1);
+      for (const [x, h] of [[cx - 4, 4], [cx - 1, 5], [cx + 2, 3]]) {
+        c.poly([[x - 1.5, t + 2], [x, t - h], [x + 1.5, t + 2]], '#6a4a9a');
+        c.set(Math.round(x), Math.round(t - h + 2), '#9a7ad0');
+      }
+      eachBodyPixel(ctx, 1, (x, y) => { if (y > cy + ry * 0.45) mixAt(x, y, '#140c22', 0.35); });
+      break;
+    }
+    case 'rainbow': {
+      // soft bands of colour from top to bottom
+      const h = (ry * 2) / RAINBOW.length;
+      eachBodyPixel(ctx, 1, (x, y) => mixAt(x, y, RAINBOW[Math.min(RAINBOW.length - 1, Math.max(0, Math.floor((y - (cy - ry)) / h)))], 0.42));
+      break;
+    }
+    case 'ancient': {
+      // moss on the head and back, and glowing runes on the side
+      const moss = (x, y) => insideBody(ctx, x, y, 0.95);
+      c.ellipse(cx - 2, top + 1.5, 5, 1.8, '#6f9a4a', (nx, ny, d, x, y) => moss(x, y));
+      c.ellipse(cx - rx * 0.6, cy - 1, 2.4, 2, '#6f9a4a', (nx, ny, d, x, y) => moss(x, y));
+      for (const [x, y] of [[cx - 4, top + 1], [cx, top + 1], [cx - rx * 0.6, cy - 2]]) c.set(Math.round(x), Math.round(y), '#a8d070');
+      const rx0 = Math.round(cx - rx * 0.45), ry0 = Math.round(cy + 1);
+      for (const [dx, dy] of [[0, 0], [0, 1], [0, 2], [1, 2], [3, 0], [3, 1], [4, 1], [3, 2]]) {
+        if (insideBody(ctx, rx0 + dx, ry0 + dy, 0.92)) c.set(rx0 + dx, ry0 + dy, RUNE);
+      }
+      break;
+    }
+    default: break;
+  }
+}
+
+/** Rare-form sparkles drawn last. */
+function drawRareTop(spec, ctx) {
+  const { c, cx, top, rx } = ctx;
+  if (spec.rare === 'crystal' || spec.rare === 'golden') {
+    const col = spec.rare === 'crystal' ? '#ffffff' : '#fff6c8';
+    for (const [x, y] of [[cx - rx - 1, top + 1], [cx + rx + 1, top + 4]]) {
+      const X = Math.round(x), Y = Math.round(y);
+      c.set(X, Y, col); c.set(X - 1, Y, withA(col)); c.set(X + 1, Y, withA(col)); c.set(X, Y - 1, withA(col)); c.set(X, Y + 1, withA(col));
+    }
+  }
+}
+const withA = (col) => `${col}99`;
+const hexOf = ([r, g, b]) => `#${[r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('')}`;
 
 /** Bushy white eyebrows for elders. */
 function drawBrows(spec, ctx) {
@@ -565,6 +678,8 @@ export function stageSpec(id, stageDef, formDef = null) {
     accessory: fa.accessory ?? null,
     accessoryColor: fa.accessoryColor,
     formMark: fa.mark ?? null,
+    rare: fa.rare ?? null,
+    glowEyes: fa.rare === 'shadow' ? '#ffe27a' : null,
   };
 }
 
@@ -671,6 +786,26 @@ export const ANIMATIONS = {
     { eyes: 'closed', mouth: 'open', look: 2, bob: 1.5, sy: -1.5, sx: 1.5, ears: 'down', tail: 1 },
     { eyes: 'half', mouth: 'frown', bob: 0.5, sy: -0.5 },
   ],
+  // ---- 1.9.0 (room activities): two more ways to sleep, and swimming
+  // curled up in a tight ball, nose under the tail
+  sleep_curl: [
+    { pose: 'lie', eyes: 'sleep', mouth: 'none', ears: 'down', sx: -2.5, sy: 1.2, look: -1.5, tail: 1.6, wing: 0 },
+    { pose: 'lie', eyes: 'sleep', mouth: 'none', ears: 'down', sx: -2.3, sy: 1.4, look: -1.5, tail: 1.8, wing: 0 },
+    { pose: 'lie', eyes: 'sleep', mouth: 'none', ears: 'down', sx: -2.1, sy: 1.6, look: -1.5, tail: 2, wing: 0 },
+  ],
+  // flat out with the paws spread and the mouth open: snoring
+  sleep_sprawl: [
+    { pose: 'lie', eyes: 'sleep', mouth: 'open', ears: 'down', sx: 2.5, sy: -1.2, feet: [-3, 3], tail: 1.2, wing: 1, look: 1 },
+    { pose: 'lie', eyes: 'sleep', mouth: 'open', ears: 'down', sx: 2.8, sy: -1, feet: [-3, 3], tail: 1.4, wing: 1, look: 1 },
+    { pose: 'lie', eyes: 'sleep', mouth: 'flat', ears: 'down', sx: 2.6, sy: -1.3, feet: [-3, 3], tail: 1, wing: 1, look: 1 },
+  ],
+  // low in the water, paddling (the water hides the lower half in the game)
+  swim: [
+    { pose: 'lie', eyes: 'happy', mouth: 'smile', ears: 'perk', feet: [2, -2], bob: 0, tail: 0.5, wing: 1, look: 1 },
+    { pose: 'lie', eyes: 'happy', mouth: 'smile', ears: 'perk', feet: [0, 0], bob: 0.5, tail: 1, wing: 0, look: 1 },
+    { pose: 'lie', eyes: 'open', mouth: 'open', ears: 'perk', feet: [-2, 2], bob: 0, tail: 0.5, wing: 1, look: 1 },
+    { pose: 'lie', eyes: 'happy', mouth: 'smile', ears: 'perk', feet: [0, 0], bob: -0.5, tail: 0, wing: 0, look: 1 },
+  ],
 };
 
 /** Slimes have no feet: they squash-and-stretch to move. */
@@ -688,6 +823,7 @@ export function buildCreatureSheet(id, stageDef = null, formDef = null) {
   });
   const out = sheet(rows, spec.frame ?? FRAME, spec.frame ?? FRAME, 8);
   out.anchors = rows.map((row) => row.map((c) => c.anchor)); // see generate-assets.mjs
+  out.pal = spec.pal;
   return out;
 }
 

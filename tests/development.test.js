@@ -56,7 +56,7 @@ test('evolution data: every stage and form is complete and every personality has
     for (const k of Object.keys(p.likes)) assert.ok(preferences.kinds[k], `${id}: likes unknown pastime ${k}`);
   }
   for (const f of Object.values(evolution.forms)) {
-    for (const m of Object.keys(f.weights)) {
+    for (const m of Object.keys(f.weights ?? {})) {
       const known = ['wellbeing', 'affection', 'consistency', 'neglect', 'grime', ...Object.keys(evolution.metrics.activity), ...Object.keys(evolution.metrics.food)];
       assert.ok(known.includes(m), `unknown metric ${m}`);
     }

@@ -1,9 +1,9 @@
 // Global constants. Gameplay *content* lives in src/data; this file is for engine-level values.
 // (the size of the picture depends on how the phone is held: see view.js)
-export const GAME_VERSION = '1.7.0';
+export const GAME_VERSION = '1.10.0';
 
 export const SAVE_KEY = 'pixelpals.save';
-export const SAVE_VERSION = 11; // bump together with a new entry in GameState MIGRATIONS
+export const SAVE_VERSION = 14; // bump together with a new entry in GameState MIGRATIONS
 export const AUTOSAVE_INTERVAL_MS = 20_000;
 export const NEEDS_TICK_MS = 1_000;
 
@@ -72,6 +72,20 @@ export const EVENTS = Object.freeze({
   DO_ACTIVITY: 'home:activity', // (activity) from the contextual activity menu
   PET_STAGE_CHANGED: 'pet:stage', // ({from, to, form}) grew up / evolved
   BOND_LEVEL: 'pet:bond', // ({pet, level, name, unlock, gift}) a pet's bond with the player grew (ADR-47)
+  QUEST_READY: 'quest:ready', // ({kind, def, title}) a quest can be claimed in the journal (ADR-49)
+  QUEST_CLAIMED: 'quest:claimed', // ({kind, def, title, text}) its reward was handed out
+  // room activities (ADR-50)
+  NIGHTLIGHT_CHANGED: 'home:nightlight', // ({on, color, label, tint})
+  PET_WET: 'pet:wet', // (wet) after a bath, a swim, the rain; false when dried
+  FEEDER_CHANGED: 'garden:feeder', // (full)
+  GARDEN_THEME: 'garden:theme', // (themeId) the view over the fence changed
+  // evolution and collectibles (ADR-51)
+  RARE_MENU: 'ui:rare', // ({form, resolve}) offer a rare form; resolve('take' | 'keep' | null)
+  SET_DONE: 'garden:set', // ({id, name, coins, item}) a treasure set was finished and paid out
+  MYSTERY_EGG: 'garden:mystery-egg', // () a dig turned up a mystery egg
+  PICK_MENU: 'ui:pick', // ({title, options:[{id, label, info?, enabled?}], resolve}) a list to pick from; resolve(id|null)
+  BAKE_MENU: 'ui:bake', // ({recipe, resolve}) the oven timing; resolve(quality|null)
+  HIDE_SEEK: 'home:hideseek', // ({state: 'counting'|'seeking'|'found'|'gave_up', guesses}) for the HUD
   PERSONALITY_DISCOVERED: 'pet:personality', // ({event:'hint'|'reveal'|'secondary', trait})
   JOURNAL_TOGGLE: 'ui:journal',
   OPEN_JOURNAL: 'ui:journal-open', // (tab) open the journal on a tab, e.g. the trophy shelf -> 'awards'

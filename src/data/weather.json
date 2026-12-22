@@ -32,6 +32,9 @@
   },
   "decorations": [
     { "texture": "season_wreath", "months": [12], "on": "doors", "offset": [0, 16] },
-    { "texture": "season_pumpkins", "months": [10], "on": "garden", "at": [66, 176] }
+    { "texture": "season_pumpkins", "months": [10], "on": "garden", "at": [66, 176] },
+    { "texture": "season_garland", "months": [3, 4, 5], "on": "doors", "offset": [0, 9] },
+    { "texture": "season_lanterns", "months": [6, 7, 8], "on": "garden", "at": [300, 132] },
+    { "texture": "season_leaves", "months": [9, 11], "on": "garden", "at": [92, 182] }
   ]
 }

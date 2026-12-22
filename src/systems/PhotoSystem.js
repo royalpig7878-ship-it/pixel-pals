@@ -27,7 +27,7 @@ export function photoView(pet) {
 /**
  * Describe the scene around the pet.
  *   room      { id, surfaces } (resolved with the player's wallpaper and floor)
- *   pet       { x, y, sprite (texture key), frame, flip, outfit, depth }
+ *   pet       { x, y, sprite (texture key), frame, flip, outfit, depth, look }
  *   furniture [{ id, x, y, width, height, frame, angle, depth }]
  *   friends   other pets in the room, like `pet`
  */
@@ -49,10 +49,15 @@ export function composePhoto({ room, phase, lampOn = true, pet, furniture, frien
   const worn = (o) => Object.fromEntries(Object.entries(o ?? {}).filter(([, id]) => id));
   const outfit = worn(pet.outfit);
   if (Object.keys(outfit).length) photo.outfit = outfit;
+  // its coat pattern, eye colour and trait (ADR-51)
+  const lookOf = (l) => (l ? { pattern: l.pattern, eyes: l.eyes, ...(l.trait ? { trait: l.trait } : {}) } : null);
+  if (pet.look) photo.look = lookOf(pet.look);
   // [texture key, frame, x, y, flip, furniture behind it, behind the pet?, outfit?]
-  const company = friends
+  const inPhoto = friends
     .filter((f) => f.x > v.x - 12 && f.x < v.x + PHOTO_W + 12 && f.y > v.y && f.y < v.y + PHOTO_H + 16)
-    .sort((a, b) => a.depth - b.depth)
+    .sort((a, b) => a.depth - b.depth);
+  if (inPhoto.some((f) => f.look)) photo.friendLooks = inPhoto.map((f) => lookOf(f.look));
+  const company = inPhoto
     .map((f) => {
       const o = worn(f.outfit);
       return [f.sprite, f.frame, Math.round(f.x), Math.round(f.y), f.flip ? 1 : 0, seen.filter((s2) => s2.depth <= f.depth).length, f.depth <= pet.depth ? 1 : 0, ...(Object.keys(o).length ? [o] : [])];

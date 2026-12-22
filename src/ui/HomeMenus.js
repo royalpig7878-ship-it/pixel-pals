@@ -1,10 +1,12 @@
 import Phaser from 'phaser';
-import { COLORS, EVENTS } from '../config/constants.js';
+import { COLORS, EVENTS, SCENES } from '../config/constants.js';
 import { view } from '../config/view.js';
 import { Data } from '../data/index.js';
 import { gameState } from '../core/GameState.js';
 import { roomList, activityMenu } from '../systems/HomeNavigation.js';
 import { TOUCH } from '../config/device.js';
+import { activityOnOffer } from '../systems/RoomActivities.js';
+import { dayPhaseFor } from '../systems/TimeSystem.js';
 import { NineSlice } from './NineSlice.js';
 import { PixelText } from './PixelText.js';
 import { PixelButton, MenuList } from './PixelButton.js';
@@ -93,15 +95,25 @@ export class HomeMenus {
     this.menu = new MenuList(this.scene, buttons, { pointer: false });
   }
 
-  showActions(roomId) {
+  showActions(roomId, page = 0) {
     this.begin('actions');
+    if (roomId !== this.viewRoom) page = 0;
     this.viewRoom = roomId;
     const here = gameState.data.home.currentRoom;
     const menu = activityMenu(gameState.rooms, Data.furniture, here, gameState.creature, gameState.bondActivities);
-    const list = roomId === here ? menu.here : menu.elsewhere.filter((a) => a.room === roomId);
+    // weather and time-of-day activities only when it fits (puddles in the rain...) (ADR-50)
+    const now = { weather: gameState.weather?.kind ?? 'clear', phase: this.scene.scene.get(SCENES.HOME)?.phase ?? dayPhaseFor() };
+    const all = (roomId === here ? menu.here : menu.elsewhere.filter((a) => a.room === roomId)).filter((a) => activityOnOffer(a, now));
+    // a long list goes on pages, with a "More" button at the end of each
+    const per = view.tall ? 10 : 9;
+    const pages = all.length > per ? Math.ceil(all.length / (per - 1)) : 1;
+    this.page = page % pages;
+    const list = pages > 1 ? all.slice(this.page * (per - 1), (this.page + 1) * (per - 1)) : all;
+    const more = pages > 1;
     const footer = roomId === here ? 0 : 12;
     const { x, w, h, head } = place();
-    const height = head + 4 + list.length * (h + GAP) + footer + 4;
+    const rows = list.length + (more ? 1 : 0);
+    const height = head + 4 + rows * (h + GAP) + footer + 4;
     const top = this.panel(height);
 
     // header: < Room name >  (browse the other rooms' activities)
@@ -117,8 +129,9 @@ export class HomeMenus {
 
     const buttons = list.map((a, i) =>
       this.button(x + 6, top + head + 2 + i * (h + GAP), w, a.label, () => this.choose(EVENTS.DO_ACTIVITY, a), a.available));
+    if (more) buttons.push(this.button(x + 6, top + head + 2 + list.length * (h + GAP), w, `More... (${this.page + 1}/${pages})`, () => this.showActions(roomId, this.page + 1)));
     if (footer) {
-      const y = top + head + 2 + list.length * (h + GAP) + 1;
+      const y = top + head + 2 + rows * (h + GAP) + 1;
       this.layer.add(new PixelText(this.scene, cx, y, `(walks to the ${Data.rooms[roomId].name.toLowerCase()})`, { color: COLORS.muted, origin: [0.5, 0], shadow: false, ink: true }));
     }
     if (buttons.length) this.menu = new MenuList(this.scene, buttons, { pointer: false });

@@ -73,6 +73,27 @@
         { "creature": "gloomling" },
         { "creature": "sprout_drake" }
       ]
+    },
+    "mystery_egg": {
+      "name": "Mystery Egg",
+      "rarity": "rare",
+      "offerWeight": 0,
+      "description": "Dug up in the garden. Any creature at all could be inside, the rare ones as often as the rest.",
+      "hatchMinutes": 6,
+      "warmSecondsPerPat": 5,
+      "maxWarmSeconds": 90,
+      "sprite": { "key": "egg_mystery", "url": "assets/eggs/egg_mystery.png" },
+      "shellColor": "#e8dcc4",
+      "pool": [
+        { "creature": "mochi_kit", "weight": 1 },
+        { "creature": "puddle_pup", "weight": 1 },
+        { "creature": "clover_bun", "weight": 1 },
+        { "creature": "maple_fox", "weight": 2 },
+        { "creature": "jelly_slime", "weight": 2 },
+        { "creature": "gloomling", "weight": 2 },
+        { "creature": "sprout_drake", "weight": 6 },
+        { "creature": "zibbit", "weight": 6 }
+      ]
     }
   }
 }

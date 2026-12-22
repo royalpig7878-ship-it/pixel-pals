@@ -198,6 +198,108 @@
     "first_snow_play": {
       "icon": "star",
       "photo": "happy"
+    },
+    "quest": {
+      "icon": "scroll"
+    },
+    "painting": {
+      "icon": "brush"
+    },
+    "plush_won": {
+      "icon": "game",
+      "photo": "happy"
+    },
+    "plush_dug": {
+      "icon": "leaf"
+    },
+    "first_plush_cuddle": {
+      "icon": "affection",
+      "photo": "sit"
+    },
+    "bird_": {
+      "icon": "leaf"
+    },
+    "bug_": {
+      "icon": "leaf"
+    },
+    "first_fort": {
+      "icon": "home",
+      "photo": "sit"
+    },
+    "first_lullaby": {
+      "icon": "energy"
+    },
+    "first_doze": {
+      "icon": "energy"
+    },
+    "first_blowdry": {
+      "icon": "bath"
+    },
+    "first_bath_toys": {
+      "icon": "bath",
+      "photo": "happy"
+    },
+    "first_record": {
+      "icon": "happiness",
+      "photo": "dance"
+    },
+    "first_fire": {
+      "icon": "home",
+      "photo": "sit"
+    },
+    "first_marshmallow": {
+      "icon": "hunger"
+    },
+    "first_hide_seek": {
+      "icon": "paw",
+      "photo": "wave"
+    },
+    "first_bake": {
+      "icon": "cake",
+      "photo": "happy"
+    },
+    "birthday_party": {
+      "icon": "cake",
+      "photo": "dance",
+      "party": true
+    },
+    "first_puzzle": {
+      "icon": "star"
+    },
+    "first_course": {
+      "icon": "star",
+      "photo": "happy"
+    },
+    "first_swim": {
+      "icon": "bath",
+      "photo": "happy"
+    },
+    "first_puddle": {
+      "icon": "leaf",
+      "photo": "happy"
+    },
+    "first_snowman": {
+      "icon": "leaf",
+      "photo": "happy"
+    },
+    "first_sunbathe": {
+      "icon": "energy"
+    },
+    "first_clouds": {
+      "icon": "leaf"
+    },
+    "rare_form": {
+      "icon": "star",
+      "photo": "happy",
+      "party": true
+    },
+    "set_done": {
+      "icon": "gem",
+      "photo": "happy"
+    },
+    "mystery_egg": {
+      "icon": "egg",
+      "photo": "happy"
     }
   },
   "milestones": [

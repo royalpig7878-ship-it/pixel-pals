@@ -8,6 +8,9 @@ export function spriteName(stage, form = null) {
   return form && (stage === 'adult' || stage === 'elder') ? `${stage}_${form}` : stage;
 }
 
+/** The rare forms (ADR-51) a growth stage can have: every creature can take every one. */
+export const rareFormsFor = (evolution, stage) => (evolution?.rareOrder ?? []).filter((f) => (evolution.forms[f]?.stages ?? ['adult', 'elder']).includes(stage));
+
 /**
  * Attach the shared animation set to each creature (creatures may also define their own) and
  * fill in the conventional sprite sheets for every growth stage and evolution form
@@ -25,7 +28,7 @@ export function resolveCreatures(creatures, sets, evolution = null) {
       for (const g of c.growthStages) {
         const stage = evolution.stages[g.stage];
         if (!stage) continue;
-        const names = stage.evolves || g.stage === 'elder' ? forms.map((f) => spriteName(g.stage, f)) : [spriteName(g.stage)];
+        const names = stage.evolves || g.stage === 'elder' ? [...forms, ...rareFormsFor(evolution, g.stage)].map((f) => spriteName(g.stage, f)) : [spriteName(g.stage)];
         for (const name of names) {
           sprites[name] ??= {
             key: `pet_${id}_${name}`,
