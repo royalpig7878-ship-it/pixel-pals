@@ -8,8 +8,7 @@ import { NineSlice } from './NineSlice.js';
 import { PixelText } from './PixelText.js';
 import { PixelButton, MenuList } from './PixelButton.js';
 
-const W = 236;
-const STEPS = 10; // volume goes in tenths
+const STEPS = 10, CELL = 7; // volume goes in tenths
 const VOLUMES = [['sfxVolume', 'Sounds', 'click'], ['musicVolume', 'Music', null], ['ambienceVolume', 'Room sounds', null]];
 
 /**
@@ -23,11 +22,15 @@ export class SettingsPanel {
     this.scene = scene;
     this.onClose = onClose;
     const full = fullscreenSupport(scene);
-    // upright there is room for taller rows and buttons
+    // upright there is room for a wider panel with taller rows and bigger buttons, made for a thumb
     const { tall } = view;
-    const ROW = tall ? 34 : 24;
-    const btnH = (this.btnH = tall ? 28 : 20);
-    const H = 24 + VOLUMES.length * ROW + (full === 'app' ? 2 : 3) * ROW + (tall ? 36 : 30) + (TOUCH ? 14 : 0);
+    const W = (this.W = tall ? Math.min(view.w - 12, 258) : 236);
+    const ROW = (this.ROW = tall ? 42 : 24);
+    const btnH = (this.btnH = tall ? 32 : 20);
+    const first = tall ? 46 : 36;
+    const rows = VOLUMES.length + (full === 'app' ? 2 : 3);
+    // upright the size comes from the rows, so Back always sits inside the panel
+    const H = tall ? first + rows * ROW + (TOUCH ? 14 : 0) + 5 + btnH / 2 + 10 : 24 + rows * ROW + 30 + (TOUCH ? 14 : 0);
     const x = Math.round((view.w - W) / 2), y0 = Math.round((view.h - H) / 2);
     this.layer = scene.add.container(0, 0).setDepth(110);
     const dim = scene.add.rectangle(0, 0, view.w, view.h, COLORS.night, 0.6).setOrigin(0).setInteractive();
@@ -37,7 +40,7 @@ export class SettingsPanel {
     this.layer.add([dim, bg, icon, title]);
 
     this.rows = [];
-    let y = y0 + (tall ? 42 : 36);
+    let y = y0 + first;
     for (const [key, label, sample] of VOLUMES) {
       this.volumeRow(x, y, key, label, sample);
       y += ROW;
@@ -66,10 +69,11 @@ export class SettingsPanel {
       this.check = scene.time.addEvent({ delay: 500, loop: true, callback: () => line.setText(text()) });
       y += 14;
     }
-    const back = new PixelButton(scene, x + W / 2 + (onStartOver ? 56 : 0), y + 5, onStartOver ? 100 : 112, btnH, 'Back', () => this.close());
+    const half = tall ? 60 : 56, bw = tall ? 110 : 100;
+    const back = new PixelButton(scene, x + W / 2 + (onStartOver ? half : 0), y + 5, onStartOver ? bw : 112, btnH, 'Back', () => this.close());
     this.layer.add(back);
     if (onStartOver) {
-      const over = new PixelButton(scene, x + W / 2 - 56, y + 5, 100, btnH, 'Start over', () => {
+      const over = new PixelButton(scene, x + W / 2 - half, y + 5, bw, btnH, 'Start over', () => {
         this.close();
         onStartOver();
       });
@@ -90,10 +94,15 @@ export class SettingsPanel {
     scene.scale.on('leavefullscreen', this.refresh);
   }
 
-  /** "Music  [-] ######---- [+]"; the bar can be tapped or dragged as well. */
+  /**
+   * "Music  [-] ######---- [+]"; the bar can be tapped or dragged as well. The tap areas fill the row
+   * and meet without overlapping, so a tap on the edge of - or + is one step, never the bar's end.
+   */
   volumeRow(x, y, key, label, sample) {
-    const s = this.scene;
-    const barX = x + 124, cell = 7;
+    const s = this.scene, { W, ROW, btnH } = this;
+    const cell = CELL, bw = view.tall ? 32 : 22, gap = view.tall ? 5 : 4, edge = view.tall ? 10 : 18;
+    const barW = STEPS * cell - 1;
+    const barX = x + W - edge - bw - gap - barW;
     this.layer.add(new PixelText(s, x + 14, y - 4, label, { ink: true }));
     const cells = Array.from({ length: STEPS }, (_, i) => s.add.rectangle(barX + i * cell, y - 5, cell - 1, 10, COLORS.peach).setOrigin(0));
     const value = () => Math.round((gameState.settings[key] ?? 0) * STEPS);
@@ -106,10 +115,13 @@ export class SettingsPanel {
       if (sample) sfx(sample);
     };
     const change = (d) => set(value() + d);
-    const less = new PixelButton(s, barX - 15, y, 22, this.btnH, '-', () => change(-1));
-    const more = new PixelButton(s, barX + STEPS * cell + 14, y, 22, this.btnH, '+', () => change(1));
-    const bar = s.add.zone(barX - 3, y - this.btnH / 2, STEPS * cell + 5, this.btnH).setOrigin(0).setInteractive({ useHandCursor: true });
-    const point = (p) => set(Math.ceil((p.worldX - barX) / cell));
+    const less = new PixelButton(s, barX - gap - bw / 2, y, bw, btnH, '-', () => change(-1));
+    const more = new PixelButton(s, barX + barW + gap + bw / 2, y, bw, btnH, '+', () => change(1));
+    const v = Math.floor((ROW - btnH) / 2); // (rows touch: no gaps between them where a tap does nothing)
+    less.padHit(6, v, gap, v);
+    more.padHit(gap, v, Math.max(0, edge - 4), v);
+    const bar = s.add.zone(barX, y - ROW / 2, barW, ROW).setOrigin(0).setInteractive({ useHandCursor: true });
+    const point = (p) => set(Math.max(1, Math.ceil((p.worldX - barX) / cell)));
     bar.on('pointerdown', point);
     bar.on('pointermove', (p) => p.isDown && point(p));
     this.layer.add([...cells, less, more, bar]);
@@ -117,8 +129,13 @@ export class SettingsPanel {
     this.rows.push({ button: more, change, draw });
   }
 
+  /** "Battery saver  [On]": the whole row can be tapped, the words too. */
   toggleRow(x, y, label, get, flip) {
-    const b = new PixelButton(this.scene, x + W - 58, y, 88, this.btnH, 'Off', flip2);
+    const { W, ROW, btnH } = this, tall = view.tall;
+    const bw = tall ? 96 : 88, right = x + W - (tall ? 10 : 14);
+    const b = new PixelButton(this.scene, right - bw / 2, y, bw, btnH, 'Off', flip2);
+    const v = Math.floor((ROW - btnH) / 2);
+    b.padHit(right - bw - (x + 8), v, tall ? 6 : 0, v);
     const draw = () => b.setLabel(get() ? 'On' : 'Off');
     function flip2() {
       flip();

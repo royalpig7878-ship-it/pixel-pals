@@ -75,6 +75,12 @@ export class PixelButton extends Phaser.GameObjects.Container {
     this.onClick?.(this);
   }
 
+  /** Taps this far outside the button (game pixels on each side) count too; replaces the touch padding. */
+  padHit(left, top = left, right = left, bottom = top) {
+    this.hit.setPosition(-left, -top).setSize(this.bg.panelWidth + left + right, this.bg.panelHeight + top + bottom);
+    return this;
+  }
+
   setEnabled(enabled) {
     this.enabled = enabled;
     this.hit.input.cursor = enabled ? 'pointer' : 'default';

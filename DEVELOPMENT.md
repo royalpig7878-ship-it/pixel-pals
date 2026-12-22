@@ -4,7 +4,7 @@ A pixel-art virtual pet simulator built with **Phaser 3.90**, **Vite 8** and pla
 Internal resolution **480×270** sideways and **270×400-620** upright (ADR-41), scaled by whole numbers on
 computers and to fill the screen on phones.
 
-Current status: **all 8 phases complete, plus the pet family and collection book, and expansion phases 1-6, version 1.10.0**. What is left needs real devices or final
+Current status: **all 8 phases complete, plus the pet family and collection book, and expansion phases 1-6, version 1.10.1**. What is left needs real devices or final
 assets; see `TODO.md`.
 
 ---

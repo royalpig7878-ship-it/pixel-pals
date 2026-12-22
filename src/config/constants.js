@@ -1,6 +1,6 @@
 // Global constants. Gameplay *content* lives in src/data; this file is for engine-level values.
 // (the size of the picture depends on how the phone is held: see view.js)
-export const GAME_VERSION = '1.10.0';
+export const GAME_VERSION = '1.10.1';
 
 export const SAVE_KEY = 'pixelpals.save';
 export const SAVE_VERSION = 14; // bump together with a new entry in GameState MIGRATIONS

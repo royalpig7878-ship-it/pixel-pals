@@ -171,6 +171,7 @@ lists for a phase is built in that phase, or the user is asked first.
 - [x] 1.8.0 (expansion phase 4): quests, daily, personal (by personality and progress) and long-term, claimed in the journal (ADR-49)
 - [x] 1.9.0 (expansion phase 5): room activities in every room: sleep poses, mobile, nightlight colours, plush shelf, fort; soaps, bath toys, hair dryer, Bubble Pop; record player, Dance Along, hide and seek, fireplace, Three in a Row; oven baking, seasonal and birthday bakes; treat puzzle, easel, obstacle course, claw machine, Snack Stack; bird feeder, bugs, swimming, puddles, snowman, sunbathing, cloud watching, garden views, more seasonal decorations (ADR-50)
 - [x] 1.10.0 (expansion phase 6): every pet has its own coat pattern, eye colour, habit and grown-up trait; five rare forms (Crystal, Golden, Shadow, Rainbow, Ancient) with open requirements, chosen by the player; 25 treasures in five sets with decoration prizes; a nose for one set by personality; two rare seeds; a mystery egg about once a week at most; the book's Rare and Looks pages (ADR-51)
+- [x] 1.10.1: Settings held upright: a wider panel with taller rows and bigger buttons; a whole row can be tapped (a toggle's words too) with no dead gaps between rows; a tap on the edge of - or + is one step (it used to mute the sound or turn it to full)
 - [ ] Expansion phase 7 (see EXPANSION_AUDIT.md)
 
 ## Placeholders to replace (P)

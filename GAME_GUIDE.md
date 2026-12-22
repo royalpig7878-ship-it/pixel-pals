@@ -5,7 +5,7 @@ six-room house in your browser or on your phone's home screen. It wanders, naps,
 mischief on its own. Your job is to look after it, play with it and make its home your own. It keeps
 living while you're away, so check in every day.
 
-Version 1.10.0. Works with touch, mouse or keyboard, and saves automatically on your device.
+Version 1.10.1. Works with touch, mouse or keyboard, and saves automatically on your device.
 
 ---
 
