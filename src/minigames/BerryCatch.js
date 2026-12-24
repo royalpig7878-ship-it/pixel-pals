@@ -55,7 +55,7 @@ export class BerryCatch {
     const x = Phaser.Math.Between(MIN_X, MAX_X);
     const s = this.scene.add.image(x, TOP, 'game_props', frameIndex('game_props', kind)).setDepth(10);
     s.kind = kind;
-    s.vy = (Phaser.Math.Between(55, 75) + t * 70) * FALL;
+    s.vy = (Phaser.Math.Between(55, 75) + t * 70) * FALL * this.ctx.def.pace;
     s.spin = kind === 'pebble' ? Phaser.Math.FloatBetween(-4, 4) : 0;
     this.items.push(s);
   }
@@ -90,7 +90,7 @@ export class BerryCatch {
     this.spawnIn -= dt;
     if (this.spawnIn <= 0) {
       this.spawn();
-      this.spawnIn = Phaser.Math.Between(650, 950) - t * 380;
+      this.spawnIn = (Phaser.Math.Between(650, 950) - t * 380) / this.ctx.def.pace;
     }
     const mouthY = GROUND - this.pet.height * 0.55;
     for (const s of [...this.items]) {

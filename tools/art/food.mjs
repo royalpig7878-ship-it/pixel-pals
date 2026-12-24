@@ -2,9 +2,10 @@
 // Frame order MUST match the "icon" indices in src/data/food.json and src/data/items.json.
 import { PixelCanvas, sheet, rng } from '../lib/canvas.mjs';
 import { INK, WHITE, CREAM, PEACH, ROSE, GOLD, MINT, LEAF, SKY, PERI, PLUM, WOOD, TERRA, RED } from './palette.mjs';
-import { ACCESSORY_ORDER, LATER_ACCESSORIES, accessoryIcon } from './accessories.mjs';
+import { ACCESSORY_ORDER, LATER_ACCESSORIES, EVENT_ACCESSORIES, accessoryIcon } from './accessories.mjs';
 import { ACTIVITY_ICONS } from './activities.mjs';
 import { COLLECTIBLE_ICONS } from './collectibles.mjs';
+import { EVENT_ICONS } from './events.mjs';
 
 const BROWN = { hi: '#c98448', base: '#a8652f', shade: '#7e4520' };
 const MUD = { hi: '#9a7454', base: '#7a5638', shade: '#5a3c26' };
@@ -296,7 +297,7 @@ const ICONS = {
   golden_acorn(c) { c.ellipse(8, 10, 4, 4.6, GOLD.base); c.set(6, 9, WHITE); c.set(6, 10, GOLD.hi); c.ellipse(8, 6.5, 5, 2.6, GOLD.shade); c.hline(5, 10, 6, GOLD.deep); c.vline(8, 2, 4, GOLD.deep); c.set(13, 4, WHITE); c.set(2, 12, WHITE); },
 };
 // wearables get their icon from the same drawing the pet wears
-for (const id of ACCESSORY_ORDER) if (!LATER_ACCESSORIES.includes(id)) ICONS[id] = null;
+for (const id of ACCESSORY_ORDER) if (!LATER_ACCESSORIES.includes(id) && !EVENT_ACCESSORIES.includes(id)) ICONS[id] = null;
 
 // ---------------------------------------------------------------- special items
 Object.assign(ICONS, {
@@ -324,6 +325,9 @@ for (const id of LATER_ACCESSORIES) ICONS[id] = null;
 Object.assign(ICONS, ACTIVITY_ICONS);
 // evolution and collectibles (1.10.0): new treasures, rare seeds and their crops, the mystery egg
 Object.assign(ICONS, COLLECTIBLE_ICONS);
+// competitions and festivals (1.11.0): their wearables, then the pictures of the new games
+for (const id of EVENT_ACCESSORIES) ICONS[id] = null;
+Object.assign(ICONS, EVENT_ICONS);
 
 /** A little paper packet with a picture of what grows out of it. */
 function seedPacket(c, picture, col = LEAF.shade) {

@@ -18,6 +18,7 @@ import { ShopMenu } from '../ui/ShopMenu.js';
 import { BagMenu } from '../ui/BagMenu.js';
 import { GameMenu } from '../ui/GameMenu.js';
 import { GardenMenu, CookMenu, TrainMenu, PickMenu, BakeMenu, RareMenu } from '../ui/ActivityMenus.js';
+import { ContestMenu, FestivalMenu, AwayPanel } from '../ui/EventMenus.js';
 import { WardrobeMenu } from '../ui/WardrobeMenu.js';
 import { backUpSave } from '../ui/saveFile.js';
 import { SettingsPanel } from '../ui/SettingsPanel.js';
@@ -44,6 +45,14 @@ const STAGE_LABEL = { egg: 'Egg', baby: 'Baby', child: 'Child', teen: 'Teen', ad
 const NAV_W = TOUCH ? 28 : 22, NAV_H = TOUCH ? 26 : 20;
 const navY = () => view.h - 5 - NAV_H / 2;
 
+/** What to do with the thing in the hand: with a finger, and with mouse or keys. */
+const HAND_TIPS = {
+  wand: ['Drag your finger to wave the feather!', 'Move the feather with the mouse or arrow keys! Space to stop.'],
+  throw: ['Swipe to throw it!\nOr tap where it should land.', 'Drag and let go to throw it, or click where it should land. Keys: arrows to aim, Space to throw.'],
+  mop: ['Rub over the paw prints with the mop!', 'Rub over the paw prints with the mop! (Mouse or arrow keys, Space to stop)'],
+  shine: ['No mud anywhere! Mop the floor to a shine?', 'No mud anywhere! Mop the floor to a shine? (Mouse or arrow keys, Space to stop)'],
+};
+
 export class UIScene extends Phaser.Scene {
   constructor() {
     super(SCENES.UI);
@@ -62,6 +71,9 @@ export class UIScene extends Phaser.Scene {
     this.decorPanel = null; // controls while decorating
     this.navButtons = null;
     this.wandButton = null;
+    this.handTip = null;
+    this.handMode = null;
+    this.toastNow = null;
     this.helloButton = null;
     this.settings = null;
     this.roomPanel = this.roomText = null;
@@ -113,7 +125,9 @@ export class UIScene extends Phaser.Scene {
       const name = gameState.pet.name;
       if (change.event === 'sick') {
         this.toast(`${name} is sick (${gameState.sickness.label.toLowerCase()}). Medicine is in the ${(gameState.whereIs('medicine') ?? 'bag').toLowerCase()}.`, 4200);
-        this.toast(`If ${name} stays sick for ${deathDays()} days, ${name} will die. Medicine or good care makes ${name} better.`, 5200);
+        this.toast(gameState.settings.petDeath === false
+          ? `Medicine or good care makes ${name} better.`
+          : `If ${name} stays sick for ${deathDays()} days, ${name} will die. Medicine or good care makes ${name} better.`, 5200);
       }
       this.refreshDay();
     }, this);
@@ -142,6 +156,7 @@ export class UIScene extends Phaser.Scene {
       [EVENTS.GAMES_MENU]: GameMenu, [EVENTS.GARDEN_MENU]: GardenMenu, [EVENTS.COOK_MENU]: CookMenu,
       [EVENTS.TRAIN_MENU]: TrainMenu, [EVENTS.WARDROBE_MENU]: WardrobeMenu,
       [EVENTS.PICK_MENU]: PickMenu, [EVENTS.BAKE_MENU]: BakeMenu, [EVENTS.RARE_MENU]: RareMenu,
+      [EVENTS.CONTEST_MENU]: ContestMenu, [EVENTS.FESTIVAL_MENU]: FestivalMenu, [EVENTS.AWAY_REPORT]: AwayPanel,
     };
     for (const [event, Menu] of Object.entries(menus)) {
       ev.on(event, (req) => {
@@ -206,9 +221,10 @@ export class UIScene extends Phaser.Scene {
       else if (this.decorPanel) this.decorPanel.closeDrawer() || this.leaveDecor();
       else if (this.foodMenu) this.foodMenu.finish(null);
       else if (this.homeMenus?.isOpen) this.homeMenus.close();
+      else if (this.handMode && !this.paused) gameState.events.emit(EVENTS.WAND_STOP);
       else this.togglePause();
     });
-    const free = () => !this.paused && !this.foodMenu && !this.journal && !this.popup && !this.decorPanel;
+    const free = () => !this.paused && !this.foodMenu && !this.journal && !this.popup && !this.decorPanel && !this.handMode;
     keys.Q.on('down', () => free() && this.homeMenus?.toggle('actions'));
     keys.M.on('down', () => free() && this.homeMenus?.toggle('rooms'));
     this.input.keyboard.addKey('J').on('down', () => !this.paused && !this.foodMenu && !this.popup && !this.decorPanel && this.homeMenus && this.toggleJournal());
@@ -270,7 +286,7 @@ export class UIScene extends Phaser.Scene {
       bag: popup instanceof BagMenu ? [popup.tab, popup.index] : null,
       request,
       decor: this.decorPanel?.decor ?? null,
-      wand: !!this.wandButton,
+      wand: this.handMode,
       paused: this.paused,
       settings: !!this.settings,
       toasts: this.toastQueue,
@@ -284,7 +300,7 @@ export class UIScene extends Phaser.Scene {
   reopen({ journal, shop, bag, request, decor, wand, paused, settings, toasts, notice }) {
     if (notice) return this.showNotice(notice, () => gameState.events.emit(EVENTS.DEATH_SEEN));
     if (decor) this.setDecorMode(decor);
-    if (wand) this.setWandMode(true, true);
+    if (wand) this.setWandMode(wand, true);
     if (request) gameState.events.emit(...request);
     if (shop) {
       this.toggleShop(shop[0]);
@@ -346,7 +362,7 @@ export class UIScene extends Phaser.Scene {
     const pet = gameState.pet;
     if (!this.controls || !pet) return;
     const ill = gameState.illness();
-    const line = ill?.level === 'critical' || ill?.level === 'serious'
+    const line = ill?.safe && ill.level !== 'sick' ? `${pet.name} is very ill and needs medicine.` : ill?.level === 'critical' || ill?.level === 'serious'
       ? `${pet.name} is ${ill.level === 'critical' ? 'critically' : 'very'} ill: ${formatDuration(ill.left * 3_600_000)} left!`
       : pet.sleeping ? `${pet.name} is fast asleep.` : gameState.isSick ? `${pet.name} is sick (${gameState.sickness.label.toLowerCase()}).` : `${pet.name} feels ${MOOD_LABEL[moodOf(pet.needs)] ?? 'fine'}.`;
     this.controls.refreshDay(line);
@@ -363,7 +379,9 @@ export class UIScene extends Phaser.Scene {
     if (this.warned?.level === ill.level && (ill.level !== 'critical' || now - this.warned.at < every)) return;
     this.warned = { level: ill.level, at: now };
     const where = (gameState.whereIs('medicine') ?? 'bag').toLowerCase();
-    this.toast(`${pet.name} is ${ill.level === 'critical' ? 'critically' : 'very'} ill and could die in ${formatDuration(ill.left * 3_600_000)}! Medicine is in the ${where}.`, 6000);
+    this.toast(ill.safe
+      ? `${pet.name} is very ill and needs you. Medicine is in the ${where}.`
+      : `${pet.name} is ${ill.level === 'critical' ? 'critically' : 'very'} ill and could die in ${formatDuration(ill.left * 3_600_000)}! Medicine is in the ${where}.`, 6000);
     this.refreshDay();
     this.refreshNamePanel();
   }
@@ -539,21 +557,27 @@ export class UIScene extends Phaser.Scene {
     this.decorPanel = decor ? new DecorPanel(this, decor, { onDone: () => this.leaveDecor(), onShop: () => this.toggleShop('home') }) : null;
   }
 
-  /** Playing with the feather: one button to put it away takes the place of the others, which would be in the way. */
-  setWandMode(on, quiet = false) {
+  /** Something is in the player's hand: one button to put it away takes the place of the others, which would be in the way. */
+  setWandMode(mode, quiet = false) {
+    const on = !!mode;
+    this.handMode = mode || null;
     if (on) this.homeMenus?.close();
     for (const o of [this.roomPanel, this.roomText, ...(this.navButtons ?? [])]) o?.setVisible(!on && !this.decorPanel);
     this.controls?.setVisible(!on && !this.decorPanel, { solid: !on });
     this.hideTooltip();
     this.wandButton?.destroy();
-    this.wandButton = null;
+    this.handTip?.destroy();
+    this.wandButton = this.handTip = null;
     if (!on) return;
     const stop = () => gameState.events.emit(EVENTS.WAND_STOP);
     const at = this.controls?.place;
     this.wandButton = at
       ? new PixelButton(this, view.w / 2, view.h - 8 - Math.min(48, at.rowH) / 2, 140, Math.min(48, at.rowH), 'Put away', stop)
       : new PixelButton(this, 4 + 42, navY(), 84, NAV_H, 'Put away', stop);
-    if (!quiet) this.toast(TOUCH ? 'Drag your finger to wave the feather!' : 'Move the feather with the mouse or arrow keys! Space to stop.', 3000);
+    const tip = HAND_TIPS[mode][TOUCH ? 0 : 1];
+    // upright there is room to leave it standing over the button; sideways it comes before other messages
+    if (at) this.handTip = new PixelText(this, view.w / 2, view.h - 8 - Math.min(48, at.rowH) - 48, tip, { color: COLORS.cream, origin: [0.5, 0], maxWidth: view.w - 40, align: 'center' });
+    else if (!quiet) this.toast(tip, 3600, { first: true });
   }
 
   /** One of the other pets was tapped: for a moment a button over it lets the player be with it. */
@@ -736,9 +760,15 @@ export class UIScene extends Phaser.Scene {
     this.tweens.add({ targets: banner, alpha: 0, y: -6, delay: 2200, duration: 400, onComplete: () => banner.destroy() });
   }
 
-  toast(text, duration = 3000) {
+  /** first: it is about what the player does right now, so it does not wait for the others. */
+  toast(text, duration = 3000, { first = false } = {}) {
     if (this.toastQueue.some((t) => t.text === text)) return;
-    this.toastQueue.push({ text, duration });
+    if (first) {
+      this.toastQueue.unshift({ text, duration });
+      this.toastNow?.();
+    } else {
+      this.toastQueue.push({ text, duration });
+    }
     if (!this.toastActive) this.nextToast();
   }
 
@@ -761,10 +791,16 @@ export class UIScene extends Phaser.Scene {
     const restY = this.controls ? this.controls.place.roomY + (this.decorPanel ? 8 : this.controls.place.roomY ? 30 : 52) : this.decorPanel ? 33 : 32;
     const c = this.add.container(view.w / 2, hiddenY, [bg, t]).setDepth(this.decorPanel ? 29 : 40);
     this.tweens.add({ targets: c, y: restY, duration: 260, ease: 'Back.Out' });
-    this.tweens.add({
-      targets: c, y: hiddenY, delay: stay, duration: 240, ease: 'Quad.In',
-      onComplete: () => { c.destroy(); this.nextToast(); },
+    const away = (delay) => this.tweens.add({
+      targets: c, y: hiddenY, delay, duration: 240, ease: 'Quad.In',
+      onComplete: () => { c.destroy(); this.toastNow = null; this.nextToast(); },
     });
+    away(stay);
+    this.toastNow = () => { // make way for a more urgent one
+      this.toastNow = null;
+      this.tweens.killTweensOf(c);
+      away(0);
+    };
   }
 
   // ------------------------------------------------------------------ pause menu

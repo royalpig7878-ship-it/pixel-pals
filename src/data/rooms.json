@@ -1105,6 +1105,12 @@
         "action": "show"
       },
       {
+        "id": "contest",
+        "label": "Enter a contest...",
+        "furniture": "play_stage",
+        "action": "contest"
+      },
+      {
         "id": "toys",
         "label": "Toy chest",
         "furniture": "play_chest",
@@ -1289,6 +1295,12 @@
     },
     "activities": [
       {
+        "id": "festival",
+        "label": "Festival stall...",
+        "behavior": "visitStall",
+        "festival": true
+      },
+      {
         "id": "forage",
         "label": "Go exploring",
         "behavior": "forage"
@@ -1298,6 +1310,17 @@
         "label": "Tend the garden...",
         "furniture": "garden_veg",
         "action": "garden"
+      },
+      {
+        "id": "fishing",
+        "label": "Go fishing",
+        "furniture": "garden_pond_1",
+        "action": "fish"
+      },
+      {
+        "id": "whack",
+        "label": "Whack-a-Bug",
+        "behavior": "whackBug"
       },
       {
         "id": "butterflies",

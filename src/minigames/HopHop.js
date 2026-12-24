@@ -20,7 +20,7 @@ export class HopHop {
     this.tall = tall; // (the field keeps its shape when the phone is turned)
     [GROUND, PET_X, WIDTH, TOP_SPEED] = tall ? [h - 96, 52, w, 195] : [226, 110, w, 230];
     this.left = ctx.def.seconds * 1000;
-    this.speed = 120;
+    this.speed = 120 * ctx.def.pace;
     this.lives = LIVES;
     this.vy = 0;
     this.y = GROUND;
@@ -43,7 +43,8 @@ export class HopHop {
   }
 
   onPointer(p) {
-    if (p.y > (this.tall ? 38 : 30)) this.jump();
+    // (on a phone that was turned the field may be shown smaller: where in the field?)
+    if (this.scene.cameras.main.getWorldPoint(p.x, p.y).y > (this.tall ? 38 : 30)) this.jump();
   }
 
   drawHearts() {
@@ -96,7 +97,7 @@ export class HopHop {
     this.left -= dt;
     this.ctx.setStatus(`${Math.ceil(Math.max(0, this.left) / 1000)}s`);
     if (this.left <= 0) return this.ctx.finish();
-    this.speed = Math.min(TOP_SPEED, this.speed + 2.2 * sec);
+    this.speed = Math.min(TOP_SPEED * this.ctx.def.pace, this.speed + 2.2 * sec);
 
     // scroll the world
     this.ground.tilePositionX += this.speed * sec;

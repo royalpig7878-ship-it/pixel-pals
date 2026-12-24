@@ -5,7 +5,7 @@ six-room house in your browser or on your phone's home screen. It wanders, naps,
 mischief on its own. Your job is to look after it, play with it and make its home your own. It keeps
 living while you're away, so check in every day.
 
-Version 1.10.1. Works with touch, mouse or keyboard, and saves automatically on your device.
+Version 1.12.0. Works with touch, mouse or keyboard, and saves automatically on your device.
 
 ---
 
@@ -72,17 +72,25 @@ The bars at the bottom of the screen show how your pet is doing.
 ### Dirt, sickness and getting better
 
 - A dirty pet gets **muddy paws**, then muddy splashes. It also gets a stink cloud and flies, and leaves
-  paw prints on the floor. Tap a paw print to wipe it away. A bath or shower washes the mud off.
+  paw prints on the floor. Tap a paw print to fetch the mop, then rub it away (see
+  "Mop the floor"). A bath or shower washes the mud off.
 - If needs stay low, health drops and your pet can get **sick**. A sick pet looks pale, sneezes and
   walks slowly. Give it **medicine** from the bathroom shelf and keep its needs up until it recovers.
 - **Pets can die of long neglect.** If a pet stays sick for **3 days** without care (time away counts),
   it dies. You get warnings first, so there's time to save it. If it does die, it gets a grave in the
   garden, and you choose a new egg.
+- **Don't want that?** Turn off **Settings > Pets can die**. A sick pet then stays ill until you look after
+  it, but it never dies.
 
 ### While you're away
 
 Needs drop more slowly while the game is closed, and your pet doesn't starve overnight. Come back every
-day: a **daily streak** earns extra coins and makes affection grow faster.
+day: a **daily streak** earns extra coins and makes affection grow faster. Missing one day is fine: the
+streak carries on. You get the next free day after five days in a row.
+
+If you were gone for an hour or more, a short list tells you **what your pet got up to**: playing with a
+toy, watching birds, bringing something back from the garden. It all really happened, so what it found is in
+your bag. You can read the last lists again in the journal (Memories > While away).
 
 ---
 
@@ -184,7 +192,7 @@ everything you can do in each room.
 | Bookshelf | Read a picture book (happier, a little rested) |
 | Wardrobe | Change outfit (hats, bows, accessories you own) |
 | Lamp | Switch the light on and off (the room really gets darker or lighter) |
-| Ball | Play with it |
+| Ball | **Throw it**: your pet brings it back |
 | Plant | Water it |
 | Picture | Admire it |
 | Baby mobile | Plays a lullaby and turns; a little one drifts off to sleep |
@@ -200,8 +208,8 @@ everything you can do in each room.
 | Sink | Brush teeth |
 | Towel rack | Dry off |
 | Shelf | Take medicine (a healthy pet refuses it) |
-| Rubber duck | Play with it |
-| Mop and bucket | Clean the house (wipes up mess and paw prints) |
+| Rubber duck | **Throw it**: your pet brings it back |
+| Mop and bucket | **Clean the house**: you mop up the paw prints, your pet tidies and helps |
 | Hair dryer | Dry a wet pet (a bit nicer than drip-drying). Shy pets aren't sure about the noise |
 
 ### Living room
@@ -210,7 +218,7 @@ everything you can do in each room.
 | Toy basket | **Play together** with the feather wand. The feather floats above your finger so you can see it |
 | TV | Watch TV together |
 | Sofa | Rest |
-| Yarn ball | Play with it |
+| Yarn ball | **Throw it**: your pet brings it back |
 | Scratching post | Sharpen claws (makes your pet happy) |
 | Record player | Put on a song: your pet dances to the lively ones and relaxes to the calm one. Also **Dance Along** |
 | Fireplace (shop) | Light a fire to warm up and dry off (a pet may nod off), and toast marshmallows (three a day) |
@@ -229,7 +237,7 @@ everything you can do in each room.
 | Furniture | What it does |
 | --- | --- |
 | Arcade | Play a **mini-game** (see below) |
-| Trick stage | **Learn tricks**, then put on a show |
+| Trick stage | **Learn tricks**, put on a show, or enter a **contest** |
 | Toy chest | Pick a toy |
 | Beanbag | Flop and rest |
 | Toy blocks | Build a tower and knock it over |
@@ -245,7 +253,8 @@ everything you can do in each room.
 | --- | --- |
 | Vegetable bed | **Plant, water and harvest** crops |
 | Apple tree | Shake it: now and then a snack or some seeds fall out |
-| Pond | Paddle in the water. Dogs, slimes and dragons **swim** a lap |
+| Pond | Paddle in the water, or go **fishing**. Dogs, slimes and dragons **swim** a lap |
+| Festival stall | Only during a festival: prizes and the festival game |
 | Bird feeder | Fill it with bird seed (shop, Special) and birds drop by for a few hours |
 | Flowers | Smell them |
 | Hammock | Rest |
@@ -273,21 +282,34 @@ from it more often.
 ### Play together
 - **Pet it:** tap your pet.
 - **Feather wand:** in the living room, drag the feather and your pet chases it.
+- **Throw a toy:** swipe the ball, the yarn or the rubber duck and it flies off; your pet runs after it and
+  brings it back. A quick swipe up throws high. You can also tap the toy to pick it up, then tap where it
+  should land. Keyboard: arrows to aim, Space to throw. **Put away** ends the game.
 - **Toys:** ball, yarn, rubber duck, toy chest. Each pet has a **favourite toy** that makes it extra happy.
 - Pets get bored of doing the same thing over and over. Mix it up!
+
+### Mop the floor
+- Tap a muddy paw print, or the mop and bucket in the bathroom, and the mop is in your hand. Rub over a print a
+  few times until it is gone. Keyboard: arrow keys.
+- Your pet comes along, puts fallen things back, and wipes a print itself when you stop for a moment.
+- From the bucket you go through every room that needs it. On a phone held upright, move your finger to the edge
+  to look further along the room.
+- No mud? Mop anyway until the floor shines.
 
 ### Mini-games (Playroom arcade)
 | Game | How to play |
 | --- | --- |
 | Berry Catch | Move your pet to catch falling fruit. Golden fruit is worth 3; dodge the bad ones |
-| Memory Match | Turn over two cards at a time and find all 6 pairs |
+| Memory Match | Turn over two cards at a time and find all the pairs |
 | Hop Hop | Your pet runs by itself: tap to jump over blocks and grab stars |
 | Ball Catch | Run to where each ball lands; catching it in the air is worth more |
 | Treasure Hunt | Dig up the sand. Each number tells you how many steps away the nearest chest is |
+| Pet Racing | Race three other pets. Change lanes for the gold arrows; keep out of the mud and the cones |
 
-Mini-games earn coins and stars.
+Mini-games earn coins and stars. All of these, and Fishing, Whack-a-Bug and Snack Stack, can be played on
+**Easy, Normal or Hard**. Hard is faster and pays more, and each level keeps its own best score.
 
-Five more games are played on furniture around the house:
+More games are played around the house and garden:
 
 | Game | Where | How to play |
 | --- | --- | --- |
@@ -295,7 +317,43 @@ Five more games are played on furniture around the house:
 | Dance Along | Record player | Watch your pet's moves, then copy them with the arrows. One more move each round |
 | Three in a Row | Board game | Paws against bones: get three in a row before your pet does |
 | Claw Catch | Claw machine | Steer the claw over a plushie and drop it. A new plushie goes on your shelf; one you already have pays coins |
+| Fishing | Pond | Hold and let go to cast: farther out live bigger fish. Tap when it bites, hold to reel in, and let go when the line gets tight |
+| Whack-a-Bug | Garden (activities menu) | Bop the bugs back into their holes, but leave the bees alone |
 | Snack Stack | Snack Stack cabinet | Drop each snack onto the stack. Whatever hangs over falls off, so aim well |
+
+### Fishing
+Twelve kinds of fish live in the pond. Some only bite in one season, in the rain, or at night, and the King
+of the Pond is very rare. The journal's Finds page 3 keeps each kind you've caught with your biggest one,
+and gives a hint for the others.
+
+### Contests
+At the trick stage, choose **Enter a contest** to compete with three other pets.
+
+| Contest | How to win |
+| --- | --- |
+| Agility | Your pet runs the course by itself. Tap just before each fence to jump, and run straight through the tunnels |
+| Tricks | Your pet shows tricks it has learned. Tap when the ring closes on the star |
+
+Each has a **bronze, silver and gold cup**; win one to open the next. Your timing decides the score, and a
+rested, well-practised pet helps a little. The first cup you win comes with a **Cup Shelf** to hang up, and
+gold wins you something to wear. Try as often as you like; second and third place earn coins too.
+
+### Festivals
+Five times a year there is a festival for about two weeks:
+
+| Festival | When | Game |
+| --- | --- | --- |
+| Spring Festival | March 20 to April 3 | Flower Picking |
+| Birthday Festival | May 10 to 24 | Balloon Party |
+| Summer Festival | July 10 to 24 | Splash Party |
+| Halloween | October 19 to November 1 | Ghost Lantern |
+| Winter Festival | December 18 to January 2 | Snowball Sledge |
+
+The house is decorated and a **stall** stands in the garden. Collect the festival's flowers, shells, sweets,
+presents or balloons: five are hidden around the house each day, the game at the stall gives more (most for
+the first three plays a day), and a few activities that fit the festival count too. Trade up at the stall
+for coins, things to wear and a decoration you can't buy. Nothing is lost if you miss one: what you
+collected is kept, and the same prizes are back next year.
 
 ### Room activities
 - **Sleep:** your pet sleeps in its own way: curled up, sprawled out or snug, depending on its
@@ -365,8 +423,8 @@ Press **Journal** to see:
 - **Memories:** firsts like the first meal, the first bath and birthdays.
 - **Album:** photos you take, and your pet's paintings.
 - **Likes:** favourite foods and pastimes.
-- **Finds:** the garden treasures set by set; page 2 has the plushie, bird and bug collections; page 3
-  the tricks.
+- **Finds:** the garden treasures set by set; page 2 has the plushie, bird and bug collections; page 3 the
+  fish; page 4 the tricks and your cups.
 - **Quests:** today's quests, your pet's own quests and long-term quests.
 - **Awards:** achievements.
 
@@ -405,7 +463,7 @@ When a quest is done you'll get a message and a gold dot on the **Journal** butt
 press **Claim** for the reward. Nothing is ever required; do quests whenever you like. If a reward is
 something you already own, you get coins instead.
 
-**Achievements:** 44 to collect, from *First Bite* and *Squeaky Clean* to *Treasure Hunter*,
+**Achievements:** 51 to collect, from *First Bite* and *Squeaky Clean* to *Treasure Hunter*,
 *Shape Shifter* and *The Whole Book*.
 
 ---

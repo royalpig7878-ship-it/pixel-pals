@@ -4,7 +4,7 @@ import { view } from '../config/view.js';
 import { frameIndex } from '../data/index.js';
 import { memoryBoard, memoryScore } from '../systems/MiniGameSystem.js';
 
-const COLS = 4, ROWS = 3;
+const COLS = 4; // (as many rows as the pairs need)
 const CW = 30, CH = 36, GAP = 8; // a card at its own size (upright: twice that)
 // food icons used as card pictures
 const SYMBOLS = [1, 2, 5, 8, 9, 10, 11, 13, 14, 15, 17, 19];
@@ -28,6 +28,7 @@ export class MemoryMatch {
     const k = (this.size = tall ? 2 : 1);
     const gap = (this.gap = tall ? 5 : GAP);
     const boardW = COLS * CW * k + (COLS - 1) * gap;
+    const ROWS = Math.ceil((this.pairs * 2) / COLS);
     const boardH = ROWS * CH * k + (ROWS - 1) * gap;
     this.x0 = tall ? (view.w - boardW) / 2 : 70 + (260 - boardW) / 2;
     this.y0 = tall ? 44 + (view.h - 44 - 84 - boardH) * 0.4 : 40 + (210 - boardH) / 2;

@@ -464,5 +464,39 @@
       "affection": 6
     },
     "coins": 20
+  },
+  "fetch": {
+    "_doc": "The player throws a loose toy and the pet brings it back (ADR-53). perFetch: needs per fetch (happiness and dirt come from the toy); maxPaid: fetches that still cheer it up; waitSeconds: how long it waits for a throw. toys: how each one bounces (0-1), rolls (friction, more = shorter) and sounds.",
+    "speedBoost": 1.8,
+    "waitSeconds": 15,
+    "maxPaid": 6,
+    "maxFetches": 15,
+    "perFetch": {
+      "affection": 1,
+      "energy": -1.5
+    },
+    "toys": {
+      "toy_ball": {
+        "bounce": 0.68,
+        "friction": 0.0005,
+        "sound": "boing"
+      },
+      "toy_duck": {
+        "bounce": 0.4,
+        "friction": 0.0007,
+        "sound": "squeak"
+      },
+      "toy_yarn": {
+        "bounce": 0.3,
+        "friction": 0.00022,
+        "sound": "step_soft"
+      }
+    }
+  },
+  "mop": {
+    "_doc": "Mopping by hand (ADR-53). helpAfterSeconds: the pet wipes a print itself when the mop rests this long; shineAfter: pixels of mopping until a clean floor shines; waitSeconds: how long the pet waits on a clean floor.",
+    "helpAfterSeconds": 5,
+    "shineAfter": 900,
+    "waitSeconds": 12
   }
 }

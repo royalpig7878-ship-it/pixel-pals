@@ -44,6 +44,7 @@ import * as garden from './art/garden.mjs';
 import * as weather from './art/weather.mjs';
 import * as act from './art/activities.mjs';
 import * as col from './art/collectibles.mjs';
+import * as ev from './art/events.mjs';
 import { buildAccessorySheet, ACCESSORY_ORDER } from './art/accessories.mjs';
 import { decorIconOrder } from '../src/data/decor-icons.js';
 import { sheet } from './lib/canvas.mjs';
@@ -279,6 +280,8 @@ save('garden/dig_spot.png', garden.buildDigSpotSheet());
 save('garden/butterfly.png', garden.buildButterflySheet());
 save('garden/grave.png', garden.buildGrave());
 save('garden/mud_print.png', garden.buildMudPrint());
+save('garden/wet_floor.png', garden.buildWetFloor());
+save('ui/mop.png', garden.buildMop());
 save('garden/water_ring.png', garden.buildWaterRing());
 save('backgrounds/minigame_park.png', garden.buildPark());
 save('backgrounds/minigame_park_tall.png', garden.buildPark(...TALL, 110));
@@ -317,6 +320,24 @@ save('garden/snowman.png', act.buildSnowmanSheet());
 save('garden/bath_toys.png', act.buildBathToysSheet());
 save('ui/activity_props.png', act.buildActivityProps());
 for (const theme of act.GARDEN_THEMES) for (const kind of ['day', 'sunset', 'night', 'overcast_day', 'overcast_sunset', 'overcast_night']) save(`rooms/garden_sky_${theme}_${kind}.png`, act.buildThemeSky(theme, kind));
+
+// Competitions, festivals and new mini-games (1.11.0, ADR-52)
+save('garden/fish.png', ev.buildFishSheet());
+save('garden/bug_hole.png', ev.buildBugHole());
+save('ui/event_props.png', ev.buildEventProps());
+save('ui/contest_obstacles.png', ev.buildObstacleSheet());
+save('ui/cups.png', ev.buildCupSheet());
+save('ui/festival_finds.png', ev.buildFestivalFinds());
+save('ui/festival_targets.png', ev.buildFestivalTargets());
+save('furniture/festival_stall.png', ev.buildStallSheet());
+save('furniture/festival_doors.png', ev.buildFestivalDoors());
+save('furniture/festival_yard.png', ev.buildFestivalYard());
+save('furniture/cup_shelf.png', ev.buildCupShelfSheet());
+save('furniture/flower_arch.png', ev.buildFlowerArch());
+save('furniture/beach_parasol.png', ev.buildParasol());
+save('furniture/ghost_lamp.png', ev.buildGhostLampSheet());
+save('furniture/festive_tree.png', ev.buildFestiveTreeSheet());
+save('furniture/balloon_bunch.png', ev.buildBalloonBunch());
 
 // Thumbnails for the home shop and the decorate drawer: one per furniture type and surface,
 // in the order given by src/data/decor-icons.js. Drawn from the art above, so they always match.
@@ -411,6 +432,17 @@ ${FX_ORDER.map((k, i) => `${i}: ${k}`).join(', ')}
 Thumbnails made from the furniture and surface art (do not draw these by hand; run
 \`npm run assets\` after adding a piece). Order:
 ${ICON_IDS.map((k, i) => `${i}: ${k}`).join(', ')}
+
+## Competitions and festivals (1.11.0)
+- garden/fish.png - 24x16, facing right: ${ev.FISH_ORDER.map((k, i) => `${i}: ${k}`).join(', ')}
+- garden/bug_hole.png - 34x16: 0 the hole, 1 its rim in front
+- ui/event_props.png - 16x16: ${ev.EVENT_PROP_ORDER.map((k, i) => `${i}: ${k}`).join(', ')}
+- ui/contest_obstacles.png - 40x40: ${ev.OBSTACLE_ORDER.map((k, i) => `${i}: ${k}`).join(', ')}
+- ui/cups.png - 16x18: 0 empty, 1 bronze, 2 silver, 3 gold
+- ui/festival_targets.png - 24x24: ${ev.TARGET_ORDER.map((k, i) => `${i}: ${k}`).join(', ')}
+- ui/festival_finds.png (16x16), furniture/festival_stall.png (56x60), festival_doors.png (40x18), festival_yard.png (44x36): ${ev.FESTIVAL_ORDER.map((k, i) => `${i}: ${k}`).join(', ')}
+- furniture/cup_shelf.png - 44x32: agility cup (0-3) x 4 + tricks cup (0-3)
+- ghost_lamp.png 26x36, festive_tree.png 48x70: 0 on, 1 off
 
 ## Phase 7 multi-frame furniture
 - fish_tank.png - 56x54: 0-3 swimming (animation)

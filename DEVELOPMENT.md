@@ -4,7 +4,7 @@ A pixel-art virtual pet simulator built with **Phaser 3.90**, **Vite 8** and pla
 Internal resolution **480×270** sideways and **270×400-620** upright (ADR-41), scaled by whole numbers on
 computers and to fill the screen on phones.
 
-Current status: **all 8 phases complete, plus the pet family and collection book, and expansion phases 1-6, version 1.10.1**. What is left needs real devices or final
+Current status: **all 8 phases complete, plus the pet family and collection book, and expansion phases 1-7, version 1.12.0**. What is left needs real devices or final
 assets; see `TODO.md`.
 
 ---
@@ -48,6 +48,7 @@ works offline (ADR-37). To update the online version, rebuild it with
 | Activities menu | Paw button (bottom left); `<` `>` browse other rooms | Q; Left/Right browse rooms; Esc closes |
 | Pick a food (feeding) | Tap a food in the pantry grid; "Not now" cancels | Arrows + Enter/Space/E; Esc cancels |
 | Play together (feather wand) | Move / drag the pointer; Put away button stops | Arrows / WASD move the feather; Space or E stops |
+| Throw a ball, duck or yarn | Press it and swipe or drag to throw; or pick it up with a tap, then tap where it should land; Put away button stops | Arrows aim, Space or E throws; Esc puts it away |
 | Pet journal (profile, family, memories, album, likes, finds, awards) | Book button (bottom left); tabs; `<` `>` turn pages; tap a stamp, a memory or a photo | J; Left/Right tabs; Up/Down pages; Esc closes |
 | Take a photo | Journal > Album > Take a photo | F |
 | Rename your pet | Journal > Profile > Rename | Same, or type the name |
@@ -59,10 +60,15 @@ works offline (ADR-37). To update the online version, rebuild it with
 | Memory Match | Tap cards | Arrows move the cursor, Enter/Space turns a card |
 | Hop Hop | Tap anywhere to jump | Space / Up / W |
 | Ball Catch | Drag anywhere to move the pet along, or tap a spot | Left/Right or A/D |
+| Fishing | Hold and let go to cast; tap at the bite; hold to reel, let go when the line is tight | Space |
+| Whack-a-Bug | Tap the bugs | Arrows + Space, or 1-9 |
+| Pet Racing | Tap a lane | Up / Down |
+| Agility contest / Tricks contest | Tap to jump / tap when the ring closes | Space |
+| Festival games | Tap what the sign or the game asks for | Arrows + Space |
 | Treasure Hunt | Tap a patch of sand to dig; the number is the steps to the nearest chest | Arrows move the cursor, Enter/Space digs |
 | Garden, cooking, lesson and wardrobe menus | Tap a choice; tap outside to stop | Arrows + Enter; Esc stops |
 | Dig where the soil is disturbed (garden) | Tap the spot | Q menu: Go exploring |
-| Wipe a muddy paw print | Tap it | Q menu: mop the floors |
+| Mop the floor | Tap a paw print, or the mop in the bathroom; then rub over the prints; Put away button stops | Q menu: Clean the house; arrows / WASD move the mop; Space, E or Esc stops |
 | Back up / move your pet | Pause menu: Back up save; title screen: Load save file | Same, with arrows + Enter |
 | Tidy up a knocked-over plant | Tap it | E when nearby |
 | Pause menu (settings, back up, save & quit) | Menu button (bottom right) | Esc or P |
@@ -73,7 +79,8 @@ Furniture actions: **bed** = nap (menu: "Go to bed" for a full night's sleep), *
 (+hygiene, washes off dirt), **sink** = brush teeth, **food bowl** = feed (opens the food picker),
 **medicine shelf** = give medicine, **toy basket** = play together with the feather wand,
 **fridge** = peek (+ sometimes finds a snack for the pantry), **sofa** = rest (+energy), **TV** = watch
-(+happiness), **scratching post** = scratch (cats, foxes and monsters only), **ball / duck / yarn** = play,
+(+happiness), **scratching post** = scratch (cats, foxes and monsters only), **ball / duck / yarn** = throw
+it and the pet brings it back,
 **lamps / sconce / pendant** = light switch, **window** = gaze outside, **doors** = go to the next room,
 everything else = investigate. Tapping a sleeping pet wakes it (it is grumpy about it).
 
@@ -84,8 +91,8 @@ glowshroom and fairy lights = light switch. Menus always list what is really in 
 **Arcade cabinet** = mini-games, **toy chest** = play with an owned toy, **beanbag** = rest
 (Playroom, Phase 6).
 
-**Shower** = quick wash, also gets the mud off the paws, **mop bucket** = wipe up paw prints in the whole
-house, **wardrobe** = change outfits, **stove** = cook, **show stage** = lessons and shows, **apple tree** =
+**Shower** = quick wash, also gets the mud off the paws, **mop bucket** = mop up the paw prints in the
+whole house by hand, **wardrobe** = change outfits, **stove** = cook, **show stage** = lessons and shows, **apple tree** =
 shake it for a find, **vegetable bed** = plant, water, harvest, **pond** = paddle, **hammock** = rest,
 **flower patch** = sniff.
 
@@ -137,6 +144,7 @@ src/
     ActivityState.js        Room activities' records and rewards: plushies, nightlight, wet fur, puzzle, course,
                             paintings, feeder, birds, bugs, garden views, baking, birthday party (mixed into GameState)
     CollectionState.js      Looks, rare forms, treasure sets and the mystery egg (mixed into GameState, ADR-51)
+    EventState.js           Contests, festivals, the fish book and the away report (mixed into GameState, ADR-52)
     words.js                "a" / "an" and capitals for messages
   data/                     ALL content is data
     creatures.json          8 species: category, rarity, stats, personality pool, names, stages, sprites
@@ -151,6 +159,10 @@ src/
     quests.json             Personal quests (by personality, tier and what the house has), long-term quests in steps, furniture collections
     activities.json         Room activities: sleep poses, nightlight colours, plushies, wet fur, songs, puzzle, course, paintings,
                             birds, bugs, garden views, hide and seek, birthday party
+    contests.json           Contests: cups, rivals, prizes, timing grades, courses and routines (ADR-52)
+    festivals.json          Five festivals: dates, tokens, finds, prizes, activities that count extra
+    fishing.json            The pond's fish: depth, season, weather, time of day, size, fight
+    away.json               What pets do while the game is closed
     evolution.json          Life stages (size, speed, need rates), 5 evolution forms + weights, 5 rare forms (rareOrder), birthdays, streak & discovery rules
     preferences.json        Pastime kinds (which furniture actions count as what), favourite discovery rules
     needs.json              Need rates, colours, icons, health/sleep/offline rules, care/sickness/dirt/request rules
@@ -183,6 +195,10 @@ src/
     PetLooks.js             Pure look rules: picking a look, the upbringing trait, the overlay pixels (tested)
     RareForms.js            Pure rare-form rules: goals, progress words, offers (tested)
     Collections.js          Pure treasure-set, nose and mystery-egg rules (tested)
+    ContestSystem.js        Pure contest rules: timing grades, score, rivals, places, prizes (tested)
+    FestivalSystem.js       Pure festival rules: the calendar, today's finds, tokens, prizes (tested)
+    FishingSystem.js        Pure fishing rules: which fish bites, the line, sizes (tested)
+    AwaySystem.js           Pure: picks what the pet did while away (tested)
     EggSystem.js            Egg offer, creature odds/rolls, incubation, warming, name rules (tested)
     RoomSystem.js           Builds rooms from data; lighting, glows, steam; walkable area; paths; active furniture
     RoomLight.js            Pure: shade of a room and its pools of light (tested)
@@ -196,6 +212,11 @@ src/
     ActivityBehaviors.js    The pet's part in room activities: lullaby, nightlight, plush cuddles, soaps, hair dryer,
                             music, fire, hide and seek, baking, puzzle, easel, course, feeder, swimming, bugs,
                             weather play, garden views, machine games (mixed into BehaviorSystem)
+    EventBehaviors.js       The pet's part in contests and festivals: entering, the stall, picking up finds
+                            (mixed into BehaviorSystem)
+    HandBehaviors.js        The pet's part while the player throws a toy or mops: fetching, tidying, helping
+                            (mixed into BehaviorSystem, ADR-53)
+    HandTools.js            Pure rules of the hand: flicks, arcs, bouncing toys, rubbing out prints (tested)
     RoomExtras.js           What room activities show on furniture: plushies on the shelf, the painting on the easel,
                             the nightlight colour, the feeder, the fire
     RoutineBehaviors.js     Routine moments (breakfast, an afternoon out, dinner, bedtime) and weather reactions (mixed into BehaviorSystem)
@@ -208,7 +229,7 @@ src/
     GardenSystem.js         Pure garden rules: growth, dig spots, finds, paw prints (tested)
     CookingSystem.js        Pure recipes over the inventory (tested)
     TrainingSystem.js       Pure lessons, learned tricks, show rewards (tested)
-    HomeActivities.js       Pet behaviours for garden, mop, cooking, wardrobe, lessons, special items
+    HomeActivities.js       Pet behaviours for garden, cooking, wardrobe, lessons, special items
                             (mixed into BehaviorSystem)
     HomeNavigation.js       Door graph, routes (BFS), activity menu, creature restrictions (tested)
     InventorySystem.js      Pure inventory over player.inventory: counts, staples, add/consume, food list (tested)
@@ -246,9 +267,11 @@ src/
     MiniGameScene.js        Mini-game shell over the paused home: intro, countdown, HUD, results
     HomeActivityViews.js    HomeScene's part in room activities: songs, the fire, covering eyes, bath toys, room extras
     HomeCollectionViews.js  HomeScene's part in evolution and collectibles: the rare-form offer, set and egg messages
+    HomeEventViews.js       HomeScene's part in contests and festivals: cup shelf, stall, finds, the away list
+    HomeHandViews.js        HomeScene's part in throwing a toy and mopping: what is in the player's hand (ADR-53)
   minigames/
     BerryCatch.js           Catch falling fruit, dodge pebbles
-    MemoryMatch.js          Turn over cards, find the 6 pairs
+    MemoryMatch.js          Turn over cards, find the pairs (4, 6 or 8 by level)
     HopHop.js               Auto-runner: jump over blocks, grab stars, 3 hearts
     BallCatch.js            Run and jump to catch balls; catches in a row count more
     TreasureHunt.js         Dig up islands: numbers tell the distance to the nearest chest
@@ -257,6 +280,13 @@ src/
     ThreeInARow.js          Paws against bones, best of three, against the pet (board game)
     ClawCatch.js            Steer the claw over a plushie: the day's first catch goes on the shelf (claw machine)
     SnackStack.js           Drop snacks on the stack; the overhang falls off (Snack Stack cabinet)
+    Fishing.js              Cast, wait for the bite, reel in without snapping the line (pond)
+    WhackBug.js             Bop the bugs, not the bees (vegetable bed)
+    PetRacing.js            Four lanes against three rivals (arcade)
+    FestivalGame.js         The five festival games, one `field` each (stall)
+    AgilityContest.js       Contest: jump the fences in time
+    TricksContest.js        Contest: press when the ring closes
+    AimRing.js, SideDrag.js Shared input helpers
     backdrops.js            Shared backgrounds for the room mini-games: tiles, stage, cabinet
   ui/
     PixelText.js            Crisp bitmap text with drop shadow, whole-pixel alignment
@@ -266,11 +296,12 @@ src/
     NeedsHud.js             Need meters
     IncubationHud.js        Incubation progress bar + countdown
     RarityStars.js          1-4 star rarity display
+    EventMenus.js           Contest cups, the festival board, the away list
     HomeMenus.js            Room picker + contextual activity menu popups
     FoodMenu.js             Food picker grid (feeding); favourites ♥, known dislikes x
     FamilyPages.js          Journal's Family tab: the pets, the nest, the collection book
     Journal.js              Pet journal: profile, family, memories, album (photos and paintings), likes, finds
-                            (treasures, tricks, plushies, birds, bugs), quests, awards
+                            (treasures, plushies, birds, bugs, fish, tricks, cups), quests, awards
     ItemBrowser.js          Shared item-grid modal (tabs, info box, action button) for the bag and shop
     BagMenu.js              Inventory: feed, use or play with what you own
     ShopMenu.js             Shop: prices, daily special, sold out / owned / too expensive
@@ -570,7 +601,7 @@ dies**: the garden should be a reason to come back, not a punishment for staying
 Dig spots appear every 15 minutes (3 at most). Digging finds treasures (16, four rarities, journal tab
 "Finds"), seeds, food, coins or rarely the flower crown, which cannot be bought. The first dig
 always finds a treasure. Playing outside makes the paws muddy; prints are left indoors and make the
-pet grubby faster until they are wiped (tap them, or the mop). A shower or bath cleans the paws.
+pet grubby faster until they are mopped up (ADR-53). A shower or bath cleans the paws.
 
 ### ADR-30: Outfits are drawn on top of the pet, per frame
 Three slots (head, face, neck). Accessories are 32x32 images; the creature generator writes
@@ -749,7 +780,7 @@ own, greet the player its own way, not repeat itself, and never get in the way o
     7 s. Tapping the pet or the toy is a yes: play, plus +4 happiness, +3 affection.
   - `favoriteSpot`: rests on the piece it rested on most (at least twice; sometimes it walks to another room
     for it). Naps and rests count; it is saved in `pet.habits.spots`.
-  - `comeOver`: not chosen by itself. When the player wipes a paw print or stands something back up, an idling
+  - `comeOver`: not chosen by itself. When the player stands something back up (a mop brings the pet over to help: ADR-53), an idling
     pet may come over and watch. The chance comes from the personality (`comesOver`: affectionate 0.9,
     independent 0.05).
   - `peekOut`: hides, creeps out slowly, waves.
@@ -978,6 +1009,83 @@ egg turns up very rarely. Everything the phase listed was built.
   old pets, a version 13 save, the rare forms' data, goals, offers, taking and turning one down, the
   garden data and sets, a nose, and the mystery egg from the dig to the nest.
 
+### ADR-52: Contests, festivals and more mini-games (expansion phase 7)
+The brief asked for one competition type, one new mini-game and seasonal events on reusable systems; for
+difficulty levels; for a streak that forgives; for a report on time away made only from things that
+happened; and for pet death to be optional without silently changing a save. The player chose: agility and
+tricks contests, all three new games (Fishing with a collection, Whack-a-Bug, Pet Racing), five festivals
+of about two weeks with prizes that come back every year, the away report, the kinder streak, and pet
+death as a setting that starts **on**. Everything was built.
+- **Where the code lives.** Pure, tested rules in `ContestSystem`, `FestivalSystem`, `FishingSystem` and
+  `AwaySystem`; levels in `MiniGameSystem`; grace in `PersonalitySystem`. The save side is
+  `core/EventState.js` (mixed into `GameStateStore`), the pet's part `systems/EventBehaviors.js` (mixed into
+  BehaviorSystem), the home's part `scenes/HomeEventViews.js`, the menus `ui/EventMenus.js`. Tunables are in
+  `contests.json`, `festivals.json`, `fishing.json`, `away.json`, `minigames.json` and `evolution.json`
+  (`graceAfter`).
+- **Contests.** Entered at the show stage; three cups each, a cup opens when the one before is won. The
+  score is up to 90 for the player's timing and up to 10 for the pet (practice, rest, tricks it knows).
+  Rivals score close to a fixed level per cup, the same all day, so skill decides and nothing is drawn at
+  the end. The first win of a cup pays its prize once; later places pay coins, less after four a day.
+  Tricks needs tricks the pet has learned. Cups belong to the player, so every pet can compete for them.
+  The Cup Shelf (won with the first cup) shows the best cup of each contest.
+- **Levels.** `levels` in minigames.json: easy, normal and hard change a game's pace, star goals and coins
+  (0.7 / 1 / 1.3). Best scores are kept per level; the game remembers the last level chosen. Games without
+  `levels` have no buttons.
+- **New games.** Fishing (at the pond: cast, wait for the bite, reel without snapping the line; 12 fish by
+  season, weather and time of day, kept with their biggest size in the journal), Whack-a-Bug (garden menu)
+  and Pet Racing (arcade: four lanes against three rivals). `machine` and `place` keep a game out of the
+  arcade list.
+- **Festivals.** Fixed dates each year (`from`/`to`, may run over New Year): Spring Mar 20 - Apr 3,
+  Birthday May 10-24, Summer Jul 10-24, Halloween Oct 19 - Nov 1, Winter Dec 18 - Jan 2. While one is on:
+  garlands over the doors, a corner and a stall in the garden, five things a day to find around the house,
+  a few usual activities that count extra, and a game at the stall (one class, `FestivalGame`, with a
+  `field` per festival). All of it earns tokens; tokens and prizes are kept, so what is not won this year can
+  be won next year. A small coin gift can be claimed once a year. Finds are picked from the save and the
+  day, and `findSpot` moves one along when furniture would hide it. Debug: `gameState.festivalOverride =
+  'spring'`.
+- **While you were away.** After 45 minutes the pet gets something to do every 1-3 waking hours (at most
+  six): play, a trip to the garden that may bring something back, a bird at the feeder, a friend. Each is
+  first *done* to the save (needs, bag, bird book, paw prints) and only then written down; no need is pushed
+  below a floor. The list opens by itself after an hour away, closes with one tap, and stays in the journal
+  (Memories). It names nothing the player failed to do.
+- **Streak.** One missed day is forgiven, and the next grace day comes after five days in a row. The journal
+  says when it is ready, and a message says when it was used.
+- **Pet death.** Settings > "Pets can die", on for every existing and new save. Off: a sick pet stays very
+  ill until it gets care, and the warnings do not mention dying. Switching it on again restarts the clock of
+  an illness already running, so a pet never dies at once.
+- **Save version 15**: `MIGRATIONS[14]` adds the contest, festival, fish and away records; old best scores
+  count as "normal".
+- `tests/events.test.js`: the data, contest scoring and rivals, prizes once, levels, fish by season, the
+  festival calendar (also over New Year), finds, tokens and prizes across years, the away events against the
+  save, the grace day, the death setting, and a version 14 save.
+
+### ADR-53: Things in the player's hand: throwing toys and mopping (1.12.0)
+- **One "something in the hand" mode.** The feather wand, a toy and the mop share it: `HomeScene.holding`,
+  `putAway()`, and the event `WAND_MODE` with what is held ('wand' | 'throw' | 'mop' | 'shine' | false). The UI
+  hides its buttons, shows one "Put away" button and says what to do (upright the hint stays; sideways it goes
+  before waiting messages). Turning the phone keeps it in the hand.
+- **Throwing.** A press on a loose toy picks it up at once, so one swipe throws it. `HandTools.flick` turns the
+  speed of the last 110 ms into a throw, a tap throws an arc to that spot (`lob`), and `stepBall` lets it bounce,
+  roll, come back from the side walls and hop off furniture. How each toy bounces is in `activities.json`
+  (`fetch.toys`; a test wants an entry for every movable toy). The pet runs after it, may catch it in the air,
+  and carries it back. The first fetch counts as play (boredom, favourite toy, requests); six cheer it up, all
+  cost energy, and it stops when it is tired, after 15, or when nobody throws for 15 seconds. A tired or sick pet
+  refuses as before. Alone the pet still bats toys about (`playWith`); a toy it brings can be thrown at once.
+- **Mopping.** A tap on a print, or the bucket, puts the mop in the hand. A print goes after about 46 pixels of
+  rubbing (two passes); the floor stays wet for a moment. The pet comes along: it stands fallen things up, and
+  wipes a print itself when the mop rests for 5 seconds, so "Clean the house" still works without mopping. From
+  the bucket they go on to every room that needs it; from a print they stay in that room. A sleeping pet sleeps
+  on. With no mud anywhere the floor can be mopped to a shine. Upright, a finger at the edge moves the view.
+- **Taps after turning the phone.** The report: turned from sideways to upright, taps landed in the wrong place.
+  It did not happen in a desktop browser, but one way to cause it did: when the notch margin changes after the
+  turn without a resize, the picture moved and the engine kept the old tap area. `scaling.js` now watches the
+  page for 3 seconds after a turn, notices changed margins (ResizeObserver, and each tap checks before it
+  counts), and lays the page out afresh four times, which also covers reports that home-screen apps on iPhones
+  keep the old touch area after a turn. It never does so under a finger. Hop Hop and Snack Stack
+  now read taps in the coordinates of the field, so their close button is clear after a turn too.
+- Paw prints are darker, so they show on wooden floors.
+- `tests/hand-tools.test.js`: flicks, arcs, bouncing, walls and furniture, rubbing, an entry for every toy.
+
 ### ADR-8h: Save version 8
 `SAVE_VERSION` is 8. `MIGRATIONS[7]` adds an empty `family`, gives the egg a room, marks older memories as the
 current pet's and fills the book with that pet's creature and form.
@@ -1066,6 +1174,11 @@ custom end message), register it in `MiniGameScene`'s `GAMES` map and add its ru
 `minigames.json` (name, description, controls, seconds, `stars`, `coinsPerPoint`, `maxCoins`,
 `needs`, `drops`). It appears in the arcade menu automatically.
 
+**Add a festival:** add it to `festivals.json` (`from`, `to`, `game`, `rooms`, `bonus`, `prizes`), a frame to
+each festival sheet (stall, doors, yard, finds) in `tools/art/`, and a `fest_...` game with a `field` to
+`minigames.json`. **Add a fish:** add it to the end of `fishing.json` and of the fish sheet.
+`tests/events.test.js` checks both.
+
 **Add a sound:** add a generator to `SFX` in `tools/audio/sounds.mjs`, run `npm run sounds`, add the
 key to `sounds.json` (`volume`, optional `minGap`, `vary`) and call `sfx('key')` where it happens,
 or give a furniture action `"sound"` / `"loopSound"`. Music is in `tools/audio/music.mjs`, room sounds in
@@ -1117,7 +1230,7 @@ Everything in `public/assets/` is generated placeholder pixel art:
 | `backgrounds/*.png` | Main-menu dusk scene, cloud, firefly mote |
 | `ui/*.png` | Need icons (+ journal book icon), emote bubbles (incl. thought, sick, yuck), particles (incl. stink, fly), 9-slice panels and buttons, pointer, logo, favicon |
 | `ui/food.png` (Phase 4, `tools/art/food.mjs`) | 20 food icons + medicine (16×16) |
-| `ui/feather_wand.png`, `furniture/toy_basket.png` | Feather wand, toy basket (the old dirt overlays are gone: ADR-44) |
+| `ui/feather_wand.png`, `furniture/toy_basket.png` | Feather wand, toy basket (`ui/mop.png` and `garden/wet_floor.png` are in `tools/art/garden.mjs`) (the old dirt overlays are gone: ADR-44) |
 | `ui/food.png` (Phase 6) | + vitamins, squeaky mouse, bubble wand icons; `ui/icons.png` + bag, shop, trophy, scroll |
 | `furniture/*.png` (Phase 6, `tools/art/playroom.mjs`) | Arcade cabinet (attract animation + playing frame), toy chest (closed/open), beanbag, toy blocks, trophy shelf (5 fill levels), rainbow rug |
 | `rooms/wallpaper_stars.png`, `floor_foam.png` | Playroom surfaces |
@@ -1657,6 +1770,8 @@ only pet dying while the game was closed (message on the title screen, free egg,
   `recipes.json`, `tricks.json`, `food.json`).
 - Sharing a save file was tested as a download on desktop; the phone share sheet needs a check on a
   real phone.
+- Contest, race and festival balance was tuned with an automatic player, not with people (`contests.json`,
+  `minigames.json`, `festivals.json`).
 - Furniture cannot be rotated or sold back, and there is no undo besides Reset.
 - Furniture prices are first-pass values (25–240 coins).
 - Sounds and music are generated chiptune placeholders (see ADR-25 and ADR-34).

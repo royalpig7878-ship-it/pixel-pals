@@ -101,8 +101,9 @@ export class HomeMenus {
     this.viewRoom = roomId;
     const here = gameState.data.home.currentRoom;
     const menu = activityMenu(gameState.rooms, Data.furniture, here, gameState.creature, gameState.bondActivities);
+    const festival = gameState.festivalNow();
     // weather and time-of-day activities only when it fits (puddles in the rain...) (ADR-50)
-    const now = { weather: gameState.weather?.kind ?? 'clear', phase: this.scene.scene.get(SCENES.HOME)?.phase ?? dayPhaseFor() };
+    const now = { weather: gameState.weather?.kind ?? 'clear', phase: this.scene.scene.get(SCENES.HOME)?.phase ?? dayPhaseFor(), festival: !!festival };
     const all = (roomId === here ? menu.here : menu.elsewhere.filter((a) => a.room === roomId)).filter((a) => activityOnOffer(a, now));
     // a long list goes on pages, with a "More" button at the end of each
     const per = view.tall ? 10 : 9;
@@ -128,7 +129,7 @@ export class HomeMenus {
     arrow(x + w + 5 - big / 2, '>', 1);
 
     const buttons = list.map((a, i) =>
-      this.button(x + 6, top + head + 2 + i * (h + GAP), w, a.label, () => this.choose(EVENTS.DO_ACTIVITY, a), a.available));
+      this.button(x + 6, top + head + 2 + i * (h + GAP), w, a.festival ? `${festival.def.name}...` : a.label, () => this.choose(EVENTS.DO_ACTIVITY, a), a.available));
     if (more) buttons.push(this.button(x + 6, top + head + 2 + list.length * (h + GAP), w, `More... (${this.page + 1}/${pages})`, () => this.showActions(roomId, this.page + 1)));
     if (footer) {
       const y = top + head + 2 + rows * (h + GAP) + 1;

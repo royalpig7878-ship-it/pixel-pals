@@ -1,0 +1,224 @@
+{
+  "_doc": "The fish in the garden pond (ADR-52). depth: how far out it swims (0 near the edge, 1 the middle, 2 the deep end); weight: how common; points; fight: how hard it pulls (0..1); size: centimetres [from, to]; seasons / phases / weather: only then; hint: shown in the journal until it is caught. junk is not a fish: it does not count for the collection. Order = frames in garden/fish.png. first = coins for a new fish.",
+  "first": 8,
+  "fish": {
+    "minnow": {
+      "label": "Minnow",
+      "depth": [
+        0,
+        1
+      ],
+      "weight": 30,
+      "points": 2,
+      "fight": 0.15,
+      "size": [
+        4,
+        9
+      ],
+      "hint": "Swims near the edge."
+    },
+    "goldfish": {
+      "label": "Goldfish",
+      "depth": [
+        0,
+        1
+      ],
+      "weight": 20,
+      "points": 3,
+      "fight": 0.25,
+      "size": [
+        8,
+        18
+      ],
+      "hint": "Swims near the edge."
+    },
+    "perch": {
+      "label": "Perch",
+      "depth": [
+        0,
+        2
+      ],
+      "weight": 18,
+      "points": 4,
+      "fight": 0.4,
+      "size": [
+        15,
+        32
+      ],
+      "hint": "Swims everywhere in the pond."
+    },
+    "sunfish": {
+      "label": "Sunfish",
+      "depth": [
+        0,
+        2
+      ],
+      "weight": 16,
+      "points": 5,
+      "fight": 0.4,
+      "size": [
+        12,
+        26
+      ],
+      "weather": [
+        "clear"
+      ],
+      "phases": [
+        "morning",
+        "day"
+      ],
+      "hint": "Comes up when the sun is out."
+    },
+    "catfish": {
+      "label": "Catfish",
+      "depth": [
+        2,
+        2
+      ],
+      "weight": 16,
+      "points": 7,
+      "fight": 0.65,
+      "size": [
+        35,
+        80
+      ],
+      "hint": "Lies at the deep end."
+    },
+    "koi": {
+      "label": "Koi",
+      "depth": [
+        1,
+        2
+      ],
+      "weight": 9,
+      "points": 7,
+      "fight": 0.55,
+      "size": [
+        30,
+        65
+      ],
+      "hint": "Rare. Keeps away from the edge."
+    },
+    "rain_eel": {
+      "label": "Rain Eel",
+      "depth": [
+        0,
+        2
+      ],
+      "weight": 24,
+      "points": 6,
+      "fight": 0.6,
+      "size": [
+        40,
+        90
+      ],
+      "weather": [
+        "rain"
+      ],
+      "hint": "Only comes out in the rain."
+    },
+    "frost_carp": {
+      "label": "Frost Carp",
+      "depth": [
+        1,
+        2
+      ],
+      "weight": 18,
+      "points": 6,
+      "fight": 0.5,
+      "size": [
+        25,
+        55
+      ],
+      "seasons": [
+        "winter"
+      ],
+      "hint": "Only in winter."
+    },
+    "blossom_carp": {
+      "label": "Blossom Carp",
+      "depth": [
+        1,
+        2
+      ],
+      "weight": 18,
+      "points": 6,
+      "fight": 0.5,
+      "size": [
+        25,
+        55
+      ],
+      "seasons": [
+        "spring"
+      ],
+      "hint": "Only in spring."
+    },
+    "moonfish": {
+      "label": "Moonfish",
+      "depth": [
+        1,
+        2
+      ],
+      "weight": 18,
+      "points": 7,
+      "fight": 0.55,
+      "size": [
+        18,
+        40
+      ],
+      "phases": [
+        "evening",
+        "night"
+      ],
+      "hint": "Only in the evening and at night."
+    },
+    "lantern_fish": {
+      "label": "Lantern Fish",
+      "depth": [
+        2,
+        2
+      ],
+      "weight": 16,
+      "points": 8,
+      "fight": 0.7,
+      "size": [
+        20,
+        45
+      ],
+      "phases": [
+        "night"
+      ],
+      "hint": "Glows at the deep end, at night."
+    },
+    "pond_king": {
+      "label": "King of the Pond",
+      "depth": [
+        2,
+        2
+      ],
+      "weight": 2,
+      "points": 20,
+      "fight": 0.95,
+      "size": [
+        90,
+        140
+      ],
+      "hint": "Very rare. Some say it wears a crown."
+    },
+    "old_boot": {
+      "label": "Old Boot",
+      "junk": true,
+      "depth": [
+        0,
+        2
+      ],
+      "weight": 6,
+      "points": 1,
+      "fight": 0.05,
+      "size": [
+        28,
+        28
+      ]
+    }
+  }
+}

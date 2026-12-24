@@ -125,6 +125,14 @@
       "url": "assets/ui/feather_wand.png"
     },
     {
+      "key": "mop",
+      "url": "assets/ui/mop.png"
+    },
+    {
+      "key": "wet_floor",
+      "url": "assets/garden/wet_floor.png"
+    },
+    {
       "key": "wallpaper_stars",
       "url": "assets/rooms/wallpaper_stars.png"
     },
@@ -497,6 +505,66 @@
       "url": "assets/ui/activity_props.png",
       "frameWidth": 16,
       "frameHeight": 16
+    },
+    {
+      "key": "fish",
+      "url": "assets/garden/fish.png",
+      "frameWidth": 24,
+      "frameHeight": 16
+    },
+    {
+      "key": "bug_hole",
+      "url": "assets/garden/bug_hole.png",
+      "frameWidth": 34,
+      "frameHeight": 16
+    },
+    {
+      "key": "event_props",
+      "url": "assets/ui/event_props.png",
+      "frameWidth": 16,
+      "frameHeight": 16
+    },
+    {
+      "key": "contest_obstacles",
+      "url": "assets/ui/contest_obstacles.png",
+      "frameWidth": 40,
+      "frameHeight": 40
+    },
+    {
+      "key": "cups",
+      "url": "assets/ui/cups.png",
+      "frameWidth": 16,
+      "frameHeight": 18
+    },
+    {
+      "key": "festival_finds",
+      "url": "assets/ui/festival_finds.png",
+      "frameWidth": 16,
+      "frameHeight": 16
+    },
+    {
+      "key": "festival_targets",
+      "url": "assets/ui/festival_targets.png",
+      "frameWidth": 24,
+      "frameHeight": 24
+    },
+    {
+      "key": "festival_stall",
+      "url": "assets/furniture/festival_stall.png",
+      "frameWidth": 56,
+      "frameHeight": 60
+    },
+    {
+      "key": "festival_doors",
+      "url": "assets/furniture/festival_doors.png",
+      "frameWidth": 40,
+      "frameHeight": 18
+    },
+    {
+      "key": "festival_yard",
+      "url": "assets/furniture/festival_yard.png",
+      "frameWidth": 44,
+      "frameHeight": 36
     }
   ],
   "frameNames": {
@@ -611,6 +679,74 @@
       "claw_shut",
       "board",
       "star_big"
+    ],
+    "fish": [
+      "minnow",
+      "goldfish",
+      "perch",
+      "sunfish",
+      "catfish",
+      "koi",
+      "rain_eel",
+      "frost_carp",
+      "blossom_carp",
+      "moonfish",
+      "lantern_fish",
+      "pond_king",
+      "old_boot"
+    ],
+    "event_props": [
+      "bobber",
+      "hook",
+      "boost",
+      "cone",
+      "mud",
+      "flag",
+      "mallet",
+      "bug_green",
+      "bug_red",
+      "bug_gold",
+      "bee_friend",
+      "dizzy"
+    ],
+    "contest_obstacles": [
+      "hurdle",
+      "hoop",
+      "wall",
+      "water",
+      "tunnel"
+    ],
+    "festival_targets": [
+      "flower_rose",
+      "flower_gold",
+      "flower_sky",
+      "flower_white",
+      "swim_ring",
+      "beach_ball",
+      "golden_duck",
+      "picnic",
+      "ghost",
+      "bat",
+      "kitten",
+      "sled_red",
+      "sled_present",
+      "penguin",
+      "balloon_rose",
+      "balloon_sky",
+      "balloon_gift",
+      "balloon_cake",
+      "pumpkin",
+      "water_balloon",
+      "snowball",
+      "splash",
+      "poof"
+    ],
+    "festival": [
+      "spring",
+      "summer",
+      "halloween",
+      "winter",
+      "birthday"
     ]
   }
 }

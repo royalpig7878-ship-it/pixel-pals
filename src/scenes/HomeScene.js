@@ -26,6 +26,8 @@ import { PixelText } from '../ui/PixelText.js';
 import { NineSlice } from '../ui/NineSlice.js';
 import { HomeActivityViews } from './HomeActivityViews.js';
 import { HomeCollectionViews } from './HomeCollectionViews.js';
+import { HomeEventViews } from './HomeEventViews.js';
+import { HomeHandViews } from './HomeHandViews.js';
 
 const WAND_LIFT = 44; // game pixels between a finger and the feather it holds
 
@@ -60,6 +62,7 @@ export class HomeScene extends Phaser.Scene {
     this.transitioning = false;
     this.modal = false;
     this.wand = null;
+    this.resetHands();
     this.bowlFood = null;
     this.decor = null; // DecorMode while the player rearranges the room
     this.decorOpening = false;
@@ -141,7 +144,7 @@ export class HomeScene extends Phaser.Scene {
         newEgg: () => this.showNewEgg(),
         find: (action) => findAction(gameState.rooms, Data.furniture, action, this.rooms.current.id),
         standUp: (f) => this.standUp(f),
-        playMiniGame: (gameId) => this.playMiniGame(gameId),
+        playMiniGame: (gameId, contest) => this.playMiniGame(gameId, contest),
         bowlRoom: () => this.bowlRoom(),
         showBowlFood: (bowl, foodId) => this.showBowlFood(bowl, foodId),
         startWand: () => this.startWand(),
@@ -149,6 +152,8 @@ export class HomeScene extends Phaser.Scene {
         wandPoint: () => (this.wand ? { x: this.wand.x, y: this.wand.y } : null),
         wandDone: () => !this.wand || this.wand.getData('done'),
         ...this.activityHooks(),
+        ...this.eventHooks(),
+        ...this.handHooks(),
       },
     });
 
@@ -183,6 +188,7 @@ export class HomeScene extends Phaser.Scene {
     ev.on(EVENTS.DO_ACTIVITY, (activity) => this.requestActivity(activity), this);
     this.wireActivities();
     this.wireCollections();
+    this.wireEvents();
 
     // big days that happened on the way here (hatching, a birthday while away)
     const fresh = gameState.data.memories.filter((m) => !m.photo && m.pet === petState.uid && Date.now() - m.at < 120_000 && memoryStyle(Data.memories, m.type).photo);
@@ -233,7 +239,7 @@ export class HomeScene extends Phaser.Scene {
   /** Who a companion can go and see: the player's pet unless it is busy, and the others. */
   friendsOf(me) {
     const b = this.behavior;
-    const free = !!this.pet && !b.onBed && !b.onFurniture && !this.wand && !this.transitioning && this.pet.depthOverride === null && !gameState.pet.sleeping;
+    const free = !!this.pet && !b.onBed && !b.onFurniture && !this.wand && !this.toss && !this.transitioning && this.pet.depthOverride === null && !gameState.pet.sleeping;
     return [{ view: this.pet, uid: null, free }, ...this.companions.filter((c) => c !== me).map((c) => ({ view: c.view, uid: c.uid, free: !c.napping && c.view.alpha === 1 }))];
   }
 
@@ -420,7 +426,7 @@ export class HomeScene extends Phaser.Scene {
       .map(([dx, dy]) => ({ ...this.rooms.clampToWalkable(p.x + dx, p.y + dy), flip: dx > 0 }));
     if (gameState.leavePrints(this.rooms.current.id, steps) && !gameState.data.flags.mudTip) {
       gameState.data.flags.mudTip = true;
-      gameState.events.emit(EVENTS.TOAST, 'Muddy paws! Tap the prints to wipe them away, or use the mop in the bathroom. A shower keeps the paws clean.', 5200);
+      gameState.events.emit(EVENTS.TOAST, 'Muddy paws! Tap a print to fetch the mop, then rub it away. A shower keeps the paws clean.', 5200);
     }
   }
 
@@ -806,8 +812,8 @@ export class HomeScene extends Phaser.Scene {
     });
   }
 
-  /** Run a mini-game over the paused home. Resolves with the results (null if quit). */
-  playMiniGame(gameId) {
+  /** Run a mini-game (or a contest: { contest, cup }) over the paused home. Resolves with the results (null if quit). */
+  playMiniGame(gameId, contest = null) {
     return new Promise((resolve) => {
       this.saveNow();
       this.scene.pause(SCENES.UI);
@@ -823,7 +829,7 @@ export class HomeScene extends Phaser.Scene {
         this.cameras.main.fadeIn(250, 26, 20, 35);
         resolve(result);
       });
-      this.scene.launch(SCENES.MINIGAME, { gameId });
+      this.scene.launch(SCENES.MINIGAME, { gameId, ...contest });
     });
   }
 
@@ -873,7 +879,7 @@ export class HomeScene extends Phaser.Scene {
       .setOrigin(0.3, 0.35).setDepth(DEPTH.FX);
     this.wandWiggle = this.tweens.add({ targets: this.wand, angle: { from: -8, to: 8 }, duration: 260, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
     this.setHover(null);
-    gameState.events.emit(EVENTS.WAND_MODE, true);
+    gameState.events.emit(EVENTS.WAND_MODE, 'wand');
   }
 
   stopWand() {
@@ -953,6 +959,8 @@ export class HomeScene extends Phaser.Scene {
     const greeting = gameState.personality?.greeting;
     const hello = greeting?.text?.replace('{name}', name) ?? `${name} is happy to see you.`;
     const report = gameState.lastOfflineReport;
+    if (!this.showAway(report)) this.announceFestival();
+    else return void (gameState.pet.sleeping || this.behavior.greetCommand(greeting?.style));
     if (report && report.awaySeconds > 120) {
       const away = formatDuration(report.awaySeconds * 1000);
       toast(report.sleeping ? `You were away ${away}. ${name} is fast asleep.` : `You were away ${away}. ${hello}`, 4500);
@@ -972,20 +980,20 @@ export class HomeScene extends Phaser.Scene {
   setupInput() {
     const floorTop = this.rooms.current.def.surfaces.floor.top;
     this.input.on(Phaser.Input.Events.POINTER_MOVE, (pointer) => {
-      if (this.wand && !this.blocked) this.pointWand(pointer);
+      if (this.holding && !this.blocked) this.handMove(pointer);
       else if (!this.decor) this.roomView.pull(pointer);
     });
     this.input.on(Phaser.Input.Events.POINTER_UP, (pointer) => {
       if (this.decor) return;
       const tap = this.roomView.letGo(pointer);
-      if (tap && !this.scene.isPaused() && !this.blocked && !this.wand) this.onTap(tap.target, tap.x, tap.y);
+      if (tap && !this.scene.isPaused() && !this.blocked && !this.holding) this.onTap(tap.target, tap.x, tap.y);
     });
     this.input.on(Phaser.Input.Events.POINTER_DOWN, (pointer, over) => {
       if (this.scene.isPaused() || this.blocked) return;
-      if (this.wand) {
-        this.pointWand(pointer);
-        return;
-      }
+      if (this.holding) return this.handDown(pointer);
+      // a loose toy is in the hand at once: the same press can throw it
+      const toy = over[0]?.getData?.('furniture');
+      if (this.pet && toy?.def.movable && this.grabToy(toy, pointer)) return;
       // a little bug wins over the furniture it crawls across (it is the harder thing to hit)
       const tap = { target: over.find((o) => o.getData?.('kind') === 'bug') ?? over[0], ...this.roomView.toRoom(pointer) };
       // upright a finger on the room may be the start of a swipe: the tap counts when it lets go
@@ -1000,6 +1008,8 @@ export class HomeScene extends Phaser.Scene {
       if (target?.getData('kind') === 'print') return this.onPrintTapped(target);
       if (target?.getData('kind') === 'spot') return this.behavior?.digCommand(target.getData('spot'));
       if (target?.getData('kind') === 'bug') return this.behavior?.bugCommand(target.getData('bug'));
+      if (target?.getData('kind') === 'stall') return this.behavior?.stallCommand();
+      if (target?.getData('kind') === 'festfind') return this.behavior?.findCommand(target.getData('find'));
       if (target?.getData('kind') === 'grave') return this.onGraveTapped(target.getData('grave'));
       const furniture = target?.getData('furniture');
       if (furniture) return this.onFurnitureTapped(furniture);
@@ -1012,10 +1022,10 @@ export class HomeScene extends Phaser.Scene {
 
     // (Esc / P pause keys are owned by the UIScene, which keeps running while this scene is paused.)
     this.keys = this.input.keyboard.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D,SPACE,E');
-    gameState.events.on(EVENTS.WAND_STOP, () => this.endWand(), this);
+    gameState.events.on(EVENTS.WAND_STOP, () => this.putAway(), this);
     gameState.events.on(EVENTS.EGG_TAP, () => !this.blocked && !this.pet && this.onEggTapped(), this);
-    this.keys.SPACE.on('down', () => !this.blocked && !this.endWand() && (!this.pet ? this.onEggTapped() : this.onPetTapped()));
-    this.keys.E.on('down', () => !this.blocked && !this.endWand() && (!this.pet ? this.onEggTapped() : this.interactNearest()));
+    this.keys.SPACE.on('down', () => !this.blocked && !this.handAction() && (!this.pet ? this.onEggTapped() : this.onPetTapped()));
+    this.keys.E.on('down', () => !this.blocked && !this.handAction() && (!this.pet ? this.onEggTapped() : this.interactNearest()));
     // 1-6: go to a room (in menu order)
     const rooms = roomList(Data.rooms);
     ['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX'].slice(0, rooms.length).forEach((name, i) => {
@@ -1034,7 +1044,7 @@ export class HomeScene extends Phaser.Scene {
   }
 
   setHover(furniture) {
-    if (this.blocked && furniture) return;
+    if ((this.blocked || this.holding) && furniture) return;
     this.hovered = furniture;
     this.hoverTween?.stop();
     if (!furniture || furniture.layer === 'decal') {
@@ -1138,16 +1148,6 @@ export class HomeScene extends Phaser.Scene {
     this.tweens.add({ targets: c, alpha: 0, delay: 1100, duration: 400, onComplete: () => c.destroy() });
   }
 
-  /** The player wipes a muddy paw print off the floor. */
-  onPrintTapped(img) {
-    const { x, y } = img;
-    sfx('brush');
-    gameState.wipePrints(this.rooms.current.id, img.getData('index'));
-    this.behavior.noticePlayer(x, y);
-    const shine = this.add.image(x, y - 2, 'fx', frameIndex('fx', 'sparkle')).setDepth(DEPTH.FX);
-    this.tweens.add({ targets: shine, y: y - 12, alpha: 0, duration: 600, onComplete: () => shine.destroy() });
-  }
-
   standUp(f) {
     f.setKnocked(false);
     sfx('tidy');
@@ -1228,8 +1228,9 @@ export class HomeScene extends Phaser.Scene {
     const k = this.keys;
     const vx = (k.RIGHT.isDown || k.D.isDown ? 1 : 0) - (k.LEFT.isDown || k.A.isDown ? 1 : 0);
     const vy = (k.DOWN.isDown || k.S.isDown ? 1 : 0) - (k.UP.isDown || k.W.isDown ? 1 : 0);
-    if (this.wand) {
-      if (vx || vy) this.moveWand(this.wand.x + vx * delta * 0.14, this.wand.y + vy * delta * 0.1);
+    if (this.holding) {
+      this.handKeys(vx, vy, delta);
+      this.updateHands(delta);
     } else if (gameState.pet.sleeping && (vx || vy)) {
       if (time - this.lastPetTap > 1500) { this.lastPetTap = time; this.behavior.wakeCommand(); }
     } else {
@@ -1247,8 +1248,8 @@ export class HomeScene extends Phaser.Scene {
       if (this.decor.dragging && p.isDown && this.roomView.edge(p, delta)) this.decor.pointerMove(...Object.values(this.roomView.toRoom(p)));
       return this.roomView.update(delta, null);
     }
-    const x = this.pet?.x ?? this.egg?.x ?? null;
-    this.roomView.update(delta, this.wand && x !== null ? (x * 2 + this.wand.x) / 3 : x);
+    const hand = this.holding ? this.handLook() : undefined;
+    this.roomView.update(delta, hand !== undefined ? hand : this.pet?.x ?? this.egg?.x ?? null);
   }
 
   saveNow() {
@@ -1289,3 +1290,5 @@ export class HomeScene extends Phaser.Scene {
 
 Object.assign(HomeScene.prototype, HomeActivityViews);
 Object.assign(HomeScene.prototype, HomeCollectionViews);
+Object.assign(HomeScene.prototype, HomeEventViews);
+Object.defineProperties(HomeScene.prototype, Object.getOwnPropertyDescriptors(HomeHandViews)); // (it has a getter)

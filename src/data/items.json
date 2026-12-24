@@ -131,7 +131,8 @@
       "frame": 3,
       "durable": true,
       "maxOwned": 1,
-      "description": "May or may not be magic."
+      "description": "May or may not be magic.",
+      "costume": true
     },
     "crown": {
       "name": "Golden Crown",
@@ -502,6 +503,112 @@
       "maxOwned": 1,
       "description": "Dug up in the garden. Put it in the nest and see what hatches.",
       "found": true
+    },
+    "winner_medal": {
+      "name": "Winner's Medal",
+      "category": "accessory",
+      "icon": 114,
+      "slot": "neck",
+      "frame": 15,
+      "durable": true,
+      "maxOwned": 1,
+      "prize": "Win the gold agility cup",
+      "description": "For the gold cup in agility. Very shiny, slightly heavy."
+    },
+    "top_hat": {
+      "name": "Showman's Top Hat",
+      "category": "accessory",
+      "icon": 115,
+      "slot": "head",
+      "frame": 16,
+      "durable": true,
+      "maxOwned": 1,
+      "prize": "Win the gold tricks cup",
+      "description": "For the gold cup in tricks. Take a bow!"
+    },
+    "bunny_ears": {
+      "name": "Spring Ears",
+      "category": "accessory",
+      "icon": 116,
+      "slot": "head",
+      "frame": 17,
+      "durable": true,
+      "maxOwned": 1,
+      "prize": "Spring Festival",
+      "costume": true,
+      "description": "A prize from the Spring Festival. Wiggle them."
+    },
+    "swim_goggles": {
+      "name": "Swim Goggles",
+      "category": "accessory",
+      "icon": 117,
+      "slot": "face",
+      "frame": 18,
+      "durable": true,
+      "maxOwned": 1,
+      "prize": "Summer Festival",
+      "costume": true,
+      "description": "A prize from the Summer Festival. Ready to splash."
+    },
+    "pumpkin_hat": {
+      "name": "Pumpkin Hat",
+      "category": "accessory",
+      "icon": 118,
+      "slot": "head",
+      "frame": 19,
+      "durable": true,
+      "maxOwned": 1,
+      "prize": "Halloween",
+      "costume": true,
+      "description": "A prize from Halloween. Freshly carved, hardly sticky."
+    },
+    "bat_wings": {
+      "name": "Bat Wings",
+      "category": "accessory",
+      "icon": 119,
+      "slot": "neck",
+      "frame": 20,
+      "durable": true,
+      "maxOwned": 1,
+      "prize": "Halloween",
+      "costume": true,
+      "description": "A prize from Halloween. For flapping, not for flying."
+    },
+    "snow_hat": {
+      "name": "Snowy Hat",
+      "category": "accessory",
+      "icon": 120,
+      "slot": "head",
+      "frame": 21,
+      "durable": true,
+      "maxOwned": 1,
+      "prize": "Winter Festival",
+      "costume": true,
+      "description": "A prize from the Winter Festival. Warm ears guaranteed."
+    },
+    "antlers": {
+      "name": "Festive Antlers",
+      "category": "accessory",
+      "icon": 121,
+      "slot": "head",
+      "frame": 22,
+      "durable": true,
+      "maxOwned": 1,
+      "prize": "Winter Festival",
+      "costume": true,
+      "description": "A prize from the Winter Festival. Mind the lamps."
+    },
+    "party_ribbon": {
+      "name": "Party Rosette",
+      "category": "accessory",
+      "icon": 122,
+      "slot": "neck",
+      "frame": 23,
+      "durable": true,
+      "maxOwned": 1,
+      "prize": "Birthday Festival",
+      "costume": true,
+      "description": "A prize from the Birthday Festival. It says: guest of honour."
     }
   },
   "slots": {

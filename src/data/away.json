@@ -1,0 +1,107 @@
+{
+  "_doc": "What pets really do while the game is closed (ADR-52). Everything in the report has happened: the pet's needs, the bag, the toys, the paw prints and the bird book are changed by it. afterMinutes: shorter absences have no events; showMinutes: from here on the list opens by itself; every: hours awake between two events; maxEvents, maxLines, keepReports: how much is told and kept. weights: how likely each is (a pet only does what it can). needs: what it does for the pet. Nothing here can wear a pet out: no need drops below `floor` by it.",
+  "afterMinutes": 45,
+  "showMinutes": 60,
+  "every": [
+    1.2,
+    3
+  ],
+  "maxEvents": 6,
+  "weights": {
+    "play": 5,
+    "friend": 3,
+    "garden": 3,
+    "window": 2,
+    "bird": 3,
+    "flop": 2,
+    "puzzle": 1
+  },
+  "byPersonality": {
+    "playful": {
+      "play": 1.6
+    },
+    "energetic": {
+      "play": 1.4,
+      "garden": 1.4
+    },
+    "lazy": {
+      "flop": 2.5,
+      "play": 0.6
+    },
+    "curious": {
+      "garden": 1.6,
+      "puzzle": 1.6,
+      "window": 1.4
+    },
+    "affectionate": {
+      "friend": 1.8
+    },
+    "independent": {
+      "friend": 0.5,
+      "window": 1.5
+    },
+    "shy": {
+      "window": 1.6,
+      "garden": 0.7
+    },
+    "mischievous": {
+      "garden": 1.4
+    }
+  },
+  "needs": {
+    "play": {
+      "happiness": 5,
+      "energy": -3
+    },
+    "friend": {
+      "happiness": 5,
+      "energy": -2
+    },
+    "garden": {
+      "happiness": 4,
+      "energy": -3,
+      "hygiene": -3
+    },
+    "window": {
+      "happiness": 3
+    },
+    "bird": {
+      "happiness": 4
+    },
+    "flop": {
+      "energy": 4
+    },
+    "puzzle": {
+      "happiness": 4,
+      "energy": -1
+    }
+  },
+  "toys": [
+    "toy_ball",
+    "toy_yarn",
+    "toy_duck",
+    "toy_blocks",
+    "scratch_post",
+    "rocket_ride",
+    "toy_piano",
+    "rocking_horse"
+  ],
+  "garden": {
+    "chance": 0.7,
+    "coins": [
+      3,
+      8
+    ],
+    "items": {
+      "carrot_seeds": 3,
+      "tomato_seeds": 2,
+      "bird_seed": 2
+    },
+    "itemChance": 0.4,
+    "prints": 3,
+    "printChance": 0.5
+  },
+  "floor": 25,
+  "maxLines": 8,
+  "keepReports": 5
+}

@@ -1,9 +1,9 @@
 // Global constants. Gameplay *content* lives in src/data; this file is for engine-level values.
 // (the size of the picture depends on how the phone is held: see view.js)
-export const GAME_VERSION = '1.10.1';
+export const GAME_VERSION = '1.12.0';
 
 export const SAVE_KEY = 'pixelpals.save';
-export const SAVE_VERSION = 14; // bump together with a new entry in GameState MIGRATIONS
+export const SAVE_VERSION = 15; // bump together with a new entry in GameState MIGRATIONS
 export const AUTOSAVE_INTERVAL_MS = 20_000;
 export const NEEDS_TICK_MS = 1_000;
 
@@ -84,6 +84,10 @@ export const EVENTS = Object.freeze({
   SET_DONE: 'garden:set', // ({id, name, coins, item}) a treasure set was finished and paid out
   MYSTERY_EGG: 'garden:mystery-egg', // () a dig turned up a mystery egg
   PICK_MENU: 'ui:pick', // ({title, options:[{id, label, info?, enabled?}], resolve}) a list to pick from; resolve(id|null)
+  CONTEST_MENU: 'ui:contest', // ({resolve}) pick a contest and a cup; resolve({contest, cup} | null) (ADR-52)
+  FESTIVAL_MENU: 'ui:festival', // ({resolve}) the festival stall; resolve('play' | null)
+  FESTIVAL_CHANGED: 'festival:changed', // tokens, finds or prizes of the festival changed
+  AWAY_REPORT: 'ui:away', // (report) what the pet did while the game was closed
   BAKE_MENU: 'ui:bake', // ({recipe, resolve}) the oven timing; resolve(quality|null)
   HIDE_SEEK: 'home:hideseek', // ({state: 'counting'|'seeking'|'found'|'gave_up', guesses}) for the HUD
   PERSONALITY_DISCOVERED: 'pet:personality', // ({event:'hint'|'reveal'|'secondary', trait})
@@ -110,8 +114,8 @@ export const EVENTS = Object.freeze({
   OUTFIT_CHANGED: 'pet:outfit', // (outfit) the pet put something on or took it off
   MINIGAME_DONE: 'minigame:done', // (result) the mini-game scene finished
   FOOD_MENU: 'ui:foodmenu', // ({resolve}) open the food picker; resolve(foodId|null)
-  WAND_MODE: 'ui:wand', // (active) play-together mode started/ended
-  WAND_STOP: 'ui:wandstop', // the player puts the feather wand away
+  WAND_MODE: 'ui:wand', // ('wand' | 'throw' | 'mop' | 'shine' | false) what is in the player's hand (ADR-53)
+  WAND_STOP: 'ui:wandstop', // the player puts it away
   UI_MODAL: 'ui:modal', // (open) a popup menu is open: the home ignores world input
   DECOR_OPEN: 'decor:open', // the player wants to decorate the current room
   DECOR_MODE: 'decor:mode', // (DecorMode | null) decorating started / ended

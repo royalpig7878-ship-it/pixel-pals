@@ -203,8 +203,9 @@ export function birthdayNow(pet, days, now) {
 }
 
 // ------------------------------------------------------------------ weather activities
-/** Is a room activity on offer in this weather and time of day? (rooms.json `weather`, `phases`) */
-export function activityOnOffer(a, { weather, phase }) {
+/** Is a room activity on offer in this weather and time of day, or during a festival? (rooms.json `weather`, `phases`, `festival`) */
+export function activityOnOffer(a, { weather, phase, festival = false }) {
+  if (a.festival && !festival) return false;
   if (a.weather && !a.weather.includes(weather)) return false;
   if (a.phases && !a.phases.includes(phase)) return false;
   return true;

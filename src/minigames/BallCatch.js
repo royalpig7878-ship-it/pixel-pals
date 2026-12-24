@@ -91,7 +91,7 @@ export class BallCatch {
     if (this.spawnIn <= 0 && this.left > 1800) {
       this.throwBall();
       const t = 1 - this.left / (this.seconds * 1000);
-      this.spawnIn = Phaser.Math.Between(1350, 1700) - t * 650;
+      this.spawnIn = (Phaser.Math.Between(1350, 1700) - t * 650) / this.ctx.def.pace;
     }
 
     const reach = GROUND - this.pet.height * 0.85;

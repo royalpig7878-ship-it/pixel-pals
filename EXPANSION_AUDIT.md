@@ -79,29 +79,29 @@ Status: **Have** = already built. **Part** = partly there, and the brief wants m
 ### Priority 8: competitions and events
 | Feature | Status | What exists today |
 | --- | --- | --- |
-| Competitions | **Part** | "Put on a show" on the trick stage gives a reward; nothing is judged |
-| Seasonal events | **Missing** | |
+| Competitions | **Have** (1.11.0) | Agility and tricks contests, three cups each, decided by the player's timing |
+| Seasonal events | **Have** (1.11.0) | Five festivals of about two weeks; prizes come back every year |
 
 ### Priority 9: mini-games
 | Feature | Status | What exists today |
 | --- | --- | --- |
 | 5 games, best scores, stars, coins with a daily limit | **Have** | |
-| Difficulty levels | **Missing** | |
-| New games | **Missing** | |
+| Difficulty levels | **Have** (1.11.0) | Easy, normal and hard, with a best score each |
+| New games | **Have** (1.11.0) | Fishing, Whack-a-Bug, Pet Racing and one game per festival |
 
 ### Care and rewards (section 12)
 | Feature | Status | What exists today |
 | --- | --- | --- |
 | Sickness with warnings | **Have** | Sick, serious and critical warnings and reminders; medicine; getting better on its own above health 70 |
-| Death after 3 days of untreated sickness | **Have (your decision)** | You asked for this on purpose in 1.3.0. The brief suggests making death optional instead: **this needs your decision** (see section 3) |
-| Streak with a grace day | **Part** | A streak exists; one missed day resets it to 1 |
+| Death after 3 days of untreated sickness | **Have (your decision)** | You asked for this on purpose in 1.3.0. Since 1.11.0 it is a setting ("Pets can die") that starts on, as you chose |
+| Streak with a grace day | **Have** (1.11.0) | One missed day is forgiven; the next grace day comes after five days in a row |
 | Food types with different benefits | **Have** | 32 foods, each with its own effects (vegetables give health, treats give happiness...), tags, favourites and dislikes |
 
 ### Away time (section 13)
 | Feature | Status | What exists today |
 | --- | --- | --- |
 | Needs simulated while away, safely | **Have** | Half speed, needs never drop below 10, capped at 72 hours |
-| "What your pet did while you were away" | **Missing** | Only needs are simulated while away, so nothing else could honestly be reported yet. A summary would need a small, real event simulation first (the brief requires that) |
+| "What your pet did while you were away" | **Have** (1.11.0) | A small simulation changes the save first; the list tells only that, and stays in the journal |
 
 ## 3. Risks and decisions
 
@@ -177,7 +177,8 @@ chase; Lazy has nap, flop and favoriteSpot; Shy has hide, peekOut and favoriteSp
 **Status:** Phase 1 is done (version 1.5.0, ADR-46 in DEVELOPMENT.md). Phase 2, Bond, is done (version 1.6.0,
 ADR-47). Phase 3, the daily routine, weather and seasons, is done (version 1.7.0, ADR-48). Phase 4, quests, is done
 (version 1.8.0, ADR-49). Phase 5, room activities, is done (version 1.9.0, ADR-50). Phase 6, evolution and
-collectibles, is done (version 1.10.0, ADR-51).
+collectibles, is done (version 1.10.0, ADR-51). Phase 7, contests, festivals and mini-games, is done (version
+1.11.0, ADR-52). That was the last phase of the brief.
 
 Phases 2-7 follow the brief's order, each with its own audit check, tests and commit, and each waits for
 your go-ahead.

@@ -187,7 +187,7 @@ test('an old save (version 13) gets finds, and every pet a look', () => {
   assert.deepEqual(gs.pet.look, rollLook(looks, gs.pet.uid));
   assert.deepEqual(gs.data.family[0].look, rollLook(looks, 'pet_2'));
   assert.ok(MIGRATIONS[13]);
-  assert.equal(SAVE_VERSION, 14);
+  assert.ok(SAVE_VERSION >= 14);
 });
 
 // ------------------------------------------------------------------ rare forms

@@ -59,7 +59,7 @@ export const LivingBehaviors = {
     gameState.addBond('request'); // it asked, and you said yes (ADR-47)
     this.pet.burst('heart', 3, { delayStep: 60 });
     this.remember('first_fetch', `${this.petName} brought a toy and you played together.`);
-    await this.playWith(toy, t, { byPlayer: true });
+    await this.throwToy(toy, t);
   },
 
   /** Is the pet waiting with a toy right now? Then the player's tap is an answer: play. */

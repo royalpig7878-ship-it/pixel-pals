@@ -1,0 +1,232 @@
+{
+  "_doc": "Contests against other pets (ADR-52), entered on the show stage. The score is 0-100: up to 90 for the player's timing and up to `petBonus` for the pet (contest.pet says what counts). Rivals always score close to `cups.<cup>.rivals` (a few points either way, the same all day), so a good run always wins; nothing is drawn at random at the end. A cup opens when the one before it is won. first = the prize for winning a cup the first time; place = coins for 1st, 2nd and 3rd place after that. paidPerDay contests a day pay in full, the rest multiplied by reducedMultiplier. grades: how far off a tap may be, in milliseconds, and what it is worth. course / routine: obstacles or moves per cup, and how fast.",
+  "petBonus": 10,
+  "paidPerDay": 4,
+  "reducedMultiplier": 0.4,
+  "needs": {
+    "happiness": 10,
+    "affection": 5,
+    "energy": -9
+  },
+  "shelf": "cup_shelf",
+  "cups": {
+    "bronze": {
+      "label": "Bronze",
+      "order": 1,
+      "rivals": [
+        46,
+        36,
+        27
+      ],
+      "place": [
+        18,
+        10,
+        5
+      ]
+    },
+    "silver": {
+      "label": "Silver",
+      "order": 2,
+      "rivals": [
+        64,
+        55,
+        45
+      ],
+      "place": [
+        28,
+        16,
+        8
+      ]
+    },
+    "gold": {
+      "label": "Gold",
+      "order": 3,
+      "rivals": [
+        81,
+        72,
+        62
+      ],
+      "place": [
+        40,
+        22,
+        11
+      ]
+    }
+  },
+  "rivals": [
+    {
+      "name": "Biscuit",
+      "creature": "puddle_pup"
+    },
+    {
+      "name": "Duchess",
+      "creature": "mochi_kit"
+    },
+    {
+      "name": "Bramble",
+      "creature": "maple_fox"
+    },
+    {
+      "name": "Thistle",
+      "creature": "clover_bun"
+    },
+    {
+      "name": "Ember",
+      "creature": "sprout_drake"
+    },
+    {
+      "name": "Wobble",
+      "creature": "jelly_slime"
+    },
+    {
+      "name": "Zed",
+      "creature": "zibbit"
+    },
+    {
+      "name": "Murk",
+      "creature": "gloomling"
+    }
+  ],
+  "contests": {
+    "agility": {
+      "name": "Agility Contest",
+      "short": "Agility",
+      "order": 1,
+      "icon": 126,
+      "description": "{name} runs the course. Jump just before each fence. Run straight through the tunnels!",
+      "controls": "Space / Up / click to jump",
+      "controlsTouch": "Tap to jump",
+      "pet": {
+        "courseRuns": 10,
+        "energy": true,
+        "text": "Practice on the obstacle course and a rested pet help a little."
+      },
+      "grades": {
+        "perfect": {
+          "ms": 65,
+          "worth": 1
+        },
+        "good": {
+          "ms": 130,
+          "worth": 0.75
+        },
+        "ok": {
+          "ms": 215,
+          "worth": 0.4
+        }
+      },
+      "course": {
+        "bronze": {
+          "count": 12,
+          "speed": 125,
+          "gap": [
+            1.5,
+            2.1
+          ]
+        },
+        "silver": {
+          "count": 15,
+          "speed": 155,
+          "gap": [
+            1.25,
+            1.8
+          ]
+        },
+        "gold": {
+          "count": 18,
+          "speed": 185,
+          "gap": [
+            1.05,
+            1.55
+          ]
+        }
+      },
+      "first": {
+        "bronze": {
+          "coins": 40
+        },
+        "silver": {
+          "coins": 60,
+          "items": {
+            "treasure_map": 1
+          }
+        },
+        "gold": {
+          "coins": 120,
+          "items": {
+            "winner_medal": 1
+          }
+        }
+      }
+    },
+    "tricks": {
+      "name": "Tricks Contest",
+      "short": "Tricks",
+      "order": 2,
+      "icon": 127,
+      "description": "{name} shows its tricks. Press when the ring closes on the star. Some moves come twice!",
+      "controls": "Space or click",
+      "controlsTouch": "Tap anywhere",
+      "tricks": {
+        "bronze": 1,
+        "silver": 3,
+        "gold": 5
+      },
+      "pet": {
+        "tricks": true,
+        "text": "Knowing more tricks and a happy pet help a little."
+      },
+      "grades": {
+        "perfect": {
+          "ms": 70,
+          "worth": 1
+        },
+        "good": {
+          "ms": 140,
+          "worth": 0.75
+        },
+        "ok": {
+          "ms": 230,
+          "worth": 0.4
+        }
+      },
+      "routine": {
+        "bronze": {
+          "count": 10,
+          "close": 1500,
+          "rest": 650,
+          "doubles": 0
+        },
+        "silver": {
+          "count": 14,
+          "close": 1200,
+          "rest": 520,
+          "doubles": 0.3
+        },
+        "gold": {
+          "count": 18,
+          "close": 950,
+          "rest": 420,
+          "doubles": 0.45
+        }
+      },
+      "first": {
+        "bronze": {
+          "coins": 40
+        },
+        "silver": {
+          "coins": 60,
+          "items": {
+            "crystal_ball": 1
+          }
+        },
+        "gold": {
+          "coins": 120,
+          "items": {
+            "top_hat": 1
+          }
+        }
+      }
+    }
+  }
+}

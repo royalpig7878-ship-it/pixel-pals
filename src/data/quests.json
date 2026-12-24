@@ -650,6 +650,65 @@
           }
         }
       ]
+    },
+    {
+      "id": "fish",
+      "title": "Catch every fish in the pond",
+      "progress": "fishSpecies",
+      "steps": [
+        {
+          "goal": 3,
+          "reward": {
+            "coins": 30
+          }
+        },
+        {
+          "goal": 7,
+          "reward": {
+            "coins": 60,
+            "items": {
+              "fish_bites": 3
+            }
+          }
+        },
+        {
+          "goal": 12,
+          "reward": {
+            "coins": 200,
+            "items": {
+              "fish_tank": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "cups",
+      "title": "Win the cups in both contests",
+      "progress": "cups",
+      "steps": [
+        {
+          "goal": 2,
+          "reward": {
+            "coins": 40
+          }
+        },
+        {
+          "goal": 4,
+          "reward": {
+            "coins": 80
+          }
+        },
+        {
+          "goal": 6,
+          "reward": {
+            "coins": 200,
+            "items": {
+              "rainbow_fruit": 2
+            }
+          }
+        }
+      ]
     }
   ],
   "collections": {

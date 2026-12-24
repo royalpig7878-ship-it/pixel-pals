@@ -395,7 +395,7 @@
       12
     ],
     "description": "Fun to play with.",
-    "use": "Play with it"
+    "use": "Throw it"
   },
   "door_wood": {
     "name": "Wooden Door",
@@ -756,7 +756,7 @@
       12
     ],
     "description": "Fun to play with.",
-    "use": "Play with it"
+    "use": "Throw it"
   },
   "wall_sconce": {
     "name": "Wall Sconce",
@@ -1317,7 +1317,7 @@
       12
     ],
     "description": "Fun to play with.",
-    "use": "Play with it"
+    "use": "Throw it"
   },
   "scratch_post": {
     "name": "Scratching Post",
@@ -3443,9 +3443,17 @@
           "type": "first_swim",
           "text": "{name} swam a whole lap of the pond!"
         }
+      },
+      "fish": {
+        "game": "fishing"
       }
     },
     "activities": [
+      {
+        "id": "fishing",
+        "label": "Go fishing",
+        "action": "fish"
+      },
       {
         "id": "paddle",
         "label": "Paddle in the pond",
@@ -3802,7 +3810,8 @@
           "sparkle",
           "exclaim"
         ]
-      }
+      },
+      "contest": {}
     },
     "activities": [
       {
@@ -3814,6 +3823,11 @@
         "id": "show",
         "label": "Put on a show",
         "action": "show"
+      },
+      {
+        "id": "contest",
+        "label": "Enter a contest...",
+        "action": "contest"
       }
     ],
     "tags": [
@@ -4915,5 +4929,314 @@
     "reward": true,
     "description": "Full of glittering coins (painted on). The prize for the Buried Treasure set.",
     "use": "Admire it"
+  },
+  "cup_shelf": {
+    "name": "Cup Shelf",
+    "category": "decoration",
+    "layer": "wall",
+    "texture": {
+      "key": "furn_cup_shelf",
+      "url": "assets/furniture/cup_shelf.png",
+      "frameWidth": 44,
+      "frameHeight": 32
+    },
+    "tags": [
+      "art",
+      "trophies"
+    ],
+    "size": [
+      44,
+      32
+    ],
+    "reward": true,
+    "description": "Shows your best cup in agility and in tricks. Yours with the first cup you win.",
+    "use": "Admire the cups",
+    "approachFloorY": 180,
+    "actions": {
+      "primary": "gaze",
+      "inspect": {
+        "emotes": [
+          "sparkle",
+          "heart"
+        ]
+      },
+      "gaze": {
+        "emotes": [
+          "sparkle",
+          "heart"
+        ],
+        "needs": {
+          "happiness": 4
+        }
+      }
+    },
+    "showcase": "cups",
+    "frames": {
+      "c0": 0,
+      "c1": 1,
+      "c2": 2,
+      "c3": 3,
+      "c4": 4,
+      "c5": 5,
+      "c6": 6,
+      "c7": 7,
+      "c8": 8,
+      "c9": 9,
+      "c10": 10,
+      "c11": 11,
+      "c12": 12,
+      "c13": 13,
+      "c14": 14,
+      "c15": 15
+    },
+    "initialState": "c0"
+  },
+  "flower_arch": {
+    "name": "Flower Arch",
+    "category": "decoration",
+    "layer": "floor",
+    "texture": {
+      "key": "furn_flower_arch",
+      "url": "assets/furniture/flower_arch.png"
+    },
+    "approach": [
+      0,
+      10
+    ],
+    "tags": [
+      "plant",
+      "nature"
+    ],
+    "size": [
+      56,
+      64
+    ],
+    "reward": true,
+    "description": "A prize from the Spring Festival. Walk under it like someone important.",
+    "use": "Admire it",
+    "footprint": {
+      "w": 50,
+      "h": 5
+    },
+    "outdoor": true,
+    "hideBehind": true,
+    "actions": {
+      "primary": "gaze",
+      "inspect": {
+        "emotes": [
+          "sparkle",
+          "heart"
+        ]
+      },
+      "gaze": {
+        "emotes": [
+          "sparkle",
+          "heart"
+        ],
+        "needs": {
+          "happiness": 6
+        }
+      }
+    }
+  },
+  "beach_parasol": {
+    "name": "Beach Parasol",
+    "category": "decoration",
+    "layer": "floor",
+    "texture": {
+      "key": "furn_beach_parasol",
+      "url": "assets/furniture/beach_parasol.png"
+    },
+    "approach": [
+      0,
+      10
+    ],
+    "tags": [
+      "fun"
+    ],
+    "size": [
+      56,
+      58
+    ],
+    "reward": true,
+    "description": "A prize from the Summer Festival. Shade, a towel and a ball.",
+    "use": "Lie in the shade",
+    "footprint": {
+      "w": 44,
+      "h": 8
+    },
+    "outdoor": true,
+    "actions": {
+      "primary": "rest",
+      "inspect": {
+        "emotes": [
+          "heart",
+          "sparkle"
+        ]
+      },
+      "rest": {
+        "spot": [
+          10,
+          -2
+        ],
+        "anim": "sit",
+        "settle": "sleep",
+        "duration": [
+          6000,
+          8000
+        ],
+        "needs": {
+          "energy": 8,
+          "happiness": 5
+        },
+        "emoteStart": "heart",
+        "emoteEnd": "sparkle"
+      }
+    }
+  },
+  "ghost_lamp": {
+    "name": "Friendly Ghost",
+    "category": "light",
+    "layer": "floor",
+    "texture": {
+      "key": "furn_ghost_lamp",
+      "url": "assets/furniture/ghost_lamp.png",
+      "frameWidth": 26,
+      "frameHeight": 36
+    },
+    "approach": [
+      0,
+      10
+    ],
+    "tags": [
+      "light",
+      "magic"
+    ],
+    "size": [
+      26,
+      36
+    ],
+    "reward": true,
+    "description": "A prize from Halloween. A lamp that only ever says boo quietly.",
+    "use": "Switch the light",
+    "footprint": {
+      "w": 16,
+      "h": 5
+    },
+    "light": {
+      "offset": [
+        0,
+        -20
+      ],
+      "radius": 50
+    },
+    "actions": {
+      "primary": "toggleLight"
+    },
+    "frames": {
+      "on": 0,
+      "off": 1
+    }
+  },
+  "festive_tree": {
+    "name": "Festive Tree",
+    "category": "light",
+    "layer": "floor",
+    "texture": {
+      "key": "furn_festive_tree",
+      "url": "assets/furniture/festive_tree.png",
+      "frameWidth": 48,
+      "frameHeight": 70
+    },
+    "approach": [
+      0,
+      10
+    ],
+    "tags": [
+      "light",
+      "nature"
+    ],
+    "size": [
+      48,
+      70
+    ],
+    "reward": true,
+    "description": "A prize from the Winter Festival. The star is on straight, mostly.",
+    "use": "Switch the lights",
+    "footprint": {
+      "w": 26,
+      "h": 6
+    },
+    "light": {
+      "offset": [
+        0,
+        -36
+      ],
+      "radius": 58
+    },
+    "actions": {
+      "primary": "toggleLight"
+    },
+    "frames": {
+      "on": 0,
+      "off": 1
+    },
+    "hideBehind": true
+  },
+  "balloon_bunch": {
+    "name": "Balloon Bunch",
+    "category": "decoration",
+    "layer": "floor",
+    "texture": {
+      "key": "furn_balloon_bunch",
+      "url": "assets/furniture/balloon_bunch.png"
+    },
+    "approach": [
+      0,
+      10
+    ],
+    "tags": [
+      "toy",
+      "fun"
+    ],
+    "size": [
+      34,
+      66
+    ],
+    "reward": true,
+    "description": "A prize from the Birthday Festival. Held down by a present, luckily.",
+    "use": "Bump the balloons",
+    "footprint": {
+      "w": 14,
+      "h": 5
+    },
+    "outdoor": true,
+    "actions": {
+      "primary": "bump",
+      "inspect": {
+        "emotes": [
+          "note",
+          "heart"
+        ]
+      },
+      "bump": {
+        "anim": "idle",
+        "face": "furniture",
+        "duration": [
+          2400,
+          3200
+        ],
+        "wobbleFurniture": true,
+        "hopEvery": 900,
+        "fx": "star",
+        "fxEvery": 800,
+        "needs": {
+          "happiness": 7,
+          "energy": -1
+        },
+        "emoteStart": "exclaim",
+        "emoteEnd": "heart"
+      }
+    }
   }
 }

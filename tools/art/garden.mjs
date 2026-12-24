@@ -495,7 +495,7 @@ export function buildButterflySheet() {
 /** Muddy paw print left on the floor (12x9). */
 export function buildMudPrint() {
   const c = new PixelCanvas(12, 9);
-  const M = '#7a5638', D = '#5f412a';
+  const M = '#4f3421', D = '#38230f'; // (dark enough to see on the wooden floors)
   c.ellipse(6, 6, 3, 2.2, M); c.set(5, 7, D); c.set(6, 7, D);
   for (const [x, y] of [[2, 3], [4.6, 1.6], [7.6, 1.6], [10, 3]]) c.circle(x, y, 1.1, M);
   return c;
@@ -628,6 +628,26 @@ function drawShowerCurtain() {
 export const buildShowerSheet = () => sheet([[drawShower(0), drawShower(1), drawShower(2), drawShowerCurtain()]], 56, 92);
 
 /** Mop and bucket (26x46). */
+/** The mop in the player's hand (28x44; the head is at the bottom left). */
+export function buildMop() {
+  const c = new PixelCanvas(28, 44);
+  for (const [dx, col] of [[0, WOOD.dark], [1, WOOD.hi], [2, WOOD.mid]]) c.line(23 + dx, 2, 11 + dx, 29, col);
+  c.poly([[7, 28], [17, 28], [18, 31], [6, 31]], SKY.shade); c.hline(7, 16, 28, SKY.hi);
+  c.poly([[6, 31], [18, 31], [22, 40], [18, 42], [5, 42], [2, 40]], CREAM.base);
+  for (const [x0, x1] of [[8, 5], [11, 10], [14, 15], [16, 19]]) c.line(x0, 32, x1, 41, CREAM.shade);
+  c.line(9, 32, 7, 39, WHITE); c.line(13, 32, 13, 39, WHITE);
+  c.outline(INK);
+  return c;
+}
+
+/** Where the mop has been: a wet patch that dries (22x9, no outline). */
+export function buildWetFloor() {
+  const c = new PixelCanvas(22, 9);
+  c.ellipse(11, 4.5, 10, 3.8, SKY.hi);
+  c.hline(6, 11, 3, WHITE); c.hline(12, 16, 5, WHITE);
+  return c;
+}
+
 export function buildMopBucket() {
   const c = new PixelCanvas(26, 46);
   c.line(18, 2, 13, 30, WOOD.mid); c.line(19, 2, 14, 30, WOOD.hi);

@@ -18,7 +18,7 @@ import { LookCover } from '../entities/LookCover.js';
 // through finish(choice); choice is null when the player closes them.
 
 /** A titled panel in the middle of the screen with keyboard-friendly buttons. */
-class ChoicePanel {
+export class ChoicePanel {
   constructor(scene, onDone, { width, height, title }) {
     this.scene = scene;
     this.onDone = onDone;
@@ -30,7 +30,7 @@ class ChoicePanel {
     this.layer = scene.add.container(0, 0).setDepth(95);
     const dim = scene.add.rectangle(0, 0, view.w, view.h, COLORS.night, 0.35).setOrigin(0).setInteractive();
     dim.on('pointerdown', () => this.finish(null));
-    const bg = new NineSlice(scene, this.x, this.y, width, height, 'panels', 0);
+    const bg = (this.bg = new NineSlice(scene, this.x, this.y, width, height, 'panels', 0));
     bg.setInteractive(new Phaser.Geom.Rectangle(0, 0, width, height), Phaser.Geom.Rectangle.Contains);
     this.title = new PixelText(scene, this.x + width / 2, this.y + 8, title, { ink: true, origin: [0.5, 0] });
     this.content = scene.add.container(0, 0);
@@ -42,6 +42,20 @@ class ChoicePanel {
     this.menu?.destroy();
     this.content.removeAll(true);
     this.menu = new MenuList(this.scene, draw(), { pointer: !view.tall });
+  }
+
+  /** Give the panel another place and size (when its text decides how high it is). */
+  frame(x, y, w, h) {
+    Object.assign(this, { x, y, W: w, H: h });
+    this.bg.setPosition(x, y).resize(w, h);
+    this.bg.input.hitArea.setSize(w, h);
+    this.title.setPosition(x + w / 2, y + 8);
+  }
+
+  /** The buttons of a page that was drawn without page(). */
+  setButtons(list) {
+    this.menu?.destroy();
+    this.menu = new MenuList(this.scene, list, { pointer: !view.tall });
   }
 
   text(x, y, str, opts = {}) {

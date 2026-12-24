@@ -106,7 +106,7 @@ test('accessories: art, slot and a way to get each one', () => {
     assert.ok(FOOD_ICON_ORDER[d.icon], id);
     const bondGift = bond.levels.some((l) => l.gift === id);
     assert.equal(!!d.bondGift, bondGift, `${id}: bondGift flag`);
-    assert.ok(shop.stock[id] || garden.special.includes(id) || bondGift, `${id}: nowhere to be found`);
+    assert.ok(shop.stock[id] || garden.special.includes(id) || bondGift || d.prize, `${id}: nowhere to be found`);
     if (bondGift) assert.ok(!shop.stock[id], `${id}: a bond gift can't be bought`);
   }
 });

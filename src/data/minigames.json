@@ -1,5 +1,5 @@
 {
-  "_doc": "Mini-games (Phase 6). Coins = min(maxCoins, round(score*coinsPerPoint)); after fullRewardPlays per day coins are multiplied by reducedMultiplier. Needs are applied once per game (happiness scaled by how much the pet enjoys games). Drops roll at 2+ stars. machine = played only at that furniture (the bath, the record player, the board game, the claw machine, the Snack Stack cabinet), not at the arcade.",
+  "_doc": "Mini-games (Phase 6). Coins = min(maxCoins, round(score*coinsPerPoint)); after fullRewardPlays per day coins are multiplied by reducedMultiplier. Needs are applied once per game (happiness scaled by how much the pet enjoys games). Drops roll at 2+ stars. machine = played only at that furniture (the bath, the pond...), place = started somewhere else (garden, festival), neither is listed at the arcade. levels (ADR-52): difficulty: pace speeds the game up or slows it down, coins multiplies the coins; a game's own `levels` overrides its settings (stars, seconds, pairs...) and an empty object there still offers the choice. field = how a festival game works (FestivalGame.js).",
   "minEnergy": 15,
   "fullRewardPlays": 5,
   "reducedMultiplier": 0.5,
@@ -33,13 +33,29 @@
         "banana": 3,
         "berry_tart": 2,
         "golden_honey": 1
+      },
+      "levels": {
+        "easy": {
+          "stars": [
+            10,
+            20,
+            28
+          ]
+        },
+        "hard": {
+          "stars": [
+            14,
+            28,
+            42
+          ]
+        }
       }
     },
     "memory_match": {
       "name": "Memory Match",
       "order": 2,
       "icon": 10,
-      "description": "Turn over two cards at a time and find all 6 pairs in as few tries as you can.",
+      "description": "Turn over two cards at a time and find all the pairs in as few tries as you can.",
       "controls": "Tap cards / arrows + Enter",
       "controlsTouch": "Tap two cards",
       "pairs": 6,
@@ -60,6 +76,28 @@
         "crunchy_biscuit": 3,
         "warm_milk": 2,
         "star_candy": 1
+      },
+      "levels": {
+        "easy": {
+          "pairs": 4,
+          "stars": [
+            20,
+            30,
+            36
+          ],
+          "description": "Turn over two cards at a time and find all 4 pairs in as few tries as you can."
+        },
+        "hard": {
+          "pairs": 8,
+          "seconds": 100,
+          "stars": [
+            40,
+            58,
+            72
+          ],
+          "coinsPerPoint": 0.4,
+          "description": "Turn over two cards at a time and find all 8 pairs in as few tries as you can."
+        }
       }
     },
     "hop_hop": {
@@ -87,6 +125,22 @@
         "jelly_cube": 2,
         "star_candy": 2,
         "rainbow_fruit": 1
+      },
+      "levels": {
+        "easy": {
+          "stars": [
+            7,
+            13,
+            20
+          ]
+        },
+        "hard": {
+          "stars": [
+            10,
+            20,
+            32
+          ]
+        }
       }
     },
     "ball_catch": {
@@ -114,6 +168,22 @@
         "fish_bites": 3,
         "meat_patty": 2,
         "star_candy": 1
+      },
+      "levels": {
+        "easy": {
+          "stars": [
+            16,
+            34,
+            52
+          ]
+        },
+        "hard": {
+          "stars": [
+            24,
+            54,
+            84
+          ]
+        }
       }
     },
     "treasure_hunt": {
@@ -145,6 +215,19 @@
         "banana": 3,
         "tomato": 2,
         "moon_cheese": 1
+      },
+      "levels": {
+        "easy": {
+          "digs": 11
+        },
+        "hard": {
+          "digs": 6,
+          "stars": [
+            26,
+            52,
+            80
+          ]
+        }
       }
     },
     "bubble_pop": {
@@ -184,7 +267,11 @@
       "controls": "Arrow keys or click the arrows",
       "controlsTouch": "Tap the arrows",
       "seconds": 90,
-      "stars": [7, 18, 30],
+      "stars": [
+        7,
+        18,
+        30
+      ],
       "coinsPerPoint": 1,
       "maxCoins": 30,
       "needs": {
@@ -287,7 +374,432 @@
         "banana_bread": 1,
         "star_candy": 2,
         "crunchy_biscuit": 3
+      },
+      "levels": {
+        "easy": {},
+        "hard": {}
       }
+    },
+    "pet_racing": {
+      "name": "Pet Racing",
+      "order": 11,
+      "icon": 125,
+      "description": "Race three pets! Change lanes for the gold arrows, and keep out of mud and cones.",
+      "controls": "Up / Down or click a lane",
+      "controlsTouch": "Tap a lane, or swipe up and down",
+      "seconds": 60,
+      "length": 4200,
+      "places": [
+        24,
+        15,
+        8,
+        3
+      ],
+      "stars": [
+        12,
+        22,
+        34
+      ],
+      "coinsPerPoint": 0.8,
+      "maxCoins": 30,
+      "needs": {
+        "happiness": 9,
+        "affection": 3,
+        "energy": -10,
+        "hunger": -5
+      },
+      "drops": {
+        "banana": 3,
+        "meat_patty": 2,
+        "star_candy": 1
+      },
+      "levels": {
+        "easy": {},
+        "hard": {}
+      }
+    },
+    "fishing": {
+      "name": "Fishing",
+      "order": 12,
+      "icon": 123,
+      "machine": "garden_pond",
+      "description": "Cast far for bigger fish and wait for the bite. Hold to reel in, let go when the line gets tight!",
+      "controls": "Space or hold the mouse",
+      "controlsTouch": "Tap to cast and strike, hold to reel in",
+      "seconds": 90,
+      "stars": [
+        10,
+        22,
+        38
+      ],
+      "coinsPerPoint": 0.8,
+      "maxCoins": 32,
+      "needs": {
+        "happiness": 9,
+        "affection": 4,
+        "energy": -5
+      },
+      "drops": {
+        "fish_bites": 4,
+        "tomato": 2,
+        "moon_cheese": 1
+      },
+      "levels": {
+        "easy": {
+          "stars": [
+            8,
+            18,
+            32
+          ]
+        },
+        "hard": {
+          "stars": [
+            10,
+            24,
+            40
+          ]
+        }
+      }
+    },
+    "whack_bug": {
+      "name": "Whack-a-Bug",
+      "order": 13,
+      "icon": 124,
+      "place": "garden",
+      "description": "Greedy bugs are after the vegetables! Bop them back into their holes, but leave the bees alone.",
+      "controls": "Click, arrows + Space, or keys 1-9",
+      "controlsTouch": "Tap the bugs",
+      "seconds": 40,
+      "stars": [
+        16,
+        32,
+        50
+      ],
+      "coinsPerPoint": 0.55,
+      "maxCoins": 30,
+      "needs": {
+        "happiness": 9,
+        "affection": 3,
+        "energy": -7
+      },
+      "drops": {
+        "tomato": 3,
+        "berry_tart": 2,
+        "golden_honey": 1
+      },
+      "levels": {
+        "easy": {
+          "stars": [
+            14,
+            26,
+            40
+          ]
+        },
+        "hard": {
+          "stars": [
+            16,
+            32,
+            52
+          ]
+        }
+      }
+    },
+    "fest_spring": {
+      "name": "Flower Picking",
+      "order": 21,
+      "icon": 63,
+      "place": "festival",
+      "description": "Pick the flower on the sign before it wilts. The sign keeps changing!",
+      "controls": "Click, or arrows + Space",
+      "controlsTouch": "Tap the right flowers",
+      "seconds": 40,
+      "stars": [
+        14,
+        30,
+        46
+      ],
+      "coinsPerPoint": 0.5,
+      "maxCoins": 26,
+      "needs": {
+        "happiness": 10,
+        "affection": 4,
+        "energy": -6
+      },
+      "drops": {
+        "star_candy": 2,
+        "jelly_cube": 2,
+        "sweet_syrup": 1
+      },
+      "field": {
+        "motion": "grow",
+        "backdrop": "meadow",
+        "wanted": 6000,
+        "every": [
+          420,
+          620
+        ],
+        "stay": [
+          2600,
+          3600
+        ],
+        "targets": {
+          "flower_rose": {
+            "weight": 1,
+            "points": 2,
+            "wrong": -1
+          },
+          "flower_gold": {
+            "weight": 1,
+            "points": 2,
+            "wrong": -1
+          },
+          "flower_sky": {
+            "weight": 1,
+            "points": 2,
+            "wrong": -1
+          },
+          "flower_white": {
+            "weight": 1,
+            "points": 2,
+            "wrong": -1
+          }
+        }
+      }
+    },
+    "fest_summer": {
+      "name": "Splash Party",
+      "order": 22,
+      "icon": 117,
+      "place": "festival",
+      "description": "Throw water balloons at the beach toys flying by. Do not soak the picnic!",
+      "controls": "Click, or arrows + Space",
+      "controlsTouch": "Tap where to throw",
+      "seconds": 40,
+      "stars": [
+        18,
+        38,
+        58
+      ],
+      "coinsPerPoint": 0.42,
+      "maxCoins": 26,
+      "needs": {
+        "happiness": 10,
+        "affection": 4,
+        "energy": -6
+      },
+      "drops": {
+        "star_candy": 2,
+        "jelly_cube": 2,
+        "sweet_syrup": 1
+      },
+      "field": {
+        "motion": "arc",
+        "backdrop": "beach",
+        "throws": "water_balloon",
+        "hit": "splash",
+        "every": [
+          720,
+          1050
+        ],
+        "targets": {
+          "beach_ball": {
+            "weight": 5,
+            "points": 2
+          },
+          "swim_ring": {
+            "weight": 4,
+            "points": 2
+          },
+          "golden_duck": {
+            "weight": 1,
+            "points": 5
+          },
+          "picnic": {
+            "weight": 2,
+            "points": -3
+          }
+        }
+      }
+    },
+    "fest_halloween": {
+      "name": "Ghost Lantern",
+      "order": 23,
+      "icon": 118,
+      "place": "festival",
+      "description": "Shine your lantern on the ghosts behind the pumpkins. Bats are quick! Let the kitten be.",
+      "controls": "Click, or arrows + Space",
+      "controlsTouch": "Tap the ghosts and bats",
+      "seconds": 40,
+      "stars": [
+        14,
+        28,
+        44
+      ],
+      "coinsPerPoint": 0.52,
+      "maxCoins": 26,
+      "needs": {
+        "happiness": 10,
+        "affection": 4,
+        "energy": -6
+      },
+      "drops": {
+        "star_candy": 2,
+        "jelly_cube": 2,
+        "sweet_syrup": 1
+      },
+      "field": {
+        "motion": "peek",
+        "backdrop": "night",
+        "cover": "pumpkin",
+        "every": [
+          560,
+          820
+        ],
+        "stay": [
+          1050,
+          1500
+        ],
+        "targets": {
+          "ghost": {
+            "weight": 6,
+            "points": 1
+          },
+          "bat": {
+            "weight": 2,
+            "points": 3,
+            "quick": 0.65
+          },
+          "kitten": {
+            "weight": 2,
+            "points": -2
+          }
+        }
+      }
+    },
+    "fest_winter": {
+      "name": "Snowball Sledge",
+      "order": 24,
+      "icon": 120,
+      "place": "festival",
+      "description": "Throw snowballs at the sledges racing past. Presents count double, penguins do not play.",
+      "controls": "Click, or arrows + Space",
+      "controlsTouch": "Tap where to throw",
+      "seconds": 40,
+      "stars": [
+        20,
+        42,
+        65
+      ],
+      "coinsPerPoint": 0.38,
+      "maxCoins": 26,
+      "needs": {
+        "happiness": 10,
+        "affection": 4,
+        "energy": -6
+      },
+      "drops": {
+        "star_candy": 2,
+        "jelly_cube": 2,
+        "sweet_syrup": 1
+      },
+      "field": {
+        "motion": "cross",
+        "backdrop": "snow",
+        "throws": "snowball",
+        "hit": "poof",
+        "every": [
+          680,
+          1000
+        ],
+        "targets": {
+          "sled_red": {
+            "weight": 6,
+            "points": 2
+          },
+          "sled_present": {
+            "weight": 2,
+            "points": 4,
+            "quick": 1.35
+          },
+          "penguin": {
+            "weight": 2,
+            "points": -3,
+            "quick": 0.7
+          }
+        }
+      }
+    },
+    "fest_birthday": {
+      "name": "Balloon Party",
+      "order": 25,
+      "icon": 122,
+      "place": "festival",
+      "description": "Pop the balloons before they fly away. Presents take two pops. Keep the cake safe!",
+      "controls": "Click, or arrows + Space",
+      "controlsTouch": "Tap the balloons",
+      "seconds": 40,
+      "stars": [
+        16,
+        32,
+        50
+      ],
+      "coinsPerPoint": 0.48,
+      "maxCoins": 26,
+      "needs": {
+        "happiness": 10,
+        "affection": 4,
+        "energy": -6
+      },
+      "drops": {
+        "star_candy": 2,
+        "jelly_cube": 2,
+        "sweet_syrup": 1
+      },
+      "field": {
+        "motion": "rise",
+        "backdrop": "party",
+        "hit": "poof",
+        "every": [
+          470,
+          700
+        ],
+        "targets": {
+          "balloon_rose": {
+            "weight": 4,
+            "points": 1
+          },
+          "balloon_sky": {
+            "weight": 4,
+            "points": 1
+          },
+          "balloon_gift": {
+            "weight": 2,
+            "points": 4,
+            "hits": 2
+          },
+          "balloon_cake": {
+            "weight": 2,
+            "points": -3
+          }
+        }
+      }
+    }
+  },
+  "levels": {
+    "easy": {
+      "label": "Easy",
+      "pace": 0.8,
+      "coins": 0.7
+    },
+    "normal": {
+      "label": "Normal",
+      "pace": 1,
+      "coins": 1
+    },
+    "hard": {
+      "label": "Hard",
+      "pace": 1.25,
+      "coins": 1.3
     }
   }
 }

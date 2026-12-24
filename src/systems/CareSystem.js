@@ -139,16 +139,18 @@ export function updateCondition(pet, config, now = Date.now(), since = now) {
 /**
  * How ill a sick pet is (ADR-43). A pet that stays sick for `death.afterHours` (no medicine, and not
  * looked after well enough to get better by itself) dies; time with the game closed counts.
- * @returns {null|{hours:number, left:number, level:'sick'|'serious'|'critical'|'dead'}} hours sick and hours left
+ * With `canDie` false (the player's setting, ADR-52) it stays very ill until it gets care: `safe` is then
+ * true and the level stops at 'critical'.
+ * @returns {null|{hours:number, left:number, level:'sick'|'serious'|'critical'|'dead', safe:boolean}} hours sick and hours left
  */
-export function illness(pet, config, now = Date.now()) {
+export function illness(pet, config, now = Date.now(), { canDie = true } = {}) {
   const sick = pet?.condition?.sick;
   const d = config.sickness.death;
   if (!sick || !d) return null;
   const hours = Math.max(0, (now - sick.since) / 3_600_000);
   const left = Math.max(0, d.afterHours - hours);
-  const level = left <= 0 ? 'dead' : left <= d.criticalHours ? 'critical' : hours >= d.seriousHours ? 'serious' : 'sick';
-  return { hours, left, level };
+  const level = left <= 0 && canDie ? 'dead' : left <= d.criticalHours ? 'critical' : hours >= d.seriousHours ? 'serious' : 'sick';
+  return { hours, left, level, safe: !canDie };
 }
 
 /**

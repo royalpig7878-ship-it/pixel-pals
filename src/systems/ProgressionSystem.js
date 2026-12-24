@@ -15,7 +15,10 @@ export function statValue(data, key) {
     const type = key.slice(7);
     return data.memories.filter((m) => m.type === type).length;
   }
-  if (key.startsWith('best:')) return data.player.minigames?.[key.slice(5)]?.best ?? 0;
+  if (key.startsWith('best:')) {
+    const rec = data.player.minigames?.[key.slice(5)];
+    return Math.max(rec?.best ?? 0, rec?.bests?.hard ?? 0); // (a score on hard counts too, one on easy does not)
+  }
   if (key === 'treasures') return Object.keys(data.player.collection ?? {}).length;
   const pets = [data.pet, ...(data.family ?? [])].filter(Boolean);
   if (key === 'streak') return Math.max(0, ...pets.map((p) => p.relationship?.best ?? 0));

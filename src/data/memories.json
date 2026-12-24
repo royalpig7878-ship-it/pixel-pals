@@ -300,6 +300,33 @@
     "mystery_egg": {
       "icon": "egg",
       "photo": "happy"
+    },
+    "first_fishing": {
+      "icon": "leaf",
+      "photo": "happy"
+    },
+    "fish_": {
+      "icon": "leaf"
+    },
+    "first_whack": {
+      "icon": "game"
+    },
+    "cup_": {
+      "icon": "trophy",
+      "photo": "happy",
+      "party": true
+    },
+    "festival_": {
+      "icon": "star",
+      "photo": "wave",
+      "party": true
+    },
+    "festival_prize": {
+      "icon": "gem"
+    },
+    "first_throw": {
+      "icon": "happiness",
+      "photo": "happy"
     }
   },
   "milestones": [

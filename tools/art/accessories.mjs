@@ -137,10 +137,75 @@ const DRAW = {
     }));
     c.set(A - 2, A + 5, '#ffd0d0'); c.set(A - 1, A + 5, RED.hi); // shine
   },
+  // competitions and festivals (1.11.0, ADR-52)
+  winner_medal(c, k) {
+    band(c, 8 + k * 3, 2, SKY);
+    c.poly([[A - 2, A + 2], [A + 3, A + 2], [A + 1, A + 5], [A, A + 5]], RED.base);
+    c.circle(A + 0.5, A + 7, 3.2, GOLD.base); c.circle(A + 0.5, A + 7, 1.6, GOLD.shade); c.set(A - 1, A + 5, GOLD.hi); c.set(A, A + 7, WHITE);
+  },
+  top_hat(c, k) {
+    const w = 6 + k, h = 9 + k;
+    c.ellipse(A, A + 1.5, w + 4, 2, PLUM.deep);
+    c.rect(A - w, A - h, w * 2 + 1, h + 1, PLUM.deep); c.vline(A - w + 1, A - h + 1, A - 1, PLUM.shade);
+    c.ellipse(A, A - h, w + 0.5, 1.4, PLUM.shade); c.rect(A - w, A - 3, w * 2 + 1, 3, GOLD.base); c.hline(A - w, A + w, A - 3, GOLD.hi);
+  },
+  bunny_ears(c, k) {
+    for (const s of [-1, 1]) {
+      const x = A + s * (4 + k);
+      c.ellipse(x, A - 6 - k, 2.6, 7 + k, WHITE); c.ellipse(x, A - 5 - k, 1.1, 4.6 + k, ROSE.hi);
+    }
+    c.hline(A - 6 - k, A + 6 + k, A + 1, ROSE.base); c.hline(A - 6 - k, A + 6 + k, A + 2, ROSE.shade);
+  },
+  swim_goggles(c, k, mono) {
+    for (const x of mono ? [A] : [A - 4, A + 4]) {
+      const r = mono ? 4.6 : 3.4;
+      c.circle(x + 0.5, A, r, PEACH.shade); c.circle(x + 0.5, A, r - 1.2, SKY.base); c.set(x - 1, A - 1, WHITE);
+    }
+    c.hline(A - 10, A - (mono ? 5 : 8), A, RED.base); c.hline(A - 10, A - (mono ? 5 : 8), A + 1, RED.shade);
+  },
+  pumpkin_hat(c, k) {
+    const w = 8 + k * 1.5, O = { hi: '#ffb35c', base: '#f08a2c', shade: '#c9651c' };
+    c.ellipse(A, A - 2, w, 6, O.base, (nx, ny) => ny < 0.7);
+    for (const x of [-4 - k, 0, 4 + k]) c.vline(A + x, A - 6, A + 1, O.shade);
+    c.set(A - 6, A - 4, O.hi); c.set(A - 5, A - 5, O.hi);
+    c.rect(A - 1, A - 11 - k, 3, 4, LEAF.shade); c.ellipse(A + 4, A - 8 - k, 2.6, 1.4, LEAF.base);
+    c.set(A - 3, A - 2, INK); c.set(A + 3, A - 2, INK); c.hline(A - 2, A + 2, A, INK);
+  },
+  bat_wings(c, k) {
+    const w = 11 + k * 2;
+    for (const s of [-1, 1]) {
+      c.poly([[A + s * 4, A], [A + s * w, A - 5], [A + s * (w + 1), A + 4], [A + s * (w - 3), A + 2], [A + s * (w - 5), A + 6], [A + s * 5, A + 4]], PLUM.shade);
+      c.line(A + s * 5, A + 1, A + s * (w - 1), A - 4, PLUM.hi);
+    }
+    band(c, 7 + k * 3, 2, PLUM); c.set(A, A + 2, GOLD.base); c.set(A + 1, A + 2, GOLD.base);
+  },
+  snow_hat(c, k) {
+    const w = 7 + k * 1.5;
+    c.poly([[A - w, A], [A - 2, A - 9 - k], [A + 6 + k, A - 7 - k], [A + 9 + k, A - 2], [A + 5, A - 4], [A + w, A]], RED.base);
+    c.line(A - w + 2, A - 2, A - 2, A - 8 - k, RED.hi);
+    c.circle(A + 9 + k, A - 1, 2.2, WHITE);
+    c.rect(Math.round(A - w), A, Math.round(w * 2) + 1, 3, WHITE); c.hline(Math.round(A - w), Math.round(A + w), A + 2, '#d8e6df');
+  },
+  antlers(c, k) {
+    for (const s of [-1, 1]) {
+      const x = A + s * (4 + k);
+      c.line(x, A + 1, x + s * 2, A - 8 - k, WOOD.mid); c.line(x + s, A + 1, x + s * 3, A - 8 - k, WOOD.light);
+      c.line(x + s, A - 4, x + s * 6, A - 7, WOOD.mid); c.line(x + s, A - 1, x + s * 5, A - 3, WOOD.mid);
+    }
+    c.hline(A - 6 - k, A + 6 + k, A + 1, RED.base); c.circle(A + 0.5, A + 1, 1.6, GOLD.base);
+  },
+  party_ribbon(c, k) {
+    band(c, 8 + k * 3, 2, PERI);
+    for (let i = 0; i < 8; i++) c.circle(A + 0.5 + Math.cos(i * 0.785) * 3, A + 5 + Math.sin(i * 0.785) * 3, 1.3, i % 2 ? ROSE.base : GOLD.base);
+    c.circle(A + 0.5, A + 5, 2, WHITE); c.set(A, A + 5, ROSE.shade); c.set(A + 1, A + 5, ROSE.shade);
+    c.vline(A - 1, A + 8, A + 11, ROSE.base); c.vline(A + 3, A + 8, A + 11, GOLD.base);
+  },
 };
 export const ACCESSORY_ORDER = Object.keys(DRAW);
 /** Wearables added after the icon sheet was laid out: their icons go at its end, so older icon numbers stay put. */
 export const LATER_ACCESSORIES = ['friend_charm'];
+/** Prizes of competitions and festivals (1.11.0): their icons come after those of 1.10.0. */
+export const EVENT_ACCESSORIES = ['winner_medal', 'top_hat', 'bunny_ears', 'swim_goggles', 'pumpkin_hat', 'bat_wings', 'snow_hat', 'antlers', 'party_ribbon'];
 
 /** One piece on a 32x32 frame. */
 export function drawAccessoryFrame(id, large = 0, mono = false) {

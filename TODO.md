@@ -172,7 +172,10 @@ lists for a phase is built in that phase, or the user is asked first.
 - [x] 1.9.0 (expansion phase 5): room activities in every room: sleep poses, mobile, nightlight colours, plush shelf, fort; soaps, bath toys, hair dryer, Bubble Pop; record player, Dance Along, hide and seek, fireplace, Three in a Row; oven baking, seasonal and birthday bakes; treat puzzle, easel, obstacle course, claw machine, Snack Stack; bird feeder, bugs, swimming, puddles, snowman, sunbathing, cloud watching, garden views, more seasonal decorations (ADR-50)
 - [x] 1.10.0 (expansion phase 6): every pet has its own coat pattern, eye colour, habit and grown-up trait; five rare forms (Crystal, Golden, Shadow, Rainbow, Ancient) with open requirements, chosen by the player; 25 treasures in five sets with decoration prizes; a nose for one set by personality; two rare seeds; a mystery egg about once a week at most; the book's Rare and Looks pages (ADR-51)
 - [x] 1.10.1: Settings held upright: a wider panel with taller rows and bigger buttons; a whole row can be tapped (a toggle's words too) with no dead gaps between rows; a tap on the edge of - or + is one step (it used to mute the sound or turn it to full)
-- [ ] Expansion phase 7 (see EXPANSION_AUDIT.md)
+- [x] 1.11.0 (expansion phase 7): agility and tricks contests with three cups each and a cup shelf; Fishing with 12 fish to collect, Whack-a-Bug and Pet Racing; easy, normal and hard levels; five yearly festivals with a stall, a game, things to find and prizes; "While you were away"; a streak that forgives a missed day; "Pets can die" as a setting, on by default (ADR-52)
+- [x] 1.12.0: throw the ball, duck and yarn and the pet brings them back; mop paw prints by hand while the pet helps; taps are measured afresh after turning the phone; darker paw prints (ADR-53)
+- [ ] Check on a real iPhone that taps land right after turning it from sideways to upright (home-screen app)
+- [ ] Balance pass on contests, levels and festivals after real play
 
 ## Placeholders to replace (P)
 - (P) All art in `public/assets/` is procedurally generated placeholder art (see DEVELOPMENT.md)

@@ -116,14 +116,17 @@ export class RoomSystem {
     }
   }
 
-  /** Muddy paw prints on the floor (roomState.prints); tapping one wipes it away. */
+  /** Muddy paw prints on the floor (roomState.prints); tapping one fetches the mop (HomeHandViews). */
   refreshPrints() {
+    // (one that is half wiped stays half wiped when another is gone)
+    const left = new Map((this.prints ?? []).filter((p) => p.scene).map((p) => [`${p.x},${p.y}`, p.getData('left')]));
     for (const p of this.prints ?? []) p.destroy();
     this.prints = (this.current.state.prints ?? []).map((p, i) => {
       const img = this.scene.add.image(p.x, p.y, 'mud_print').setDepth(DEPTH.FLOOR_DECAL + 1).setFlipX(p.flip);
       img.setInteractive(new Phaser.Geom.Rectangle(-5, -5, img.width + 10, img.height + 10), Phaser.Geom.Rectangle.Contains);
       img.input.cursor = 'pointer';
-      return img.setData('kind', 'print').setData('index', i);
+      const rest = left.get(`${p.x},${p.y}`) ?? 1;
+      return img.setData('kind', 'print').setData('index', i).setData('left', rest).setAlpha(0.25 + 0.75 * rest);
     });
   }
 

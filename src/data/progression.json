@@ -160,6 +160,20 @@
         "stat": "photos",
         "goal": 1,
         "reward": 10
+      },
+      {
+        "id": "fish2",
+        "text": "Catch 2 fish in the pond",
+        "stat": "fishCaught",
+        "goal": 2,
+        "reward": 15
+      },
+      {
+        "id": "contest1",
+        "text": "Enter a contest",
+        "stat": "contests",
+        "goal": 1,
+        "reward": 15
       }
     ]
   },
@@ -515,6 +529,62 @@
       "stat": "forms",
       "goal": 40,
       "reward": 1000
+    },
+    {
+      "id": "angler",
+      "name": "Gone Fishing",
+      "text": "Catch 10 fish in the pond.",
+      "stat": "fishCaught",
+      "goal": 10,
+      "reward": 30
+    },
+    {
+      "id": "fishes",
+      "name": "Pond Expert",
+      "text": "Catch 8 different kinds of fish.",
+      "stat": "fishSpecies",
+      "goal": 8,
+      "reward": 80
+    },
+    {
+      "id": "racer",
+      "name": "Fast Paws",
+      "text": "Score 30 in Pet Racing.",
+      "stat": "best:pet_racing",
+      "goal": 30,
+      "reward": 40
+    },
+    {
+      "id": "gardener_guard",
+      "name": "Bug Off",
+      "text": "Score 36 in Whack-a-Bug.",
+      "stat": "best:whack_bug",
+      "goal": 36,
+      "reward": 40
+    },
+    {
+      "id": "first_cup",
+      "name": "On the Podium",
+      "text": "Win your first cup in a contest.",
+      "stat": "cups",
+      "goal": 1,
+      "reward": 30
+    },
+    {
+      "id": "all_cups",
+      "name": "Champion",
+      "text": "Win all 6 cups.",
+      "stat": "cups",
+      "goal": 6,
+      "reward": 200
+    },
+    {
+      "id": "festive",
+      "name": "Festival Fan",
+      "text": "Win 4 festival prizes.",
+      "stat": "festivalPrizes",
+      "goal": 4,
+      "reward": 50
     }
   ]
 }

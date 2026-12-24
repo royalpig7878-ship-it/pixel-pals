@@ -13,6 +13,8 @@ import { applyRules, favoriteSpot } from './PetHabits.js';
 import { LivingBehaviors } from './LivingBehaviors.js';
 import { RoutineBehaviors } from './RoutineBehaviors.js';
 import { ActivityBehaviors } from './ActivityBehaviors.js';
+import { EventBehaviors } from './EventBehaviors.js';
+import { HandBehaviors } from './HandBehaviors.js';
 import { routinePeriod, routineWeights, momentDone, markMoment, momentChance } from './WeatherSystem.js';
 
 const REQUEST_TEXT = {
@@ -781,14 +783,14 @@ export class BehaviorSystem {
     if (action === 'enter') return f.door && this.travelTo(f.door.to, t);
     if (action === 'toggleLight') return this.toggleLight(f, t);
     if (action === 'nap') return this.napOn(f, t);
-    if (action === 'play') return this.playWith(f, t, { byPlayer });
+    if (action === 'play') return byPlayer ? this.throwToy(f, t) : this.playWith(f, t); // (with the player: ADR-53)
     if (action === 'bedtime') return this.bedtime(f, t);
     if (action === 'medicine') return this.medicine(f, t);
     if (action === 'wand') return this.playTogether(f, t);
     if (action === 'games') return this.playGames(f, t);
     if (action === 'toys') return this.toyChest(f, t);
     if (action === 'garden') return this.tendGarden(f, t);
-    if (action === 'mop') return this.cleanHouse(f, t);
+    if (action === 'mop') return this.cleanTogether(f, t);
     if (action === 'cook') return this.cookAt(f, t);
     if (action === 'dress') return this.dressUp(f, t);
     if (action === 'train') return this.trainAt(f, t);
@@ -1401,9 +1403,10 @@ export class BehaviorSystem {
     await this.idleFor(t, 1200);
   }
 
-  async playWith(toy, t, { byPlayer = false } = {}) {
+  /** On its own: it bats the toy about. */
+  async playWith(toy, t) {
     const cfg = toy.action('play');
-    if ((byPlayer || gameState.isSick || isTired(this.needs, gameState.content.needs)) && (await this.refusePlay(t))) return;
+    if ((gameState.isSick || isTired(this.needs, gameState.content.needs)) && (await this.refusePlay(t))) return;
     const p = gameState.pet.personality.primary;
     const rounds = randInt(1, p === 'playful' || p === 'energetic' ? 3 : 2);
     for (let i = 0; i < rounds; i++) {
@@ -1418,7 +1421,7 @@ export class BehaviorSystem {
       sfx('boing');
       this.pet.showEmote(pick(cfg.emotes ?? ['note']), 1000);
       gameState.applyActivity(`play:${toy.id}`, { happiness: cfg.happiness ?? 3, energy: -1, hygiene: cfg.hygiene ?? 0 }, {
-        kind: i === 0 ? gameState.kindOf('play', toy.id) : null, byPlayer,
+        kind: i === 0 ? gameState.kindOf('play', toy.id) : null, byPlayer: false,
       });
       if (this.rooms.garden && i === 0) gameState.addMud(1);
       if (!(await kick)) return;
@@ -1610,3 +1613,5 @@ export class BehaviorSystem {
 
 Object.assign(BehaviorSystem.prototype, HomeActivities, LivingBehaviors, RoutineBehaviors);
 Object.defineProperties(BehaviorSystem.prototype, Object.getOwnPropertyDescriptors(ActivityBehaviors));
+Object.defineProperties(BehaviorSystem.prototype, Object.getOwnPropertyDescriptors(EventBehaviors));
+Object.defineProperties(BehaviorSystem.prototype, Object.getOwnPropertyDescriptors(HandBehaviors));

@@ -25,8 +25,8 @@ export class WeatherView {
     const cfg = gameState.content.weather;
     if (!cfg || !rooms?.current) return this.clear();
     const windows = rooms.furniture.filter((f) => f.def.glass);
-    const decor = decorationsFor(date, cfg);
-    const key = [rooms.current.id, weather?.kind, weather?.season, phase, gameState.settings.batterySaver, decor.map((d) => d.texture).join(),
+    const decor = this.withFestival(decorationsFor(date, cfg));
+    const key = [rooms.current.id, weather?.kind, weather?.season, phase, gameState.settings.batterySaver, decor.map((d) => `${d.texture}${d.frame ?? ''}`).join(),
       ...windows.map((f) => `${f.uid}@${f.x},${f.y}`), ...rooms.doors.map((f) => `${f.uid}@${f.x}`)].join('|');
     if (key === this.key && !this.hidden) return;
     this.clear();
@@ -109,16 +109,27 @@ export class WeatherView {
   }
 
   // ------------------------------------------------------------------ seasonal decorations
+  /** During a festival its own garland hangs over the doors (instead of the season's) and its corner stands in the garden. */
+  withFestival(list) {
+    const f = gameState.festivalNow();
+    if (!f) return list;
+    return [
+      ...list.filter((d) => d.on !== 'doors'),
+      { texture: 'festival_doors', frame: f.index, on: 'doors', offset: [0, 8] },
+      { texture: 'festival_yard', frame: f.index, on: 'garden', at: gameState.festivalCfg.yard },
+    ];
+  }
+
   decorations(list, rooms) {
     const s = this.scene;
     for (const d of list) {
       if (d.on === 'doors' && !rooms.garden) {
         for (const f of rooms.doors) {
           if (f.def.category !== 'door' && !f.id.startsWith('door_')) continue;
-          this.add(f.attach(s.add.image(f.x + d.offset[0], f.y - f.def.size[1] + d.offset[1], d.texture).setDepth(f.sprite.depth + 0.2)));
+          this.add(f.attach(s.add.image(f.x + d.offset[0], f.y - f.def.size[1] + d.offset[1], d.texture, d.frame).setDepth(f.sprite.depth + 0.2)));
         }
       } else if (d.on === 'garden' && rooms.garden) {
-        this.add(s.add.image(d.at[0], d.at[1], d.texture).setOrigin(0.5, 1).setDepth(DEPTH.WORLD + d.at[1]));
+        this.add(s.add.image(d.at[0], d.at[1], d.texture, d.frame).setOrigin(0.5, 1).setDepth(DEPTH.WORLD + d.at[1]));
       }
     }
   }

@@ -31,13 +31,17 @@ import activities from './activities.json';
 import petAnchors from './pet-anchors.json';
 import petColours from './pet-colours.json';
 import looks from './looks.json';
+import fishing from './fishing.json';
+import contests from './contests.json';
+import festivals from './festivals.json';
+import away from './away.json';
 import assets from './assets.json';
 import { resolveCreatures } from './resolve.js';
 import { decorIconOrder } from './decor-icons.js';
 
 const creatures = resolveCreatures(rawCreatures, animationSets, evolution);
 
-export const Data = Object.freeze({ creatures, animationSets, personalities, needs, eggs, furniture, rooms, lighting, surfaces, assets, food, items, evolution, preferences, shop, progression, minigames, sounds, garden, recipes, tricks, petAnchors, petColours, looks, memories, family, behaviors, bond, weather, routines, quests, activities });
+export const Data = Object.freeze({ creatures, animationSets, personalities, needs, eggs, furniture, rooms, lighting, surfaces, assets, food, items, evolution, preferences, shop, progression, minigames, sounds, garden, recipes, tricks, petAnchors, petColours, looks, memories, family, behaviors, bond, weather, routines, quests, activities, fishing, contests, festivals, away });
 
 const decorIcons = new Map(decorIconOrder(furniture, surfaces).map((id, i) => [id, i]));
 /** Frame of a furniture piece or surface in the 'decor_icons' thumbnail sheet. */

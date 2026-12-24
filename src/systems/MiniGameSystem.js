@@ -15,6 +15,22 @@ export function starsFor(def, score) {
   return def.stars.filter((s) => score >= s).length;
 }
 
+/** The difficulty levels a game offers (ids), or none. */
+export const levelsOf = (cfg, def) => (def.levels && cfg.levels ? Object.keys(cfg.levels) : []);
+
+/** A game's settings at a difficulty (ADR-52): its own `levels` overrides, and the coins it pays. */
+export function levelDef(cfg, def, level = 'normal') {
+  if (!levelsOf(cfg, def).includes(level)) return { ...def, pace: 1, level: 'normal' };
+  const l = cfg.levels[level];
+  const out = { ...def, ...def.levels[level], pace: l.pace, level };
+  out.coinsPerPoint *= l.coins;
+  out.maxCoins = Math.round(out.maxCoins * l.coins);
+  return out;
+}
+
+/** The best score at a difficulty. */
+export const bestAt = (rec, level = 'normal') => (level === 'normal' ? rec?.best : rec?.bests?.[level]) ?? 0;
+
 /** Pick an item from a weight table { id: weight }. */
 export function weightedChoice(table, random = Math.random) {
   const entries = Object.entries(table ?? {});
@@ -44,8 +60,11 @@ export function gameRewards(def, cfg, score, playsToday, random = Math.random) {
   return { stars, coins, reduced, drop, needs };
 }
 
-/** Record a played game: plays today, total plays, best score. */
-export function recordGame(player, id, score, day) {
+/**
+ * Record a played game: plays today, total plays, best score. `best` is the normal level (every record
+ * from before there were levels), `bests` the others; `level` is the last one played.
+ */
+export function recordGame(player, id, score, day, level = 'normal') {
   player.minigames ??= {};
   const rec = (player.minigames[id] ??= { best: 0, plays: 0, day: null, today: 0 });
   if (rec.day !== day) {
@@ -54,9 +73,12 @@ export function recordGame(player, id, score, day) {
   }
   rec.today += 1;
   rec.plays += 1;
-  const newBest = score > rec.best;
-  if (newBest) rec.best = score;
-  return { best: rec.best, newBest, playsToday: rec.today };
+  const best = bestAt(rec, level);
+  const newBest = score > best;
+  if (newBest && level === 'normal') rec.best = score;
+  else if (newBest) (rec.bests ??= {})[level] = score;
+  if (level !== 'normal' || rec.level) rec.level = level;
+  return { best: Math.max(best, score), newBest, playsToday: rec.today };
 }
 
 export function playsToday(player, id, day) {
@@ -98,3 +120,23 @@ export function treasureIsland(cols, rows, chests, random = Math.random) {
 export function stepsToChest(cols, i, chests) {
   return Math.min(Infinity, ...chests.map((c) => Math.abs((c % cols) - (i % cols)) + Math.abs(Math.floor(c / cols) - Math.floor(i / cols))));
 }
+
+// ------------------------------------------------------------------ Pet Racing
+/**
+ * What lies on the track: [{ at, lane, kind: 'boost' | 'cone' | 'mud' }]. In every row at least one
+ * lane is free or has an arrow, so there is always a way through.
+ */
+export function raceTrack({ length, lanes = 4, gap = 125 }, random = Math.random) {
+  const out = [];
+  for (let at = 260; at < length - 160; at += gap * (0.85 + random() * 0.4)) {
+    const free = Array.from({ length: lanes }, (_, i) => i);
+    const take = () => free.splice(Math.floor(random() * free.length), 1)[0];
+    if (random() < 0.62) out.push({ at, lane: take(), kind: 'boost' });
+    const blocks = random() < 0.45 ? 2 : 1;
+    for (let i = 0; i < blocks; i++) out.push({ at, lane: take(), kind: random() < 0.55 ? 'cone' : 'mud' });
+  }
+  return out;
+}
+
+/** 1 = in front of everybody (the player goes first when level). */
+export const racePlace = (mine, others) => 1 + others.filter((d) => d > mine).length;

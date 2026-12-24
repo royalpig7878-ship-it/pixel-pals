@@ -18,6 +18,7 @@ import { addPortrait } from './WardrobeMenu.js';
 import { FamilyPages } from './FamilyPages.js';
 import { paintingTexture } from '../systems/RoomExtras.js';
 import { plushIds } from '../systems/RoomActivities.js';
+import { realFish } from '../systems/FishingSystem.js';
 
 const TABS = [['profile', 'Profile'], ['family', 'Family'], ['memories', 'Memories'], ['album', 'Album'], ['likes', 'Likes'], ['finds', 'Finds'], ['quests', 'Quests'], ['awards', 'Awards']];
 const STAMPS_W = 112; // the milestone stamps left of the memory list (upright: above it)
@@ -119,12 +120,13 @@ export class Journal {
   /** What is open, to open it again after the phone was turned. */
   get bookmark() {
     const { view: part, page, selected, creature, form } = this.pagesOfFamily;
-    return { tab: this.tab, page: this.page, photo: this.viewing ?? null, family: { view: part, page, selected, creature, form } };
+    return { tab: this.tab, page: this.page, away: this.awayLog, photo: this.viewing ?? null, family: { view: part, page, selected, creature, form } };
   }
 
-  turnTo({ tab, page, photo, family }) {
+  turnTo({ tab, page, photo, family, away }) {
     Object.assign(this.pagesOfFamily, family);
     this.tab = tab;
+    this.awayLog = away;
     this.page = Math.min(page, this.pages - 1);
     this.show(tab);
     const memory = photo && this.photos.find((m) => m.id === photo);
@@ -156,7 +158,10 @@ export class Journal {
   }
 
   show(tab) {
-    if (tab !== this.tab) this.page = 0;
+    if (tab !== this.tab) {
+      this.page = 0;
+      this.awayLog = false;
+    }
     this.pagesOfFamily.live = null;
     this.tab = tab;
     for (const { id, b } of this.tabButtons) b.setAlpha(id === tab ? 1 : 0.7);
@@ -240,7 +245,9 @@ export class Journal {
     const who = this.text(vx, y, personalityLabel(rec, gameState.content.personalities) + clues, { maxWidth: X + W - vx - 10 });
     y += tall ? who.textHeight + 6 : rec.hinted && !rec.revealed ? 22 : 12;
     const rel = pet.relationship ?? { streak: 0, best: 0 };
-    line('Together', `${rel.streak} day${rel.streak === 1 ? '' : 's'} in a row (best ${rel.best})`);
+    this.text(cx, y, 'Together');
+    const days = this.text(vx, y, `${rel.streak} day${rel.streak === 1 ? '' : 's'} in a row (best ${rel.best}).${gameState.graceReady ? ' Missing one day is fine.' : ''}`, { maxWidth: X + W - vx - 10 });
+    y += Math.max(row, days.textHeight + (tall ? 6 : 2));
     // bond (ADR-47): the long-term relationship, and what the next level brings
     const bond = gameState.bond;
     if (bond) {
@@ -296,6 +303,7 @@ export class Journal {
 
   // ------------------------------------------------------------------ memories
   memories() {
+    if (this.awayLog) return this.awayPage();
     this.stamps();
     const s = this.scene;
     const book = paginate([...gameState.data.memories].reverse());
@@ -321,15 +329,40 @@ export class Journal {
     }
     if (!list.length) this.text(x, y, 'No memories yet.');
     this.pager(view.tall ? X + W / 2 : X + STAMPS_W + (W - STAMPS_W) / 2, Y + H - 16, pages);
+    if (gameState.awayReports.length) this.content.add(new PixelButton(s, X + (view.tall ? 34 : 60), Y + H - 16, view.tall ? 50 : 96, view.tall ? 22 : 18, view.tall ? 'Away' : 'While away', () => this.showAway(true)));
+  }
+
+  showAway(on) {
+    this.awayLog = on;
+    this.page = 0;
+    this.show('memories');
+    this.turnLeaf(on ? 1 : -1);
+  }
+
+  /** What happened while the game was closed: the last few times, one on a page (ADR-52). */
+  awayPage() {
+    const s = this.scene;
+    const r = gameState.awayReports[this.page];
+    const time = (t) => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    this.text(X + 12, TOP, `While you were away: ${shortDate(r.from)}, ${formatDuration(r.to - r.from)}`);
+    this.text(X + 12, TOP + 12, `${time(r.from)} to ${time(r.to)}`, { color: COLORS.mutedInk, shadow: false });
+    let y = TOP + 32;
+    for (const l of r.lines) {
+      this.text(X + 12, y, time(l.at), { color: COLORS.mutedInk, shadow: false });
+      this.content.add(s.add.image(X + 56, y + 4, 'icons', frameIndex('icons', l.icon)));
+      y += this.text(X + 68, y, l.text, { maxWidth: W - 82 }).textHeight + (view.tall ? 9 : 5);
+    }
+    this.pager(X + W / 2, Y + H - 16, this.pages);
+    this.content.add(new PixelButton(s, X + (view.tall ? 34 : 60), Y + H - 16, view.tall ? 50 : 96, view.tall ? 22 : 18, 'Back', () => this.showAway(false)));
   }
 
   /** Milestones as stamps: collected ones in colour; tap one to find it in the book. */
   stamps() {
     const s = this.scene;
     const all = milestones(Data.memories, gameState.data.memories);
-    const cols = view.tall ? 6 : 3, gap = view.tall ? 9 : 2;
+    const cols = view.tall ? 7 : 4, gap = view.tall ? 4 : 1;
     this.text(X + 12, TOP, `Milestones ${all.filter((m) => m.memory).length}/${all.length}`);
-    const size = 32;
+    const size = view.tall ? 30 : 26;
     all.forEach((m, i) => {
       const x = X + 12 + (i % cols) * (size + gap), y = TOP + 14 + Math.floor(i / cols) * (size + 2);
       const got = !!m.memory;
@@ -352,6 +385,7 @@ export class Journal {
     const page = paginate([...gameState.data.memories].reverse()).findIndex((p) => p.some((m) => m.id === memory.id));
     const dir = Math.sign(page - this.page);
     this.marked = memory.id;
+    this.awayLog = false;
     this.page = Math.max(0, page);
     this.show('memories');
     if (dir) this.turnLeaf(dir);
@@ -462,11 +496,12 @@ export class Journal {
   }
 
   get pages() {
+    if (this.tab === 'memories' && this.awayLog) return Math.max(1, gameState.awayReports.length);
     if (this.tab === 'memories') return paginate([...gameState.data.memories].reverse()).length;
     if (this.tab === 'album') return Math.max(1, Math.ceil(this.photos.length / PHOTOS_PER_PAGE));
     if (this.tab === 'awards') return Math.ceil(gameState.content.progression.achievements.length / AWARDS_PER_PAGE);
     if (this.tab === 'quests') return 1 + this.longPages().length;
-    if (this.tab === 'finds') return 3;
+    if (this.tab === 'finds') return 4;
     return 1;
   }
 
@@ -541,8 +576,9 @@ export class Journal {
   /** Finds, page 1 (ADR-51): the garden treasures, set by set, with the prize for each finished set. */
   finds() {
     if (this.page === 1) return this.collections();
-    if (this.page === 2) return this.tricksPage();
-    this.pager(X + W - (view.tall ? W / 2 : 70), Y + H - 16, 3);
+    if (this.page === 2) return this.fishPage();
+    if (this.page === 3) return this.tricksPage();
+    this.pager(X + W - (view.tall ? W / 2 : 70), Y + H - 16, this.pages);
     const s = this.scene;
     const { treasures, rarities } = gameState.gardenCfg;
     const found = gameState.collection;
@@ -593,7 +629,32 @@ export class Journal {
     this.hint = this.text(X + 12, y + 2, `${TOUCH ? 'Tap' : 'Point at'} a treasure or a set. Dig in the garden to find more.`, { maxWidth: W - 24 });
   }
 
-  /** Finds, page 3: the tricks the pet knows. */
+  /** Finds, page 3 (ADR-52): the fish from the pond, with the biggest of each kind. */
+  fishPage() {
+    const s = this.scene;
+    const { tall } = view;
+    const list = realFish(gameState.content.fishing).map((id) => [id, gameState.content.fishing.fish[id]]);
+    const book = gameState.fishBook;
+    this.text(X + 12, TOP, `Fish ${list.filter(([id]) => book[id]).length}/${list.length}`);
+    const cols = tall ? 3 : 4, cw = Math.floor((W - 20) / cols), ch = tall ? 58 : 46;
+    list.forEach(([id, def], i) => {
+      const x = X + 10 + (i % cols) * cw, y = TOP + 14 + Math.floor(i / cols) * ch;
+      const rec = book[id];
+      const slot = s.add.rectangle(x + 2, y, cw - 4, ch - 4, rec ? 0xfff6c2 : 0xf3e3d0).setOrigin(0).setStrokeStyle(1, rec ? 0xe8a52e : 0xdcc4a8).setInteractive();
+      const about = () => this.hint.setText(rec ? `${def.label}: caught ${rec.n}x, the biggest was ${rec.best} cm. ${def.hint}` : `Not caught yet. ${def.hint}`);
+      slot.on('pointerover', about);
+      slot.on('pointerdown', about);
+      const pic = s.add.image(x + cw / 2, y + (tall ? 14 : 11), 'fish', frameIndex('fish', id)).setScale(tall ? 1.5 : 1);
+      if (!rec) pic.setTintFill(0xd2bda6);
+      this.content.add([slot, pic]);
+      this.text(x + cw / 2, y + ch - 28, rec ? def.label : '?', { origin: [0.5, 0] });
+      if (rec) this.text(x + cw / 2, y + ch - 17, `${rec.best} cm`, { origin: [0.5, 0], color: COLORS.mutedInk, shadow: false });
+    });
+    this.hint = this.text(X + 12, TOP + 16 + Math.ceil(list.length / cols) * ch, `${TOUCH ? 'Tap' : 'Point at'} a fish. The pond is in the garden.`, { maxWidth: W - 24 });
+    this.pager(X + W - (tall ? W / 2 : 70), Y + H - 16, this.pages);
+  }
+
+  /** Finds, page 4: the tricks the pet knows, and the cups won with them (ADR-52). */
   tricksPage() {
     const { tall } = view;
     let y = TOP;
@@ -608,7 +669,24 @@ export class Journal {
     });
     y += Math.ceil(tricks.length / (tall ? 1 : 2)) * (tall ? 18 : 16) + 10;
     this.text(X + 12, y, tricks.every((t) => t.learned) ? `${gameState.pet.name} knows every trick there is!` : 'Practise on the show stage in the playroom.', { maxWidth: W - 24 });
-    this.pager(X + W - (tall ? W / 2 : 70), Y + H - 16, 3);
+    const contests = gameState.contestList();
+    y += tall ? 34 : 18;
+    if (contests.length) {
+      const s = this.scene;
+      this.text(X + 12, y, `Cups ${gameState.cups}/${contests.length * 3}`);
+      contests.forEach((c, i) => {
+        const cx = X + 12 + (tall ? 0 : i * 200), cy = y + 14 + (tall ? i * 44 : 0);
+        this.text(cx, cy + 6, c.def.name);
+        c.cups.forEach((cup, k) => {
+          const px = cx + (tall ? 128 : 112) + k * (tall ? 38 : 26);
+          const pic = s.add.image(px, cy + 9, 'cups', cup.def.order);
+          if (!cup.won) pic.setTintFill(0xdcc4a8);
+          this.content.add(pic);
+          if (tall) this.text(px, cy + 20, cup.best ? String(cup.best) : '-', { origin: [0.5, 0], color: COLORS.mutedInk, shadow: false });
+        });
+      });
+    }
+    this.pager(X + W - (tall ? W / 2 : 70), Y + H - 16, this.pages);
   }
 
   /** Finds, page 2 (ADR-50): plushies on the shelf, birds at the feeder and bugs caught in the garden. */
@@ -646,7 +724,7 @@ export class Journal {
       y += Math.ceil(row.ids.length / 8) * ch + 6;
     }
     this.hint = this.text(X + 12, y, `${TOUCH ? 'Tap' : 'Point at'} one to see what it is.`, { maxWidth: W - 24 });
-    this.pager(X + W - (tall ? W / 2 : 70), Y + H - 16, 3);
+    this.pager(X + W - (tall ? W / 2 : 70), Y + H - 16, this.pages);
   }
 
   // ------------------------------------------------------------------ quests (ADR-49)

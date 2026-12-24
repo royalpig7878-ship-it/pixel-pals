@@ -1,5 +1,6 @@
 // Phase 3: home navigation, room data integrity and contextual activities.
 import { test } from 'node:test';
+import { EVENT_BEHAVIORS } from '../src/systems/EventBehaviors.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import rooms from '../src/data/rooms.json' with { type: 'json' };
@@ -17,7 +18,7 @@ import { ACTIVITY_ACTIONS, ACTIVITY_BEHAVIORS } from '../src/systems/ActivityBeh
 
 const BUILT_IN_ACTIONS = new Set([...ACTIVITY_ACTIONS, 'inspect', 'gaze', 'nudge', 'toggleLight', 'nap', 'play', 'enter', 'bedtime', 'medicine', 'wand', 'games', 'toys', 'garden', 'cook', 'train', 'show', 'dress', 'mop', 'awards']);
 // Activities without furniture (room.activities[].behavior): methods of the BehaviorSystem.
-const BEHAVIOR_ACTIVITIES = new Set(['forage', 'chase', ...ACTIVITY_BEHAVIORS]);
+const BEHAVIOR_ACTIVITIES = new Set(['forage', 'chase', ...ACTIVITY_BEHAVIORS, ...EVENT_BEHAVIORS]);
 
 test('every room of the brief exists, in menu order', () => {
   assert.deepEqual(roomList(rooms).map((r) => r.id), ['bedroom', 'bathroom', 'living_room', 'kitchen', 'playroom', 'garden']);

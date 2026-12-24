@@ -56,7 +56,7 @@ let shared;
 const gs0 = () => (shared ??= start());
 
 test('quest data: every key, item, requirement and personality is real', () => {
-  const keys = /^(pet:.+|petTricks|petStage|bond|rooms|petMemory:.+|stage|owned:.+|recipes|creatures|forms|treasures)$/;
+  const keys = /^(pet:.+|petTricks|petStage|bond|rooms|petMemory:.+|stage|owned:.+|recipes|creatures|forms|treasures|fishSpecies|cups)$/;
   const seen = new Set();
   const check = (where, reward) => {
     assert.ok(reward && (reward.coins || reward.items), `${where}: a reward`);

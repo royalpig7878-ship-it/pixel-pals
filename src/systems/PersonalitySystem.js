@@ -168,20 +168,27 @@ export function createRelationship() {
 
 /**
  * The player cared for the pet today. Consecutive days build a streak (rewarding consistent
- * interaction); a missed day starts a new one.
- * @returns {null|{streak:number, milestone:boolean}} null if today was already counted
+ * interaction). One missed day is forgiven (ADR-52): the streak goes on, and the next grace day is
+ * there again after cfg.graceAfter days in a row (rel.grace counts them down). Two missed days start a
+ * new streak.
+ * @returns {null|{streak:number, milestone:boolean, grace:boolean}} null if today was already counted
  */
 export function markInteraction(rel, cfg, now = Date.now()) {
   const today = dayKey(now);
   if (rel.lastDay === today) return null;
-  const yesterday = dayKey(now - 86_400_000);
-  rel.streak = rel.lastDay === yesterday ? rel.streak + 1 : 1;
+  const kept = rel.lastDay === dayKey(now - 86_400_000);
+  const grace = !kept && rel.streak > 0 && graceReady(rel, cfg) && rel.lastDay === dayKey(now - 2 * 86_400_000);
+  rel.streak = kept || grace ? rel.streak + 1 : 1;
+  rel.grace = grace ? cfg.graceAfter : kept ? Math.max(0, (rel.grace ?? 0) - 1) : 0;
   rel.best = Math.max(rel.best, rel.streak);
   rel.lastDay = today;
   rel.days.push(today);
   if (rel.days.length > cfg.maxDaysKept) rel.days.splice(0, rel.days.length - cfg.maxDaysKept);
-  return { streak: rel.streak, milestone: cfg.streakMemories.includes(rel.streak) };
+  return { streak: rel.streak, milestone: cfg.streakMemories.includes(rel.streak), grace };
 }
+
+/** Would a missed day be forgiven now? */
+export const graceReady = (rel, cfg) => !!cfg.graceAfter && !(rel?.grace > 0);
 
 /** Affection gains grow with the streak (up to +50% at 10+ days). */
 export function streakBonus(rel, cfg) {

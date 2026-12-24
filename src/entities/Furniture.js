@@ -134,11 +134,12 @@ export class Furniture {
 
   /** Roll a movable toy to (tx, ty). Resolves when it comes to rest. */
   rollTo(tx, ty) {
+    this.stopRoll();
     const key = animKey(this.def.texture.key, 'roll');
     if (tx < this.x) this.sprite.playReverse(key);
     else this.sprite.play(key);
     return new Promise((resolve) => {
-      this.scene.tweens.add({
+      this.roll = this.scene.tweens.add({
         targets: this,
         x: tx,
         y: ty,
@@ -148,7 +149,9 @@ export class Furniture {
           this.sprite.setPosition(Math.round(this.x), Math.round(this.y));
           this.updateDepth();
         },
+        onStop: () => resolve({ x: this.x, y: this.y }), // (picked up on the way: nobody waits for ever)
         onComplete: () => {
+          this.roll = null;
           this.sprite.stop();
           resolve({ x: this.x, y: this.y });
         },
@@ -156,6 +159,14 @@ export class Furniture {
       // a little squash on impact
       this.scene.tweens.add({ targets: this.sprite, scaleY: { from: 0.8, to: 1 }, duration: 180, ease: 'Back.Out' });
     });
+  }
+
+  /** Whoever waits for it to come to rest goes on. */
+  stopRoll() {
+    const roll = this.roll;
+    this.roll = null;
+    roll?.stop();
+    this.sprite.stop();
   }
 
   destroy() {

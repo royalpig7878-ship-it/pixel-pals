@@ -1,0 +1,284 @@
+{
+  "_doc": "Festivals (ADR-52): about two weeks each, the same days every year (from / to = MM-DD, may run over New Year). While one is on there is a stall in the garden, decorations over the doors and by the fence, `finds.perDay` things to find around the house each day, and a game at the stall. All of it earns tokens. prizes: `at` = tokens needed; an item or decoration is won once and kept; what is not won yet can be won next year, and tokens are kept too. yearly = a present for every year the festival is visited, for tokens earned that year. bonus: things that give extra tokens during the festival (activity ids; harvest, costume), perDay at most. playTokens = tokens for 0-3 stars, for the first `paidPlays` games a day; after that extraPlay.",
+  "playTokens": [
+    2,
+    3,
+    5,
+    7
+  ],
+  "paidPlays": 3,
+  "extraPlay": 1,
+  "findTokens": 1,
+  "bonusPerDay": 3,
+  "finds": {
+    "perDay": 5
+  },
+  "stall": [
+    286,
+    176
+  ],
+  "yard": [
+    96,
+    178
+  ],
+  "yearly": {
+    "at": 10,
+    "coins": 40
+  },
+  "festivals": {
+    "spring": {
+      "name": "Spring Festival",
+      "from": "03-20",
+      "to": "04-03",
+      "token": [
+        "flower",
+        "flowers"
+      ],
+      "game": "fest_spring",
+      "rooms": [
+        "garden",
+        "garden",
+        "garden",
+        "kitchen",
+        "living_room"
+      ],
+      "text": "Pick the wild flowers and tend the garden.",
+      "findText": "{name} picked a wild flower.",
+      "bonus": {
+        "on": [
+          "harvest",
+          "smell"
+        ],
+        "text": "Harvesting and smelling the flowers count too."
+      },
+      "prizes": [
+        {
+          "at": 8,
+          "coins": 30
+        },
+        {
+          "at": 20,
+          "items": {
+            "bunny_ears": 1
+          }
+        },
+        {
+          "at": 36,
+          "items": {
+            "moonflower_seeds": 3,
+            "plant_food": 1
+          }
+        },
+        {
+          "at": 56,
+          "items": {
+            "flower_arch": 1
+          }
+        }
+      ]
+    },
+    "summer": {
+      "name": "Summer Festival",
+      "from": "07-10",
+      "to": "07-24",
+      "token": [
+        "shell",
+        "shells"
+      ],
+      "game": "fest_summer",
+      "rooms": [
+        "garden",
+        "garden",
+        "bathroom",
+        "living_room",
+        "playroom"
+      ],
+      "text": "Water games, and shells to find.",
+      "findText": "{name} found a shell.",
+      "bonus": {
+        "on": [
+          "paddle",
+          "swim",
+          "puddles"
+        ],
+        "text": "Paddling and swimming in the pond count too."
+      },
+      "prizes": [
+        {
+          "at": 8,
+          "coins": 30
+        },
+        {
+          "at": 20,
+          "items": {
+            "swim_goggles": 1
+          }
+        },
+        {
+          "at": 36,
+          "items": {
+            "ice_lolly": 3
+          }
+        },
+        {
+          "at": 56,
+          "items": {
+            "beach_parasol": 1
+          }
+        }
+      ]
+    },
+    "halloween": {
+      "name": "Halloween",
+      "from": "10-19",
+      "to": "11-01",
+      "token": [
+        "sweet",
+        "sweets"
+      ],
+      "game": "fest_halloween",
+      "rooms": [
+        "bedroom",
+        "kitchen",
+        "living_room",
+        "playroom",
+        "garden"
+      ],
+      "text": "Trick or treat! Dress up and look for sweets.",
+      "findText": "Treat! {name} found a sweet.",
+      "bonus": {
+        "on": [
+          "costume"
+        ],
+        "text": "Finding a sweet in a costume counts double."
+      },
+      "prizes": [
+        {
+          "at": 8,
+          "coins": 30
+        },
+        {
+          "at": 18,
+          "items": {
+            "pumpkin_hat": 1
+          }
+        },
+        {
+          "at": 36,
+          "items": {
+            "bat_wings": 1
+          }
+        },
+        {
+          "at": 56,
+          "items": {
+            "ghost_lamp": 1
+          }
+        }
+      ]
+    },
+    "winter": {
+      "name": "Winter Festival",
+      "from": "12-18",
+      "to": "01-02",
+      "token": [
+        "present",
+        "presents"
+      ],
+      "game": "fest_winter",
+      "rooms": [
+        "living_room",
+        "bedroom",
+        "kitchen",
+        "playroom",
+        "garden"
+      ],
+      "text": "Play in the snow and unwrap the presents.",
+      "findText": "{name} unwrapped a little present.",
+      "bonus": {
+        "on": [
+          "snowman",
+          "fire",
+          "marshmallow"
+        ],
+        "text": "Building a snowman and sitting by the fire count too."
+      },
+      "prizes": [
+        {
+          "at": 8,
+          "coins": 30
+        },
+        {
+          "at": 18,
+          "items": {
+            "snow_hat": 1
+          }
+        },
+        {
+          "at": 36,
+          "items": {
+            "antlers": 1
+          }
+        },
+        {
+          "at": 56,
+          "items": {
+            "festive_tree": 1
+          }
+        }
+      ]
+    },
+    "birthday": {
+      "name": "Birthday Festival",
+      "from": "05-10",
+      "to": "05-24",
+      "token": [
+        "balloon",
+        "balloons"
+      ],
+      "game": "fest_birthday",
+      "rooms": [
+        "living_room",
+        "playroom",
+        "kitchen",
+        "bedroom",
+        "garden"
+      ],
+      "text": "A birthday party for every pet in the world.",
+      "findText": "{name} caught a balloon.",
+      "bonus": {
+        "on": [
+          "party",
+          "music",
+          "dance",
+          "bake"
+        ],
+        "text": "Dancing, parties and baking count too."
+      },
+      "prizes": [
+        {
+          "at": 8,
+          "coins": 30
+        },
+        {
+          "at": 20,
+          "items": {
+            "party_ribbon": 1
+          }
+        },
+        {
+          "at": 36,
+          "items": {
+            "birthday_cake": 2
+          }
+        },
+        {
+          "at": 56,
+          "items": {
+            "balloon_bunch": 1
+          }
+        }
+      ]
+    }
+  }
+}

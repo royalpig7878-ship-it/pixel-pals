@@ -17,14 +17,14 @@ import {
 } from '../systems/EvolutionSystem.js';
 import {
   createPersonalityRecord, pickSecondary, secondaryFromUid, personalityRates, combineRates, observeBehavior,
-  kindOf, enjoyment, recordPastime, createRelationship, markInteraction, streakBonus, revealClue
+  kindOf, enjoyment, recordPastime, createRelationship, markInteraction, streakBonus, revealClue, graceReady
 } from '../systems/PersonalitySystem.js';
 import { earn, spend, ensureWallet } from '../systems/CurrencySystem.js';
 import { buy, shopDay } from '../systems/ShopSystem.js';
 import {
   bump, checkAchievements, ensureDaily, checkDaily, dailyBonus, eventReward,
 } from '../systems/ProgressionSystem.js';
-import { cannotPlay, gameRewards, recordGame, playsToday } from '../systems/MiniGameSystem.js';
+import { cannotPlay, gameRewards, recordGame, playsToday, levelDef } from '../systems/MiniGameSystem.js';
 import { dayKey } from '../systems/TimeSystem.js';
 import { createHabits, noteSpot } from '../systems/PetHabits.js';
 import { createBond, gainBond, tickTogether, bondInfo, bondActivities, presentDue } from '../systems/Bond.js';
@@ -42,6 +42,8 @@ import {
 import { recipeList, cook } from '../systems/CookingSystem.js';
 import { ActivityState } from './ActivityState.js';
 import { CollectionState } from './CollectionState.js';
+import { EventState } from './EventState.js';
+import { createContests } from '../systems/ContestSystem.js';
 import { createFinds } from '../systems/Collections.js';
 import { createPetActivity, createPlayerActivity, missingPlush } from '../systems/RoomActivities.js';
 import {
@@ -91,7 +93,7 @@ function createBaseData({ now, roomId, inventory = {} }) {
     egg: null,
     pet: null, // the pet the player is with
     family: [], // the other pets of the home (ADR-40)
-    player: { coins: 50, inventory, stats: {}, ledger: [], achievements: {}, daily: null, shop: null, minigames: {}, collection: {}, worn: [], book: {}, quests: createPlayerQuests(), activity: createPlayerActivity() },
+    player: { coins: 50, inventory, stats: {}, ledger: [], achievements: {}, daily: null, shop: null, minigames: {}, collection: {}, worn: [], book: {}, quests: createPlayerQuests(), activity: createPlayerActivity(), contests: createContests(), festivals: {}, away: [] },
     home: { currentRoom: roomId, rooms: {}, layouts: {}, garden: null, graves: [], contentVersion: SAVE_VERSION },
     memories: [],
     settings: { ...DEFAULT_SETTINGS },
@@ -99,7 +101,12 @@ function createBaseData({ now, roomId, inventory = {} }) {
   };
 }
 
-export const DEFAULT_SETTINGS = Object.freeze({ musicVolume: 0.6, sfxVolume: 0.8, ambienceVolume: 0.7, batterySaver: false, fullscreen: null, routines: true });
+export const DEFAULT_SETTINGS = Object.freeze({ musicVolume: 0.6, sfxVolume: 0.8, ambienceVolume: 0.7, batterySaver: false, fullscreen: null, routines: true, petDeath: true });
+
+/** Every ill pet's illness counts from now (when pets can die again, ADR-52). */
+function restartIllness(data, now = Date.now()) {
+  for (const pet of allPets(data)) if (pet.condition?.sick) pet.condition.sick.since = now;
+}
 
 /** Direct adoption (no egg). Used by tests and debug tools. */
 export function createNewGameData({ creature, personalityId, secondaryId, name, now, needsConfig, roomId, spawn, inventory }) {
@@ -221,6 +228,12 @@ export const MIGRATIONS = {
   // v13 -> v14 (expansion phase 6, ADR-51): treasure sets and the mystery egg. Pets get their look
   // (pattern, eyes, habit, trait) when the save is loaded, since that needs looks.json.
   13: (data) => ({ ...data, player: { ...data.player, finds: data.player?.finds ?? createFinds() } }),
+  // v14 -> v15 (expansion phase 7, ADR-52): contests, festivals and the reports of the time away.
+  // Best scores stay as they are (the normal level); streaks go on, with a grace day ready.
+  14: (data) => ({
+    ...data,
+    player: { ...data.player, contests: data.player?.contests ?? createContests(), festivals: data.player?.festivals ?? {}, away: data.player?.away ?? [] },
+  }),
 };
 
 const aOrAn = (w) => (/^[aeiou]/i.test(w) ? `an ${w}` : `a ${w}`);
@@ -438,11 +451,16 @@ export class GameStateStore {
   }
 
   setSetting(key, value) {
+    const was = this.settings[key];
     this.settings[key] = value;
+    // pets can die again: an illness that went on meanwhile starts counting now
+    const restart = key === 'petDeath' && value && was === false;
+    if (restart && this.data) restartIllness(this.data);
     if (this.data) this.save();
     else if (this.saveSystem.hasSave()) {
       // title screen: only the settings change, the pet's "last seen" time must stay as it is
       const stored = this.saveSystem.load();
+      if (stored.ok && restart) restartIllness(stored.data);
       if (stored.ok) this.saveSystem.save({ ...stored.data, settings: { ...this.settings } }, stored.savedAt);
     }
     this.events.emit(EVENTS.SETTINGS_CHANGED, key, value);
@@ -786,6 +804,7 @@ export class GameStateStore {
     for (const p of this.family) markInteraction((p.relationship ??= createRelationship()), this.evo.relationship, now);
     this.pet.relationship ??= createRelationship();
     const res = markInteraction(this.pet.relationship, this.evo.relationship, now);
+    if (res?.grace) this.events.emit(EVENTS.TOAST, `You missed a day, and that is fine: still ${res.streak} days in a row with ${this.pet.name}!`, 4200);
     if (res?.milestone) {
       this.addMemory(`streak_${res.streak}`, `${res.streak} days in a row together with ${this.pet.name}.`, { streak: res.streak }, now);
     }
@@ -833,6 +852,8 @@ export class GameStateStore {
   /** A pet's bond record; older pets get one on first use. */
   bondOf(pet = this.pet) { return pet ? (pet.bond ??= createBond()) : null; }
   /** For the journal: level, name, progress to the next level and what it unlocks. */
+  /** Is a missed day forgiven if it comes now? (ADR-52) */
+  get graceReady() { return !!this.pet && !!this.evo && graceReady(this.pet.relationship, this.evo.relationship); }
   get bond() { return this.content.bond && this.pet ? bondInfo(this.bondOf(), this.content.bond) : null; }
   get bondLevel() { return this.pet?.bond?.level ?? 1; }
   /** Play-menu activities the bond has unlocked (Friend: dance together). */
@@ -898,7 +919,7 @@ export class GameStateStore {
 
   /** How ill the pet is and how long it has left: see CareSystem.illness. */
   illness(now = Date.now()) {
-    return illness(this.pet, this.content.needs, now);
+    return illness(this.pet, this.content.needs, now, { canDie: this.data?.settings?.petDeath !== false });
   }
 
   get graves() { return (this.data.home.graves ??= []); }
@@ -1041,6 +1062,7 @@ export class GameStateStore {
     if (byPlayer) for (const [need, v] of Object.entries(d)) if (v > 0) this.answered(need, now);
     this.pet.stats.interactions += 1;
     const noted = this.noteActivity(kind, { byPlayer, now });
+    if (byPlayer) this.festivalBonus(activityId, now);
     return { deltas: d, boredom, enjoyment: joy.multiplier, favorite: joy.favorite, discovered: noted.discovered };
   }
 
@@ -1308,6 +1330,7 @@ export class GameStateStore {
     }
     if (!out.count) return out;
     this.applyActivity('gardening', cfg.care[action] ?? {}, { kind: this.kindOf('garden', 'garden_bed'), now });
+    if (action === 'harvest') this.festivalBonus('harvest', now);
     if (action !== 'water') this.addMud(1);
     this.track({ plant: 'planted', water: 'watered', harvest: 'harvested' }[action], out.count, now);
     if (action === 'harvest' && !this.hasMemory('first_harvest')) {
@@ -1694,6 +1717,9 @@ export class GameStateStore {
   }
 
   /** Coins and items; an accessory the player already has is paid in coins instead. Returns "40 coins and Bow Tie". */
+  /** Hand out { coins, items } (an accessory the player has already becomes coins). Returns it as text. */
+  giveReward(reward, reason, now = Date.now()) { return this.#payReward(reward, reason, now); }
+
   #payReward(reward, reason, now) {
     let coins = reward.coins ?? 0;
     const items = {};
@@ -1786,13 +1812,13 @@ export class GameStateStore {
    * A mini-game ended with `score`: coins, maybe an item, needs, bests, memories, stats.
    * @returns {{game, score, stars, coins, reduced, drop, needs, best, newBest}}
    */
-  finishMiniGame(gameId, score, now = Date.now(), random = Math.random) {
+  finishMiniGame(gameId, score, now = Date.now(), random = Math.random, { level = 'normal' } = {}) {
     const cfg = this.content.minigames;
-    const def = cfg.games[gameId];
-    if (!def) throw new Error(`Unknown mini-game '${gameId}'`);
+    if (!cfg.games[gameId]) throw new Error(`Unknown mini-game '${gameId}'`);
+    const def = levelDef(cfg, cfg.games[gameId], level);
     const day = dayKey(now);
     const r = gameRewards(def, cfg, score, playsToday(this.player, gameId, day), random);
-    const rec = recordGame(this.player, gameId, score, day);
+    const rec = recordGame(this.player, gameId, score, day, def.level);
     const joy = this.enjoyment('minigame').multiplier;
     this.adjustNeeds(scaleHappiness(r.needs, joy), `game:${gameId}`);
     this.markInteraction(now);
@@ -1805,11 +1831,15 @@ export class GameStateStore {
     if (!this.hasMemory('first_minigame')) this.addMemory('first_minigame', `${name} played ${def.name} for the first time (score ${score}).`, { game: gameId }, now);
     else if (rec.newBest && r.stars >= 2) this.addMemory('game_best', `New best in ${def.name}: ${score}!`, { game: gameId, score }, now);
     this.noteActivity('minigame', { byPlayer: true, now });
-    return { game: gameId, score, ...r, best: rec.best, newBest: rec.newBest };
+    const tokens = this.festivalPlayed(gameId, r.stars, now);
+    return { game: gameId, level: def.level, score, ...r, best: rec.best, newBest: rec.newBest, tokens };
   }
 
   #catchUp(now) {
     const meta = this.data.meta;
+    const from = Math.min(now, meta.lastTick);
+    const stagesBefore = Object.fromEntries(this.pets.map((p) => [p.uid, p.stage]));
+    const wellBefore = !this.isSick;
     const awaySeconds = Math.max(0, (now - meta.lastTick) / 1000);
     const before = { ...this.pet.needs };
     const wasSleeping = this.pet.sleeping;
@@ -1833,14 +1863,19 @@ export class GameStateStore {
     this.checkGrowth(now);
     this.startDay(now);
     this.tickGarden(now);
-    const report = { awaySeconds, before, after: sim.needs, wasSleeping, sleeping: sim.sleeping };
+    const report = { awaySeconds, before, after: this.pet.needs, wasSleeping, sleeping: sim.sleeping };
     const grave = this.#checkDeath(now);
-    return grave ? { ...report, died: grave } : report;
+    if (grave) return { ...report, died: grave };
+    // what it did meanwhile (ADR-52): done to the save, then told
+    const life = this.liveAway({ from, to: now, seconds: sim.simulatedSeconds, naps: sim.naps, stagesBefore, wellBefore });
+    if (life) this.events.emit(EVENTS.NEEDS_CHANGED, this.pet.needs, report.after, 'offline');
+    return { ...report, after: this.pet.needs, life };
   }
 }
 
 // room activities (ADR-50): records and rewards, kept in their own file
 Object.defineProperties(GameStateStore.prototype, Object.getOwnPropertyDescriptors(ActivityState));
 Object.defineProperties(GameStateStore.prototype, Object.getOwnPropertyDescriptors(CollectionState));
+Object.defineProperties(GameStateStore.prototype, Object.getOwnPropertyDescriptors(EventState));
 
 export const gameState = new GameStateStore();

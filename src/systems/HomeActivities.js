@@ -220,51 +220,6 @@ export const HomeActivities = {
     this.command((t) => this.digAt(spotId, t, { byPlayer: true }));
   },
 
-  // ------------------------------------------------------------------ cleaning
-  /** Mop up every muddy print in the house and stand knocked-over things back up. */
-  async cleanHouse(bucket, t) {
-    if (!(await this.goTo(bucket.approachPoint(this.pet.x), t))) return;
-    this.pet.faceTowards(bucket.x);
-    const rooms = gameState.messyRooms;
-    bucket.wobble();
-    sfx('brush');
-    if (!rooms.length) {
-      if (!(await this.pet.playOnce('look', t))) return;
-      this.pet.showEmote('sparkle', 1200);
-      this.hooks.toast?.('The house is spotless already!');
-      return this.idleFor(t, 1000);
-    }
-    const here = this.rooms.current.id;
-    rooms.sort((a, b) => (b === here) - (a === here));
-    let wiped = 0, tidied = 0;
-    for (const room of rooms) {
-      if (this.rooms.current.id !== room && !(await this.travelTo(room, t))) return;
-      while (this.rooms.prints.length) {
-        const print = nearest(this.rooms.prints, this.pet);
-        if (!(await this.goTo({ x: print.x, y: print.y }, t))) return;
-        sfx('brush');
-        this.pet.burst('bubble', 3, { spread: 10, rise: 10, delayStep: 40 });
-        if (!(await wait(this.scene, 450, t))) return;
-        if (!print.scene) continue; // the player wiped it meanwhile
-        wiped += gameState.wipePrints(room, print.getData('index'));
-      }
-      for (const f of this.rooms.furniture.filter((o) => o.knocked)) {
-        if (!(await this.goTo(f.approachPoint(this.pet.x), t))) return;
-        this.hooks.standUp?.(f);
-        tidied += 1;
-        if (!(await wait(this.scene, 500, t))) return;
-      }
-    }
-    gameState.applyActivity('mop', { happiness: 5, affection: 4, energy: -4 }, { kind: gameState.kindOf('mop', 'mop_bucket') });
-    this.pet.showEmote('sparkle', 1400);
-    this.pet.burst('sparkle', 4);
-    const did = [wiped && `${wiped} paw print${wiped > 1 ? 's' : ''} mopped up`, tidied && `${tidied} thing${tidied > 1 ? 's' : ''} tidied`];
-    this.hooks.toast?.(`All clean! ${did.filter(Boolean).join(', ')}`);
-    this.remember('first_clean', `${this.petName} helped to clean the house.`);
-    if (!(await this.hop(t))) return;
-    await this.idleFor(t, 900);
-  },
-
   // ------------------------------------------------------------------ cooking
   async cookAt(stove, t) {
     if (!(await this.goTo(stove.approachPoint(this.pet.x), t))) return;

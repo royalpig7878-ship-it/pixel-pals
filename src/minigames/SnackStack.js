@@ -37,7 +37,7 @@ export class SnackStack {
     this.keys = scene.input.keyboard.addKeys('SPACE,DOWN');
     this.keys.SPACE.on('down', () => this.drop());
     this.keys.DOWN.on('down', () => this.drop());
-    this.tap = (p) => p.y > (view.tall ? 40 : 28) && this.drop(); // (not on the HUD's close button)
+    this.tap = (p) => scene.cameras.main.getWorldPoint(p.x, p.y).y > (view.tall ? 40 : 28) && this.drop(); // (not on the HUD's close button)
     scene.input.on('pointerdown', this.tap);
     ctx.setStatus('');
   }
@@ -67,7 +67,7 @@ export class SnackStack {
     this.piece = { x: from < 0 ? 10 : view.w - 10 - this.top.w, w: this.top.w, y, dir: -from, layer: this.count };
     this.piece.g = this.block(this.piece.x, y, this.piece.w, this.count);
     this.layer.add(this.piece.g);
-    this.speed = Math.min(220, 70 + this.count * 9) * this.k;
+    this.speed = Math.min(220, 70 + this.count * 9) * this.k * this.ctx.def.pace;
   }
 
   drop() {

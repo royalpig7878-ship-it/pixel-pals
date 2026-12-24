@@ -270,10 +270,10 @@ test('disliked food: eaten reluctantly and remembered', () => {
 test('care streak: consecutive days build it, a gap resets it, milestones are marked', () => {
   const rel = createRelationship();
   const R = evolution.relationship;
-  assert.deepEqual(markInteraction(rel, R, T0), { streak: 1, milestone: false });
+  assert.deepEqual(markInteraction(rel, R, T0), { streak: 1, milestone: false, grace: false });
   assert.equal(markInteraction(rel, R, T0 + 1000), null, 'same day');
   markInteraction(rel, R, T0 + DAY_MS);
-  assert.deepEqual(markInteraction(rel, R, T0 + 2 * DAY_MS), { streak: 3, milestone: true });
+  assert.deepEqual(markInteraction(rel, R, T0 + 2 * DAY_MS), { streak: 3, milestone: true, grace: false });
   assert.equal(streakBonus(rel, R), 1 + 2 * R.streakBonusPerDay);
   markInteraction(rel, R, T0 + 5 * DAY_MS);
   assert.equal(rel.streak, 1);

@@ -21,7 +21,8 @@
         "bubble_wand",
         "rocket_ride:ride",
         "toy_piano:jam",
-        "stool_mushroom:rest"
+        "stool_mushroom:rest",
+        "balloon_bunch:bump"
       ]
     },
     "play_together": {
@@ -50,7 +51,8 @@
         "beanbag:rest",
         "armchair_sea:rest",
         "teepee:rest",
-        "garden_hammock:rest"
+        "garden_hammock:rest",
+        "beach_parasol:rest"
       ]
     },
     "tv": {
@@ -135,7 +137,8 @@
       "actions": [
         "trick_stage:train",
         "trick_stage:show",
-        "showOff"
+        "showOff",
+        "trick_stage:contest"
       ]
     },
     "cleaning": {

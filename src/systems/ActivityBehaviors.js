@@ -10,7 +10,7 @@ const secs = (s) => `${s.toFixed(1)} s`;
 /** Furniture actions handled here (the rest are in BehaviorSystem.useFurniture). */
 export const ACTIVITY_ACTIONS = new Set([
   'hideout', 'lullaby', 'nightlight', 'cuddle', 'blowdry', 'music', 'fire', 'marshmallow', 'puzzle', 'paint', 'course',
-  'feedbirds', 'swim', 'bake', 'bubblegame', 'dance', 'boardgame', 'claw', 'stack',
+  'feedbirds', 'swim', 'bake', 'bubblegame', 'dance', 'boardgame', 'claw', 'stack', 'fish', 'contest',
 ]);
 /** Room activities without furniture (rooms.json `behavior`). */
 export const ACTIVITY_BEHAVIORS = new Set(['hideSeek', 'bugHunt', 'puddleJump', 'buildSnowman', 'sunbathe', 'cloudWatch', 'gardenView']);
@@ -41,6 +41,7 @@ export const ActivityBehaviors = {
       case 'feedbirds': return this.fillFeeder(f, t, opts);
       case 'swim': return this.swimIn(f, t, opts);
       case 'bake': return this.bakeAt(f, t, opts);
+      case 'contest': return this.enterContest(f, t);
       case 'bathe': return cfg.products ? this.bathWith(f, t, opts) : null;
       default: return null;
     }

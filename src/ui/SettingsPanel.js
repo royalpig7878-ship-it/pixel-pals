@@ -13,7 +13,7 @@ const VOLUMES = [['sfxVolume', 'Sounds', 'click'], ['musicVolume', 'Music', null
 
 /**
  * Settings, opened from the title screen and the pause menu: three volumes, battery saver, the
- * pet's daily routine and fullscreen. Changes apply (and are saved) at once; everything lives in GameState.settings.
+ * pet's daily routine, whether pets can die, and fullscreen. Changes apply (and are saved) at once; everything lives in GameState.settings.
  * onStartOver (title screen only) adds a button next to Back that begins a whole new game.
  * Keys: up/down to choose, left/right to change, Esc or Back to leave.
  */
@@ -28,7 +28,7 @@ export class SettingsPanel {
     const ROW = (this.ROW = tall ? 42 : 24);
     const btnH = (this.btnH = tall ? 32 : 20);
     const first = tall ? 46 : 36;
-    const rows = VOLUMES.length + (full === 'app' ? 2 : 3);
+    const rows = VOLUMES.length + (full === 'app' ? 3 : 4);
     // upright the size comes from the rows, so Back always sits inside the panel
     const H = tall ? first + rows * ROW + (TOUCH ? 14 : 0) + 5 + btnH / 2 + 10 : 24 + rows * ROW + 30 + (TOUCH ? 14 : 0);
     const x = Math.round((view.w - W) / 2), y0 = Math.round((view.h - H) / 2);
@@ -49,6 +49,9 @@ export class SettingsPanel {
     y += ROW;
     // the pet's daily routine (ADR-48): breakfast, an afternoon out, dinner, bedtime
     this.toggleRow(x, y, 'Daily routine', () => gameState.settings.routines !== false, () => gameState.setSetting('routines', gameState.settings.routines === false));
+    y += ROW;
+    // off: an ill pet waits for care instead of dying (ADR-52)
+    this.toggleRow(x, y, 'Pets can die', () => gameState.settings.petDeath !== false, () => gameState.setSetting('petDeath', gameState.settings.petDeath === false));
     y += ROW;
     if (full === 'ready') {
       this.toggleRow(x, y, 'Fullscreen', () => scene.scale.isFullscreen, () => {

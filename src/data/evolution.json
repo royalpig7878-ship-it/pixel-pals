@@ -340,6 +340,7 @@
   "relationship": {
     "streakBonusPerDay": 0.05,
     "maxBonusDays": 10,
+    "graceAfter": 5,
     "streakMemories": [
       3,
       7,
